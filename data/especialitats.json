@@ -1,0 +1,269 @@
+{
+ "font": "Gwido · Especialitats actives (42 de 112). Departament assignat per aquesta aplicació.",
+ "departaments": {
+  "corda": "Corda",
+  "fusta": "Vent fusta",
+  "metall": "Vent metall",
+  "percussio": "Percussió",
+  "polifonic": "Piano i guitarra",
+  "veu": "Cant",
+  "moderna": "Música moderna",
+  "teorica": "Llenguatge i teòriques",
+  "conjunt": "Agrupacions",
+  "dansa": "Dansa"
+ },
+ "especialitats": [
+  {
+   "codi": "ACO",
+   "nom": "Acompanyament",
+   "alumnes": 2,
+   "departament": "teorica"
+  },
+  {
+   "codi": "ALS",
+   "nom": "Anàlisi",
+   "alumnes": 0,
+   "departament": "teorica"
+  },
+  {
+   "codi": "ARP",
+   "nom": "Arpa",
+   "alumnes": 6,
+   "departament": "corda"
+  },
+  {
+   "codi": "BXE",
+   "nom": "Baix elèctric",
+   "alumnes": 0,
+   "departament": "moderna"
+  },
+  {
+   "codi": "BND",
+   "nom": "Banda",
+   "alumnes": 67,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "BTR",
+   "nom": "Bateria",
+   "alumnes": 0,
+   "departament": "moderna"
+  },
+  {
+   "codi": "BBD",
+   "nom": "Bombardí",
+   "alumnes": 1,
+   "departament": "metall"
+  },
+  {
+   "codi": "CNT",
+   "nom": "Cant",
+   "alumnes": 18,
+   "departament": "veu"
+  },
+  {
+   "codi": "CLA",
+   "nom": "Clarinet",
+   "alumnes": 14,
+   "departament": "fusta"
+  },
+  {
+   "codi": "CMP",
+   "nom": "Composició",
+   "alumnes": 8,
+   "departament": "teorica"
+  },
+  {
+   "codi": "CJI",
+   "nom": "Conjunt instrumental",
+   "alumnes": 51,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "CJV",
+   "nom": "Conjunt vocal",
+   "alumnes": 68,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "CBX",
+   "nom": "Contrabaix",
+   "alumnes": 1,
+   "departament": "corda"
+  },
+  {
+   "codi": "DNS",
+   "nom": "Dansa",
+   "alumnes": 101,
+   "departament": "dansa"
+  },
+  {
+   "codi": "FGT",
+   "nom": "Fagot",
+   "alumnes": 4,
+   "departament": "fusta"
+  },
+  {
+   "codi": "FLT",
+   "nom": "Flauta travessera",
+   "alumnes": 15,
+   "departament": "fusta"
+  },
+  {
+   "codi": "GTR",
+   "nom": "Guitarra",
+   "alumnes": 17,
+   "departament": "polifonic"
+  },
+  {
+   "codi": "GTE",
+   "nom": "Guitarra elèctrica",
+   "alumnes": 0,
+   "departament": "moderna"
+  },
+  {
+   "codi": "HRM",
+   "nom": "Harmonia",
+   "alumnes": 19,
+   "departament": "teorica"
+  },
+  {
+   "codi": "HMU",
+   "nom": "Història de la música",
+   "alumnes": 13,
+   "departament": "teorica"
+  },
+  {
+   "codi": "IMP",
+   "nom": "Improvisació",
+   "alumnes": 0,
+   "departament": "moderna"
+  },
+  {
+   "codi": "LMU",
+   "nom": "Llenguatge musical",
+   "alumnes": 157,
+   "departament": "teorica"
+  },
+  {
+   "codi": "MCA",
+   "nom": "Música de cambra",
+   "alumnes": 27,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "MIM",
+   "nom": "Música i moviment",
+   "alumnes": 30,
+   "departament": "teorica"
+  },
+  {
+   "codi": "MUT",
+   "nom": "Música tradicional",
+   "alumnes": 0,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "MUL",
+   "nom": "Musicologia",
+   "alumnes": 0,
+   "departament": "teorica"
+  },
+  {
+   "codi": "OBO",
+   "nom": "Oboè",
+   "alumnes": 5,
+   "departament": "fusta"
+  },
+  {
+   "codi": "ORQ",
+   "nom": "Orquestra",
+   "alumnes": 25,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "PRC",
+   "nom": "Percussió",
+   "alumnes": 15,
+   "departament": "percussio"
+  },
+  {
+   "codi": "PNO",
+   "nom": "Piano",
+   "alumnes": 51,
+   "departament": "polifonic"
+  },
+  {
+   "codi": "PNOC",
+   "nom": "Piano complementari",
+   "alumnes": 25,
+   "departament": "teorica"
+  },
+  {
+   "codi": "TST",
+   "nom": "Repertori amb piano",
+   "alumnes": 60,
+   "departament": "conjunt"
+  },
+  {
+   "codi": "ROI",
+   "nom": "Roda d'instruments",
+   "alumnes": 35,
+   "departament": "teorica"
+  },
+  {
+   "codi": "SAX",
+   "nom": "Saxòfon",
+   "alumnes": 24,
+   "departament": "fusta"
+  },
+  {
+   "codi": "SNG",
+   "nom": "Sonologia",
+   "alumnes": 0,
+   "departament": "teorica"
+  },
+  {
+   "codi": "TRB",
+   "nom": "Trombó",
+   "alumnes": 8,
+   "departament": "metall"
+  },
+  {
+   "codi": "TRP",
+   "nom": "Trompa",
+   "alumnes": 5,
+   "departament": "metall"
+  },
+  {
+   "codi": "TPT",
+   "nom": "Trompeta",
+   "alumnes": 12,
+   "departament": "metall"
+  },
+  {
+   "codi": "TBA",
+   "nom": "Tuba",
+   "alumnes": 3,
+   "departament": "metall"
+  },
+  {
+   "codi": "VLA",
+   "nom": "Viola",
+   "alumnes": 2,
+   "departament": "corda"
+  },
+  {
+   "codi": "VLI",
+   "nom": "Violí",
+   "alumnes": 17,
+   "departament": "corda"
+  },
+  {
+   "codi": "VLC",
+   "nom": "Violoncel",
+   "alumnes": 8,
+   "departament": "corda"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor · Altres
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-1140@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240928T110000
+DTEND;TZID=Europe/Madrid:20240928T120000
+SUMMARY:DISCOFÒRUM VOL.9
+LOCATION:Auditori\, Seu central
+DESCRIPTION:El discofòrum és un grup d’escolta col·lectiva obert a tot
+ hom.\nUna trobada per escoltar música i fer comunitat. Al discofòrum\, c
+ ada participant proposa una cançó i exposa el per què de la proposta\, 
+ que pot ser una motivació musical\, emocional\, literària\, d’històri
+ a personal…\nA partir de l’escolta de cada proposta es generen mini-de
+ bats de 10 minuts on s’intercanvien sensacions\, preguntes\, coneixement
+ s\, mirades\, en una sessió de dues hores de durada que conclou amb un re
+ sum i una reflexió col·lectiva del que s’ha escoltat.\nA qui va dirigi
+ t\nA qualsevol persona amb ganes d’escoltar i compartir música\, crear 
+ vincles\, obrir-se a noves músiques i formes d’escolta.\nQuan i on es f
+ arà?\nDissabte 28 de setembre\, d’11 a 13 hores\, al Conservatori de Ma
+ nacor.\nCom m’hi puc apuntar?\nPer apuntar-s’hi només cal escriure un
+  mail a hola@suralita.com i proposar una cançó.\nProjecte agermanat del 
+ Discofòrum BCN.
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1141@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240928T190000
+DTEND;TZID=Europe/Madrid:20240928T200000
+SUMMARY:Cinemaclub 39 escalons
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Cicle\nPATRICIA FERREIRA\nSentiment i memoria (1 de 3)\nDissabt
+ e 28 de setembre\, 19.00 h\nConservatori de Manacor\n PARA QUE NO ME OLVID
+ ES\nPatricia Ferreira\nEspanya\, 2005. 106 min\nIrene viu amb Mateo\, el s
+ eu pare\, i amb el seu fill David\, un brillant estudiant d'arquitectura. 
+ Quan David decideix anar-se'n a viure amb Clara\, la seva al·lota\, que t
+ reballa de caixera en un hipermercat\, la seva mare\, malgrat el seu taran
+ nà liberal\, no aconsegueix entendre la seva relació. Però David compta
+  amb el suport del seu padrí\, un octogenari energic i vitalista que dura
+ nt la Guerra Civil va perdre ca seva i part de la seva família.\nReserva 
+ la teva entrada gratuïta a\nhttps://enviumanacor.com/esdevenim.../para-qu
+ e-no-me-olvides\nCinemaclub 39 escalons / Revista 07500 / Cine Goya / La P
+ erifèrica / Enviu / Federació Catalana de Cineclubs / Conservatori de Ma
+ nacor / Ajuntament de Manacor
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1735@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250401T203000
+DTEND;TZID=Europe/Madrid:20250401T213000
+SUMMARY:Presnetació del programa de la Setmana Santa Manacorina 2025
+LOCATION:Ca na Vallespina
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1517@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T190000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Acte d'inauguració de la Setmana Santa
+LOCATION:Convent de Manacor
+CATEGORIES:Altres
+END:VEVENT
+END:VCALENDAR

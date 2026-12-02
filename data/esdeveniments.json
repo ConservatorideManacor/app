@@ -1,0 +1,6028 @@
+{
+ "font": "https://conservatoridemanacor.gwido.cat/calendari/public/calendars?calendars%5B%5D=2",
+ "actualitzat": "2026-12-02T08:15",
+ "categories": [
+  {
+   "clau": "admissions",
+   "nom": "Admissions i matrícula"
+  },
+  {
+   "clau": "avaluacions",
+   "nom": "Avaluacions"
+  },
+  {
+   "clau": "reunions",
+   "nom": "Reunions"
+  },
+  {
+   "clau": "academic",
+   "nom": "Curs acadèmic"
+  },
+  {
+   "clau": "formacio",
+   "nom": "Classes magistrals i cursos"
+  },
+  {
+   "clau": "dansa",
+   "nom": "Dansa"
+  },
+  {
+   "clau": "concerts",
+   "nom": "Concerts i actuacions"
+  },
+  {
+   "clau": "altres",
+   "nom": "Altres"
+  }
+ ],
+ "esdeveniments": [
+  {
+   "id": 754,
+   "titol": "Convocatòria extraordinària EP i/o ampliació - Harmonia",
+   "inici": "2023-09-04T10:00:00",
+   "fi": "2023-09-04T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 755,
+   "titol": "Convocatòria extraordinària Llenguatge EE i EP i/o ampliació",
+   "inici": "2023-09-04T10:00:00",
+   "fi": "2023-09-04T11:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 756,
+   "titol": "Convocatòria extraordinària i/o ampliació Coral",
+   "inici": "2023-09-04T11:00:00",
+   "fi": "2023-09-04T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 758,
+   "titol": "Convocatòria extraordinària i/o ampliació - Piano",
+   "inici": "2023-09-04T12:00:00",
+   "fi": "2023-09-04T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 759,
+   "titol": "Convocatòria extraordinària i/o ampliació - Saxòfon",
+   "inici": "2023-09-04T12:00:00",
+   "fi": "2023-09-04T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 757,
+   "titol": "Convocatòria extraordinària Piano complementari",
+   "inici": "2023-09-05T10:00:00",
+   "fi": "2023-09-05T11:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 760,
+   "titol": "Convocatòria extraordinària i/o ampliació - Oboè i música de cambra",
+   "inici": "2023-09-05T11:00:00",
+   "fi": "2023-09-05T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 761,
+   "titol": "Matrícula als ensenyaments elementals i professionals de música.",
+   "inici": "2023-09-07T09:00:00",
+   "fi": "2023-09-08T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 762,
+   "titol": "Matrícula als ensenyaments de sensibilització, iniciació i lliures. de música i dansa.",
+   "inici": "2023-09-11T09:00:00",
+   "fi": "2023-09-12T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 763,
+   "titol": "Matrícula de l'alumnat de nova admissió",
+   "inici": "2023-09-13T09:00:00",
+   "fi": "2023-09-14T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 764,
+   "titol": "Reunions d'horaris individuals",
+   "inici": "2023-09-20T15:00:00",
+   "fi": "2023-09-20T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 765,
+   "titol": "Reunions d'horaris individuals",
+   "inici": "2023-09-21T15:00:00",
+   "fi": "2023-09-21T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 770,
+   "titol": "Inici de classes",
+   "inici": "2023-09-25",
+   "fi": "2023-09-26",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 831,
+   "titol": "Concert - Visions de l'Amen Messiaen",
+   "inici": "2023-10-08T19:00:00",
+   "fi": "2023-10-08T19:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 808,
+   "titol": "Intercanvi Orquestra de corda",
+   "inici": "2023-10-12",
+   "fi": "2023-10-16",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 832,
+   "titol": "Concert - Monteverdi, del mite a la història",
+   "inici": "2023-10-15T20:00:00",
+   "fi": "2023-10-15T20:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 824,
+   "titol": "Concert Quartet Colombram",
+   "inici": "2023-10-22T19:00:00",
+   "fi": "2023-10-22T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 830,
+   "titol": "Concert - Olivier Charlier i l'OCM - Concerts de Bach vol. II",
+   "inici": "2023-10-28T20:15:00",
+   "fi": "2023-10-28T21:15:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 822,
+   "titol": "Masterclass Olivier Charlier",
+   "inici": "2023-10-30",
+   "fi": "2023-11-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 809,
+   "titol": "Masterclass Manuela Soto",
+   "inici": "2023-11-03",
+   "fi": "2023-11-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 846,
+   "titol": "Solistes de la Banda",
+   "inici": "2023-11-21T20:30:00",
+   "fi": "2023-11-21T21:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 847,
+   "titol": "Ensembles de la Banda",
+   "inici": "2023-11-23T20:30:00",
+   "fi": "2023-11-23T21:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 845,
+   "titol": "Concert de Santa Cecília - Banda elemental i jove",
+   "inici": "2023-11-26T20:00:00",
+   "fi": "2023-11-26T21:30:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 773,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2023-11-27",
+   "fi": "2023-12-02",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 838,
+   "titol": "Taller de dansa en família",
+   "inici": "2023-12-02T10:30:00",
+   "fi": "2023-12-02T12:00:00",
+   "totElDia": false,
+   "lloc": "Dansa, Seu central",
+   "descripcio": "Benvolgudes famílies,\n\nEns plau convidar-vos a un taller de dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre de 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\nDirigit a famílies amb infants d’entre 3 i 5 anys: moviment, llibertat, creativitat i diversió per compartir amb els teus fills, nebots, nets, etc.\n\nINSCRIPCIÓ ALS TALLERS\nPer a participar als taller s’ha de completar la inscripció abans d’aquest dijous, 30 de novembre omplint el següent formulari:\nhttps://forms.gle/yCbGGFWt1kGUUUDZ8\n \nAlumnat actualment matriculat a l'Escola Municipal de Música i Dansa: gratuït\nAltres: 3€ per alumne",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 790,
+   "titol": "Concert de corals",
+   "inici": "2023-12-15T19:00:00",
+   "fi": "2023-12-15T19:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 841,
+   "titol": "Actuació de nadal - dansa",
+   "inici": "2023-12-19T18:30:00",
+   "fi": "2023-12-19T19:30:00",
+   "totElDia": false,
+   "lloc": "Plaça Ramón Llull",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 891,
+   "titol": "Dansa en família",
+   "inici": "2024-01-27T10:30:00",
+   "fi": "2024-01-27T12:00:00",
+   "totElDia": false,
+   "lloc": "Dansa, Seu central",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 931,
+   "titol": "Concert - Kaleidos Trio",
+   "inici": "2024-02-04T19:00:00",
+   "fi": "2024-02-04T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 932,
+   "titol": "Concert - Xisco Aguiló & Pere Fiol",
+   "inici": "2024-02-18T19:00:00",
+   "fi": "2024-02-18T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 781,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2024-03-07",
+   "fi": "2024-03-09",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 930,
+   "titol": "Concert - Lapcan Quartet",
+   "inici": "2024-03-10T19:00:00",
+   "fi": "2024-03-10T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 782,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2024-03-11",
+   "fi": "2024-03-14",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 929,
+   "titol": "Concert - Quartets clarinets i cordes Porto Cristo",
+   "inici": "2024-03-16T19:00:00",
+   "fi": "2024-03-16T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 956,
+   "titol": "Concert de conjunts",
+   "inici": "2024-03-22T18:00:00",
+   "fi": "2024-03-22T19:00:00",
+   "totElDia": false,
+   "lloc": "Església de Fartàritx",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 960,
+   "titol": "Concert de diumenge de Rams",
+   "inici": "2024-03-23T19:00:00",
+   "fi": "2024-03-23T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 885,
+   "titol": "CAMPUS ROCK MANACOR",
+   "inici": "2024-04-05",
+   "fi": "2024-04-08",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 997,
+   "titol": "Audició comentada sobre La Passió segons Sant Mateu de J. S. Bach amb Pere Estelrich",
+   "inici": "2024-04-06T19:00:00",
+   "fi": "2024-04-06T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 996,
+   "titol": "Concert - La Passió segons Sant Msteu de J. S. Bach",
+   "inici": "2024-04-07T20:00:00",
+   "fi": "2024-04-07T21:30:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 933,
+   "titol": "Concert - Concert de la Coral del Conservatori a Porto Cristo",
+   "inici": "2024-04-13T20:00:00",
+   "fi": "2024-04-13T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1001,
+   "titol": "Concert de la Banda Jove a Lluc",
+   "inici": "2024-04-14T12:00:00",
+   "fi": "2024-04-14T13:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 935,
+   "titol": "Concert - Trio de corda a Fartàritx",
+   "inici": "2024-04-21T20:00:00",
+   "fi": "2024-04-21T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 944,
+   "titol": "Concert de la Banda Jove a la Fira del Llibre",
+   "inici": "2024-04-23T19:00:00",
+   "fi": "2024-04-23T19:00:00",
+   "totElDia": false,
+   "lloc": "Claustre de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 938,
+   "titol": "Projecció de curtmetratges en motiu del dia de la dansa - 39 escalons",
+   "inici": "2024-04-27",
+   "fi": "2024-04-28",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "Lórand János, director del festival de cinema i dansa de Barcelona, Choreoscope, ens proposa una projecció de curtmetratges per al dissabte 27 d'abril en motiu del dia de la dansa.",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 936,
+   "titol": "Concert - Lied Trio",
+   "inici": "2024-04-28T19:00:00",
+   "fi": "2024-04-28T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 797,
+   "titol": "Dia internacional de la dansa",
+   "inici": "2024-04-29T18:00:00",
+   "fi": "2024-04-29T19:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1014,
+   "titol": "Recitals 6è EP",
+   "inici": "2024-05-18T09:00:00",
+   "fi": "2024-05-18T15:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 785,
+   "titol": "Confirmació de plaça 2024-2025",
+   "inici": "2024-05-20",
+   "fi": "2024-05-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1015,
+   "titol": "Masterclass de percussió de Juanjo Guillem",
+   "inici": "2024-05-25T10:00:00",
+   "fi": "2024-05-25T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "Reconocido por la crítica como “…un artista capaz de lo imposible, además de crear espectáculo.” , el percusionista español Juanjo Guillem aborda las mas diferentes propuestas artísticas gracias a sus innumerables recursos artísticos y técnicos adquiridos a través de sus expansivas interpretaciones en importantes salas de concierto de todo el mundo.   Juanjo Guillem ha interpretado numerosos conciertos para percusión y orquesta de compositores como Takemitsu, Cerha, Gubaidulina, Norgard, Tan Dun, Miyoshi, MacMillan, Jesús Torres, Louis Franz Aguirre, Olivia Carrión-Arteta, etc…junto a grandes agrupaciones como Orq. Nacional de España, Orq. Sinfónica de Barcelona, Orq. Sinfónica de Madrid, Orq. de Cámara de San Petesburgo, Orq. de Cámara de Cascais (Portugal), Orq. de la Comunidad de Madrid, Orq. de las Palmas de Gran Canaria entre otras y con directores como Josep Pons, José Ramón Encinar, Pablo González, Phillippe Bender, Jean Paul Penin o Mikhail Agrest. Cabe destacar su grabación para Karios de “Vanishing point”, concierto para 2 percusionistas y orquesta de Cesar Camarero con la Orquesta Nacional de España con Peter Hears.\n   Apasionado desde muy joven por la nueva creación, Guillem destaca por su compromiso con el arte de su tiempo interpretando obras de los compositores mas representativos de la música actual como: Boulez, Ligeti, Berio, Carter, Aperghis, Stockhausen, Hosokawa, Xenakis, Manoury, Crumb, Reich, Sciarrino, Adams, etc…, manteniendo contacto constante con compositores actuales, muchos de los cuales le dedican sus obras.\n   En su interés por ampliar el repertorio de su instrumento ha encargado y estrenado mas de 50 piezas a compositores como José Luis Turina, Jesús Torres, J.M. Sánchez Verdú, Louis Franz Aguirre, Mauricio Sotelo, Ramón Humet, Thierry Pecou, Gabriel Erkoreka y un largo etc… lo que hace que sea uno de los músicos que mas han ayudado a dar a conocer la música escrita para percusión.\n  Desarrolla proyectos propios como solista o con músicos como Markus Stockhausen, cuarteto Arditti o el pianista Eldar Nebolsin actuando en importantes salas de conciertos de Europa, Asia y América como el Festival de Salzburgo, Fest internacional de Liubliana, Auditorio Nacional de Madrid, Themus Fest. Gotemburgo, Music d,Aujordhui-Perpinyan, China Conservatory, Senyang Concert Hall, Manhattan School of music, RNCM Manchester, Fest. De Monterrey, Museo Reina Sofía, Festival de música contemporánea de Alicante o Festival BBVA interpretando programas que incluyen las grandes obras maestras escritas para percusión como Zyklus o Kontakte de K.H. Stockhausen, Circles de L. Berio, Drumming de S. Reich. Psappha y Pleiades de Xenakis entre otras así como novedosas creaciones de compositores actuales que combinan diferentes artes escénicas. Crea también para Neopercusion espectáculos pedagógicos para divulgar y acercar la música a los mas jóvenes.\n   Entre sus grabaciones destacan sus dos discos como solista “Y todo esto me ha ocurrido por culpa de la música” y “Deus ex maquina” y las realizadas para diferentes sellos como Karios, Verso, Naxos, Non profit music, Kusion, que incluyen algunas de las obras mas representativas escritas para percusión.\n   Involucrado en las múltiples facetas de la música, Juanjo Guillem creó la Asociación española de percusionistas de la que fue su primer presidente y organizó en 1997 la 3ª Convención Nacional de percusión en Madrid. Ha sido durante 5 años coordinador artístico de las series de conciertos “Residencias” organizadas por el Centro para la difusión de la música contemporánea en el museo Reina Sofía de Madrid y actualmente es director artístico de los ciclos de conciertos Ritmo Vital y Konekt@rte Sonoro que se desarrollan en Madrid y cuyas programación incluyen manifestaciones artísticas de diversas artes y tendencias.\n  Como compositor ha escrito gran cantidad de piezas, la mayoría para percusión y ha recibido encargos de diversas instituciones como Centro de la Difusión de la Música Contemporánea, Institut Valencia de la Música y Festival de Música Religiosa de Cuenca algunas de las cuales son interpretadas asiduamente por diferentes grupos internacionales.\n  Su actividad pedagógica ha estado centrada durante mucho años en el Centro de Estudios Neopercusión y ha sido profesor en los conservatorios superiores de Palma de Mallorca, Madrid y Zaragoza y ha impartido clases magistrales en innumerables escuelas de prestigio como la Manhattan School of Music de Nueva York, Royal Norther College de Manchester y Royal College y Royal Academie de Londres, conservatorios de Ámsterdam, Ginebra, Basilea, Estrasburgo, Pekín, Seúl.\n   Juanjo Guillem se formó musicalmente en España ( Conservatorios de Madrid, Valencia y Barcelona), Francia (CNR de Strasbourg) e Inglaterra (RNCM Manchester).\n  Como músico de orquesta, a la edad de 18 años, fue Timbalero y principal percusionista de Orquesta del Gran Teatre del Liceu de Barcelona. Dos años mas tarde Principal percusionista de la Orquesta Sinfónica de Madrid.\n   En la actualidad y desde 1999 es Timbalero y principal percusionista de la Orquesta Nacional de España y profesor-coordinador del departamento de percusión del Centro Superior Katerina Gurska y de la Universidad Alfonso X “ El sabio” además de profesor invitado del Conservatorio Superior de las Islas Baleares.\n \n   Juanjo Guillem toca con instrumentos de percusión Malletech, Promusin, PBP Mallets y JEFF Mallets.",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1003,
+   "titol": "Manacor balla",
+   "inici": "2024-05-26T17:00:00",
+   "fi": "2024-05-26T18:00:00",
+   "totElDia": false,
+   "lloc": "Plaça Font i Roig",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1017,
+   "titol": "Acte de graduació de la UA per a majors - actuació de la coral d'adults",
+   "inici": "2024-05-30T19:00:00",
+   "fi": "2024-05-30T20:00:00",
+   "totElDia": false,
+   "lloc": "Pati de Can Frau",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 937,
+   "titol": "Concert - Cor i Ensemble Ars Antiqua",
+   "inici": "2024-06-01T20:30:00",
+   "fi": "2024-06-01T21:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 800,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2024-06-03",
+   "fi": "2024-06-08",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 786,
+   "titol": "Preinscripció del nou alumnat, inscripció a les proves d'accés i certificat d'ensenyaments elementals",
+   "inici": "2024-06-03",
+   "fi": "2024-06-08",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 788,
+   "titol": "Concert de conjunts",
+   "inici": "2024-06-14T17:30:00",
+   "fi": "2024-06-14T18:15:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 888,
+   "titol": "Concert de conjunts",
+   "inici": "2024-06-14T19:15:00",
+   "fi": "2024-06-14T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 793,
+   "titol": "Proves d'accés als ensenyaments elementals i professionals i certificat d'elemental",
+   "inici": "2024-06-17",
+   "fi": "2024-06-22",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1061,
+   "titol": "DA - Actuació al Teatre",
+   "inici": "2024-06-20T19:00:00",
+   "fi": "2024-06-20T20:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 794,
+   "titol": "Publicació provisional de les llistes d'aspirants admesos i exclosos a les diferents proves d'accés.",
+   "inici": "2024-06-24",
+   "fi": "2024-06-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1002,
+   "titol": "Masterclass i recital de percussió de Magdalena Pérez",
+   "inici": "2024-06-24",
+   "fi": "2024-06-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 795,
+   "titol": "Presentació de reclamacions a la publicació provisional de la llista d'aspirants admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
+   "inici": "2024-06-25",
+   "fi": "2024-06-26",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 796,
+   "titol": "Publicacio definitiva de l'adjudicació de vacants als ensenyaments elementals i professionals de música.",
+   "inici": "2024-06-27",
+   "fi": "2024-06-28",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2023-2024"
+  },
+  {
+   "id": 1069,
+   "titol": "Convocatòria extraordinària EP i/o ampliació - Llenguatge i harmonia",
+   "inici": "2024-09-03T09:30:00",
+   "fi": "2024-09-03T11:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1099,
+   "titol": "Convocatòria extraordinària EP i/o ampliació - Piano, guitarra, arpa, flauta, saxòfon i música de cambra.",
+   "inici": "2024-09-03T11:30:00",
+   "fi": "2024-09-03T13:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1066,
+   "titol": "Matrícula als ensenyaments elementals i professionals de música",
+   "inici": "2024-09-05",
+   "fi": "2024-09-07",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1067,
+   "titol": "Matrícula als ensenyaments de sensibilització, iniciació i lliures de música i dansa",
+   "inici": "2024-09-09T09:00:00",
+   "fi": "2024-09-11T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1068,
+   "titol": "Matrícula de l'alumnat de nova admissió",
+   "inici": "2024-09-12T09:00:00",
+   "fi": "2024-09-13T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1115,
+   "titol": "Trompa - M. Calafell",
+   "inici": "2024-09-18T16:00:00",
+   "fi": "2024-09-18T16:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1116,
+   "titol": "Percussió - R. Ballester",
+   "inici": "2024-09-18T16:00:00",
+   "fi": "2024-09-18T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1117,
+   "titol": "Trompeta - P. Siquier",
+   "inici": "2024-09-18T16:30:00",
+   "fi": "2024-09-18T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1118,
+   "titol": "Piano - L. Akaarir",
+   "inici": "2024-09-18T16:30:00",
+   "fi": "2024-09-18T17:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1119,
+   "titol": "Trombó - D. Riudavets",
+   "inici": "2024-09-18T17:00:00",
+   "fi": "2024-09-18T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1120,
+   "titol": "Guitarra - M. Sampol",
+   "inici": "2024-09-18T17:00:00",
+   "fi": "2024-09-18T17:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1122,
+   "titol": "Clarinet - L. Queralt",
+   "inici": "2024-09-18T17:30:00",
+   "fi": "2024-09-18T18:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1121,
+   "titol": "Guitarra - D. Salom",
+   "inici": "2024-09-18T17:30:00",
+   "fi": "2024-09-18T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1124,
+   "titol": "Piano - T. Sánchez",
+   "inici": "2024-09-18T18:00:00",
+   "fi": "2024-09-18T18:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1123,
+   "titol": "Tuba - V. Ferragut",
+   "inici": "2024-09-18T18:00:00",
+   "fi": "2024-09-18T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1125,
+   "titol": "Dansa - L. Lloberas",
+   "inici": "2024-09-18T19:00:00",
+   "fi": "2024-09-18T19:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1126,
+   "titol": "Flauta travessera - L. Bibiloni",
+   "inici": "2024-09-19T15:30:00",
+   "fi": "2024-09-19T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1127,
+   "titol": "Violí, viola - X. Amengual",
+   "inici": "2024-09-19T15:30:00",
+   "fi": "2024-09-19T16:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1128,
+   "titol": "Oboè - A. Oria",
+   "inici": "2024-09-19T16:00:00",
+   "fi": "2024-09-19T16:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1129,
+   "titol": "Fagot - M. Santandreu",
+   "inici": "2024-09-19T16:00:00",
+   "fi": "2024-09-19T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1130,
+   "titol": "Violí - X. Asensio",
+   "inici": "2024-09-19T16:30:00",
+   "fi": "2024-09-19T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1131,
+   "titol": "Cant - M.E. Lavochnik",
+   "inici": "2024-09-19T16:30:00",
+   "fi": "2024-09-19T17:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1133,
+   "titol": "Arpa - M. A. Janer",
+   "inici": "2024-09-19T17:00:00",
+   "fi": "2024-09-19T17:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1132,
+   "titol": "Contrabaix - X. Juan",
+   "inici": "2024-09-19T17:00:00",
+   "fi": "2024-09-19T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1134,
+   "titol": "Bateria - T. Vallespir",
+   "inici": "2024-09-19T17:30:00",
+   "fi": "2024-09-19T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1135,
+   "titol": "Flauta travessera - A. Bassa",
+   "inici": "2024-09-19T17:30:00",
+   "fi": "2024-09-19T18:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1136,
+   "titol": "Violoncel - E. Belinchón",
+   "inici": "2024-09-19T18:00:00",
+   "fi": "2024-09-19T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1137,
+   "titol": "Saxòfon - M.B. Serra",
+   "inici": "2024-09-19T18:00:00",
+   "fi": "2024-09-19T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1138,
+   "titol": "Piano complementari - P.L. Abraham",
+   "inici": "2024-09-19T18:30:00",
+   "fi": "2024-09-19T19:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1101,
+   "titol": "CONCERT - Premi de Fi de Grau 2024",
+   "inici": "2024-09-22T20:00:00",
+   "fi": "2024-09-22T21:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1076,
+   "titol": "Inici de classes",
+   "inici": "2024-09-23",
+   "fi": "2024-09-24",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1140,
+   "titol": "DISCOFÒRUM VOL.9",
+   "inici": "2024-09-28T11:00:00",
+   "fi": "2024-09-28T12:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "El discofòrum és un grup d’escolta col·lectiva obert a tothom.\nUna trobada per escoltar música i fer comunitat. Al discofòrum, cada participant proposa una cançó i exposa el per què de la proposta, que pot ser una motivació musical, emocional, literària, d’història personal…\nA partir de l’escolta de cada proposta es generen mini-debats de 10 minuts on s’intercanvien sensacions, preguntes, coneixements, mirades, en una sessió de dues hores de durada que conclou amb un resum i una reflexió col·lectiva del que s’ha escoltat.\nA qui va dirigit\nA qualsevol persona amb ganes d’escoltar i compartir música, crear vincles, obrir-se a noves músiques i formes d’escolta.\nQuan i on es farà?\nDissabte 28 de setembre, d’11 a 13 hores, al Conservatori de Manacor.\nCom m’hi puc apuntar?\nPer apuntar-s’hi només cal escriure un mail a hola@suralita.com i proposar una cançó.\nProjecte agermanat del Discofòrum BCN.",
+   "categoria": "altres",
+   "categoriaNom": "Altres",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1141,
+   "titol": "Cinemaclub 39 escalons",
+   "inici": "2024-09-28T19:00:00",
+   "fi": "2024-09-28T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Cicle\nPATRICIA FERREIRA\nSentiment i memoria (1 de 3)\nDissabte 28 de setembre, 19.00 h\nConservatori de Manacor\n PARA QUE NO ME OLVIDES\nPatricia Ferreira\nEspanya, 2005. 106 min\nIrene viu amb Mateo, el seu pare, i amb el seu fill David, un brillant estudiant d'arquitectura. Quan David decideix anar-se'n a viure amb Clara, la seva al·lota, que treballa de caixera en un hipermercat, la seva mare, malgrat el seu tarannà liberal, no aconsegueix entendre la seva relació. Però David compta amb el suport del seu padrí, un octogenari energic i vitalista que durant la Guerra Civil va perdre ca seva i part de la seva família.\nReserva la teva entrada gratuïta a\nhttps://enviumanacor.com/esdevenim.../para-que-no-me-olvides\nCinemaclub 39 escalons / Revista 07500 / Cine Goya / La Perifèrica / Enviu / Federació Catalana de Cineclubs / Conservatori de Manacor / Ajuntament de Manacor",
+   "categoria": "altres",
+   "categoriaNom": "Altres",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1102,
+   "titol": "CONCERT - SaxoVoce Project",
+   "inici": "2024-09-29T19:00:00",
+   "fi": "2024-09-29T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1103,
+   "titol": "CONCERT FAMILIAR - La volta al mon en 8 cordes",
+   "inici": "2024-10-13T12:00:00",
+   "fi": "2024-10-13T12:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1148,
+   "titol": "Masterclass JAZZ (s'Escat)",
+   "inici": "2024-10-20T11:30:00",
+   "fi": "2024-10-20T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "MASTERCLASS DE JORGE PARDO I GUINGA",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1104,
+   "titol": "CONCERT - RITUAL Isabel Villanueva, viola",
+   "inici": "2024-10-20T20:00:00",
+   "fi": "2024-10-20T21:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1105,
+   "titol": "CONCERT - Flautart Quartet",
+   "inici": "2024-10-26T20:15:00",
+   "fi": "2024-10-26T21:15:00",
+   "totElDia": false,
+   "lloc": "Església de Porto Cristo",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1149,
+   "titol": "Masterclass JAZZ s'Escat",
+   "inici": "2024-10-27T11:30:00",
+   "fi": "2024-10-27T13:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "MASTERCLASS DE HUGO ASTUDILLO",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1106,
+   "titol": "CONCERT - Olivier Charlier & OCM",
+   "inici": "2024-11-01T19:00:00",
+   "fi": "2024-11-01T20:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1154,
+   "titol": "Masterclass de violí amb Olivier Charlier",
+   "inici": "2024-11-04T10:00:00",
+   "fi": "2024-11-10T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1153,
+   "titol": "Masterclass de cant Manuela Soto Nicolás",
+   "inici": "2024-11-08T10:00:00",
+   "fi": "2024-11-09T14:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1107,
+   "titol": "CONCERT - Dina Nedéltcheva amb Cornucòpia \"Viena, Berlin, París\" músiques per a piano i cornos di bassetto",
+   "inici": "2024-11-10T19:00:00",
+   "fi": "2024-11-10T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1108,
+   "titol": "CONCERT - “Música triada”",
+   "inici": "2024-11-17T19:00:00",
+   "fi": "2024-11-17T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1109,
+   "titol": "CONCERT - Haydn & Brahms",
+   "inici": "2024-11-24T19:00:00",
+   "fi": "2024-11-24T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de Fartàritx",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1174,
+   "titol": "CONCERT - Santa Cecília - Banda elemental i jove",
+   "inici": "2024-11-24T20:00:00",
+   "fi": "2024-11-24T21:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1079,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2024-11-29",
+   "fi": "2024-11-30",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1080,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2024-12-02",
+   "fi": "2024-12-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1184,
+   "titol": "Banda Jove - Gala de la Gent Gran",
+   "inici": "2024-12-12T18:00:00",
+   "fi": "2024-12-12T19:00:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1242,
+   "titol": "Concert de la Coral i Orquestres de corda",
+   "inici": "2024-12-13T19:00:00",
+   "fi": "2024-12-13T20:00:00",
+   "totElDia": false,
+   "lloc": "Institució Alcover",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1321,
+   "titol": "La Coral d'Adults a l'Hospital de Manacor",
+   "inici": "2024-12-20T14:00:00",
+   "fi": "2024-12-20T15:00:00",
+   "totElDia": false,
+   "lloc": "Hospital de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1331,
+   "titol": "Inici d'assajos amb pianista - 2n trimestre",
+   "inici": "2025-02-03",
+   "fi": "2025-02-04",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1352,
+   "titol": "Audició alumnat CMM",
+   "inici": "2025-02-07T20:00:00",
+   "fi": "2025-02-07T21:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1185,
+   "titol": "Concert - PADOUK",
+   "inici": "2025-02-08T19:00:00",
+   "fi": "2025-02-08T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1313,
+   "titol": "Classe magistral de violí amb José Manuel Álvarez Losada",
+   "inici": "2025-02-15",
+   "fi": "2025-02-16",
+   "totElDia": true,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1530,
+   "titol": "Conferència de Pere Estelrich - Petite Messe Solennelle de Rossini",
+   "inici": "2025-02-23T19:00:00",
+   "fi": "2025-02-23T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1542,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2025-02-24",
+   "fi": "2025-02-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1186,
+   "titol": "Concert - Petite Messe Solennelle de Rossini",
+   "inici": "2025-03-02T19:00:00",
+   "fi": "2025-03-02T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1543,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2025-03-04",
+   "fi": "2025-03-08",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1084,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2025-03-10",
+   "fi": "2025-03-15",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1361,
+   "titol": "Concert - Barroco Jazz",
+   "inici": "2025-03-16T19:00:00",
+   "fi": "2025-03-16T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1387,
+   "titol": "Concert - Recital de Tomeu Moll",
+   "inici": "2025-03-22T19:00:00",
+   "fi": "2025-03-22T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1686,
+   "titol": "Concert de conjunts - 2n trimestre",
+   "inici": "2025-03-27T19:30:00",
+   "fi": "2025-03-27T20:30:00",
+   "totElDia": false,
+   "lloc": "Església de Fartàritx",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1362,
+   "titol": "Concert - Acadèmia 1830",
+   "inici": "2025-03-30T19:00:00",
+   "fi": "2025-03-30T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de Porto Cristo",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1735,
+   "titol": "Presnetació del programa de la Setmana Santa Manacorina 2025",
+   "inici": "2025-04-01T20:30:00",
+   "fi": "2025-04-01T21:30:00",
+   "totElDia": false,
+   "lloc": "Ca na Vallespina",
+   "descripcio": "",
+   "categoria": "altres",
+   "categoriaNom": "Altres",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1187,
+   "titol": "III Stage de la Banda Jove de Manacor a Menorca",
+   "inici": "2025-04-04",
+   "fi": "2025-04-07",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1531,
+   "titol": "Masterclass de Trompeta",
+   "inici": "2025-04-12T10:00:00",
+   "fi": "2025-04-12T20:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1473,
+   "titol": "Actuació pro-intercanvi - dansa",
+   "inici": "2025-04-12T12:00:00",
+   "fi": "2025-04-12T13:00:00",
+   "totElDia": false,
+   "lloc": "Plaça Rector Rubí",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1546,
+   "titol": "Xerrada i taller sobre la música i història dels viodeojocs",
+   "inici": "2025-04-12T15:30:00",
+   "fi": "2025-04-12T17:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1363,
+   "titol": "Concert - Aluca, trio vocal",
+   "inici": "2025-04-12T19:00:00",
+   "fi": "2025-04-12T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de Fartàritx",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1517,
+   "titol": "Acte d'inauguració de la Setmana Santa",
+   "inici": "2025-04-12T19:00:00",
+   "fi": "2025-04-12T20:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "altres",
+   "categoriaNom": "Altres",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1159,
+   "titol": "Campus Rock Manacor",
+   "inici": "2025-04-25",
+   "fi": "2025-04-28",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1205,
+   "titol": "Intercanvi dansa",
+   "inici": "2025-04-26T09:00:00",
+   "fi": "2025-04-26T14:00:00",
+   "totElDia": false,
+   "lloc": "Dansa, Seu central",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1364,
+   "titol": "Concert - Ensemble Tramuntana",
+   "inici": "2025-04-26T19:00:00",
+   "fi": "2025-04-26T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1471,
+   "titol": "Actuació intercanvi Reus-Manacor",
+   "inici": "2025-04-27T12:00:00",
+   "fi": "2025-04-27T13:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1139,
+   "titol": "Dia Internacional de la Dansa",
+   "inici": "2025-04-29T18:00:00",
+   "fi": "2025-04-29T20:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1453,
+   "titol": "Concert de Corals",
+   "inici": "2025-05-02T20:15:00",
+   "fi": "2025-05-02T21:15:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1724,
+   "titol": "Inici d'assajos amb pianista - 3r trimestre",
+   "inici": "2025-05-05",
+   "fi": "2025-05-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1559,
+   "titol": "Classe magistral de flauta amb Marta Córdoba",
+   "inici": "2025-05-09T15:00:00",
+   "fi": "2025-05-09T20:00:00",
+   "totElDia": false,
+   "lloc": "Sala de professors, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1834,
+   "titol": "Classes Magistrals de Música Antiga",
+   "inici": "2025-05-09T17:00:00",
+   "fi": "2025-05-11T18:00:00",
+   "totElDia": false,
+   "lloc": "Dansa, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1086,
+   "titol": "Recitals 6è EP",
+   "inici": "2025-05-10T09:00:00",
+   "fi": "2025-05-10T14:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1560,
+   "titol": "Classe magistral de flauta amb Marta Córdoba",
+   "inici": "2025-05-10T10:00:00",
+   "fi": "2025-05-10T13:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1400,
+   "titol": "Concert col·laboratiu (música contemporània)",
+   "inici": "2025-05-10T12:00:00",
+   "fi": "2025-05-10T13:00:00",
+   "totElDia": false,
+   "lloc": "Plaça del Palau",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1817,
+   "titol": "Concert - Beethoven i Dvorak en diàleg",
+   "inici": "2025-05-11T19:00:00",
+   "fi": "2025-05-11T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1085,
+   "titol": "Recitals 6è EP - Cambra",
+   "inici": "2025-05-17T10:00:00",
+   "fi": "2025-05-17T12:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1563,
+   "titol": "Participació de la Banda Jove al concert de les Festes de Sant Domingo",
+   "inici": "2025-05-17T20:00:00",
+   "fi": "2025-05-17T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1822,
+   "titol": "Actuació de la Coral del Conservatori de Manacor al lliurament de l'A d'or de l'Associació Cultural s'Agrícola",
+   "inici": "2025-05-18T20:00:00",
+   "fi": "2025-05-18T21:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1090,
+   "titol": "Confirmació de plaça 2025-2026",
+   "inici": "2025-05-19",
+   "fi": "2025-05-24",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1388,
+   "titol": "Concert - Green Ice Ensemble",
+   "inici": "2025-05-24T12:00:00",
+   "fi": "2025-05-24T13:00:00",
+   "totElDia": false,
+   "lloc": "Església del Convent",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1365,
+   "titol": "Concert - Ars Antiqua",
+   "inici": "2025-05-24T19:00:00",
+   "fi": "2025-05-24T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1827,
+   "titol": "Concert - Banda de Manacor a la Plaça Ramon Llull",
+   "inici": "2025-05-25T20:30:00",
+   "fi": "2025-05-25T21:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1725,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2025-05-26",
+   "fi": "2025-05-27",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1780,
+   "titol": "Masterclass d'improvisació",
+   "inici": "2025-05-31T09:00:00",
+   "fi": "2025-05-31T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1366,
+   "titol": "Concert - Orquestra UIB",
+   "inici": "2025-05-31T19:00:00",
+   "fi": "2025-05-31T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1092,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2025-06-02",
+   "fi": "2025-06-07",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1093,
+   "titol": "Preinscripció del nou alumnat, inscripció a les proves d'accés i certificat d'ensenyaments elementals",
+   "inici": "2025-06-02",
+   "fi": "2025-06-07",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1544,
+   "titol": "Masterclass de clarinet",
+   "inici": "2025-06-06T15:00:00",
+   "fi": "2025-06-06T20:00:00",
+   "totElDia": false,
+   "lloc": "Aula 03, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1545,
+   "titol": "Masterclass de clarinet",
+   "inici": "2025-06-07T10:00:00",
+   "fi": "2025-06-07T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1110,
+   "titol": "Concert de conjunts 1",
+   "inici": "2025-06-12T17:30:00",
+   "fi": "2025-06-12T18:15:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1850,
+   "titol": "Concert de conjunts 2",
+   "inici": "2025-06-12T19:00:00",
+   "fi": "2025-06-12T19:45:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1935,
+   "titol": "Concert - roda d'instruments",
+   "inici": "2025-06-18T17:30:00",
+   "fi": "2025-06-18T18:15:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1111,
+   "titol": "DA - Actuació al Teatre",
+   "inici": "2025-06-19T19:00:00",
+   "fi": "2025-06-19T20:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1341,
+   "titol": "Trobada de corals infantils i juvenils de Mallorca",
+   "inici": "2025-06-21T18:30:00",
+   "fi": "2025-06-21T19:00:00",
+   "totElDia": false,
+   "lloc": "Ses Voltes, Palma",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1097,
+   "titol": "Proves d'accés als ensenyaments elementals i professionals i Certificats d'ensenyaments elementals",
+   "inici": "2025-06-23",
+   "fi": "2025-06-27",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1096,
+   "titol": "Presentació de reclamacions a la publicació provisional de la llista d'aspirants admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
+   "inici": "2025-06-27",
+   "fi": "2025-06-28",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 1098,
+   "titol": "Publicacio definitiva de l'adjudicació de vacants als ensenyaments elementals i professionals de música.",
+   "inici": "2025-06-30",
+   "fi": "2025-07-01",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2024-2025"
+  },
+  {
+   "id": 2043,
+   "titol": "Convocatòria extraordinària EP i/o ampliació de matrícula - Llenguatge musical i harmonia",
+   "inici": "2025-09-02T09:30:00",
+   "fi": "2025-09-02T11:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2044,
+   "titol": "Convocatòria extraordinària EP i/o ampliació de matrícula - Flauta, violoncel, violí, oboè, saxòfon, trompeta, piano i piano complementari.",
+   "inici": "2025-09-02T11:30:00",
+   "fi": "2025-09-02T12:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2045,
+   "titol": "Convocatòria extraordinària EP i/o ampliació de matrícula - Història de la música",
+   "inici": "2025-09-02T12:30:00",
+   "fi": "2025-09-02T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "12:30 - Història de la música",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1980,
+   "titol": "Matrícula als ensenyaments elementals i professionals de música",
+   "inici": "2025-09-04T09:00:00",
+   "fi": "2025-09-05T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1981,
+   "titol": "Matrícula als ensenyaments de sensibilització, iniciació i lliures de música i dansa",
+   "inici": "2025-09-08T09:00:00",
+   "fi": "2025-09-10T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1982,
+   "titol": "Matrícula de l'alumnat de nova admissió",
+   "inici": "2025-09-11T09:00:00",
+   "fi": "2025-09-12T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2049,
+   "titol": "Taller conferència de Wilfried Praet",
+   "inici": "2025-09-14T18:00:00",
+   "fi": "2025-09-14T19:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Taller i conferència sobre els sistemes d'afinació. Tot el que sempre volies saber sobre paraules com temperament, afinació mesotònica, el clave ben temprat, afinació igual... i explicat de manera que tothom ho pot entendre. És necessari portar ordinador o tablet personal amb EXCEL instal·lat. Adreçat no solament a instrumentistes, sinó també a cantants i amants de la música, especialment aquells que transiten els terrenys de la música antiga.",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2057,
+   "titol": "Reunió horaris de música de cambra",
+   "inici": "2025-09-16T16:00:00",
+   "fi": "2025-09-16T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2059,
+   "titol": "Trompeta - P. Siquier",
+   "inici": "2025-09-17T15:30:00",
+   "fi": "2025-09-17T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2060,
+   "titol": "Saxòfon - M. Forteza",
+   "inici": "2025-09-17T15:30:00",
+   "fi": "2025-09-17T16:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2061,
+   "titol": "Percussió - R. Ballester",
+   "inici": "2025-09-17T16:00:00",
+   "fi": "2025-09-17T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2063,
+   "titol": "Saxòfon - Maria Bel Serra",
+   "inici": "2025-09-17T16:30:00",
+   "fi": "2025-09-17T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2064,
+   "titol": "Piano - Edén Galán",
+   "inici": "2025-09-17T16:30:00",
+   "fi": "2025-09-17T17:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2065,
+   "titol": "Trombó - Diego Riudavets",
+   "inici": "2025-09-17T17:00:00",
+   "fi": "2025-09-17T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2066,
+   "titol": "Piano - Toni Sánchez",
+   "inici": "2025-09-17T17:00:00",
+   "fi": "2025-09-17T17:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2067,
+   "titol": "Viola - Xavier Rotger",
+   "inici": "2025-09-17T17:30:00",
+   "fi": "2025-09-17T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2068,
+   "titol": "Clarinet - Laia Queralt",
+   "inici": "2025-09-17T17:30:00",
+   "fi": "2025-09-17T18:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2069,
+   "titol": "Tuba - Víctor Ferragut",
+   "inici": "2025-09-17T18:00:00",
+   "fi": "2025-09-17T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2070,
+   "titol": "Piano Complementari - Pedro Abraham",
+   "inici": "2025-09-17T18:00:00",
+   "fi": "2025-09-17T18:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2052,
+   "titol": "Reunió informativa de dansa - L. Lloberas",
+   "inici": "2025-09-17T19:00:00",
+   "fi": "2025-09-17T19:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2062,
+   "titol": "Arpa - M. Assumpció Janer",
+   "inici": "2025-09-17T19:00:00",
+   "fi": "2025-09-17T19:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2053,
+   "titol": "Reunió informativa - música- iniciació 1r nivell (roda)",
+   "inici": "2025-09-17T19:45:00",
+   "fi": "2025-09-17T20:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2054,
+   "titol": "Reunió informativa - música - elemental 1r nivell",
+   "inici": "2025-09-17T20:30:00",
+   "fi": "2025-09-17T21:15:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1984,
+   "titol": "Reunions d'horaris - instrument",
+   "inici": "2025-09-18T15:30:00",
+   "fi": "2025-09-18T18:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2071,
+   "titol": "Flauta - Laura Bibiloni",
+   "inici": "2025-09-18T15:30:00",
+   "fi": "2025-09-18T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2072,
+   "titol": "Violí - Xisco Amengual",
+   "inici": "2025-09-18T15:30:00",
+   "fi": "2025-09-18T16:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2073,
+   "titol": "Oboè - Elena Calderón",
+   "inici": "2025-09-18T16:00:00",
+   "fi": "2025-09-18T16:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2074,
+   "titol": "Fagot - Miquel Santandreu",
+   "inici": "2025-09-18T16:00:00",
+   "fi": "2025-09-18T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2076,
+   "titol": "Cant - Maria Eugenia",
+   "inici": "2025-09-18T16:30:00",
+   "fi": "2025-09-18T17:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2075,
+   "titol": "Violí - Xisca Asesnsio",
+   "inici": "2025-09-18T16:30:00",
+   "fi": "2025-09-18T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2078,
+   "titol": "Trompa - Margalida Calafell",
+   "inici": "2025-09-18T17:00:00",
+   "fi": "2025-09-18T17:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2077,
+   "titol": "Contrabaix - Xavi Juan",
+   "inici": "2025-09-18T17:00:00",
+   "fi": "2025-09-18T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2079,
+   "titol": "Bateria - Toni Vallespir",
+   "inici": "2025-09-18T17:30:00",
+   "fi": "2025-09-18T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2080,
+   "titol": "Flauta - Antònia Bassa",
+   "inici": "2025-09-18T17:30:00",
+   "fi": "2025-09-18T18:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2082,
+   "titol": "Guitarra - Miquel Sampol",
+   "inici": "2025-09-18T18:00:00",
+   "fi": "2025-09-18T18:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2081,
+   "titol": "Violoncel - Esteban Belinchón",
+   "inici": "2025-09-18T18:00:00",
+   "fi": "2025-09-18T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "Revisar el correu electrònic amb els horaris per a cada especialitat.",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1977,
+   "titol": "Inici classes",
+   "inici": "2025-09-22",
+   "fi": "2025-09-23",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2016,
+   "titol": "CONCERT - Premi de fi de grau 2025",
+   "inici": "2025-10-11T20:00:00",
+   "fi": "2025-10-11T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2139,
+   "titol": "Inici assajos pianista",
+   "inici": "2025-10-27",
+   "fi": "2025-10-28",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2050,
+   "titol": "Concert - Olivier Charlier / Isabel Villanueva",
+   "inici": "2025-11-02T19:00:00",
+   "fi": "2025-11-02T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1891,
+   "titol": "Masterclass de violí amb Olivier Charlier",
+   "inici": "2025-11-03",
+   "fi": "2025-11-08",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2112,
+   "titol": "Masterclass de cant amb Manuela Soto",
+   "inici": "2025-11-06",
+   "fi": "2025-11-09",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2209,
+   "titol": "Concert Premi Fi de Grau CMM",
+   "inici": "2025-11-09T20:15:00",
+   "fi": "2025-11-09T21:45:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2051,
+   "titol": "Concert de Santa Cecília - BMM Manacor",
+   "inici": "2025-11-23T20:00:00",
+   "fi": "2025-11-23T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2141,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2025-11-24",
+   "fi": "2025-11-29",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2210,
+   "titol": "Concert RiuDolç brass",
+   "inici": "2025-11-30T19:00:00",
+   "fi": "2025-11-30T19:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1990,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2025-12-01",
+   "fi": "2025-12-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2125,
+   "titol": "Concert de conjuns - 1r trimestre",
+   "inici": "2025-12-11T19:30:00",
+   "fi": "2025-12-11T20:30:00",
+   "totElDia": false,
+   "lloc": "Església de Fartàritx",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2107,
+   "titol": "Concert El Messies de Händel",
+   "inici": "2025-12-13T20:00:00",
+   "fi": "2025-12-13T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2216,
+   "titol": "Dansa al carrer - mostra",
+   "inici": "2025-12-16T18:30:00",
+   "fi": "2025-12-16T19:30:00",
+   "totElDia": false,
+   "lloc": "Plaça Rector Rubí",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2372,
+   "titol": "Classe magistral - Trompeta amb Andreu Vidal",
+   "inici": "2026-01-31T10:00:00",
+   "fi": "2026-01-31T14:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2183,
+   "titol": "Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael Salinas Tello",
+   "inici": "2026-01-31T10:00:00",
+   "fi": "2026-01-31T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Estratègies per a millorar la motivació, la creativitat i orientar a l'alumnat en l'estudi.\nEnfocat a estudiants de piano de grau elemental i professional\nDr. Rafael Salinas Tello",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2338,
+   "titol": "Inici assajos pianista",
+   "inici": "2026-02-02",
+   "fi": "2026-02-03",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2314,
+   "titol": "Classe magistral - Introducció al Jazz i música moderna amb Joan Pau Chaves",
+   "inici": "2026-02-13T16:00:00",
+   "fi": "2026-02-13T19:00:00",
+   "totElDia": false,
+   "lloc": "Sala de professors, Seu central",
+   "descripcio": "Vols tenir el primer contacte amb aquest llenguatge? O bé ja el coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria començar o desenvolupar-te en la improvisació?\n\nT’oferim unes sessions en format de taller per iniciar-te i també desenvolupar-te en aquestes músiques.\nGèneres, referents, fraseig, harmonia aplicada, recursos melòdics,.. tot plegat en un espai en grup, per explorar-ho col•lectivament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2313,
+   "titol": "Classe magistral - Introducció al Jazz i música moderna amb Joan Pau Chaves",
+   "inici": "2026-02-14T10:00:00",
+   "fi": "2026-02-14T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "Vols tenir el primer contacte amb aquest llenguatge? O bé ja el coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria començar o desenvolupar-te en la improvisació?\n\nT’oferim unes sessions en format de taller per iniciar-te i també desenvolupar-te en aquestes músiques.\nGèneres, referents, fraseig, harmonia aplicada, recursos melòdics,.. tot plegat en un espai en grup, per explorar-ho col•lectivament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2368,
+   "titol": "Concert de cloenda - trobada bandes infantils",
+   "inici": "2026-02-21T17:00:00",
+   "fi": "2026-02-21T18:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Capdepera",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2339,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2026-02-23",
+   "fi": "2026-02-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2386,
+   "titol": "Classe magistral - Arpa amb Cristina Badia",
+   "inici": "2026-02-24T16:00:00",
+   "fi": "2026-02-24T19:00:00",
+   "totElDia": false,
+   "lloc": "Sala de professors, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2340,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2026-03-04",
+   "fi": "2026-03-07",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2022,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2026-03-09",
+   "fi": "2026-03-14",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2415,
+   "titol": "Aprendre a escoltar - Amb Edén Galán",
+   "inici": "2026-03-14T10:00:00",
+   "fi": "2026-03-14T14:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2464,
+   "titol": "Concert - Haï Luli: Laments d’amor",
+   "inici": "2026-03-15T19:00:00",
+   "fi": "2026-03-15T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2411,
+   "titol": "Classe magistral - Trompa amb Maria Servera",
+   "inici": "2026-03-21T10:00:00",
+   "fi": "2026-03-21T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2541,
+   "titol": "Campus Rock",
+   "inici": "2026-04-10",
+   "fi": "2026-04-13",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2166,
+   "titol": "Classe magistral de saxòfon amb Eva van Grinsvem",
+   "inici": "2026-04-14",
+   "fi": "2026-04-15",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2542,
+   "titol": "Pre-recital piano i música de cambra",
+   "inici": "2026-04-18T12:00:00",
+   "fi": "2026-04-18T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2557,
+   "titol": "Concert alumnes de cant al Convent",
+   "inici": "2026-04-18T20:00:00",
+   "fi": "2026-04-18T21:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Sant Vicenç",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2465,
+   "titol": "Concert - STAND UP LYRIC. L'HUMOR A LA MÚSICA",
+   "inici": "2026-04-19T19:00:00",
+   "fi": "2026-04-19T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2586,
+   "titol": "Trobada d'arpes entre el Conservatori de Manacor i el Conservatori de Palma",
+   "inici": "2026-04-25",
+   "fi": "2026-04-26",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2012,
+   "titol": "Dia internacional de la dansa",
+   "inici": "2026-04-29T19:00:00",
+   "fi": "2026-04-29T20:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2448,
+   "titol": "Curs Carlos Harmusch & Giuliana Retali",
+   "inici": "2026-05-01T11:00:00",
+   "fi": "2026-05-04T11:30:00",
+   "totElDia": false,
+   "lloc": "Dansa, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2597,
+   "titol": "Taller de composició per a acordió",
+   "inici": "2026-05-03T10:00:00",
+   "fi": "2026-05-03T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2598,
+   "titol": "Recital d’acordió - II Temporada de música contemporània de Manacor",
+   "inici": "2026-05-03T19:00:00",
+   "fi": "2026-05-03T20:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2591,
+   "titol": "Inici assajos pianista",
+   "inici": "2026-05-05",
+   "fi": "2026-05-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2007,
+   "titol": "Recitals 6è EP - instrument",
+   "inici": "2026-05-09T09:00:00",
+   "fi": "2026-05-09T14:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2008,
+   "titol": "Recitals 6è EP - música de cambra",
+   "inici": "2026-05-19T20:00:00",
+   "fi": "2026-05-19T21:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2577,
+   "titol": "Concert familiar - ensemble de percussió",
+   "inici": "2026-05-24T12:00:00",
+   "fi": "2026-05-24T13:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2590,
+   "titol": "Pianista acompanyant a classe d'instrument",
+   "inici": "2026-05-25",
+   "fi": "2026-05-30",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2005,
+   "titol": "Confirmació de plaça 2026-2027",
+   "inici": "2026-05-25",
+   "fi": "2026-05-30",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2683,
+   "titol": "Curs Manuela Soto",
+   "inici": "2026-05-29T14:30:00",
+   "fi": "2026-05-30T15:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2599,
+   "titol": "Concert Phoebus Ensemble (Portugal) - II Temporada de música contemporània de Manacor",
+   "inici": "2026-05-30T12:00:00",
+   "fi": "2026-05-30T13:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2647,
+   "titol": "Concert - Simfonies de Mozart amb Giuliana Retali",
+   "inici": "2026-05-31T19:00:00",
+   "fi": "2026-05-31T20:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2002,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2026-06-01",
+   "fi": "2026-06-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2003,
+   "titol": "Preinscripció del nou alumnat, inscripció a les proves d'accés i certificat d'ensenyaments elementals",
+   "inici": "2026-06-01",
+   "fi": "2026-06-06",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2653,
+   "titol": "Manacorballa",
+   "inici": "2026-06-04T18:30:00",
+   "fi": "2026-06-04T19:00:00",
+   "totElDia": false,
+   "lloc": "Plaça Rector Rubí",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2467,
+   "titol": "Concert - Va de barroc! Amb Ars Antiqua",
+   "inici": "2026-06-06T20:00:00",
+   "fi": "2026-06-06T21:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2468,
+   "titol": "Concert - Celebració del 25è aniversari de la Coral del Conservatori",
+   "inici": "2026-06-07T12:00:00",
+   "fi": "2026-06-07T13:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2041,
+   "titol": "Concert de conjunts 1",
+   "inici": "2026-06-15T17:30:00",
+   "fi": "2026-06-15T18:15:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2042,
+   "titol": "Concert de conjunts 2",
+   "inici": "2026-06-15T19:00:00",
+   "fi": "2026-06-15T19:45:00",
+   "totElDia": false,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2766,
+   "titol": "DA - Actuació al Teatre",
+   "inici": "2026-06-16T17:00:00",
+   "fi": "2026-06-16T18:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2011,
+   "titol": "DA - Actuació al Teatre",
+   "inici": "2026-06-16T19:00:00",
+   "fi": "2026-06-16T20:00:00",
+   "totElDia": false,
+   "lloc": "Teatre de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2686,
+   "titol": "Jam session - combo professorat",
+   "inici": "2026-06-17T20:00:00",
+   "fi": "2026-06-17T21:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1998,
+   "titol": "Proves d'accés als ensenyaments elementals i professionals i Certificats d'ensenyaments elementals",
+   "inici": "2026-06-22",
+   "fi": "2026-06-24",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 1999,
+   "titol": "Presentació de reclamacions a la publicació provisional de la llista d'aspirants admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
+   "inici": "2026-06-24",
+   "fi": "2026-06-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2000,
+   "titol": "Publicació definitiva de l'adjudicació de vacants als ensenyaments elementals i professionals de música.",
+   "inici": "2026-06-26",
+   "fi": "2026-06-27",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2025-2026"
+  },
+  {
+   "id": 2832,
+   "titol": "Convocatòria extraordinària EP - Llenguatge i instrument",
+   "inici": "2026-09-02T10:00:00",
+   "fi": "2026-09-02T13:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2834,
+   "titol": "Matrícula als ensenyaments elementals i professionals de música",
+   "inici": "2026-09-03T09:00:00",
+   "fi": "2026-09-04T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2600,
+   "titol": "Taller de Luthieria electrònica - II Temporada de música contemporània de Manacor",
+   "inici": "2026-09-04",
+   "fi": "2026-09-05",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2601,
+   "titol": "Concert de Reyes Oteo - II Temporada de música contemporània de Manacor",
+   "inici": "2026-09-05T20:00:00",
+   "fi": "2026-09-05T21:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2835,
+   "titol": "Matrícula als ensenyaments de sensibilització, iniciació, música a mida i dansa",
+   "inici": "2026-09-07T09:00:00",
+   "fi": "2026-09-09T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2836,
+   "titol": "Matrícula de l'alumnat de nova admissió",
+   "inici": "2026-09-10T09:00:00",
+   "fi": "2026-09-11T13:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2873,
+   "titol": "Reunió horaris - música de cambra",
+   "inici": "2026-09-17T18:00:00",
+   "fi": "2026-09-17T18:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2474,
+   "titol": "Concert - Trio de violí, trompa i piano",
+   "inici": "2026-09-20T12:00:00",
+   "fi": "2026-09-20T12:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2878,
+   "titol": "Reunió horaris - Edén Galán - Piano PEI",
+   "inici": "2026-09-21T15:00:00",
+   "fi": "2026-09-21T15:30:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2876,
+   "titol": "Reunió horaris - Toni Sánchez - Piano PEI",
+   "inici": "2026-09-21T15:00:00",
+   "fi": "2026-09-21T15:30:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2879,
+   "titol": "Reunió horaris - Edén Galán - Piano",
+   "inici": "2026-09-21T15:30:00",
+   "fi": "2026-09-21T16:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2877,
+   "titol": "Reunió horaris - Toni Sánchez - Piano",
+   "inici": "2026-09-21T15:30:00",
+   "fi": "2026-09-21T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2880,
+   "titol": "Reunió horaris - Francisco Amengual - Violí PEI",
+   "inici": "2026-09-21T16:00:00",
+   "fi": "2026-09-21T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2881,
+   "titol": "Reunió horaris - Francisco Amengual - Violí",
+   "inici": "2026-09-21T16:15:00",
+   "fi": "2026-09-21T16:45:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2882,
+   "titol": "Reunió horaris - Laia Queralt - Clarinet PEI",
+   "inici": "2026-09-21T16:45:00",
+   "fi": "2026-09-21T17:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2884,
+   "titol": "Reunió horaris - Xavier Rotger - Viola PEI",
+   "inici": "2026-09-21T16:45:00",
+   "fi": "2026-09-21T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2883,
+   "titol": "Reunió horaris - Laia Queral - Clarinet",
+   "inici": "2026-09-21T17:00:00",
+   "fi": "2026-09-21T17:30:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2885,
+   "titol": "Reunió horaris - Xavier Rotger - Viola",
+   "inici": "2026-09-21T17:00:00",
+   "fi": "2026-09-21T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2887,
+   "titol": "Reunió horaris - Maria Assumpció Janer - Arpa",
+   "inici": "2026-09-21T17:30:00",
+   "fi": "2026-09-21T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2886,
+   "titol": "Reunió horaris - Miquel Santandreu - Fagot",
+   "inici": "2026-09-21T17:30:00",
+   "fi": "2026-09-21T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 03, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2888,
+   "titol": "Reunió horaris - Antònia Bassa - Flauta travessera",
+   "inici": "2026-09-21T18:00:00",
+   "fi": "2026-09-21T18:30:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2889,
+   "titol": "Reunió horaris - Margalida Calafell - Trompa",
+   "inici": "2026-09-21T18:00:00",
+   "fi": "2026-09-21T18:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2890,
+   "titol": "Reunió horaris - Josep Siquier - Trompeta",
+   "inici": "2026-09-21T18:30:00",
+   "fi": "2026-09-21T19:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2891,
+   "titol": "Reunió horaris - Esteban Belinchón - Violoncel PEI",
+   "inici": "2026-09-21T19:00:00",
+   "fi": "2026-09-21T19:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2892,
+   "titol": "Reunió horaris - Esteban Belinchón - Violoncel",
+   "inici": "2026-09-21T19:30:00",
+   "fi": "2026-09-21T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2893,
+   "titol": "Reunió horaris - Maria Rosa Ballester - Percussió PEI",
+   "inici": "2026-09-22T15:00:00",
+   "fi": "2026-09-22T15:15:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2894,
+   "titol": "Reunió horaris - Maria Rosa Ballester - Percussió",
+   "inici": "2026-09-22T15:15:00",
+   "fi": "2026-09-22T15:45:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2895,
+   "titol": "Reunió horaris - Laura Bibiloni - Flauta travessera",
+   "inici": "2026-09-22T15:30:00",
+   "fi": "2026-09-22T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2896,
+   "titol": "Reunió horaris - Nicolau Puig - Trombó PEI",
+   "inici": "2026-09-22T15:30:00",
+   "fi": "2026-09-22T16:00:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2897,
+   "titol": "Reunió horaris - Nicolau Puig - Trombó",
+   "inici": "2026-09-22T15:45:00",
+   "fi": "2026-09-22T16:15:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2898,
+   "titol": "Reunió horaris - Miquel Flores - Saxòfon",
+   "inici": "2026-09-22T15:45:00",
+   "fi": "2026-09-22T16:15:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2900,
+   "titol": "Reunió horaris - Francisca Maria Asensio - Violí PEI",
+   "inici": "2026-09-22T16:00:00",
+   "fi": "2026-09-22T16:15:00",
+   "totElDia": false,
+   "lloc": "Aula 03, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2899,
+   "titol": "Reunió horaris - Maria Eugenia Lavochnik - Cant",
+   "inici": "2026-09-22T16:00:00",
+   "fi": "2026-09-22T16:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2901,
+   "titol": "Reunió horaris - Francisca Maria Asensio - Violí",
+   "inici": "2026-09-22T16:15:00",
+   "fi": "2026-09-22T16:45:00",
+   "totElDia": false,
+   "lloc": "Aula 03, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2902,
+   "titol": "Reunió horaris - Víctor Xavier Ferragut - Bombardí/Tuba",
+   "inici": "2026-09-22T16:30:00",
+   "fi": "2026-09-22T17:00:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2904,
+   "titol": "Reunió horaris - Elena Calderón - Oboè",
+   "inici": "2026-09-22T17:00:00",
+   "fi": "2026-09-22T17:30:00",
+   "totElDia": false,
+   "lloc": "Aula 05, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2903,
+   "titol": "Reunió horaris - Miquel Sampol - Guitarra",
+   "inici": "2026-09-22T17:00:00",
+   "fi": "2026-09-22T17:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2905,
+   "titol": "Reunió horaris - Toni Vallespir - Bateria",
+   "inici": "2026-09-22T17:30:00",
+   "fi": "2026-09-22T18:00:00",
+   "totElDia": false,
+   "lloc": "Aula 04, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2906,
+   "titol": "Reunió horaris - Alfredo Fuster - Contrabaix",
+   "inici": "2026-09-22T18:30:00",
+   "fi": "2026-09-22T19:00:00",
+   "totElDia": false,
+   "lloc": "Aula 03, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2907,
+   "titol": "Reunió horaris - Marc Forteza - Saxòfon",
+   "inici": "2026-09-22T19:00:00",
+   "fi": "2026-09-22T19:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2908,
+   "titol": "Reunió horaris - Joana Maria Riera - Piano complementari PEI",
+   "inici": "2026-09-23T15:30:00",
+   "fi": "2026-09-23T15:45:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2909,
+   "titol": "Reunió horaris - Joana Maria Riera - Piano complementari",
+   "inici": "2026-09-23T15:45:00",
+   "fi": "2026-09-23T16:15:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2915,
+   "titol": "Reunió iniciació a la música - roda d'instruments",
+   "inici": "2026-09-23T19:30:00",
+   "fi": "2026-09-23T20:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2917,
+   "titol": "Reunió informativa - dansa",
+   "inici": "2026-09-23T20:00:00",
+   "fi": "2026-09-23T20:30:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2919,
+   "titol": "Reunió llenguatge musical - 1r ensenyaments elementals",
+   "inici": "2026-09-23T20:30:00",
+   "fi": "2026-09-23T21:00:00",
+   "totElDia": false,
+   "lloc": "Biblioteca, Seu central",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2837,
+   "titol": "Inici classes",
+   "inici": "2026-09-24",
+   "fi": "2026-09-25",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "academic",
+   "categoriaNom": "Curs acadèmic",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2473,
+   "titol": "Concert - Flautart. Quartet de flautes.",
+   "inici": "2026-10-04T12:00:00",
+   "fi": "2026-10-04T13:00:00",
+   "totElDia": false,
+   "lloc": "Museu de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2472,
+   "titol": "Concert - Quintets de corda amb clarinet",
+   "inici": "2026-10-18T19:00:00",
+   "fi": "2026-10-18T20:00:00",
+   "totElDia": false,
+   "lloc": "Església de La Puresa",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2470,
+   "titol": "Concert - Olivier Charlier en quartet de corda",
+   "inici": "2026-10-31T19:00:00",
+   "fi": "2026-10-31T19:30:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2972,
+   "titol": "Masterclass de violí amb Olivier Charlier",
+   "inici": "2026-11-01",
+   "fi": "2026-11-05",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2469,
+   "titol": "Concert - La caiguda",
+   "inici": "2026-11-15T19:00:00",
+   "fi": "2026-11-15T20:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2471,
+   "titol": "Concert de Santa Cecília - Banda elemental i Banda Jove",
+   "inici": "2026-11-22T20:00:00",
+   "fi": "2026-11-22T20:30:00",
+   "totElDia": false,
+   "lloc": "Església de Crist Rei",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 3056,
+   "titol": "Concert de corals",
+   "inici": "2026-12-04T20:00:00",
+   "fi": "2026-12-04T22:00:00",
+   "totElDia": false,
+   "lloc": "Convent de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2668,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2026-12-09",
+   "fi": "2026-12-12",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 3059,
+   "titol": "Concert Coral d'adults",
+   "inici": "2026-12-10T17:30:00",
+   "fi": "2026-12-10T18:30:00",
+   "totElDia": false,
+   "lloc": "Residència gent gran - Porto cristo",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2670,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2026-12-14",
+   "fi": "2026-12-16",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2957,
+   "titol": "Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael Salinas Tello",
+   "inici": "2027-02-20",
+   "fi": "2027-02-21",
+   "totElDia": true,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2671,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2027-03-11",
+   "fi": "2027-03-13",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2672,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2027-03-15",
+   "fi": "2027-03-18",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2976,
+   "titol": "Campus Rock Manacor 2027",
+   "inici": "2027-04-02",
+   "fi": "2027-04-05",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "formacio",
+   "categoriaNom": "Classes magistrals i cursos",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2993,
+   "titol": "Dia internacional de la dansa a l'Auditori",
+   "inici": "2027-04-29",
+   "fi": "2027-04-30",
+   "totElDia": true,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2858,
+   "titol": "Recitals 6è EP - instrument",
+   "inici": "2027-05-08T09:00:00",
+   "fi": "2027-05-08T14:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2859,
+   "titol": "Recitals 6è EP - música de cambra",
+   "inici": "2027-05-15T09:00:00",
+   "fi": "2027-05-15T12:00:00",
+   "totElDia": false,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2869,
+   "titol": "Confirmació de plaça 2027-2028",
+   "inici": "2027-05-24",
+   "fi": "2027-05-29",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2674,
+   "titol": "Setmana d'avaluacions",
+   "inici": "2027-05-24",
+   "fi": "2027-05-29",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "avaluacions",
+   "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2870,
+   "titol": "Preinscripció del nou alumnat, inscripció a les proves d'accés i certificat d'ensenyaments elementals",
+   "inici": "2027-05-31",
+   "fi": "2027-06-05",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2992,
+   "titol": "Actuació de Dansa a l'Auditori",
+   "inici": "2027-06-08",
+   "fi": "2027-06-09",
+   "totElDia": true,
+   "lloc": "Auditori, Seu central",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2991,
+   "titol": "Concert de grans conjunts a l'Auditori",
+   "inici": "2027-06-14",
+   "fi": "2027-06-15",
+   "totElDia": true,
+   "lloc": "Auditori de Manacor",
+   "descripcio": "",
+   "categoria": "concerts",
+   "categoriaNom": "Concerts i actuacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2863,
+   "titol": "Proves d'accés als ensenyaments elementals i professionals i Certificats d'ensenyaments elementals",
+   "inici": "2027-06-21",
+   "fi": "2027-06-23",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2865,
+   "titol": "Publicació provisional de la llista d'aspirants d'admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
+   "inici": "2027-06-23",
+   "fi": "2027-06-24",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2866,
+   "titol": "Presentació de reclamacions a la publicació provisional de la llista d'aspirants d'admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
+   "inici": "2027-06-24T10:00:00",
+   "fi": "2027-06-24T12:00:00",
+   "totElDia": false,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2867,
+   "titol": "Publicació definitiva de l'adjudicació de vacants als ensenyaments elementals i professionals de música.",
+   "inici": "2027-06-25",
+   "fi": "2027-06-26",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "admissions",
+   "categoriaNom": "Admissions i matrícula",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 2868,
+   "titol": "Publicació horaris 2027-2028",
+   "inici": "2027-06-30",
+   "fi": "2027-07-01",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "reunions",
+   "categoriaNom": "Reunions",
+   "curs": "2026-2027"
+  }
+ ],
+ "franges": [
+  {
+   "titol": "Festiu",
+   "inici": "2023-10-12",
+   "fi": "2023-10-12"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2023-11-01",
+   "fi": "2023-11-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2023-12-06",
+   "fi": "2023-12-06"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2023-12-08",
+   "fi": "2023-12-08"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-01-17",
+   "fi": "2024-01-17"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-03-01",
+   "fi": "2024-03-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-05-01",
+   "fi": "2024-05-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-10-12",
+   "fi": "2024-10-12"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-11-01",
+   "fi": "2024-11-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2024-12-06",
+   "fi": "2024-12-06"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2025-01-17",
+   "fi": "2025-01-17"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2025-03-01",
+   "fi": "2025-03-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2025-05-01",
+   "fi": "2025-05-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2025-12-06",
+   "fi": "2025-12-06"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2025-12-08",
+   "fi": "2025-12-08"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2026-03-02",
+   "fi": "2026-03-02"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2026-05-01",
+   "fi": "2026-05-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2026-10-12",
+   "fi": "2026-10-12"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2026-12-08",
+   "fi": "2026-12-08"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2027-03-01",
+   "fi": "2027-03-01"
+  },
+  {
+   "titol": "Festiu",
+   "inici": "2027-05-01",
+   "fi": "2027-05-01"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2023-12-15",
+   "fi": "2023-12-16"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2023-12-18",
+   "fi": "2023-12-20"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2024-03-21",
+   "fi": "2024-03-23"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2024-03-25",
+   "fi": "2024-03-27"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2024-06-17",
+   "fi": "2024-06-21"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2024-12-16",
+   "fi": "2024-12-20"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-03-24",
+   "fi": "2025-03-28"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-06-16",
+   "fi": "2025-06-20"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-12-15",
+   "fi": "2025-12-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-03-23",
+   "fi": "2026-03-27"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-06-08",
+   "fi": "2026-06-12"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-06-15",
+   "fi": "2026-06-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-12-16",
+   "fi": "2026-12-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-12-21",
+   "fi": "2026-12-22"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-03-18",
+   "fi": "2027-03-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-03-22",
+   "fi": "2027-03-24"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-06-07",
+   "fi": "2027-06-11"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-06-14",
+   "fi": "2027-06-18"
+  },
+  {
+   "titol": null,
+   "inici": "2023-09-03",
+   "fi": "2023-09-03"
+  },
+  {
+   "titol": null,
+   "inici": "2023-09-10",
+   "fi": "2023-09-10"
+  },
+  {
+   "titol": null,
+   "inici": "2023-09-17",
+   "fi": "2023-09-17"
+  },
+  {
+   "titol": null,
+   "inici": "2023-09-24",
+   "fi": "2023-09-24"
+  },
+  {
+   "titol": null,
+   "inici": "2023-10-01",
+   "fi": "2023-10-01"
+  },
+  {
+   "titol": null,
+   "inici": "2023-10-08",
+   "fi": "2023-10-08"
+  },
+  {
+   "titol": null,
+   "inici": "2023-10-15",
+   "fi": "2023-10-15"
+  },
+  {
+   "titol": null,
+   "inici": "2023-10-22",
+   "fi": "2023-10-22"
+  },
+  {
+   "titol": null,
+   "inici": "2023-10-29",
+   "fi": "2023-10-29"
+  },
+  {
+   "titol": null,
+   "inici": "2023-11-05",
+   "fi": "2023-11-05"
+  },
+  {
+   "titol": null,
+   "inici": "2023-11-12",
+   "fi": "2023-11-12"
+  },
+  {
+   "titol": null,
+   "inici": "2023-11-19",
+   "fi": "2023-11-19"
+  },
+  {
+   "titol": null,
+   "inici": "2023-11-26",
+   "fi": "2023-11-26"
+  },
+  {
+   "titol": null,
+   "inici": "2023-12-03",
+   "fi": "2023-12-03"
+  },
+  {
+   "titol": null,
+   "inici": "2023-12-10",
+   "fi": "2023-12-10"
+  },
+  {
+   "titol": null,
+   "inici": "2023-12-17",
+   "fi": "2023-12-17"
+  },
+  {
+   "titol": null,
+   "inici": "2023-12-24",
+   "fi": "2023-12-24"
+  },
+  {
+   "titol": null,
+   "inici": "2023-12-31",
+   "fi": "2023-12-31"
+  },
+  {
+   "titol": null,
+   "inici": "2024-01-07",
+   "fi": "2024-01-07"
+  },
+  {
+   "titol": null,
+   "inici": "2024-01-14",
+   "fi": "2024-01-14"
+  },
+  {
+   "titol": null,
+   "inici": "2024-01-21",
+   "fi": "2024-01-21"
+  },
+  {
+   "titol": null,
+   "inici": "2024-01-28",
+   "fi": "2024-01-28"
+  },
+  {
+   "titol": null,
+   "inici": "2024-02-04",
+   "fi": "2024-02-04"
+  },
+  {
+   "titol": null,
+   "inici": "2024-02-11",
+   "fi": "2024-02-11"
+  },
+  {
+   "titol": null,
+   "inici": "2024-02-18",
+   "fi": "2024-02-18"
+  },
+  {
+   "titol": null,
+   "inici": "2024-02-25",
+   "fi": "2024-02-25"
+  },
+  {
+   "titol": null,
+   "inici": "2024-03-03",
+   "fi": "2024-03-03"
+  },
+  {
+   "titol": null,
+   "inici": "2024-03-10",
+   "fi": "2024-03-10"
+  },
+  {
+   "titol": null,
+   "inici": "2024-03-17",
+   "fi": "2024-03-17"
+  },
+  {
+   "titol": null,
+   "inici": "2024-03-24",
+   "fi": "2024-03-24"
+  },
+  {
+   "titol": null,
+   "inici": "2024-03-31",
+   "fi": "2024-03-31"
+  },
+  {
+   "titol": null,
+   "inici": "2024-04-07",
+   "fi": "2024-04-07"
+  },
+  {
+   "titol": null,
+   "inici": "2024-04-14",
+   "fi": "2024-04-14"
+  },
+  {
+   "titol": null,
+   "inici": "2024-04-21",
+   "fi": "2024-04-21"
+  },
+  {
+   "titol": null,
+   "inici": "2024-04-28",
+   "fi": "2024-04-28"
+  },
+  {
+   "titol": null,
+   "inici": "2024-05-05",
+   "fi": "2024-05-05"
+  },
+  {
+   "titol": null,
+   "inici": "2024-05-12",
+   "fi": "2024-05-12"
+  },
+  {
+   "titol": null,
+   "inici": "2024-05-19",
+   "fi": "2024-05-19"
+  },
+  {
+   "titol": null,
+   "inici": "2024-05-26",
+   "fi": "2024-05-26"
+  },
+  {
+   "titol": null,
+   "inici": "2024-06-02",
+   "fi": "2024-06-02"
+  },
+  {
+   "titol": null,
+   "inici": "2024-06-09",
+   "fi": "2024-06-09"
+  },
+  {
+   "titol": null,
+   "inici": "2024-06-16",
+   "fi": "2024-06-16"
+  },
+  {
+   "titol": null,
+   "inici": "2024-06-23",
+   "fi": "2024-06-23"
+  },
+  {
+   "titol": null,
+   "inici": "2024-06-30",
+   "fi": "2024-06-30"
+  },
+  {
+   "titol": null,
+   "inici": "2024-07-07",
+   "fi": "2024-07-07"
+  },
+  {
+   "titol": null,
+   "inici": "2024-07-14",
+   "fi": "2024-07-14"
+  },
+  {
+   "titol": null,
+   "inici": "2024-07-21",
+   "fi": "2024-07-21"
+  },
+  {
+   "titol": null,
+   "inici": "2024-07-28",
+   "fi": "2024-07-28"
+  },
+  {
+   "titol": null,
+   "inici": "2024-08-04",
+   "fi": "2024-08-04"
+  },
+  {
+   "titol": null,
+   "inici": "2024-08-11",
+   "fi": "2024-08-11"
+  },
+  {
+   "titol": null,
+   "inici": "2024-08-18",
+   "fi": "2024-08-18"
+  },
+  {
+   "titol": null,
+   "inici": "2024-08-25",
+   "fi": "2024-08-25"
+  },
+  {
+   "titol": null,
+   "inici": "2024-09-01",
+   "fi": "2024-09-01"
+  },
+  {
+   "titol": null,
+   "inici": "2024-09-08",
+   "fi": "2024-09-08"
+  },
+  {
+   "titol": null,
+   "inici": "2024-09-15",
+   "fi": "2024-09-15"
+  },
+  {
+   "titol": null,
+   "inici": "2024-09-22",
+   "fi": "2024-09-22"
+  },
+  {
+   "titol": null,
+   "inici": "2024-09-29",
+   "fi": "2024-09-29"
+  },
+  {
+   "titol": null,
+   "inici": "2024-10-06",
+   "fi": "2024-10-06"
+  },
+  {
+   "titol": null,
+   "inici": "2024-10-13",
+   "fi": "2024-10-13"
+  },
+  {
+   "titol": null,
+   "inici": "2024-10-20",
+   "fi": "2024-10-20"
+  },
+  {
+   "titol": null,
+   "inici": "2024-10-27",
+   "fi": "2024-10-27"
+  },
+  {
+   "titol": null,
+   "inici": "2024-11-03",
+   "fi": "2024-11-03"
+  },
+  {
+   "titol": null,
+   "inici": "2024-11-10",
+   "fi": "2024-11-10"
+  },
+  {
+   "titol": null,
+   "inici": "2024-11-17",
+   "fi": "2024-11-17"
+  },
+  {
+   "titol": null,
+   "inici": "2024-11-24",
+   "fi": "2024-11-24"
+  },
+  {
+   "titol": null,
+   "inici": "2024-12-01",
+   "fi": "2024-12-01"
+  },
+  {
+   "titol": null,
+   "inici": "2024-12-08",
+   "fi": "2024-12-08"
+  },
+  {
+   "titol": null,
+   "inici": "2024-12-15",
+   "fi": "2024-12-15"
+  },
+  {
+   "titol": null,
+   "inici": "2024-12-22",
+   "fi": "2024-12-22"
+  },
+  {
+   "titol": null,
+   "inici": "2024-12-29",
+   "fi": "2024-12-29"
+  },
+  {
+   "titol": null,
+   "inici": "2025-01-05",
+   "fi": "2025-01-05"
+  },
+  {
+   "titol": null,
+   "inici": "2025-01-12",
+   "fi": "2025-01-12"
+  },
+  {
+   "titol": null,
+   "inici": "2025-01-19",
+   "fi": "2025-01-19"
+  },
+  {
+   "titol": null,
+   "inici": "2025-01-26",
+   "fi": "2025-01-26"
+  },
+  {
+   "titol": null,
+   "inici": "2025-02-02",
+   "fi": "2025-02-02"
+  },
+  {
+   "titol": null,
+   "inici": "2025-02-09",
+   "fi": "2025-02-09"
+  },
+  {
+   "titol": null,
+   "inici": "2025-02-16",
+   "fi": "2025-02-16"
+  },
+  {
+   "titol": null,
+   "inici": "2025-02-23",
+   "fi": "2025-02-23"
+  },
+  {
+   "titol": null,
+   "inici": "2025-03-02",
+   "fi": "2025-03-02"
+  },
+  {
+   "titol": null,
+   "inici": "2025-03-09",
+   "fi": "2025-03-09"
+  },
+  {
+   "titol": null,
+   "inici": "2025-03-16",
+   "fi": "2025-03-16"
+  },
+  {
+   "titol": null,
+   "inici": "2025-03-23",
+   "fi": "2025-03-23"
+  },
+  {
+   "titol": null,
+   "inici": "2025-03-30",
+   "fi": "2025-03-30"
+  },
+  {
+   "titol": null,
+   "inici": "2025-04-06",
+   "fi": "2025-04-06"
+  },
+  {
+   "titol": null,
+   "inici": "2025-04-13",
+   "fi": "2025-04-13"
+  },
+  {
+   "titol": null,
+   "inici": "2025-04-20",
+   "fi": "2025-04-20"
+  },
+  {
+   "titol": null,
+   "inici": "2025-04-27",
+   "fi": "2025-04-27"
+  },
+  {
+   "titol": null,
+   "inici": "2025-05-04",
+   "fi": "2025-05-04"
+  },
+  {
+   "titol": null,
+   "inici": "2025-05-11",
+   "fi": "2025-05-11"
+  },
+  {
+   "titol": null,
+   "inici": "2025-05-18",
+   "fi": "2025-05-18"
+  },
+  {
+   "titol": null,
+   "inici": "2025-05-25",
+   "fi": "2025-05-25"
+  },
+  {
+   "titol": null,
+   "inici": "2025-06-01",
+   "fi": "2025-06-01"
+  },
+  {
+   "titol": null,
+   "inici": "2025-06-08",
+   "fi": "2025-06-08"
+  },
+  {
+   "titol": null,
+   "inici": "2025-06-15",
+   "fi": "2025-06-15"
+  },
+  {
+   "titol": null,
+   "inici": "2025-06-22",
+   "fi": "2025-06-22"
+  },
+  {
+   "titol": null,
+   "inici": "2025-06-29",
+   "fi": "2025-06-29"
+  },
+  {
+   "titol": null,
+   "inici": "2025-07-06",
+   "fi": "2025-07-06"
+  },
+  {
+   "titol": null,
+   "inici": "2025-07-13",
+   "fi": "2025-07-13"
+  },
+  {
+   "titol": null,
+   "inici": "2025-07-20",
+   "fi": "2025-07-20"
+  },
+  {
+   "titol": null,
+   "inici": "2025-07-27",
+   "fi": "2025-07-27"
+  },
+  {
+   "titol": null,
+   "inici": "2025-08-03",
+   "fi": "2025-08-03"
+  },
+  {
+   "titol": null,
+   "inici": "2025-08-10",
+   "fi": "2025-08-10"
+  },
+  {
+   "titol": null,
+   "inici": "2025-08-17",
+   "fi": "2025-08-17"
+  },
+  {
+   "titol": null,
+   "inici": "2025-08-24",
+   "fi": "2025-08-24"
+  },
+  {
+   "titol": null,
+   "inici": "2025-08-31",
+   "fi": "2025-08-31"
+  },
+  {
+   "titol": null,
+   "inici": "2025-09-07",
+   "fi": "2025-09-07"
+  },
+  {
+   "titol": null,
+   "inici": "2025-09-14",
+   "fi": "2025-09-14"
+  },
+  {
+   "titol": null,
+   "inici": "2025-09-21",
+   "fi": "2025-09-21"
+  },
+  {
+   "titol": null,
+   "inici": "2025-09-28",
+   "fi": "2025-09-28"
+  },
+  {
+   "titol": null,
+   "inici": "2025-10-05",
+   "fi": "2025-10-05"
+  },
+  {
+   "titol": null,
+   "inici": "2025-10-12",
+   "fi": "2025-10-12"
+  },
+  {
+   "titol": null,
+   "inici": "2025-10-19",
+   "fi": "2025-10-19"
+  },
+  {
+   "titol": null,
+   "inici": "2025-10-26",
+   "fi": "2025-10-26"
+  },
+  {
+   "titol": null,
+   "inici": "2025-11-02",
+   "fi": "2025-11-02"
+  },
+  {
+   "titol": null,
+   "inici": "2025-11-09",
+   "fi": "2025-11-09"
+  },
+  {
+   "titol": null,
+   "inici": "2025-11-16",
+   "fi": "2025-11-16"
+  },
+  {
+   "titol": null,
+   "inici": "2025-11-23",
+   "fi": "2025-11-23"
+  },
+  {
+   "titol": null,
+   "inici": "2025-11-30",
+   "fi": "2025-11-30"
+  },
+  {
+   "titol": null,
+   "inici": "2025-12-07",
+   "fi": "2025-12-07"
+  },
+  {
+   "titol": null,
+   "inici": "2025-12-14",
+   "fi": "2025-12-14"
+  },
+  {
+   "titol": null,
+   "inici": "2025-12-21",
+   "fi": "2025-12-21"
+  },
+  {
+   "titol": null,
+   "inici": "2025-12-28",
+   "fi": "2025-12-28"
+  },
+  {
+   "titol": null,
+   "inici": "2026-01-04",
+   "fi": "2026-01-04"
+  },
+  {
+   "titol": null,
+   "inici": "2026-01-11",
+   "fi": "2026-01-11"
+  },
+  {
+   "titol": null,
+   "inici": "2026-01-18",
+   "fi": "2026-01-18"
+  },
+  {
+   "titol": null,
+   "inici": "2026-01-25",
+   "fi": "2026-01-25"
+  },
+  {
+   "titol": null,
+   "inici": "2026-02-01",
+   "fi": "2026-02-01"
+  },
+  {
+   "titol": null,
+   "inici": "2026-02-08",
+   "fi": "2026-02-08"
+  },
+  {
+   "titol": null,
+   "inici": "2026-02-15",
+   "fi": "2026-02-15"
+  },
+  {
+   "titol": null,
+   "inici": "2026-02-22",
+   "fi": "2026-02-22"
+  },
+  {
+   "titol": null,
+   "inici": "2026-03-01",
+   "fi": "2026-03-01"
+  },
+  {
+   "titol": null,
+   "inici": "2026-03-08",
+   "fi": "2026-03-08"
+  },
+  {
+   "titol": null,
+   "inici": "2026-03-15",
+   "fi": "2026-03-15"
+  },
+  {
+   "titol": null,
+   "inici": "2026-03-22",
+   "fi": "2026-03-22"
+  },
+  {
+   "titol": null,
+   "inici": "2026-03-29",
+   "fi": "2026-03-29"
+  },
+  {
+   "titol": null,
+   "inici": "2026-04-05",
+   "fi": "2026-04-05"
+  },
+  {
+   "titol": null,
+   "inici": "2026-04-12",
+   "fi": "2026-04-12"
+  },
+  {
+   "titol": null,
+   "inici": "2026-04-19",
+   "fi": "2026-04-19"
+  },
+  {
+   "titol": null,
+   "inici": "2026-04-26",
+   "fi": "2026-04-26"
+  },
+  {
+   "titol": null,
+   "inici": "2026-05-03",
+   "fi": "2026-05-03"
+  },
+  {
+   "titol": null,
+   "inici": "2026-05-10",
+   "fi": "2026-05-10"
+  },
+  {
+   "titol": null,
+   "inici": "2026-05-17",
+   "fi": "2026-05-17"
+  },
+  {
+   "titol": null,
+   "inici": "2026-05-24",
+   "fi": "2026-05-24"
+  },
+  {
+   "titol": null,
+   "inici": "2026-05-31",
+   "fi": "2026-05-31"
+  },
+  {
+   "titol": null,
+   "inici": "2026-06-07",
+   "fi": "2026-06-07"
+  },
+  {
+   "titol": null,
+   "inici": "2026-06-14",
+   "fi": "2026-06-14"
+  },
+  {
+   "titol": null,
+   "inici": "2026-06-21",
+   "fi": "2026-06-21"
+  },
+  {
+   "titol": null,
+   "inici": "2026-06-28",
+   "fi": "2026-06-28"
+  },
+  {
+   "titol": null,
+   "inici": "2026-07-05",
+   "fi": "2026-07-05"
+  },
+  {
+   "titol": null,
+   "inici": "2026-07-12",
+   "fi": "2026-07-12"
+  },
+  {
+   "titol": null,
+   "inici": "2026-07-19",
+   "fi": "2026-07-19"
+  },
+  {
+   "titol": null,
+   "inici": "2026-07-26",
+   "fi": "2026-07-26"
+  },
+  {
+   "titol": null,
+   "inici": "2026-08-02",
+   "fi": "2026-08-02"
+  },
+  {
+   "titol": null,
+   "inici": "2026-08-09",
+   "fi": "2026-08-09"
+  },
+  {
+   "titol": null,
+   "inici": "2026-08-16",
+   "fi": "2026-08-16"
+  },
+  {
+   "titol": null,
+   "inici": "2026-08-23",
+   "fi": "2026-08-23"
+  },
+  {
+   "titol": null,
+   "inici": "2026-08-30",
+   "fi": "2026-08-30"
+  },
+  {
+   "titol": null,
+   "inici": "2026-09-06",
+   "fi": "2026-09-06"
+  },
+  {
+   "titol": null,
+   "inici": "2026-09-13",
+   "fi": "2026-09-13"
+  },
+  {
+   "titol": null,
+   "inici": "2026-09-20",
+   "fi": "2026-09-20"
+  },
+  {
+   "titol": null,
+   "inici": "2026-09-27",
+   "fi": "2026-09-27"
+  },
+  {
+   "titol": null,
+   "inici": "2026-10-04",
+   "fi": "2026-10-04"
+  },
+  {
+   "titol": null,
+   "inici": "2026-10-11",
+   "fi": "2026-10-11"
+  },
+  {
+   "titol": null,
+   "inici": "2026-10-18",
+   "fi": "2026-10-18"
+  },
+  {
+   "titol": null,
+   "inici": "2026-10-25",
+   "fi": "2026-10-25"
+  },
+  {
+   "titol": null,
+   "inici": "2026-11-01",
+   "fi": "2026-11-01"
+  },
+  {
+   "titol": null,
+   "inici": "2026-11-08",
+   "fi": "2026-11-08"
+  },
+  {
+   "titol": null,
+   "inici": "2026-11-15",
+   "fi": "2026-11-15"
+  },
+  {
+   "titol": null,
+   "inici": "2026-11-22",
+   "fi": "2026-11-22"
+  },
+  {
+   "titol": null,
+   "inici": "2026-11-29",
+   "fi": "2026-11-29"
+  },
+  {
+   "titol": null,
+   "inici": "2026-12-06",
+   "fi": "2026-12-06"
+  },
+  {
+   "titol": null,
+   "inici": "2026-12-13",
+   "fi": "2026-12-13"
+  },
+  {
+   "titol": null,
+   "inici": "2026-12-20",
+   "fi": "2026-12-20"
+  },
+  {
+   "titol": null,
+   "inici": "2026-12-27",
+   "fi": "2026-12-27"
+  },
+  {
+   "titol": null,
+   "inici": "2027-01-03",
+   "fi": "2027-01-03"
+  },
+  {
+   "titol": null,
+   "inici": "2027-01-10",
+   "fi": "2027-01-10"
+  },
+  {
+   "titol": null,
+   "inici": "2027-01-17",
+   "fi": "2027-01-17"
+  },
+  {
+   "titol": null,
+   "inici": "2027-01-24",
+   "fi": "2027-01-24"
+  },
+  {
+   "titol": null,
+   "inici": "2027-01-31",
+   "fi": "2027-01-31"
+  },
+  {
+   "titol": null,
+   "inici": "2027-02-07",
+   "fi": "2027-02-07"
+  },
+  {
+   "titol": null,
+   "inici": "2027-02-14",
+   "fi": "2027-02-14"
+  },
+  {
+   "titol": null,
+   "inici": "2027-02-21",
+   "fi": "2027-02-21"
+  },
+  {
+   "titol": null,
+   "inici": "2027-02-28",
+   "fi": "2027-02-28"
+  },
+  {
+   "titol": null,
+   "inici": "2027-03-07",
+   "fi": "2027-03-07"
+  },
+  {
+   "titol": null,
+   "inici": "2027-03-14",
+   "fi": "2027-03-14"
+  },
+  {
+   "titol": null,
+   "inici": "2027-03-21",
+   "fi": "2027-03-21"
+  },
+  {
+   "titol": null,
+   "inici": "2027-03-28",
+   "fi": "2027-03-28"
+  },
+  {
+   "titol": null,
+   "inici": "2027-04-04",
+   "fi": "2027-04-04"
+  },
+  {
+   "titol": null,
+   "inici": "2027-04-11",
+   "fi": "2027-04-11"
+  },
+  {
+   "titol": null,
+   "inici": "2027-04-18",
+   "fi": "2027-04-18"
+  },
+  {
+   "titol": null,
+   "inici": "2027-04-25",
+   "fi": "2027-04-25"
+  },
+  {
+   "titol": null,
+   "inici": "2027-05-02",
+   "fi": "2027-05-02"
+  },
+  {
+   "titol": null,
+   "inici": "2027-05-09",
+   "fi": "2027-05-09"
+  },
+  {
+   "titol": null,
+   "inici": "2027-05-16",
+   "fi": "2027-05-16"
+  },
+  {
+   "titol": null,
+   "inici": "2027-05-23",
+   "fi": "2027-05-23"
+  },
+  {
+   "titol": null,
+   "inici": "2027-05-30",
+   "fi": "2027-05-30"
+  },
+  {
+   "titol": null,
+   "inici": "2027-06-06",
+   "fi": "2027-06-06"
+  },
+  {
+   "titol": null,
+   "inici": "2027-06-13",
+   "fi": "2027-06-13"
+  },
+  {
+   "titol": null,
+   "inici": "2027-06-20",
+   "fi": "2027-06-20"
+  },
+  {
+   "titol": null,
+   "inici": "2027-06-27",
+   "fi": "2027-06-27"
+  },
+  {
+   "titol": null,
+   "inici": "2027-07-04",
+   "fi": "2027-07-04"
+  },
+  {
+   "titol": null,
+   "inici": "2027-07-11",
+   "fi": "2027-07-11"
+  },
+  {
+   "titol": null,
+   "inici": "2027-07-18",
+   "fi": "2027-07-18"
+  },
+  {
+   "titol": null,
+   "inici": "2027-07-25",
+   "fi": "2027-07-25"
+  },
+  {
+   "titol": null,
+   "inici": "2027-08-01",
+   "fi": "2027-08-01"
+  },
+  {
+   "titol": null,
+   "inici": "2027-08-08",
+   "fi": "2027-08-08"
+  },
+  {
+   "titol": null,
+   "inici": "2027-08-15",
+   "fi": "2027-08-15"
+  },
+  {
+   "titol": null,
+   "inici": "2027-08-22",
+   "fi": "2027-08-22"
+  },
+  {
+   "titol": null,
+   "inici": "2027-08-29",
+   "fi": "2027-08-29"
+  },
+  {
+   "titol": null,
+   "inici": "2027-09-05",
+   "fi": "2027-09-05"
+  },
+  {
+   "titol": null,
+   "inici": "2027-09-12",
+   "fi": "2027-09-12"
+  },
+  {
+   "titol": null,
+   "inici": "2027-09-19",
+   "fi": "2027-09-19"
+  },
+  {
+   "titol": null,
+   "inici": "2027-09-26",
+   "fi": "2027-09-26"
+  },
+  {
+   "titol": null,
+   "inici": "2027-10-03",
+   "fi": "2027-10-03"
+  },
+  {
+   "titol": null,
+   "inici": "2027-10-10",
+   "fi": "2027-10-10"
+  },
+  {
+   "titol": null,
+   "inici": "2027-10-17",
+   "fi": "2027-10-17"
+  },
+  {
+   "titol": null,
+   "inici": "2027-10-24",
+   "fi": "2027-10-24"
+  },
+  {
+   "titol": null,
+   "inici": "2027-10-31",
+   "fi": "2027-10-31"
+  },
+  {
+   "titol": null,
+   "inici": "2027-11-07",
+   "fi": "2027-11-07"
+  },
+  {
+   "titol": null,
+   "inici": "2027-11-14",
+   "fi": "2027-11-14"
+  },
+  {
+   "titol": null,
+   "inici": "2027-11-21",
+   "fi": "2027-11-21"
+  },
+  {
+   "titol": null,
+   "inici": "2027-11-28",
+   "fi": "2027-11-28"
+  },
+  {
+   "titol": null,
+   "inici": "2027-12-05",
+   "fi": "2027-12-05"
+  },
+  {
+   "titol": null,
+   "inici": "2027-12-12",
+   "fi": "2027-12-12"
+  },
+  {
+   "titol": null,
+   "inici": "2027-12-19",
+   "fi": "2027-12-19"
+  },
+  {
+   "titol": null,
+   "inici": "2027-12-26",
+   "fi": "2027-12-26"
+  },
+  {
+   "titol": null,
+   "inici": "2028-01-02",
+   "fi": "2028-01-02"
+  },
+  {
+   "titol": null,
+   "inici": "2028-01-09",
+   "fi": "2028-01-09"
+  },
+  {
+   "titol": null,
+   "inici": "2028-01-16",
+   "fi": "2028-01-16"
+  },
+  {
+   "titol": null,
+   "inici": "2028-01-23",
+   "fi": "2028-01-23"
+  },
+  {
+   "titol": null,
+   "inici": "2028-01-30",
+   "fi": "2028-01-30"
+  },
+  {
+   "titol": null,
+   "inici": "2028-02-06",
+   "fi": "2028-02-06"
+  },
+  {
+   "titol": null,
+   "inici": "2028-02-13",
+   "fi": "2028-02-13"
+  },
+  {
+   "titol": null,
+   "inici": "2028-02-20",
+   "fi": "2028-02-20"
+  },
+  {
+   "titol": null,
+   "inici": "2028-02-27",
+   "fi": "2028-02-27"
+  },
+  {
+   "titol": null,
+   "inici": "2028-03-05",
+   "fi": "2028-03-05"
+  },
+  {
+   "titol": null,
+   "inici": "2028-03-12",
+   "fi": "2028-03-12"
+  },
+  {
+   "titol": null,
+   "inici": "2028-03-19",
+   "fi": "2028-03-19"
+  },
+  {
+   "titol": null,
+   "inici": "2028-03-26",
+   "fi": "2028-03-26"
+  },
+  {
+   "titol": null,
+   "inici": "2028-04-02",
+   "fi": "2028-04-02"
+  },
+  {
+   "titol": null,
+   "inici": "2028-04-09",
+   "fi": "2028-04-09"
+  },
+  {
+   "titol": null,
+   "inici": "2028-04-16",
+   "fi": "2028-04-16"
+  },
+  {
+   "titol": null,
+   "inici": "2028-04-23",
+   "fi": "2028-04-23"
+  },
+  {
+   "titol": null,
+   "inici": "2028-04-30",
+   "fi": "2028-04-30"
+  },
+  {
+   "titol": null,
+   "inici": "2028-05-07",
+   "fi": "2028-05-07"
+  },
+  {
+   "titol": null,
+   "inici": "2028-05-14",
+   "fi": "2028-05-14"
+  },
+  {
+   "titol": null,
+   "inici": "2028-05-21",
+   "fi": "2028-05-21"
+  },
+  {
+   "titol": null,
+   "inici": "2028-05-28",
+   "fi": "2028-05-28"
+  },
+  {
+   "titol": null,
+   "inici": "2028-06-04",
+   "fi": "2028-06-04"
+  },
+  {
+   "titol": null,
+   "inici": "2028-06-11",
+   "fi": "2028-06-11"
+  },
+  {
+   "titol": null,
+   "inici": "2028-06-18",
+   "fi": "2028-06-18"
+  },
+  {
+   "titol": null,
+   "inici": "2028-06-25",
+   "fi": "2028-06-25"
+  },
+  {
+   "titol": null,
+   "inici": "2028-07-02",
+   "fi": "2028-07-02"
+  },
+  {
+   "titol": null,
+   "inici": "2028-07-09",
+   "fi": "2028-07-09"
+  },
+  {
+   "titol": null,
+   "inici": "2028-07-16",
+   "fi": "2028-07-16"
+  },
+  {
+   "titol": null,
+   "inici": "2028-07-23",
+   "fi": "2028-07-23"
+  },
+  {
+   "titol": null,
+   "inici": "2028-07-30",
+   "fi": "2028-07-30"
+  },
+  {
+   "titol": null,
+   "inici": "2028-08-06",
+   "fi": "2028-08-06"
+  },
+  {
+   "titol": null,
+   "inici": "2028-08-13",
+   "fi": "2028-08-13"
+  },
+  {
+   "titol": null,
+   "inici": "2028-08-20",
+   "fi": "2028-08-20"
+  },
+  {
+   "titol": null,
+   "inici": "2028-08-27",
+   "fi": "2028-08-27"
+  },
+  {
+   "titol": "Vacances Nadal",
+   "inici": "2023-12-21",
+   "fi": "2023-12-23"
+  },
+  {
+   "titol": "Vacances Nadal",
+   "inici": "2023-12-25",
+   "fi": "2023-12-30"
+  },
+  {
+   "titol": "Vacances Nadal",
+   "inici": "2024-01-01",
+   "fi": "2024-01-06"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2024-02-29",
+   "fi": "2024-02-29"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2025-02-28",
+   "fi": "2025-02-28"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2026-02-27",
+   "fi": "2026-02-27"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2027-02-26",
+   "fi": "2027-02-26"
+  },
+  {
+   "titol": "Vacances Pasqua",
+   "inici": "2024-03-28",
+   "fi": "2024-03-30"
+  },
+  {
+   "titol": "Vacances Pasqua",
+   "inici": "2024-04-01",
+   "fi": "2024-04-06"
+  },
+  {
+   "titol": "Vacances estiu",
+   "inici": "2024-06-22",
+   "fi": "2024-06-22"
+  },
+  {
+   "titol": "Vacances estiu",
+   "inici": "2024-06-24",
+   "fi": "2024-06-29"
+  },
+  {
+   "titol": "Dia de lliure disposició",
+   "inici": "2023-10-13",
+   "fi": "2023-10-13"
+  },
+  {
+   "titol": "Dia de lliure disposició",
+   "inici": "2023-12-07",
+   "fi": "2023-12-07"
+  },
+  {
+   "titol": "Dia de lliure disposició",
+   "inici": "2024-03-04",
+   "fi": "2024-03-04"
+  },
+  {
+   "titol": "Dia parcialment no lectiu",
+   "inici": "2024-01-16",
+   "fi": "2024-01-16"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2024-09-02",
+   "fi": "2024-09-07"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2024-09-09",
+   "fi": "2024-09-14"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2024-09-16",
+   "fi": "2024-09-21"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2025-09-01",
+   "fi": "2025-09-06"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2025-09-08",
+   "fi": "2025-09-13"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2025-09-15",
+   "fi": "2025-09-20"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2026-09-01",
+   "fi": "2026-09-05"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2026-09-07",
+   "fi": "2026-09-12"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2026-09-14",
+   "fi": "2026-09-19"
+  },
+  {
+   "titol": "Període no lectiu - inici de curs",
+   "inici": "2026-09-21",
+   "fi": "2026-09-23"
+  },
+  {
+   "titol": "Període no lectiu - nadal",
+   "inici": "2024-12-23",
+   "fi": "2024-12-28"
+  },
+  {
+   "titol": "Període no lectiu - nadal",
+   "inici": "2024-12-30",
+   "fi": "2025-01-04"
+  },
+  {
+   "titol": "Període no lectiu - nadal",
+   "inici": "2025-01-06",
+   "fi": "2025-01-07"
+  },
+  {
+   "titol": "Període no lectiu - pasqua",
+   "inici": "2025-04-17",
+   "fi": "2025-04-19"
+  },
+  {
+   "titol": "Període no lectiu - pasqua",
+   "inici": "2025-04-21",
+   "fi": "2025-04-26"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2025-06-23",
+   "fi": "2025-06-28"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2025-06-30",
+   "fi": "2025-06-30"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2026-06-22",
+   "fi": "2026-06-27"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2026-06-29",
+   "fi": "2026-06-30"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2027-06-19",
+   "fi": "2027-06-19"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2027-06-21",
+   "fi": "2027-06-26"
+  },
+  {
+   "titol": "Període no lectiu - estiu",
+   "inici": "2027-06-28",
+   "fi": "2027-06-30"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2024-11-04",
+   "fi": "2024-11-04"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2025-01-16",
+   "fi": "2025-01-16"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2025-03-03",
+   "fi": "2025-03-03"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2025-05-02",
+   "fi": "2025-05-02"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2026-11-02",
+   "fi": "2026-11-02"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2026-12-07",
+   "fi": "2026-12-07"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2027-03-02",
+   "fi": "2027-03-02"
+  },
+  {
+   "titol": "Dia no lectiu",
+   "inici": "2027-05-03",
+   "fi": "2027-05-03"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2025-12-22",
+   "fi": "2025-12-27"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2025-12-29",
+   "fi": "2026-01-03"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2026-01-05",
+   "fi": "2026-01-06"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2026-12-23",
+   "fi": "2026-12-26"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2026-12-28",
+   "fi": "2027-01-02"
+  },
+  {
+   "titol": "Període no lectiu - Nadal",
+   "inici": "2027-01-04",
+   "fi": "2027-01-06"
+  },
+  {
+   "titol": "Període no lectiu - Pasqua",
+   "inici": "2026-04-02",
+   "fi": "2026-04-04"
+  },
+  {
+   "titol": "Període no lectiu - Pasqua",
+   "inici": "2026-04-06",
+   "fi": "2026-04-11"
+  },
+  {
+   "titol": "Període no lectiu - Pasqua",
+   "inici": "2027-03-25",
+   "fi": "2027-03-27"
+  },
+  {
+   "titol": "Període no lectiu - Pasqua",
+   "inici": "2027-03-29",
+   "fi": "2027-04-03"
+  },
+  {
+   "titol": "Lliure disposició",
+   "inici": "2025-10-31",
+   "fi": "2025-10-31"
+  },
+  {
+   "titol": "Lliure disposició",
+   "inici": "2025-11-03",
+   "fi": "2025-11-03"
+  },
+  {
+   "titol": "Lliure disposició",
+   "inici": "2026-03-03",
+   "fi": "2026-03-03"
+  },
+  {
+   "titol": "Lliure disposició",
+   "inici": "2026-05-04",
+   "fi": "2026-05-04"
+  },
+  {
+   "titol": "Dia no lectiu a partir de les 13h. Sant Antoni",
+   "inici": "2026-01-16",
+   "fi": "2026-01-16"
+  },
+  {
+   "titol": "Alerta vermella - suspensió de classes",
+   "inici": "2026-10-19",
+   "fi": "2026-10-19"
+  }
+ ],
+ "professoratDetectat": {
+  "curs": "2026-2027",
+  "professors": [
+   {
+    "nom": "Alfredo Fuster",
+    "especialitats": [
+     "Contrabaix"
+    ]
+   },
+   {
+    "nom": "Antònia Bassa",
+    "especialitats": [
+     "Flauta travessera"
+    ]
+   },
+   {
+    "nom": "Edén Galán",
+    "especialitats": [
+     "Piano"
+    ]
+   },
+   {
+    "nom": "Elena Calderón",
+    "especialitats": [
+     "Oboè"
+    ]
+   },
+   {
+    "nom": "Esteban Belinchón",
+    "especialitats": [
+     "Violoncel"
+    ]
+   },
+   {
+    "nom": "Francisca Maria Asensio",
+    "especialitats": [
+     "Violí"
+    ]
+   },
+   {
+    "nom": "Francisco Amengual",
+    "especialitats": [
+     "Violí"
+    ]
+   },
+   {
+    "nom": "Joana Maria Riera",
+    "especialitats": [
+     "Piano complementari"
+    ]
+   },
+   {
+    "nom": "Josep Siquier",
+    "especialitats": [
+     "Trompeta"
+    ]
+   },
+   {
+    "nom": "Laia Queralt",
+    "especialitats": [
+     "Clarinet"
+    ]
+   },
+   {
+    "nom": "Laura Bibiloni",
+    "especialitats": [
+     "Flauta travessera"
+    ]
+   },
+   {
+    "nom": "Marc Forteza",
+    "especialitats": [
+     "Saxòfon"
+    ]
+   },
+   {
+    "nom": "Margalida Calafell",
+    "especialitats": [
+     "Trompa"
+    ]
+   },
+   {
+    "nom": "Maria Assumpció Janer",
+    "especialitats": [
+     "Arpa"
+    ]
+   },
+   {
+    "nom": "Maria Eugenia Lavochnik",
+    "especialitats": [
+     "Cant"
+    ]
+   },
+   {
+    "nom": "Maria Rosa Ballester",
+    "especialitats": [
+     "Percussió"
+    ]
+   },
+   {
+    "nom": "Miquel Flores",
+    "especialitats": [
+     "Saxòfon"
+    ]
+   },
+   {
+    "nom": "Miquel Sampol",
+    "especialitats": [
+     "Guitarra"
+    ]
+   },
+   {
+    "nom": "Miquel Santandreu",
+    "especialitats": [
+     "Fagot"
+    ]
+   },
+   {
+    "nom": "Nicolau Puig",
+    "especialitats": [
+     "Trombó"
+    ]
+   },
+   {
+    "nom": "Toni Sánchez",
+    "especialitats": [
+     "Piano"
+    ]
+   },
+   {
+    "nom": "Toni Vallespir",
+    "especialitats": [
+     "Bateria"
+    ]
+   },
+   {
+    "nom": "Víctor Xavier Ferragut",
+    "especialitats": [
+     "Bombardí/Tuba"
+    ]
+   },
+   {
+    "nom": "Xavier Rotger",
+    "especialitats": [
+     "Viola"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conservatori de Manacor · Gestió</title>
+  <meta name="description" content="Aplicació de gestió del Conservatori i Escola Municipal de Música i Dansa de Manacor: estructura, ensenyaments, grups, alumnat, calendari i Drive.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a1c2b'/%3E%3Cpath d='M38 14v26.5a7 7 0 1 1-4-6.3V20l-12 3v20.5a7 7 0 1 1-4-6.3V19z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vés al contingut</a>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" aria-label="Menú" aria-expanded="false" data-menu>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">♪</span>
+      <span><strong>Conservatori de Manacor</strong><small>Escola Municipal de Música i Dansa</small></span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn btn-ghost btn-sm hide-sm" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Gwido ↗</a>
+      <button class="icon-btn" data-theme-toggle aria-label="Canvia el tema clar/fosc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Seccions">
+      <a href="#/" data-nav="inici"><span>◎</span>Inici</a>
+      <a href="#/calendari" data-nav="calendari"><span>▦</span>Calendari</a>
+      <a href="#/alumnat" data-nav="alumnat"><span>☺</span>Alumnat</a>
+      <a href="#/ensenyaments" data-nav="ensenyaments"><span>♫</span>Ensenyaments</a>
+      <a href="#/grups" data-nav="grups"><span>⁂</span>Grups i agrupacions</a>
+      <a href="#/professorat" data-nav="professorat"><span>♪</span>Professorat i especialitats</a>
+      <a href="#/centre" data-nav="centre"><span>⌂</span>Centre i espais</a>
+      <a href="#/drive" data-nav="drive"><span>▲</span>Drive</a>
+      <p class="sidebar-foot">Dades d'estructura del Gwido (02/12/2026).<br>Calendari sincronitzat: <span data-sync>—</span></p>
+    </nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <dialog id="modal"><div class="modal-body"></div></dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

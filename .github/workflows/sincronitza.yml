@@ -1,0 +1,31 @@
+name: Sincronitza el calendari del Gwido
+
+on:
+  schedule:
+    - cron: "15 5 * * *"   # cada dia a les 6:15 / 7:15 (hora de Mallorca)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sincronitza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Baixa el calendari públic del Gwido
+        run: python3 tools/sincronitza-gwido.py
+      - name: Desa els canvis
+        run: |
+          git config user.name "sincronitzador"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/esdeveniments.json calendari.ics calendaris/
+          if git diff --cached --quiet; then
+            echo "Cap activitat nova."
+          else
+            git commit -m "Calendari: sincronització automàtica amb el Gwido"
+            git push
+          fi

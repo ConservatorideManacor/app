@@ -1,0 +1,70 @@
+# Conservatori de Manacor · Aplicació de gestió
+
+Aplicació web pròpia per a l'**Escola Municipal de Música i Dansa i Conservatori de Manacor**, construïda a partir de l'estructura real del centre al Gwido. No substitueix el Gwido (que continua sent l'eina oficial de matrícula, rebuts i actes), sinó que l'entén i el complementa:
+
+| Secció | Què hi ha |
+|---|---|
+| **Inici** | Resum del curs: matrícula, programes, grups, properes activitats, trimestre en curs i evolució de l'alumnat des de 2019. |
+| **Calendari** | Calendari públic del Gwido, sincronitzat cada dia i classificat en 8 tipus (concerts, admissions, avaluacions, classes magistrals, dansa…). Vista de mes i agenda, cerca, filtres, **afegir a Google Calendar** amb un clic, **exportació .ics** i **subscripció** automàtica (també per tipus). Permet afegir activitats pròpies. |
+| **Alumnat** | Base de dades organitzada per ensenyament → curs → itinerari → especialitat. Importa CSV (reconeix l'exportació del Gwido i interpreta noms de programa com «EE REGLAT 3R - ORQUESTRAL»), filtres, estadístiques, exportació CSV i còpies de seguretat. |
+| **Ensenyaments** | Les 8 famílies (sensibilització, iniciació, EE, PEI, EP, música a mida, dansa, proves d'accés) amb el pla d'estudis de cada curs, alumnes per itinerari i preus. |
+| **Grups** | Els grups del curs amb ocupació de places; agrupacions destacades. |
+| **Professorat** | Especialitats actives per departament amb alumnes, equips i professorat d'instrument. |
+| **Centre** | Entitats, seus (Seu central i Capdepera) i espais, escales d'avaluació, mòduls del Gwido i categories d'alumnat. |
+| **Drive** | Mapa de carpetes del centre amb accés directe des de cada secció. Amb un ID de client de Google: veure'n el contingut, crear l'estructura, crear la carpeta d'expedient de cada alumne i desar-hi còpies de seguretat. |
+
+## Privadesa de l'alumnat
+
+**Cap dada personal d'alumnes no és en aquest repositori.** La base de dades d'alumnat es guarda només al navegador de qui la fa servir (IndexedDB). Per moure-la d'un ordinador a un altre: *Còpia de seguretat (JSON)* → *Restaura còpia*, o desau la còpia al Drive del centre. Els fitxers `alumnat*.csv/json` estan exclosos a `.gitignore`.
+
+El repositori només conté:
+- l'estructura del centre (programes, assignatures, especialitats, grups amb recomptes, espais), extreta del Gwido el 02/12/2026;
+- el calendari **públic** del Gwido (el mateix que qualsevol pot veure sense contrasenya).
+
+## Posar-la en marxa
+
+```bash
+python3 -m http.server 8790
+```
+
+i obriu <http://localhost:8790>. (Cal un servidor: obrir `index.html` directament no funciona.)
+
+## Calendari
+
+```bash
+python3 tools/sincronitza-gwido.py
+```
+
+baixa el calendari públic del Gwido i regenera `data/esdeveniments.json`, `calendari.ics` i `calendaris/<tipus>.ics`. A GitHub, l'acció **Sincronitza el calendari del Gwido** ho fa cada dia sola i només fa commit si hi ha canvis.
+
+Per subscriure-s'hi des de Google Calendar cal que l'aplicació estigui publicada a una adreça pública (p. ex. GitHub Pages: *Settings → Pages → Deploy from a branch → main*). Llavors l'enllaç és `https://<adreça>/calendari.ics`, i Google el refresca automàticament.
+
+Les regles de classificació (quin títol va a quin tipus) són a `CATEGORIES`, al principi de `tools/sincronitza-gwido.py`.
+
+## Actualitzar l'estructura del centre
+
+Quan canviïn programes, preus o grups (normalment cada setembre), cal actualitzar els fitxers de `data/`:
+
+| Fitxer | Origen al Gwido |
+|---|---|
+| `data/centre.json` | Cursos, Períodes d'avaluació, Edificis, Espais, Equips, Escales, Categories |
+| `data/ensenyaments.json` | Estudis → Programes i Apartats |
+| `data/especialitats.json` | Estudis → Especialitats (actives) |
+| `data/grups.json` | Grups |
+
+## Estructura
+
+```
+index.html            esquelet i menú
+css/app.css           estils (tema clar i fosc)
+js/app.js             rutes i vistes generals
+js/calendari.js       calendari, filtres, subscripció
+js/ics.js             generació .ics i enllaços de Google Calendar
+js/alumnat.js         base de dades d'alumnat (IndexedDB) i importació CSV
+js/drive.js           mapa de carpetes i API de Google Drive
+js/util.js            utilitats
+data/                 estructura del centre i calendari
+tools/                sincronització amb el Gwido
+```
+
+Sense dependències ni compilació: HTML, CSS i JavaScript.

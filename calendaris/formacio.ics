@@ -1,0 +1,497 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor · Classes magistrals i cursos
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-822@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231030
+DTEND;VALUE=DATE:20231106
+SUMMARY:Masterclass Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-809@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231103
+DTEND;VALUE=DATE:20231106
+SUMMARY:Masterclass Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-838@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231202T103000
+DTEND;TZID=Europe/Madrid:20231202T120000
+SUMMARY:Taller de dansa en família
+LOCATION:Dansa\, Seu central
+DESCRIPTION:Benvolgudes famílies\,\n\nEns plau convidar-vos a un taller d
+ e dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre d
+ e 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\n
+ Dirigit a famílies amb infants d’entre 3 i 5 anys: moviment\, llibertat
+ \, creativitat i diversió per compartir amb els teus fills\, nebots\, net
+ s\, etc.\n\nINSCRIPCIÓ ALS TALLERS\nPer a participar als taller s’ha de
+  completar la inscripció abans d’aquest dijous\, 30 de novembre omplint
+  el següent formulari:\nhttps://forms.gle/yCbGGFWt1kGUUUDZ8\n \nAlumnat 
+ actualment matriculat a l'Escola Municipal de Música i Dansa: gratuït\nA
+ ltres: 3€ per alumne
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-885@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240405
+DTEND;VALUE=DATE:20240408
+SUMMARY:CAMPUS ROCK MANACOR
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-997@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240406T190000
+DTEND;TZID=Europe/Madrid:20240406T200000
+SUMMARY:Audició comentada sobre La Passió segons Sant Mateu de J. S. Bach
+  amb Pere Estelrich
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1015@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240525T100000
+DTEND;TZID=Europe/Madrid:20240525T120000
+SUMMARY:Masterclass de percussió de Juanjo Guillem
+DESCRIPTION:Reconocido por la crítica como “…un artista capaz de lo im
+ posible\, además de crear espectáculo.” \, el percusionista español J
+ uanjo Guillem aborda las mas diferentes propuestas artísticas gracias a s
+ us innumerables recursos artísticos y técnicos adquiridos a través de s
+ us expansivas interpretaciones en importantes salas de concierto de todo e
+ l mundo.   Juanjo Guillem ha interpretado numerosos conciertos para per
+ cusión y orquesta de compositores como Takemitsu\, Cerha\, Gubaidulina\, 
+ Norgard\, Tan Dun\, Miyoshi\, MacMillan\, Jesús Torres\, Louis Franz Agui
+ rre\, Olivia Carrión-Arteta\, etc…junto a grandes agrupaciones como Orq
+ . Nacional de España\, Orq. Sinfónica de Barcelona\, Orq. Sinfónica de 
+ Madrid\, Orq. de Cámara de San Petesburgo\, Orq. de Cámara de Cascais (P
+ ortugal)\, Orq. de la Comunidad de Madrid\, Orq. de las Palmas de Gran Can
+ aria entre otras y con directores como Josep Pons\, José Ramón Encinar\,
+  Pablo González\, Phillippe Bender\, Jean Paul Penin o Mikhail Agrest. Ca
+ be destacar su grabación para Karios de “Vanishing point”\, concierto
+  para 2 percusionistas y orquesta de Cesar Camarero con la Orquesta Nacion
+ al de España con Peter Hears.\n   Apasionado desde muy joven por la nu
+ eva creación\, Guillem destaca por su compromiso con el arte de su tiempo
+  interpretando obras de los compositores mas representativos de la música
+  actual como: Boulez\, Ligeti\, Berio\, Carter\, Aperghis\, Stockhausen\, 
+ Hosokawa\, Xenakis\, Manoury\, Crumb\, Reich\, Sciarrino\, Adams\, etc…\
+ , manteniendo contacto constante con compositores actuales\, muchos de los
+  cuales le dedican sus obras.\n   En su interés por ampliar el reperto
+ rio de su instrumento ha encargado y estrenado mas de 50 piezas a composit
+ ores como José Luis Turina\, Jesús Torres\, J.M. Sánchez Verdú\, Louis
+  Franz Aguirre\, Mauricio Sotelo\, Ramón Humet\, Thierry Pecou\, Gabriel 
+ Erkoreka y un largo etc… lo que hace que sea uno de los músicos que mas
+  han ayudado a dar a conocer la música escrita para percusión.\n  Desa
+ rrolla proyectos propios como solista o con músicos como Markus Stockhaus
+ en\, cuarteto Arditti o el pianista Eldar Nebolsin actuando en importantes
+  salas de conciertos de Europa\, Asia y América como el Festival de Salzb
+ urgo\, Fest internacional de Liubliana\, Auditorio Nacional de Madrid\, Th
+ emus Fest. Gotemburgo\, Music d\,Aujordhui-Perpinyan\, China Conservatory\
+ , Senyang Concert Hall\, Manhattan School of music\, RNCM Manchester\, Fes
+ t. De Monterrey\, Museo Reina Sofía\, Festival de música contemporánea 
+ de Alicante o Festival BBVA interpretando programas que incluyen las grand
+ es obras maestras escritas para percusión como Zyklus o Kontakte de K.H. 
+ Stockhausen\, Circles de L. Berio\, Drumming de S. Reich. Psappha y Pleiad
+ es de Xenakis entre otras así como novedosas creaciones de compositores a
+ ctuales que combinan diferentes artes escénicas. Crea también para Neope
+ rcusion espectáculos pedagógicos para divulgar y acercar la música a lo
+ s mas jóvenes.\n   Entre sus grabaciones destacan sus dos discos como 
+ solista “Y todo esto me ha ocurrido por culpa de la música” y “Deus
+  ex maquina” y las realizadas para diferentes sellos como Karios\, Verso
+ \, Naxos\, Non profit music\, Kusion\, que incluyen algunas de las obras m
+ as representativas escritas para percusión.\n   Involucrado en las mú
+ ltiples facetas de la música\, Juanjo Guillem creó la Asociación españ
+ ola de percusionistas de la que fue su primer presidente y organizó en 19
+ 97 la 3ª Convención Nacional de percusión en Madrid. Ha sido durante 5 
+ años coordinador artístico de las series de conciertos “Residencias”
+  organizadas por el Centro para la difusión de la música contemporánea 
+ en el museo Reina Sofía de Madrid y actualmente es director artístico de
+  los ciclos de conciertos Ritmo Vital y Konekt@rte Sonoro que se desarroll
+ an en Madrid y cuyas programación incluyen manifestaciones artísticas de
+  diversas artes y tendencias.\n  Como compositor ha escrito gran cantida
+ d de piezas\, la mayoría para percusión y ha recibido encargos de divers
+ as instituciones como Centro de la Difusión de la Música Contemporánea\
+ , Institut Valencia de la Música y Festival de Música Religiosa de Cuenc
+ a algunas de las cuales son interpretadas asiduamente por diferentes grupo
+ s internacionales.\n  Su actividad pedagógica ha estado centrada durant
+ e mucho años en el Centro de Estudios Neopercusión y ha sido profesor en
+  los conservatorios superiores de Palma de Mallorca\, Madrid y Zaragoza y 
+ ha impartido clases magistrales en innumerables escuelas de prestigio como
+  la Manhattan School of Music de Nueva York\, Royal Norther College de Man
+ chester y Royal College y Royal Academie de Londres\, conservatorios de Á
+ msterdam\, Ginebra\, Basilea\, Estrasburgo\, Pekín\, Seúl.\n   Juanjo
+  Guillem se formó musicalmente en España ( Conservatorios de Madrid\, Va
+ lencia y Barcelona)\, Francia (CNR de Strasbourg) e Inglaterra (RNCM Manch
+ ester).\n  Como músico de orquesta\, a la edad de 18 años\, fue Timbal
+ ero y principal percusionista de Orquesta del Gran Teatre del Liceu de Bar
+ celona. Dos años mas tarde Principal percusionista de la Orquesta Sinfón
+ ica de Madrid.\n   En la actualidad y desde 1999 es Timbalero y princip
+ al percusionista de la Orquesta Nacional de España y profesor-coordinador
+  del departamento de percusión del Centro Superior Katerina Gurska y de l
+ a Universidad Alfonso X “ El sabio” además de profesor invitado del C
+ onservatorio Superior de las Islas Baleares.\n \n   Juanjo Guillem toc
+ a con instrumentos de percusión Malletech\, Promusin\, PBP Mallets y JEF
+ F Mallets.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1002@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240624
+DTEND;VALUE=DATE:20240625
+SUMMARY:Masterclass i recital de percussió de Magdalena Pérez
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1148@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241020T113000
+DTEND;TZID=Europe/Madrid:20241020T130000
+SUMMARY:Masterclass JAZZ (s'Escat)
+LOCATION:Auditori\, Seu central
+DESCRIPTION:MASTERCLASS DE JORGE PARDO I GUINGA
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1149@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241027T113000
+DTEND;TZID=Europe/Madrid:20241027T133000
+SUMMARY:Masterclass JAZZ s'Escat
+LOCATION:Auditori\, Seu central
+DESCRIPTION:MASTERCLASS DE HUGO ASTUDILLO
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1154@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241104T100000
+DTEND;TZID=Europe/Madrid:20241110T120000
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1153@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241108T100000
+DTEND;TZID=Europe/Madrid:20241109T140000
+SUMMARY:Masterclass de cant Manuela Soto Nicolás
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1313@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250215
+DTEND;VALUE=DATE:20250216
+SUMMARY:Classe magistral de violí amb José Manuel Álvarez Losada
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1530@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250223T190000
+DTEND;TZID=Europe/Madrid:20250223T200000
+SUMMARY:Conferència de Pere Estelrich - Petite Messe Solennelle de Rossini
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1531@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T100000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Masterclass de Trompeta
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1546@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T153000
+DTEND;TZID=Europe/Madrid:20250412T170000
+SUMMARY:Xerrada i taller sobre la música i història dels viodeojocs
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1159@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250425
+DTEND;VALUE=DATE:20250428
+SUMMARY:Campus Rock Manacor
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1559@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250509T150000
+DTEND;TZID=Europe/Madrid:20250509T200000
+SUMMARY:Classe magistral de flauta amb Marta Córdoba
+LOCATION:Sala de professors\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1834@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250509T170000
+DTEND;TZID=Europe/Madrid:20250511T180000
+SUMMARY:Classes Magistrals de Música Antiga
+LOCATION:Dansa\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1560@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T100000
+DTEND;TZID=Europe/Madrid:20250510T130000
+SUMMARY:Classe magistral de flauta amb Marta Córdoba
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1780@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250531T090000
+DTEND;TZID=Europe/Madrid:20250531T130000
+SUMMARY:Masterclass d'improvisació
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1544@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250606T150000
+DTEND;TZID=Europe/Madrid:20250606T200000
+SUMMARY:Masterclass de clarinet
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1545@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250607T100000
+DTEND;TZID=Europe/Madrid:20250607T200000
+SUMMARY:Masterclass de clarinet
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2049@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250914T180000
+DTEND;TZID=Europe/Madrid:20250914T190000
+SUMMARY:Taller conferència de Wilfried Praet
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Taller i conferència sobre els sistemes d'afinació. Tot el qu
+ e sempre volies saber sobre paraules com temperament\, afinació mesotòni
+ ca\, el clave ben temprat\, afinació igual... i explicat de manera que to
+ thom ho pot entendre. És necessari portar ordinador o tablet personal amb
+  EXCEL instal·lat. Adreçat no solament a instrumentistes\, sinó també
+  a cantants i amants de la música\, especialment aquells que transiten el
+ s terrenys de la música antiga.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1891@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251103
+DTEND;VALUE=DATE:20251108
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2112@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251106
+DTEND;VALUE=DATE:20251109
+SUMMARY:Masterclass de cant amb Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2372@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260131T100000
+DTEND;TZID=Europe/Madrid:20260131T140000
+SUMMARY:Classe magistral - Trompeta amb Andreu Vidal
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2183@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260131T100000
+DTEND;TZID=Europe/Madrid:20260131T200000
+SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
+ Salinas Tello
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Estratègies per a millorar la motivació\, la creativitat i or
+ ientar a l'alumnat en l'estudi.\nEnfocat a estudiants de piano de grau ele
+ mental i professional\nDr. Rafael Salinas Tello
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2314@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260213T160000
+DTEND;TZID=Europe/Madrid:20260213T190000
+SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
+ Pau Chaves
+LOCATION:Sala de professors\, Seu central
+DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
+ l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
+ omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
+ s en format de taller per iniciar-te i també desenvolupar-te en aquestes 
+ músiques.\nGèneres\, referents\, fraseig\, harmonia aplicada\, recursos 
+ melòdics\,.. tot plegat en un espai en grup\, per explorar-ho col•lecti
+ vament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2313@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260214T100000
+DTEND;TZID=Europe/Madrid:20260214T130000
+SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
+ Pau Chaves
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
+ l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
+ omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
+ s en format de taller per iniciar-te i també desenvolupar-te en aquestes 
+ músiques.\nGèneres\, referents\, fraseig\, harmonia aplicada\, recursos 
+ melòdics\,.. tot plegat en un espai en grup\, per explorar-ho col•lecti
+ vament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2386@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260224T160000
+DTEND;TZID=Europe/Madrid:20260224T190000
+SUMMARY:Classe magistral - Arpa amb Cristina Badia
+LOCATION:Sala de professors\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2415@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260314T100000
+DTEND;TZID=Europe/Madrid:20260314T140000
+SUMMARY:Aprendre a escoltar - Amb Edén Galán
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2411@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260321T100000
+DTEND;TZID=Europe/Madrid:20260321T130000
+SUMMARY:Classe magistral - Trompa amb Maria Servera
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2541@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260410
+DTEND;VALUE=DATE:20260413
+SUMMARY:Campus Rock
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2166@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260414
+DTEND;VALUE=DATE:20260415
+SUMMARY:Classe magistral de saxòfon amb Eva van Grinsvem
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2448@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260501T110000
+DTEND;TZID=Europe/Madrid:20260504T113000
+SUMMARY:Curs Carlos Harmusch & Giuliana Retali
+LOCATION:Dansa\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2597@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260503T100000
+DTEND;TZID=Europe/Madrid:20260503T120000
+SUMMARY:Taller de composició per a acordió
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2683@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260529T143000
+DTEND;TZID=Europe/Madrid:20260530T150000
+SUMMARY:Curs Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2600@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20260905
+SUMMARY:Taller de Luthieria electrònica - II Temporada de música contempo
+ rània de Manacor
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2972@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261101
+DTEND;VALUE=DATE:20261105
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2957@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
+ Salinas Tello
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2976@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270405
+SUMMARY:Campus Rock Manacor 2027
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+END:VCALENDAR

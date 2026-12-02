@@ -1,0 +1,613 @@
+{
+ "font": "Gwido · Grups (curs 2026-2027, 02/12/2026). S'ometen les rotacions buides de la roda d'iniciació.",
+ "grups": [
+  {
+   "id": "dadcont",
+   "nom": "DA - A MIDA - Contemporani A",
+   "familia": "Dansa",
+   "alumnes": 17,
+   "places": 25,
+   "agrupacio": false
+  },
+  {
+   "id": "dadcontb",
+   "nom": "DA - A MIDA - Contemporani B",
+   "familia": "Dansa",
+   "alumnes": 17,
+   "places": 25,
+   "agrupacio": false
+  },
+  {
+   "id": "dammmdrna",
+   "nom": "DA - A MIDA - Modern A",
+   "familia": "Dansa",
+   "alumnes": 18,
+   "places": 25,
+   "agrupacio": false
+  },
+  {
+   "id": "dammmdrnb",
+   "nom": "DA - A MIDA - Modern B",
+   "familia": "Dansa",
+   "alumnes": 18,
+   "places": 25,
+   "agrupacio": false
+  },
+  {
+   "id": "daelcontmpa",
+   "nom": "DA - ELEMENTAL - Contemporani A",
+   "familia": "Dansa",
+   "alumnes": 14,
+   "places": 18,
+   "agrupacio": false
+  },
+  {
+   "id": "daelcontmpb",
+   "nom": "DA - ELEMENTAL - Contemporani B",
+   "familia": "Dansa",
+   "alumnes": 16,
+   "places": 18,
+   "agrupacio": false
+  },
+  {
+   "id": "daelmdrnaa",
+   "nom": "DA - ELEMENTAL - Modern 1A",
+   "familia": "Dansa",
+   "alumnes": 9,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "daelmdrnab",
+   "nom": "DA - ELEMENTAL - Modern 1B",
+   "familia": "Dansa",
+   "alumnes": 12,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "daelmdrn2a",
+   "nom": "DA - ELEMENTAL - Modern 2A",
+   "familia": "Dansa",
+   "alumnes": 10,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "daelmdrna2b",
+   "nom": "DA - ELEMENTAL - Modern 2B",
+   "familia": "Dansa",
+   "alumnes": 10,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "dainicre2a",
+   "nom": "DA - INI - Contemporani A",
+   "familia": "Dansa",
+   "alumnes": 14,
+   "places": 16,
+   "agrupacio": false
+  },
+  {
+   "id": "dainicrea2b",
+   "nom": "DA - INI - Contemporani B",
+   "familia": "Dansa",
+   "alumnes": 10,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "dainimodrna",
+   "nom": "DA - INI - Modern A",
+   "familia": "Dansa",
+   "alumnes": 16,
+   "places": 17,
+   "agrupacio": false
+  },
+  {
+   "id": "dainimodrnb",
+   "nom": "DA - INI - Modern B",
+   "familia": "Dansa",
+   "alumnes": 10,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "dasnscre",
+   "nom": "DA - SNS - Creativa A",
+   "familia": "Dansa",
+   "alumnes": 11,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "dasnscreb",
+   "nom": "DA - SNS - Creativa B",
+   "familia": "Dansa",
+   "alumnes": 12,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "bdae",
+   "nom": "EE - Banda elemental 2n a 4rt",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 32,
+   "places": 40,
+   "agrupacio": true
+  },
+  {
+   "id": "cntcte",
+   "nom": "EE - Cant coral",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 24,
+   "places": 40,
+   "agrupacio": true
+  },
+  {
+   "id": "ctvcorda",
+   "nom": "EE - Col·lectiva corda 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 3,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvgtr",
+   "nom": "EE - Col·lectiva guitarra 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 4,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvgtr2",
+   "nom": "EE - Col·lectiva guitarra 2n",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 6,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvgtr4",
+   "nom": "EE - Col·lectiva guitarra 3r i 4rt",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 4,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvpercussio",
+   "nom": "EE - Col·lectiva percussió 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 2,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvpno1",
+   "nom": "EE - Col·lectiva piano 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 8,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvpno2",
+   "nom": "EE - Col·lectiva piano 2n",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 9,
+   "places": 9,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvpno3",
+   "nom": "EE - Col·lectiva piano 3r i 4rt",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 5,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvventfusta",
+   "nom": "EE - Col·lectiva vent fusta 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 5,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "ctvventmetall",
+   "nom": "EE - Col·lectiva vent metall 1r",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 5,
+   "places": 10,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee1a",
+   "nom": "EE - Llenguatge musical 1A",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 13,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee1b",
+   "nom": "EE - Llenguatge musical 1B",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 11,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee2",
+   "nom": "EE - Llenguatge musical 2A",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 15,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee2b",
+   "nom": "EE - Llenguatge musical 2B",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 14,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee3",
+   "nom": "EE - Llenguatge musical 3A",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 7,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee3b",
+   "nom": "EE - Llenguatge musical 3B",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 5,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee4",
+   "nom": "EE - Llenguatge musical 4A",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 8,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuee4b",
+   "nom": "EE - Llenguatge musical 4B",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 6,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "orqcrde",
+   "nom": "EE - Orquestra elemental 2n a 4rt",
+   "familia": "Ensenyaments elementals",
+   "alumnes": 13,
+   "places": 50,
+   "agrupacio": true
+  },
+  {
+   "id": "percens",
+   "nom": "Ensemble percussió",
+   "familia": "Agrupacions",
+   "alumnes": 6,
+   "places": 15,
+   "agrupacio": true
+  },
+  {
+   "id": "acomp2",
+   "nom": "EP - Acompanyament 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 1,
+   "places": 5,
+   "agrupacio": false
+  },
+  {
+   "id": "acomp3",
+   "nom": "EP - Acompanyament 3",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 1,
+   "places": 5,
+   "agrupacio": false
+  },
+  {
+   "id": "bdaj",
+   "nom": "EP - Banda Jove",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 36,
+   "places": 50,
+   "agrupacio": true
+  },
+  {
+   "id": "cntctp",
+   "nom": "EP - Cant Coral Professional",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 6,
+   "places": 10,
+   "agrupacio": true
+  },
+  {
+   "id": "cntctpcap",
+   "nom": "EP - Cant Coral Professional - Capdepera",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 1,
+   "places": 10,
+   "agrupacio": true
+  },
+  {
+   "id": "epconjuntp",
+   "nom": "EP - Conjunt professional (piano i/o guitarra)",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 2,
+   "places": 8,
+   "agrupacio": true
+  },
+  {
+   "id": "fncomp",
+   "nom": "EP - Fonaments de la composició 1",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 1,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "fncomp2",
+   "nom": "EP - Fonaments de la composició 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 7,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "hmn1",
+   "nom": "EP - Harmonia 1 A",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 6,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "hmn1b",
+   "nom": "EP - Harmonia 1 B",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 8,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "hmn2",
+   "nom": "EP - Harmonia 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 5,
+   "places": 8,
+   "agrupacio": false
+  },
+  {
+   "id": "hstmsc1",
+   "nom": "EP - Història de la Música 1",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 5,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "hstmsc2",
+   "nom": "EP - Història de la Música 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 1,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "hstmsc3",
+   "nom": "EP - Història de la Música 3",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 7,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "lmup1",
+   "nom": "EP - Llenguatge musical 1",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 4,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmup1pei",
+   "nom": "EP - Llenguatge musical 1 PEI",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 14,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmup2",
+   "nom": "EP - Llenguatge musical 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 8,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmup2pei",
+   "nom": "EP - Llenguatge musical 2 PEI",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc1",
+   "nom": "EP - Música de Cambra 1",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 40,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc2",
+   "nom": "EP - Música de Cambra 2",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 2,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc3",
+   "nom": "EP - Música de Cambra 3",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc4",
+   "nom": "EP - Música de Cambra 4",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc5",
+   "nom": "EP - Música de Cambra 5",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 5,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc6",
+   "nom": "EP - Música de Cambra 6",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc7",
+   "nom": "EP - Música de Cambra 7",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 3,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc8",
+   "nom": "EP - Música de Cambra 8",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 2,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "epmsc9",
+   "nom": "EP - Música de Cambra 9",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 2,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "orqcrdj",
+   "nom": "EP - Orquestra jove",
+   "familia": "Ensenyaments professionals",
+   "alumnes": 12,
+   "places": 50,
+   "agrupacio": true
+  },
+  {
+   "id": "rdaini1",
+   "nom": "INI - Iniciació a la música A - Roda",
+   "familia": "Iniciació",
+   "alumnes": 16,
+   "places": 24,
+   "agrupacio": false
+  },
+  {
+   "id": "rdaini2",
+   "nom": "INI - Iniciació a la música B - Roda",
+   "familia": "Iniciació",
+   "alumnes": 19,
+   "places": 24,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuini1",
+   "nom": "INI - Llenguatge musical iniciació 1A (2020)",
+   "familia": "Iniciació",
+   "alumnes": 14,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuini1b",
+   "nom": "INI - Llenguatge musical iniciació 1B (2020)",
+   "familia": "Iniciació",
+   "alumnes": 15,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuini2",
+   "nom": "INI - Llenguatge musical iniciació 2A (2019)",
+   "familia": "Iniciació",
+   "alumnes": 13,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "lmuini2b",
+   "nom": "INI - Llenguatge musical iniciació 2B (2019)",
+   "familia": "Iniciació",
+   "alumnes": 10,
+   "places": 15,
+   "agrupacio": false
+  },
+  {
+   "id": "crladlts",
+   "nom": "MMA - Coral d'adults",
+   "familia": "Música a mida adults",
+   "alumnes": 37,
+   "places": 50,
+   "agrupacio": true
+  },
+  {
+   "id": "sns2",
+   "nom": "SNS - Sensibilització a la música 4 anys (2022)",
+   "familia": "Sensibilització",
+   "alumnes": 11,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "sns3",
+   "nom": "SNS - Sensibilització a la música 5 anys A (2021)",
+   "familia": "Sensibilització",
+   "alumnes": 11,
+   "places": 12,
+   "agrupacio": false
+  },
+  {
+   "id": "sns3b",
+   "nom": "SNS - Sensibilització a la música 5 anys B (2021)",
+   "familia": "Sensibilització",
+   "alumnes": 8,
+   "places": 12,
+   "agrupacio": false
+  }
+ ]
+}

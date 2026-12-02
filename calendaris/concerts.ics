@@ -1,0 +1,829 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor · Concerts i actuacions
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-831@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231008T190000
+DTEND;TZID=Europe/Madrid:20231008T193000
+SUMMARY:Concert - Visions de l'Amen Messiaen
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-808@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231012
+DTEND;VALUE=DATE:20231016
+SUMMARY:Intercanvi Orquestra de corda
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-832@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231015T200000
+DTEND;TZID=Europe/Madrid:20231015T203000
+SUMMARY:Concert - Monteverdi\, del mite a la història
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-824@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231022T190000
+DTEND;TZID=Europe/Madrid:20231022T200000
+SUMMARY:Concert Quartet Colombram
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-830@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231028T201500
+DTEND;TZID=Europe/Madrid:20231028T211500
+SUMMARY:Concert - Olivier Charlier i l'OCM - Concerts de Bach vol. II
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-846@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231121T203000
+DTEND;TZID=Europe/Madrid:20231121T213000
+SUMMARY:Solistes de la Banda
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-847@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231123T203000
+DTEND;TZID=Europe/Madrid:20231123T213000
+SUMMARY:Ensembles de la Banda
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-845@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231126T200000
+DTEND;TZID=Europe/Madrid:20231126T213000
+SUMMARY:Concert de Santa Cecília - Banda elemental i jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-790@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231215T190000
+DTEND;TZID=Europe/Madrid:20231215T193000
+SUMMARY:Concert de corals
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-931@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240204T190000
+DTEND;TZID=Europe/Madrid:20240204T200000
+SUMMARY:Concert - Kaleidos Trio
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-932@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240218T190000
+DTEND;TZID=Europe/Madrid:20240218T200000
+SUMMARY:Concert - Xisco Aguiló & Pere Fiol
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-930@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240310T190000
+DTEND;TZID=Europe/Madrid:20240310T200000
+SUMMARY:Concert - Lapcan Quartet
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-929@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240316T190000
+DTEND;TZID=Europe/Madrid:20240316T200000
+SUMMARY:Concert - Quartets clarinets i cordes Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-956@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240322T180000
+DTEND;TZID=Europe/Madrid:20240322T190000
+SUMMARY:Concert de conjunts
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-960@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240323T190000
+DTEND;TZID=Europe/Madrid:20240323T200000
+SUMMARY:Concert de diumenge de Rams
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-996@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240407T200000
+DTEND;TZID=Europe/Madrid:20240407T213000
+SUMMARY:Concert - La Passió segons Sant Msteu de J. S. Bach
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-933@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240413T200000
+DTEND;TZID=Europe/Madrid:20240413T210000
+SUMMARY:Concert - Concert de la Coral del Conservatori a Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1001@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240414T120000
+DTEND;TZID=Europe/Madrid:20240414T130000
+SUMMARY:Concert de la Banda Jove a Lluc
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-935@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240421T200000
+DTEND;TZID=Europe/Madrid:20240421T210000
+SUMMARY:Concert - Trio de corda a Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-944@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240423T190000
+DTEND;TZID=Europe/Madrid:20240423T190000
+SUMMARY:Concert de la Banda Jove a la Fira del Llibre
+LOCATION:Claustre de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-936@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240428T190000
+DTEND;TZID=Europe/Madrid:20240428T200000
+SUMMARY:Concert - Lied Trio
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-937@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240601T203000
+DTEND;TZID=Europe/Madrid:20240601T213000
+SUMMARY:Concert - Cor i Ensemble Ars Antiqua
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-788@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240614T173000
+DTEND;TZID=Europe/Madrid:20240614T181500
+SUMMARY:Concert de conjunts
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-888@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240614T191500
+DTEND;TZID=Europe/Madrid:20240614T200000
+SUMMARY:Concert de conjunts
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1101@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240922T200000
+DTEND;TZID=Europe/Madrid:20240922T210000
+SUMMARY:CONCERT - Premi de Fi de Grau 2024
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1102@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240929T190000
+DTEND;TZID=Europe/Madrid:20240929T200000
+SUMMARY:CONCERT - SaxoVoce Project
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1103@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241013T120000
+DTEND;TZID=Europe/Madrid:20241013T123000
+SUMMARY:CONCERT FAMILIAR - La volta al mon en 8 cordes
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1104@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241020T200000
+DTEND;TZID=Europe/Madrid:20241020T210000
+SUMMARY:CONCERT - RITUAL Isabel Villanueva\, viola
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1105@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241026T201500
+DTEND;TZID=Europe/Madrid:20241026T211500
+SUMMARY:CONCERT - Flautart Quartet
+LOCATION:Església de Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1106@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241101T190000
+DTEND;TZID=Europe/Madrid:20241101T200000
+SUMMARY:CONCERT - Olivier Charlier & OCM
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1107@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241110T190000
+DTEND;TZID=Europe/Madrid:20241110T200000
+SUMMARY:CONCERT - Dina Nedéltcheva amb Cornucòpia "Viena\, Berlin\, Parí
+ s" músiques per a piano i cornos di bassetto
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1108@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241117T190000
+DTEND;TZID=Europe/Madrid:20241117T200000
+SUMMARY:CONCERT - “Música triada”
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1109@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241124T190000
+DTEND;TZID=Europe/Madrid:20241124T200000
+SUMMARY:CONCERT - Haydn & Brahms
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1174@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241124T200000
+DTEND;TZID=Europe/Madrid:20241124T210000
+SUMMARY:CONCERT - Santa Cecília - Banda elemental i jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1184@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241212T180000
+DTEND;TZID=Europe/Madrid:20241212T190000
+SUMMARY:Banda Jove - Gala de la Gent Gran
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1242@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241213T190000
+DTEND;TZID=Europe/Madrid:20241213T200000
+SUMMARY:Concert de la Coral i Orquestres de corda
+LOCATION:Institució Alcover
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1321@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241220T140000
+DTEND;TZID=Europe/Madrid:20241220T150000
+SUMMARY:La Coral d'Adults a l'Hospital de Manacor
+LOCATION:Hospital de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1352@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250207T200000
+DTEND;TZID=Europe/Madrid:20250207T210000
+SUMMARY:Audició alumnat CMM
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1185@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250208T190000
+DTEND;TZID=Europe/Madrid:20250208T200000
+SUMMARY:Concert - PADOUK
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1186@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250302T190000
+DTEND;TZID=Europe/Madrid:20250302T200000
+SUMMARY:Concert - Petite Messe Solennelle de Rossini
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1361@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250316T190000
+DTEND;TZID=Europe/Madrid:20250316T200000
+SUMMARY:Concert - Barroco Jazz
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1387@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250322T190000
+DTEND;TZID=Europe/Madrid:20250322T200000
+SUMMARY:Concert - Recital de Tomeu Moll
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1686@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250327T193000
+DTEND;TZID=Europe/Madrid:20250327T203000
+SUMMARY:Concert de conjunts - 2n trimestre
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1362@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250330T190000
+DTEND;TZID=Europe/Madrid:20250330T200000
+SUMMARY:Concert - Acadèmia 1830
+LOCATION:Església de Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1187@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250404
+DTEND;VALUE=DATE:20250407
+SUMMARY:III Stage de la Banda Jove de Manacor a Menorca
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1363@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T190000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Concert - Aluca\, trio vocal
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1364@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250426T190000
+DTEND;TZID=Europe/Madrid:20250426T200000
+SUMMARY:Concert - Ensemble Tramuntana
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1471@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250427T120000
+DTEND;TZID=Europe/Madrid:20250427T130000
+SUMMARY:Actuació intercanvi Reus-Manacor
+LOCATION:Teatre de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1453@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250502T201500
+DTEND;TZID=Europe/Madrid:20250502T211500
+SUMMARY:Concert de Corals
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1400@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T120000
+DTEND;TZID=Europe/Madrid:20250510T130000
+SUMMARY:Concert col·laboratiu (música contemporània)
+LOCATION:Plaça del Palau
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1817@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250511T190000
+DTEND;TZID=Europe/Madrid:20250511T200000
+SUMMARY:Concert - Beethoven i Dvorak en diàleg
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1563@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250517T200000
+DTEND;TZID=Europe/Madrid:20250517T210000
+SUMMARY:Participació de la Banda Jove al concert de les Festes de Sant Dom
+ ingo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1822@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250518T200000
+DTEND;TZID=Europe/Madrid:20250518T210000
+SUMMARY:Actuació de la Coral del Conservatori de Manacor al lliurament de 
+ l'A d'or de l'Associació Cultural s'Agrícola
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1388@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250524T120000
+DTEND;TZID=Europe/Madrid:20250524T130000
+SUMMARY:Concert - Green Ice Ensemble
+LOCATION:Església del Convent
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1365@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250524T190000
+DTEND;TZID=Europe/Madrid:20250524T200000
+SUMMARY:Concert - Ars Antiqua
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1827@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250525T203000
+DTEND;TZID=Europe/Madrid:20250525T213000
+SUMMARY:Concert - Banda de Manacor a la Plaça Ramon Llull
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1366@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250531T190000
+DTEND;TZID=Europe/Madrid:20250531T200000
+SUMMARY:Concert - Orquestra UIB
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1110@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250612T173000
+DTEND;TZID=Europe/Madrid:20250612T181500
+SUMMARY:Concert de conjunts 1
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1850@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250612T190000
+DTEND;TZID=Europe/Madrid:20250612T194500
+SUMMARY:Concert de conjunts 2
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1935@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250618T173000
+DTEND;TZID=Europe/Madrid:20250618T181500
+SUMMARY:Concert - roda d'instruments
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1341@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250621T183000
+DTEND;TZID=Europe/Madrid:20250621T190000
+SUMMARY:Trobada de corals infantils i juvenils de Mallorca
+LOCATION:Ses Voltes\, Palma
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2016@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251011T200000
+DTEND;TZID=Europe/Madrid:20251011T210000
+SUMMARY:CONCERT - Premi de fi de grau 2025
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2050@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251102T190000
+DTEND;TZID=Europe/Madrid:20251102T200000
+SUMMARY:Concert - Olivier Charlier / Isabel Villanueva
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2209@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251109T201500
+DTEND;TZID=Europe/Madrid:20251109T214500
+SUMMARY:Concert Premi Fi de Grau CMM
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2051@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251123T200000
+DTEND;TZID=Europe/Madrid:20251123T210000
+SUMMARY:Concert de Santa Cecília - BMM Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2210@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251130T190000
+DTEND;TZID=Europe/Madrid:20251130T193000
+SUMMARY:Concert RiuDolç brass
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2125@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251211T193000
+DTEND;TZID=Europe/Madrid:20251211T203000
+SUMMARY:Concert de conjuns - 1r trimestre
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2107@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251213T200000
+DTEND;TZID=Europe/Madrid:20251213T210000
+SUMMARY:Concert El Messies de Händel
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2368@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260221T170000
+DTEND;TZID=Europe/Madrid:20260221T180000
+SUMMARY:Concert de cloenda - trobada bandes infantils
+LOCATION:Teatre de Capdepera
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2464@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260315T190000
+DTEND;TZID=Europe/Madrid:20260315T200000
+SUMMARY:Concert - Haï Luli: Laments d’amor
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2557@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260418T200000
+DTEND;TZID=Europe/Madrid:20260418T210000
+SUMMARY:Concert alumnes de cant al Convent
+LOCATION:Convent de Sant Vicenç
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2465@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260419T190000
+DTEND;TZID=Europe/Madrid:20260419T200000
+SUMMARY:Concert - STAND UP LYRIC. L'HUMOR A LA MÚSICA
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2586@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260425
+DTEND;VALUE=DATE:20260426
+SUMMARY:Trobada d'arpes entre el Conservatori de Manacor i el Conservatori 
+ de Palma
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2598@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260503T190000
+DTEND;TZID=Europe/Madrid:20260503T200000
+SUMMARY:Recital d’acordió - II Temporada de música contemporània de Ma
+ nacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2577@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260524T120000
+DTEND;TZID=Europe/Madrid:20260524T130000
+SUMMARY:Concert familiar - ensemble de percussió
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2599@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260530T120000
+DTEND;TZID=Europe/Madrid:20260530T130000
+SUMMARY:Concert Phoebus Ensemble (Portugal) - II Temporada de música conte
+ mporània de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2647@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260531T190000
+DTEND;TZID=Europe/Madrid:20260531T200000
+SUMMARY:Concert - Simfonies de Mozart amb Giuliana Retali
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2467@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260606T200000
+DTEND;TZID=Europe/Madrid:20260606T210000
+SUMMARY:Concert - Va de barroc! Amb Ars Antiqua
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2468@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260607T120000
+DTEND;TZID=Europe/Madrid:20260607T130000
+SUMMARY:Concert - Celebració del 25è aniversari de la Coral del Conservat
+ ori
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2041@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260615T173000
+DTEND;TZID=Europe/Madrid:20260615T181500
+SUMMARY:Concert de conjunts 1
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2042@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260615T190000
+DTEND;TZID=Europe/Madrid:20260615T194500
+SUMMARY:Concert de conjunts 2
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2686@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260617T200000
+DTEND;TZID=Europe/Madrid:20260617T210000
+SUMMARY:Jam session - combo professorat
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2601@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260905T200000
+DTEND;TZID=Europe/Madrid:20260905T210000
+SUMMARY:Concert de Reyes Oteo - II Temporada de música contemporània de M
+ anacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2474@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260920T120000
+DTEND;TZID=Europe/Madrid:20260920T123000
+SUMMARY:Concert - Trio de violí\, trompa i piano
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2473@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261004T120000
+DTEND;TZID=Europe/Madrid:20261004T130000
+SUMMARY:Concert - Flautart. Quartet de flautes.
+LOCATION:Museu de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2472@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261018T190000
+DTEND;TZID=Europe/Madrid:20261018T200000
+SUMMARY:Concert - Quintets de corda amb clarinet
+LOCATION:Església de La Puresa
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2470@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261031T190000
+DTEND;TZID=Europe/Madrid:20261031T193000
+SUMMARY:Concert - Olivier Charlier en quartet de corda
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2469@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261115T190000
+DTEND;TZID=Europe/Madrid:20261115T200000
+SUMMARY:Concert - La caiguda
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2471@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261122T200000
+DTEND;TZID=Europe/Madrid:20261122T203000
+SUMMARY:Concert de Santa Cecília - Banda elemental i Banda Jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-3056@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261204T200000
+DTEND;TZID=Europe/Madrid:20261204T220000
+SUMMARY:Concert de corals
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-3059@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261210T173000
+DTEND;TZID=Europe/Madrid:20261210T183000
+SUMMARY:Concert Coral d'adults
+LOCATION:Residència gent gran - Porto cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2991@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270615
+SUMMARY:Concert de grans conjunts a l'Auditori
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+END:VCALENDAR
