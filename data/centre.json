@@ -1,0 +1,81 @@
+{
+  "nom": "Escola Municipal de Música i Dansa i Conservatori de Manacor",
+  "nomCurt": "Conservatori de Manacor",
+  "titular": "Ajuntament de Manacor",
+  "entitats": [
+    {"nom": "Conservatori Professional de Música", "abast": "Ensenyaments reglats: elementals (EE), professionals (EP), PEI, proves d'accés i certificat."},
+    {"nom": "Escola Municipal de Música i Dansa", "abast": "Sensibilització, iniciació, música a mida (infants i adults) i dansa."}
+  ],
+  "curs": {"nom": "2026-2027", "inici": "2026-09-01", "fi": "2027-06-30", "alumnesActuals": 384, "alumnesTotals": 392, "quotes": 10},
+  "evolucioAlumnes": [
+    {"curs": "2019-2020", "alumnes": 300}, {"curs": "2020-2021", "alumnes": 267}, {"curs": "2021-2022", "alumnes": 311},
+    {"curs": "2022-2023", "alumnes": 325}, {"curs": "2023-2024", "alumnes": 361}, {"curs": "2024-2025", "alumnes": 379},
+    {"curs": "2025-2026", "alumnes": 393}, {"curs": "2026-2027", "alumnes": 392}
+  ],
+  "periodesAvaluacio": [
+    {"curs": "2026-2027", "nom": "Proves d'accés i certificat", "inici": "2026-06-17", "fi": "2026-06-24"},
+    {"curs": "2026-2027", "nom": "Convocatòria extraordinària (setembre)", "inici": "2026-09-02", "fi": "2026-09-20"},
+    {"curs": "2026-2027", "nom": "1r trimestre", "inici": "2026-09-24", "fi": "2026-12-16"},
+    {"curs": "2026-2027", "nom": "2n trimestre", "inici": "2027-01-07", "fi": "2027-03-18"},
+    {"curs": "2026-2027", "nom": "3r trimestre", "inici": "2027-04-05", "fi": "2027-06-06"}
+  ],
+  "edificis": [
+    {"nom": "Seu central", "lloc": "Manacor", "espais": [
+      {"nom": "Auditori", "tipus": "Aula"}, {"nom": "Aula 01", "tipus": "Aula"}, {"nom": "Aula 02", "tipus": "Aula"},
+      {"nom": "Aula 03", "tipus": "Aula"}, {"nom": "Aula 04", "tipus": "Aula"}, {"nom": "Aula 05", "tipus": "Aula"},
+      {"nom": "Aula 06", "tipus": "Aula"}, {"nom": "Aula 07", "tipus": "Aula"}, {"nom": "Aula 08", "tipus": "Aula"},
+      {"nom": "Aula 09", "tipus": "Aula"}, {"nom": "Aula 10", "tipus": "Aula"}, {"nom": "Aula 11", "tipus": "Aula"},
+      {"nom": "Aula 12", "tipus": "Aula"}, {"nom": "Biblioteca", "tipus": "Aula"}, {"nom": "Dansa", "tipus": "Aula"},
+      {"nom": "Despatx", "tipus": "Oficina"}, {"nom": "Secretaria", "tipus": "Oficina", "superficie": 10},
+      {"nom": "Sala de professors", "tipus": "Sala de professors"}, {"nom": "A determinar", "tipus": "Aula", "capacitat": 50}
+    ]},
+    {"nom": "Capdepera", "lloc": "Capdepera (extensió)", "espais": [
+      {"nom": "Capdepera Aula 1", "tipus": "Aula", "capacitat": 50, "superficie": 49},
+      {"nom": "Capdepera Aula 2", "tipus": "Sala de professors", "capacitat": 8, "superficie": 12},
+      {"nom": "Capdepera Aula 3", "tipus": "Aula", "capacitat": 20, "superficie": 28},
+      {"nom": "Capdepera Aula 4", "tipus": "Aula", "capacitat": 15},
+      {"nom": "Capdepera Aula 5", "tipus": "Aula", "capacitat": 16, "superficie": 15},
+      {"nom": "Capdepera Aula 6", "tipus": "Aula", "capacitat": 20, "superficie": 28},
+      {"nom": "Capdepera Aula 7", "tipus": "Aula", "capacitat": 10, "superficie": 9},
+      {"nom": "Capdepera Aula 8", "tipus": "Magatzem", "capacitat": 8, "superficie": 6},
+      {"nom": "Capdepera Aula 9", "tipus": "Aula", "capacitat": 10, "superficie": 8}
+    ]}
+  ],
+  "equips": [
+    {"nom": "Claustre 2026-2027", "tipus": "docent", "membres": 31},
+    {"nom": "Claustre (només Manacor) 2026-2027", "tipus": "docent", "membres": 27},
+    {"nom": "Capdepera - Manacor 2026-2027", "tipus": "docent", "membres": 9},
+    {"nom": "Banda 2026-2027", "tipus": "docent", "membres": 2},
+    {"nom": "Conjunts 2026-2027", "tipus": "docent", "membres": 0},
+    {"nom": "Llenguatge musical", "tipus": "de coordinació", "membres": 5},
+    {"nom": "Piano", "tipus": "docent", "membres": 0},
+    {"nom": "Noves incorporacions", "tipus": "docent", "membres": 2},
+    {"nom": "6è EP Instrument", "tipus": "d'avaluació", "membres": 6},
+    {"nom": "6è EP Cambra", "tipus": "d'avaluació", "membres": 2},
+    {"nom": "Roda - iniciació a la música", "tipus": "d'avaluació", "membres": 6},
+    {"nom": "A - Avaluació (dilluns a divendres)", "tipus": "d'avaluació", "membres": 0}
+  ],
+  "escalesAvaluacio": [
+    {"nom": "Escala decimal", "graons": "10.0 … No avaluat"},
+    {"nom": "Escala numèrica", "graons": "Excel·lent / Notable / … / No avaluat"},
+    {"nom": "Competències", "graons": "Avançat / Mitjà / Bàsic / … / Dispensa"},
+    {"nom": "Competències - proves d'accés", "graons": "Avançat / Mitjà / Bàsic / … / No presentat"},
+    {"nom": "Sensibilització", "graons": "Assolit / En progrés / Iniciat / No assolit"},
+    {"nom": "Rúbrica d'interpretació", "graons": "So · Tempo · Altura/afinació · Forma (disseny expressiu) · Interpretació"},
+    {"nom": "Assistència", "graons": "0 … 18 faltes"}
+  ],
+  "modulsGwido": [
+    {"modul": "Alumnat", "que": "Fitxes, tutors, categories, autoritzacions, descomptes, remeses bancàries"},
+    {"modul": "Grups", "que": "86 grups amb places, assignatura, nivell i professor titular; editor d'horaris"},
+    {"modul": "Professorat", "que": "Fitxes, categories, equips (claustre, coordinació, avaluació), editor de reunions"},
+    {"modul": "Horaris", "que": "Editor lectiu i no lectiu"},
+    {"modul": "Estudis", "que": "Cursos, 53 programes, 492 apartats (assignatura dins programa), assignatures, especialitats, classificacions"},
+    {"modul": "Avaluació", "que": "Informes, actes, períodes, 64 models i 12 escales"},
+    {"modul": "Espais", "que": "2 edificis, 28 espais"},
+    {"modul": "Preinscripció", "que": "Sol·licituds, barems, grups i horaris del curs següent"},
+    {"modul": "Inscripció ciutadana", "que": "Formulari públic, períodes, àmbits, barems"},
+    {"modul": "Calendari", "que": "Calendari públic «Activitats» + franges (festius, setmanes d'audicions)"},
+    {"modul": "Comunicació", "que": "Converses, enllaços compartits (Linkin) i carpetes (Alumnat, Documents de centre, Professorat, Projectes)"}
+  ],
+  "categoriesAlumnat": ["Alumnat PEI", "6è EP", "Alumnat amb assignatures pendents", "Alerta escolar", "Cant coral adults", "Empadronat / No empadronat", "Família nombrosa", "Família monoparental", "Ajuts concedits", "NEE", "Ensenyaments professionals a Capdepera", "Instruments orquestrals", "Info en paper"]
+}

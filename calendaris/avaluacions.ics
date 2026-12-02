@@ -1,0 +1,364 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor · Avaluacions
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-773@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231127
+DTEND;VALUE=DATE:20231202
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-781@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240307
+DTEND;VALUE=DATE:20240309
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-782@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240311
+DTEND;VALUE=DATE:20240314
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1014@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240518T090000
+DTEND;TZID=Europe/Madrid:20240518T150000
+SUMMARY:Recitals 6è EP
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU\nDissabte\, 18 de maig\nAuditori del 
+ Conservatori\n_____________________________\nAsier Sánchez – Percussió
+  - 9:00\nProfessora: Maria Rosa Ballester\n\n1/ BUTTERFLY 5’\nN. Rohwer 
+ (1965)\n2/ SONATA FOR TIMPANI 11’\nJ. Beck (1930-1987)\n3/ BLUES FOR GIL
+ BERT 6’\nM. Glenteorth\n4/ MOTION 4’\nL. Glassock (1946)\n5/ KEISKLERI
+ ANA NÚM.1 3’\nJ. Delecluse (1933-2015)\n_____________________________\n
+ Jordi Pedrals – Piano - 9:45\nProfessor: Toni Sánchez\n\n1/ SONATA NÚM
+ .8 OP.13 20’\nL. van Beethoven (1770-1827)\nGrave\nAllegro molto e con b
+ rio\nAdagio cantabile\nRondo\n2/ PRELUDI I FUGA NÚM.13 BWV.858 5’\nJ.S.
+  Bach (1685-1750)\n3/ LA PLUS QUE LENTE 5’\nC. Debussy (1862-1918)\n____
+ _______________________\nBàrbara Moragues – Piano - 10:30\nProfessor: T
+ oni Sánchez\n\n1/ LA CATHEDRAL ENGLOUTIE 7’\nC. Debussy (1862-1918)\n2/
+  PRELUDI I FUGA NÚM.5BWV.850 4’\nJ.S. Bach (1685-1750)\n3/ ESTUDI OP.2 
+ NÚM.1 5’ \nA. Scriabin (1872-1915)\n4/ INTERMEZZO OP.118 NÚM.2 6’ 
+ \nJ. Brahms (1833-1897)\n____________________________\nMarc Simarro – Pi
+ ano – 11:15\nProfessor: Toni Sánchez\n\n1/ SONATA NÚM.8 OP.13 20’\nL
+ . van Beethoven (1770-1827)\nGrave\nAllegro molto e con brio\nAdagio canta
+ bile\nRondo\n2/ ESTUDI OP.2 NÚM.1 5’ \nA. Scriabin (1872-1915)\n3/ PAV
+ ANE POUR UNE INFANTE DEFUNTE 8’ \nM. Ravel (1875-1937)\n_______________
+ ______________\nSara Oliveros  – Guitarra - 12:00\nProfessor: Miquel Sa
+ mpol\n\n1/ ESTUDI OP.38 NÚM.21 2’\nN. Coste (1805-1883)\n2/ PRELUDI DE 
+ LA SUITE DE LLAÜT BWV.997 5’\nJ.S. Bach (1685-1750)\n3/ CAPRICHO ÁRABE
+  7’\nF. Tárrega (1852-1909)\n4/ RECUERDOS DE LA ALHAMBRA  6’\nF. Tá
+ rrega (1852-1909)\n_____________________________\nAlejandro Martínez – 
+ Trompeta - 12:45\nProfessor: Enrique Garcia\n\n1/ CONCERT PER A TROMPETA E
+ N MI BEMOLL 18’\nJ.N. Hummel (1778-1837)\nAllegro con spirito\nAndante\n
+ Allegro. Rondó\n2/ INTRADA 5’\nA. Honegger (1892-1955)\n_______________
+ ______________\nMiquel Aristondo – Trompeta – 13:30\nProfessor: Enriqu
+ e Garcia\n\n1/ CONCERT PER A TROMPETA EN MI BEMOLL 18’\nJ.N. Hummel (177
+ 8-1837)\nAllegro con spirito\nAndante\nAllegro. Rondó\n2/ CANTABILE ET SC
+ HERZETTO 7’\nP. Gaubert (1879-1941)\n_____________________________\nMari
+ a Capó – Flauta travessera - 14:15\nProfessora: Antònia Bassa\n\n1/ SO
+ NATA EN SOL MENOR 12’\nJ.S. Bach (1685-1750)\n2/ DANSE DE LA CHÈVRE H.3
+ 9 3’\nA. Honegger (1892-1955)\n3/ CONCERT EN RE MAJOR K.314/285d 24’\n
+ W.A. Mozart (1756-1791)\nAllegro aperto\nAdagio non troppo\nRondo. Allegre
+ tto\n4/ CONCERTINO OP.107 7’\nC. Chaminade (1857-1944)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-800@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240603
+DTEND;VALUE=DATE:20240608
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1079@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20241129
+DTEND;VALUE=DATE:20241130
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1080@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20241202
+DTEND;VALUE=DATE:20241206
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1084@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250310
+DTEND;VALUE=DATE:20250315
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1086@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T090000
+DTEND;TZID=Europe/Madrid:20250510T140000
+SUMMARY:Recitals 6è EP
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU - INSTRUMENT\nDissabte\, 10 de maig\n
+ Auditori del Conservatori\n---\nFátima Bustamante Fernández – Piano - 
+ 9:00\nProfessor: Toni Sánchez\n\n1/ 3 MORCEAUX OP.2 NÚM.1 ETUDE 4'\nA. S
+ criabin (1872 - 1915)\n\n2/ PRELUDI I FUGA NÚM. VI EN RE MENOR 4'\nJ.S. B
+ ach (1685 - 1750)\n\n3/ PAVANE POUR UNE INFANTE DÉFUNTE 7'\nM. Ravel (187
+ 5 - 1937)\n\n4/ FEMMES D'ESPAGNE NÚM.2 L’ADALOUSE SENTIMENTALE 8'\nJ. T
+ urina (1882 - 1949)\n---\nElionor Martí Orpí – Piano – 09:45\nProfes
+ sora: Francisca Maria Asensio\nPianista acompanyant: Ivet Frontela\n\n1/ C
+ ONCERT NÚM. 5\, K.219. 9’\nW.A. Mozart (1756-1791)\nAllegro Aperto \n\
+ n2/ LE QUATTRO STAGIONI\, L’ESTATE\,  OP.8\, NÚM. 2. 4’\nA. Vivaldi
+  (1678-1741)\nPresto\n\n3/ INTRODUCTION ET TARANTELLE OP.43 6’\nP. de Sa
+ rasate (1844-1908)\n\n4/ SCÈNE DE BALLET OP.100. 10’\nC. A. de Bériot 
+ (1802-1870)\n---\nMaria Ferriol Calafell – Trompa - 10:30\nProfessora: M
+ argalida Calafell\nPianista acompanyant: Ivet Frontela\n\n1/ FANTASIA PER 
+ A TROMPA I PIANO OP.12 8’\nS. Brotons (1976)\n\n2/ CONCERT NÚM.1 OP.11 
+ 16’\nR. Strauss (1882)\n---\nMaria Cursach Mestre – Violí - 11:15\nPr
+ ofessor: Francisco Amengual\nPianista acompanyant: Ivet Frontela\n\n1/ CAP
+ RICI NÚM.16\, Sol menor\, OP.1. 3’\nN.Paganini (1782-1840)\nPresto\n\n2
+ / CONCERT NÚM.4\, en Re Major\, K218. 8’\nW.A.Mozart (1756-1791)\nAlleg
+ ro\n\n3/ SONATA NÚM. 1\, en Sol menor\, BWV1001. 7’\nJ.S. Bach (1685-17
+ 50)\nFuga\n\n4/ SONATA NÚM.2\, OP.82. 8’\nJ. Turina (1882-1949)\nLento\
+ nAllegretto\nAndante\nModerato\nLento\n\n5/ CONCERT en Sol menor\, OP.26. 
+ 8’\nM.Bruch (1838-1920)\nAllegro Moderato\n---\nSara Pérez Negre  – 
+ Percussió - 12:15\nProfessora: Maria Rosa Ballester\nPianista acompanyant
+ : Ivet Frontela\n\n1/ SONATA FOR TIMPANI 9'\nJ. Beck (1930-1987)\n\n2/ EST
+ UDI NÚM.6  ADVANCED ESTUDIES SNARE DRUM 3'\nM. Peters (1935-2017)\n\n3/
+  MOTION 4'\nL. Glassock (1946)\n\n4/ BLUES FOR GILBERT 6'\nM.Glentworth (1
+ 960)\n\n5/ BUTTERFLY 5'\nN. Rohwer (1965)\n\n6/ CONCERTINO MARIMBA 4'\nP.
+  Creston (1906-1985)\nPrimer moviment  \n---\nJohann Santiago Vega Pére
+ z – Guitarra – 13:00\nProfessor: Miquel Sampol\n\n1/ PRELUDI DE LA SUI
+ TE DE LLAÜT BWV 997 3 2'\nJ.S. Bach (1685-1750)\n\n2/ GRAN SOLO OP. 14 10
+ '\nF. Sor (1778-1839)\n\n3/ EN LOS TRIGALES 4'\nJ. Rodrigo (1901-1999)\n\n
+ 4/ PRELUDI NÚM.5 4'\nH. Villa-Lobos (1887-1959)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1085@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250517T100000
+DTEND;TZID=Europe/Madrid:20250517T120000
+SUMMARY:Recitals 6è EP - Cambra
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU – MÚSICA DE CAMBRA\nDissabte\, 17 
+ de maig\nAuditori del Conservatori\n---\nMúsica de cambra 9  - 10:00\nTr
+ ompa: Maria Ferriol Calafell\nViolí: Elionor Martí Orpí\nPiano: Àngela
+  Nicolau Artigues\n\nProfessor: Xavier Juan\n\n1/ TRIO OP.40 9’\nJ. Brah
+ ms (1833-1897)\nAndante\n\n2/ MIRALL TRENCAT 6’\nA. Guinovart (1962)\n3r
+  mov. Allegro vivace\n\n3/ LIBERTANGO 5’\nA. Piazzolla (1921-1992)\n---
+ \nMúsica de cambra 10  - 10:45\nPiano: Fátima Bustamante Ferández\nPer
+ cussió: Sara Pérez Negre\n\nProfessora: Maria Rosa Ballester\n\n1/ CONCE
+ RT ASIATIQUE 11’\nH. Tomassi (1901-1971)\nInvocation et danse\nScherzo p
+ our une féte de nuit\n\n2/ CASSIOPEIA 5'\nW. Mertens (1965)\n\n3/ SECOND 
+ ARABESQUE 6'\nC. Debussy (1862 - 1918)\n---\nMúsica de cambra 11 - 11:30\
+ nViolí: Maria Cursach Mestre\nGuitarra: Johann Santiago Vega Pérez\n\nPr
+ ofessor: Miquel Sampol\n\n1/ BORDEL-1900\, DE HISTOIRE DU TANGO 4'  \nA.
+  Piazzolla (1921-1992)\n\n2/ SONATA CONCERTATA 14'\nN. Paganini (1782-1840
+ )\nAllegro spiritoso\nAdagio assai espressivo\nRondeau\n3/ SEULE! OP.3\,1 
+ (LIEDER) 3’  \nG. Fauré (1845-1924)\n4/ LE PLUS  DOUX CHEMIN OP. 87
+ \,1 (LIEDER) 2’\nG. Fauré (1845-1924)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1092@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250602
+DTEND;VALUE=DATE:20250607
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1990@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251201
+DTEND;VALUE=DATE:20251206
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2022@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260309
+DTEND;VALUE=DATE:20260314
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2542@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260418T120000
+DTEND;TZID=Europe/Madrid:20260418T130000
+SUMMARY:Pre-recital piano i música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2007@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260509T090000
+DTEND;TZID=Europe/Madrid:20260509T143000
+SUMMARY:Recitals 6è EP - instrument
+DESCRIPTION:Jeroni Alzina Moll – Saxòfon - 9:00\nProfessora: Maria Elisa
+ bet Serra Sunyer\nPianista acompanyant: Ivet Frontela\n\n1/ BALADA PER A S
+ AXÒFON TENOR I PIANO 9' \nF. Martin (1890- 1974) \n\n2/ CONCERT PER A S
+ AXÒFON EN MI BEMOL\, OP. 109 15' \nA. Glazunov (1865- 1936)\n\nAntoni Ba
+ ssa Julià  – Trompeta - 9:45\nProfessor: Josep Siquier Pastor\nPianist
+ a acompanyant: Ivet Frontela\n\n1/ CONCIERTO PARA TROMPETA EN MI BEMOL MAY
+ OR\, Hob. VIIe:1 15’ \nF.J. Haydn (1732-1809) \nAllegro\nAndante \nFi
+ nale: Allegro \n\n2/  CONCIERTO PARA TROMPETA EN MI BEMOL MAYOR 8’ \n
+ J.N. Hummel (1778-1837) \nAllegro con spirito \n\nJaume Bibiloni Terrasa
+  – Piano - 10:30\nProfessor: Edén Galán Pintado\n\n1/ PIANO SONATA NÚ
+ M. 17 OP. 31 NÚM. 2 “DER STURM” 27’\nL. van Beethoven (1770-1827)\n
+ \n2/ PRÉLUDE OP. 23 NÚM. 4 EN RE MAJOR 5’\nS. Rachmaninog (1873-1943)\
+ n\nRosa Nadal Gelabert – Piano – 11:15\nProfessor: Edén Galán Pintad
+ o\n\n1/ SONATA KV.330 EN DO MAJOR 15‘\nW.A. Mozart (1756-1791)\nAllegro 
+ Moderato\nAndante Cantabile\nAllegretto\n\n2/ OP. 10 NÚM. 9 3’\nF. Chop
+ in (1810-1849)\n\n3/ FANTASIESTÜCKE OP. 12 NÚM. 2 „AUFSCHWUNG“  4
+ ’\nR. Schumann (1810-1856)\n\n4/ DANZAS GITANAS OP. 84 NÚM. 1\, 4 6’\
+ nJ. Turina (1882-1949)\n\nÀngela Nicolau Artigues  – Piano - 12:00\nPr
+ ofessor: Edén Galán Pintado\n\n1/ SONATA KV.330 EN DO MAJOR 16’\nW.A. 
+ Mozart (1756-1791)\nAllegro Moderato\nAndante Cantabile\nAllegretto\n\n2/ 
+ PRÉLUDES LIVRE 1\, NÚM. 10 “LA CATHÉDRALE ENGLOUTIEE” 7’\nC. Debu
+ ssy (1862-1918)\n3/ INTERMEZZI OP. 118 NÚM. 2 6’\nJ. Brahms (1833-1897)
+ \n\nMariona Pedrals Sureda – Violí – 12:45\nProfessor: Francisco Amen
+ gual Ripoll\nPianista acompanyant: Ivet Frontela\n\n1/ PARTITA NÚM. 2 EN 
+ RE MENOR\, BWV1004  5'\nJ.S.Bach (1685-1750) \nAllemande \n\n2/ CONCERT
+  NÚM. 4 EN RE MAJOR\, K218 8' \nW.A.Mozart (1756-1791) \nAllegro \n\n3
+ / DANSES ESPANYOLES\, OP.21 7' \nP.d.Sarasate (1844-1908)\n Malagueña \
+ n\nValentina Fabiola Queirolo Venegas  – Violí – 13:30\nProfessor: F
+ rancisco Amengual Ripoll\nPianista acompanyant: Ivet Frontela\n\n1/ CONCER
+ T NÚM. 4 EN RE MAJOR\, K218 8'\nW.A.Mozart (1756-1791)\nAllegro\n\n3/ SON
+ ATA NÚM. 1 EN LA MENOR\, OP. 105 8'\nR.Schumann (1810-1856)\nMit leidensc
+ haftlichem Ausdruck\n\n4/ VARIACIONS GEOGRÀFIQUES SOBRE "EL CANT DELS OCE
+ LLS" 12'\nAlbert Guinovart (1962)\nTema\nVar. I Andaluza\nVar. II Hebraica
+ \nVar. IV Americana\nVar. V Argentina
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2008@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260519T200000
+DTEND;TZID=Europe/Madrid:20260519T213000
+SUMMARY:Recitals 6è EP - música de cambra
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Música de cambra 7\nViolí: Mariona Pedrals Sureda\nViolí: Va
+ lentina Fabiola Queirolo Venegas\n\nProfessora: Francisca Maria Asensio\n\
+ n1/ GULLIVER'S TRAVEL 10' \nG. Ph. Telemann (1681-1767)\nSpirtuoso\nLilli
+ putsche Chaconne\nBrobdingnagische Gigue\nReverie der Liliputaner\, nebst 
+ ihren Aufweckern\nLoure der gesitteten Houyhnms.Furie der unartigen Yahoos
+ \n\n2/ DUO NÚM. 2 OP.181 14' J. Kalliwoda (1801-1866)\nAllegro moderato\n
+ Larghetto\n\n3/ POR UNA CABEZA 5' C. Gardel (1887-1935)\n\nMúsica de camb
+ ra 8\nSaxòfon: Jeroni Alzina Moll\nPiano: Jaume Bibiloni Terrasa\n\nProfe
+ ssor: Toni Sánchez Sánchez\n\n1/ SUITE HELLENIQUE 7’\nP. Iturralde (19
+ 29-2020)\nKalamatianos\nFunky\nValse\nKritis\n\n2/ ADAGIO UND ALLEGRO\, op
+ . 70 10’\nR. Schumann (1810- 1856)\nAdagio \nAllegro\n\n3/ MISTY 4’\n
+ E. Garner (1921- 1977)\n\n4/ PEQUEÑA CZARDA 7’\nP. Iturralde (1929-2020
+ )\n\nMúsica de cambra 9\nTrompeta: Antoni Bassa Julià\nPiano: Rosa Nadal
+  Gelabert\n\nProfessor: Edén Galán Pintado\n1/ SONATA G1-1690 EN RE MAJO
+ R 7’\nTorelli\, Giuseppe (1658-1709)\nAllegro Moderato\nAllegro\nGrave\n
+ Allegro\n\n2/ DIVERTIMENTO PARA DOS 7’\nRodríguez Peris\, Martín José
+  (1949)\n\nDesenfado\nNana para Martín\nEn Costa Ballena\n\n3/ RUSSISCHER
+  TANZ OP. 32 7‘\nBöhm\, Oskar (1870-1938)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2002@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260606
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2668@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261212
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2670@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261216
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2671@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270313
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2672@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270318
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2858@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20270508T090000
+DTEND;TZID=Europe/Madrid:20270508T140000
+SUMMARY:Recitals 6è EP - instrument
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2859@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20270515T090000
+DTEND;TZID=Europe/Madrid:20270515T120000
+SUMMARY:Recitals 6è EP - música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2674@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270529
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+END:VCALENDAR

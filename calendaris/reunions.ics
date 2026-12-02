@@ -1,0 +1,885 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor · Reunions
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-764@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230920T150000
+DTEND;TZID=Europe/Madrid:20230920T200000
+SUMMARY:Reunions d'horaris individuals
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-765@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230921T150000
+DTEND;TZID=Europe/Madrid:20230921T200000
+SUMMARY:Reunions d'horaris individuals
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1115@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T160000
+DTEND;TZID=Europe/Madrid:20240918T163000
+SUMMARY:Trompa - M. Calafell
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1116@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T160000
+DTEND;TZID=Europe/Madrid:20240918T163000
+SUMMARY:Percussió - R. Ballester
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1117@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T163000
+DTEND;TZID=Europe/Madrid:20240918T170000
+SUMMARY:Trompeta - P. Siquier
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1118@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T163000
+DTEND;TZID=Europe/Madrid:20240918T170000
+SUMMARY:Piano - L. Akaarir
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1119@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T170000
+DTEND;TZID=Europe/Madrid:20240918T173000
+SUMMARY:Trombó - D. Riudavets
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1120@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T170000
+DTEND;TZID=Europe/Madrid:20240918T173000
+SUMMARY:Guitarra - M. Sampol
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1122@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T173000
+DTEND;TZID=Europe/Madrid:20240918T180000
+SUMMARY:Clarinet - L. Queralt
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1121@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T173000
+DTEND;TZID=Europe/Madrid:20240918T180000
+SUMMARY:Guitarra - D. Salom
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1124@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T180000
+DTEND;TZID=Europe/Madrid:20240918T183000
+SUMMARY:Piano - T. Sánchez
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1123@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T180000
+DTEND;TZID=Europe/Madrid:20240918T183000
+SUMMARY:Tuba - V. Ferragut
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1126@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T153000
+DTEND;TZID=Europe/Madrid:20240919T160000
+SUMMARY:Flauta travessera - L. Bibiloni
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1127@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T153000
+DTEND;TZID=Europe/Madrid:20240919T160000
+SUMMARY:Violí\, viola - X. Amengual
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1128@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T160000
+DTEND;TZID=Europe/Madrid:20240919T163000
+SUMMARY:Oboè - A. Oria
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1129@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T160000
+DTEND;TZID=Europe/Madrid:20240919T163000
+SUMMARY:Fagot - M. Santandreu
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1130@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T163000
+DTEND;TZID=Europe/Madrid:20240919T170000
+SUMMARY:Violí - X. Asensio
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1131@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T163000
+DTEND;TZID=Europe/Madrid:20240919T170000
+SUMMARY:Cant - M.E. Lavochnik
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1133@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T170000
+DTEND;TZID=Europe/Madrid:20240919T173000
+SUMMARY:Arpa - M. A. Janer
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1132@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T170000
+DTEND;TZID=Europe/Madrid:20240919T173000
+SUMMARY:Contrabaix - X. Juan
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1134@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T173000
+DTEND;TZID=Europe/Madrid:20240919T180000
+SUMMARY:Bateria - T. Vallespir
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1135@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T173000
+DTEND;TZID=Europe/Madrid:20240919T180000
+SUMMARY:Flauta travessera - A. Bassa
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1136@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T180000
+DTEND;TZID=Europe/Madrid:20240919T183000
+SUMMARY:Violoncel - E. Belinchón
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1137@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T180000
+DTEND;TZID=Europe/Madrid:20240919T183000
+SUMMARY:Saxòfon - M.B. Serra
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1138@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T183000
+DTEND;TZID=Europe/Madrid:20240919T190000
+SUMMARY:Piano complementari - P.L. Abraham
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2057@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250916T160000
+DTEND;TZID=Europe/Madrid:20250916T163000
+SUMMARY:Reunió horaris de música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2059@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T153000
+DTEND;TZID=Europe/Madrid:20250917T160000
+SUMMARY:Trompeta - P. Siquier
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2060@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T153000
+DTEND;TZID=Europe/Madrid:20250917T160000
+SUMMARY:Saxòfon - M. Forteza
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2061@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T160000
+DTEND;TZID=Europe/Madrid:20250917T163000
+SUMMARY:Percussió - R. Ballester
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2063@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T163000
+DTEND;TZID=Europe/Madrid:20250917T170000
+SUMMARY:Saxòfon - Maria Bel Serra
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2064@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T163000
+DTEND;TZID=Europe/Madrid:20250917T170000
+SUMMARY:Piano - Edén Galán
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2065@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T170000
+DTEND;TZID=Europe/Madrid:20250917T173000
+SUMMARY:Trombó - Diego Riudavets
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2066@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T170000
+DTEND;TZID=Europe/Madrid:20250917T173000
+SUMMARY:Piano - Toni Sánchez
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2067@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T173000
+DTEND;TZID=Europe/Madrid:20250917T180000
+SUMMARY:Viola - Xavier Rotger
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2068@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T173000
+DTEND;TZID=Europe/Madrid:20250917T180000
+SUMMARY:Clarinet - Laia Queralt
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2069@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T180000
+DTEND;TZID=Europe/Madrid:20250917T183000
+SUMMARY:Tuba - Víctor Ferragut
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2070@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T180000
+DTEND;TZID=Europe/Madrid:20250917T183000
+SUMMARY:Piano Complementari - Pedro Abraham
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2052@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T190000
+DTEND;TZID=Europe/Madrid:20250917T193000
+SUMMARY:Reunió informativa de dansa - L. Lloberas
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2062@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T190000
+DTEND;TZID=Europe/Madrid:20250917T193000
+SUMMARY:Arpa - M. Assumpció Janer
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2053@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T194500
+DTEND;TZID=Europe/Madrid:20250917T203000
+SUMMARY:Reunió informativa - música- iniciació 1r nivell (roda)
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2054@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T203000
+DTEND;TZID=Europe/Madrid:20250917T211500
+SUMMARY:Reunió informativa - música - elemental 1r nivell
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1984@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Reunions d'horaris - instrument
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2071@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T160000
+SUMMARY:Flauta - Laura Bibiloni
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2072@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T160000
+SUMMARY:Violí - Xisco Amengual
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2073@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T160000
+DTEND;TZID=Europe/Madrid:20250918T163000
+SUMMARY:Oboè - Elena Calderón
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2074@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T160000
+DTEND;TZID=Europe/Madrid:20250918T163000
+SUMMARY:Fagot - Miquel Santandreu
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2076@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T163000
+DTEND;TZID=Europe/Madrid:20250918T170000
+SUMMARY:Cant - Maria Eugenia
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2075@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T163000
+DTEND;TZID=Europe/Madrid:20250918T170000
+SUMMARY:Violí - Xisca Asesnsio
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2078@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T170000
+DTEND;TZID=Europe/Madrid:20250918T173000
+SUMMARY:Trompa - Margalida Calafell
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2077@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T170000
+DTEND;TZID=Europe/Madrid:20250918T173000
+SUMMARY:Contrabaix - Xavi Juan
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2079@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T173000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Bateria - Toni Vallespir
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2080@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T173000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Flauta - Antònia Bassa
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2082@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T180000
+DTEND;TZID=Europe/Madrid:20250918T183000
+SUMMARY:Guitarra - Miquel Sampol
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2081@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T180000
+DTEND;TZID=Europe/Madrid:20250918T183000
+SUMMARY:Violoncel - Esteban Belinchón
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2873@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260917T180000
+DTEND;TZID=Europe/Madrid:20260917T183000
+SUMMARY:Reunió horaris - música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2878@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T150000
+DTEND;TZID=Europe/Madrid:20260921T153000
+SUMMARY:Reunió horaris - Edén Galán - Piano PEI
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2876@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T150000
+DTEND;TZID=Europe/Madrid:20260921T153000
+SUMMARY:Reunió horaris - Toni Sánchez - Piano PEI
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2879@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T153000
+DTEND;TZID=Europe/Madrid:20260921T160000
+SUMMARY:Reunió horaris - Edén Galán - Piano
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2877@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T153000
+DTEND;TZID=Europe/Madrid:20260921T160000
+SUMMARY:Reunió horaris - Toni Sánchez - Piano
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2880@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T160000
+DTEND;TZID=Europe/Madrid:20260921T163000
+SUMMARY:Reunió horaris - Francisco Amengual - Violí PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2881@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T161500
+DTEND;TZID=Europe/Madrid:20260921T164500
+SUMMARY:Reunió horaris - Francisco Amengual - Violí
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2882@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T164500
+DTEND;TZID=Europe/Madrid:20260921T170000
+SUMMARY:Reunió horaris - Laia Queralt - Clarinet PEI
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2884@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T164500
+DTEND;TZID=Europe/Madrid:20260921T170000
+SUMMARY:Reunió horaris - Xavier Rotger - Viola PEI
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2883@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T170000
+DTEND;TZID=Europe/Madrid:20260921T173000
+SUMMARY:Reunió horaris - Laia Queral - Clarinet
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2885@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T170000
+DTEND;TZID=Europe/Madrid:20260921T173000
+SUMMARY:Reunió horaris - Xavier Rotger - Viola
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2887@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T173000
+DTEND;TZID=Europe/Madrid:20260921T180000
+SUMMARY:Reunió horaris - Maria Assumpció Janer - Arpa
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2886@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T173000
+DTEND;TZID=Europe/Madrid:20260921T180000
+SUMMARY:Reunió horaris - Miquel Santandreu - Fagot
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2888@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T180000
+DTEND;TZID=Europe/Madrid:20260921T183000
+SUMMARY:Reunió horaris - Antònia Bassa - Flauta travessera
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2889@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T180000
+DTEND;TZID=Europe/Madrid:20260921T183000
+SUMMARY:Reunió horaris - Margalida Calafell - Trompa
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2890@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T183000
+DTEND;TZID=Europe/Madrid:20260921T190000
+SUMMARY:Reunió horaris - Josep Siquier - Trompeta
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2891@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T190000
+DTEND;TZID=Europe/Madrid:20260921T193000
+SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2892@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T193000
+DTEND;TZID=Europe/Madrid:20260921T200000
+SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2893@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T150000
+DTEND;TZID=Europe/Madrid:20260922T151500
+SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2894@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T151500
+DTEND;TZID=Europe/Madrid:20260922T154500
+SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2895@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T153000
+DTEND;TZID=Europe/Madrid:20260922T160000
+SUMMARY:Reunió horaris - Laura Bibiloni - Flauta travessera
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2896@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T153000
+DTEND;TZID=Europe/Madrid:20260922T160000
+SUMMARY:Reunió horaris - Nicolau Puig - Trombó PEI
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2897@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T154500
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Nicolau Puig - Trombó
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2898@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T154500
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Miquel Flores - Saxòfon
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2900@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T160000
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí PEI
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2899@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T160000
+DTEND;TZID=Europe/Madrid:20260922T163000
+SUMMARY:Reunió horaris - Maria Eugenia Lavochnik - Cant
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2901@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T161500
+DTEND;TZID=Europe/Madrid:20260922T164500
+SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2902@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T163000
+DTEND;TZID=Europe/Madrid:20260922T170000
+SUMMARY:Reunió horaris - Víctor Xavier Ferragut - Bombardí/Tuba
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2904@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T170000
+DTEND;TZID=Europe/Madrid:20260922T173000
+SUMMARY:Reunió horaris - Elena Calderón - Oboè
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2903@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T170000
+DTEND;TZID=Europe/Madrid:20260922T173000
+SUMMARY:Reunió horaris - Miquel Sampol - Guitarra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2905@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T173000
+DTEND;TZID=Europe/Madrid:20260922T180000
+SUMMARY:Reunió horaris - Toni Vallespir - Bateria
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2906@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T183000
+DTEND;TZID=Europe/Madrid:20260922T190000
+SUMMARY:Reunió horaris - Alfredo Fuster - Contrabaix
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2907@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T190000
+DTEND;TZID=Europe/Madrid:20260922T193000
+SUMMARY:Reunió horaris - Marc Forteza - Saxòfon
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2908@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T153000
+DTEND;TZID=Europe/Madrid:20260923T154500
+SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2909@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T154500
+DTEND;TZID=Europe/Madrid:20260923T161500
+SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2915@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T193000
+DTEND;TZID=Europe/Madrid:20260923T200000
+SUMMARY:Reunió iniciació a la música - roda d'instruments
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2917@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T200000
+DTEND;TZID=Europe/Madrid:20260923T203000
+SUMMARY:Reunió informativa - dansa
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2919@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T203000
+DTEND;TZID=Europe/Madrid:20260923T210000
+SUMMARY:Reunió llenguatge musical - 1r ensenyaments elementals
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2868@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Publicació horaris 2027-2028
+CATEGORIES:Reunions
+END:VEVENT
+END:VCALENDAR

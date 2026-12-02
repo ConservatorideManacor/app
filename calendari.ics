@@ -1,0 +1,3522 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Conservatori de Manacor//Calendari//CA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Conservatori de Manacor
+X-WR-TIMEZONE:Europe/Madrid
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:gwido-754@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230904T100000
+DTEND;TZID=Europe/Madrid:20230904T120000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació - Harmonia
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-755@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230904T100000
+DTEND;TZID=Europe/Madrid:20230904T110000
+SUMMARY:Convocatòria extraordinària Llenguatge EE i EP i/o ampliació
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-756@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230904T110000
+DTEND;TZID=Europe/Madrid:20230904T120000
+SUMMARY:Convocatòria extraordinària i/o ampliació Coral
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-758@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230904T120000
+DTEND;TZID=Europe/Madrid:20230904T133000
+SUMMARY:Convocatòria extraordinària i/o ampliació - Piano
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-759@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230904T120000
+DTEND;TZID=Europe/Madrid:20230904T133000
+SUMMARY:Convocatòria extraordinària i/o ampliació - Saxòfon
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-757@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230905T100000
+DTEND;TZID=Europe/Madrid:20230905T110000
+SUMMARY:Convocatòria extraordinària Piano complementari
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-760@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230905T110000
+DTEND;TZID=Europe/Madrid:20230905T120000
+SUMMARY:Convocatòria extraordinària i/o ampliació - Oboè i música de c
+ ambra
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-761@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230907T090000
+DTEND;TZID=Europe/Madrid:20230908T133000
+SUMMARY:Matrícula als ensenyaments elementals i professionals de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-762@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230911T090000
+DTEND;TZID=Europe/Madrid:20230912T133000
+SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
+ res. de música i dansa.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-763@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230913T090000
+DTEND;TZID=Europe/Madrid:20230914T133000
+SUMMARY:Matrícula de l'alumnat de nova admissió
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-764@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230920T150000
+DTEND;TZID=Europe/Madrid:20230920T200000
+SUMMARY:Reunions d'horaris individuals
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-765@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20230921T150000
+DTEND;TZID=Europe/Madrid:20230921T200000
+SUMMARY:Reunions d'horaris individuals
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-770@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20230925
+DTEND;VALUE=DATE:20230926
+SUMMARY:Inici de classes
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-831@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231008T190000
+DTEND;TZID=Europe/Madrid:20231008T193000
+SUMMARY:Concert - Visions de l'Amen Messiaen
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-808@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231012
+DTEND;VALUE=DATE:20231016
+SUMMARY:Intercanvi Orquestra de corda
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-832@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231015T200000
+DTEND;TZID=Europe/Madrid:20231015T203000
+SUMMARY:Concert - Monteverdi\, del mite a la història
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-824@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231022T190000
+DTEND;TZID=Europe/Madrid:20231022T200000
+SUMMARY:Concert Quartet Colombram
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-830@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231028T201500
+DTEND;TZID=Europe/Madrid:20231028T211500
+SUMMARY:Concert - Olivier Charlier i l'OCM - Concerts de Bach vol. II
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-822@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231030
+DTEND;VALUE=DATE:20231106
+SUMMARY:Masterclass Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-809@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231103
+DTEND;VALUE=DATE:20231106
+SUMMARY:Masterclass Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-846@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231121T203000
+DTEND;TZID=Europe/Madrid:20231121T213000
+SUMMARY:Solistes de la Banda
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-847@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231123T203000
+DTEND;TZID=Europe/Madrid:20231123T213000
+SUMMARY:Ensembles de la Banda
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-845@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231126T200000
+DTEND;TZID=Europe/Madrid:20231126T213000
+SUMMARY:Concert de Santa Cecília - Banda elemental i jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-773@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20231127
+DTEND;VALUE=DATE:20231202
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-838@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231202T103000
+DTEND;TZID=Europe/Madrid:20231202T120000
+SUMMARY:Taller de dansa en família
+LOCATION:Dansa\, Seu central
+DESCRIPTION:Benvolgudes famílies\,\n\nEns plau convidar-vos a un taller d
+ e dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre d
+ e 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\n
+ Dirigit a famílies amb infants d’entre 3 i 5 anys: moviment\, llibertat
+ \, creativitat i diversió per compartir amb els teus fills\, nebots\, net
+ s\, etc.\n\nINSCRIPCIÓ ALS TALLERS\nPer a participar als taller s’ha de
+  completar la inscripció abans d’aquest dijous\, 30 de novembre omplint
+  el següent formulari:\nhttps://forms.gle/yCbGGFWt1kGUUUDZ8\n \nAlumnat 
+ actualment matriculat a l'Escola Municipal de Música i Dansa: gratuït\nA
+ ltres: 3€ per alumne
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-790@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231215T190000
+DTEND;TZID=Europe/Madrid:20231215T193000
+SUMMARY:Concert de corals
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-841@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20231219T183000
+DTEND;TZID=Europe/Madrid:20231219T193000
+SUMMARY:Actuació de nadal - dansa
+LOCATION:Plaça Ramón Llull
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-891@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240127T103000
+DTEND;TZID=Europe/Madrid:20240127T120000
+SUMMARY:Dansa en família
+LOCATION:Dansa\, Seu central
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-931@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240204T190000
+DTEND;TZID=Europe/Madrid:20240204T200000
+SUMMARY:Concert - Kaleidos Trio
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-932@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240218T190000
+DTEND;TZID=Europe/Madrid:20240218T200000
+SUMMARY:Concert - Xisco Aguiló & Pere Fiol
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-781@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240307
+DTEND;VALUE=DATE:20240309
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-930@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240310T190000
+DTEND;TZID=Europe/Madrid:20240310T200000
+SUMMARY:Concert - Lapcan Quartet
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-782@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240311
+DTEND;VALUE=DATE:20240314
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-929@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240316T190000
+DTEND;TZID=Europe/Madrid:20240316T200000
+SUMMARY:Concert - Quartets clarinets i cordes Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-956@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240322T180000
+DTEND;TZID=Europe/Madrid:20240322T190000
+SUMMARY:Concert de conjunts
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-960@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240323T190000
+DTEND;TZID=Europe/Madrid:20240323T200000
+SUMMARY:Concert de diumenge de Rams
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-885@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240405
+DTEND;VALUE=DATE:20240408
+SUMMARY:CAMPUS ROCK MANACOR
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-997@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240406T190000
+DTEND;TZID=Europe/Madrid:20240406T200000
+SUMMARY:Audició comentada sobre La Passió segons Sant Mateu de J. S. Bach
+  amb Pere Estelrich
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-996@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240407T200000
+DTEND;TZID=Europe/Madrid:20240407T213000
+SUMMARY:Concert - La Passió segons Sant Msteu de J. S. Bach
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-933@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240413T200000
+DTEND;TZID=Europe/Madrid:20240413T210000
+SUMMARY:Concert - Concert de la Coral del Conservatori a Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1001@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240414T120000
+DTEND;TZID=Europe/Madrid:20240414T130000
+SUMMARY:Concert de la Banda Jove a Lluc
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-935@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240421T200000
+DTEND;TZID=Europe/Madrid:20240421T210000
+SUMMARY:Concert - Trio de corda a Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-944@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240423T190000
+DTEND;TZID=Europe/Madrid:20240423T190000
+SUMMARY:Concert de la Banda Jove a la Fira del Llibre
+LOCATION:Claustre de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-938@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240427
+DTEND;VALUE=DATE:20240428
+SUMMARY:Projecció de curtmetratges en motiu del dia de la dansa - 39 escal
+ ons
+DESCRIPTION:Lórand János\, director del festival de cinema i dansa de Bar
+ celona\, Choreoscope\, ens proposa una projecció de curtmetratges per al 
+ dissabte 27 d'abril en motiu del dia de la dansa.
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-936@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240428T190000
+DTEND;TZID=Europe/Madrid:20240428T200000
+SUMMARY:Concert - Lied Trio
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-797@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240429T180000
+DTEND;TZID=Europe/Madrid:20240429T190000
+SUMMARY:Dia internacional de la dansa
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1014@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240518T090000
+DTEND;TZID=Europe/Madrid:20240518T150000
+SUMMARY:Recitals 6è EP
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU\nDissabte\, 18 de maig\nAuditori del 
+ Conservatori\n_____________________________\nAsier Sánchez – Percussió
+  - 9:00\nProfessora: Maria Rosa Ballester\n\n1/ BUTTERFLY 5’\nN. Rohwer 
+ (1965)\n2/ SONATA FOR TIMPANI 11’\nJ. Beck (1930-1987)\n3/ BLUES FOR GIL
+ BERT 6’\nM. Glenteorth\n4/ MOTION 4’\nL. Glassock (1946)\n5/ KEISKLERI
+ ANA NÚM.1 3’\nJ. Delecluse (1933-2015)\n_____________________________\n
+ Jordi Pedrals – Piano - 9:45\nProfessor: Toni Sánchez\n\n1/ SONATA NÚM
+ .8 OP.13 20’\nL. van Beethoven (1770-1827)\nGrave\nAllegro molto e con b
+ rio\nAdagio cantabile\nRondo\n2/ PRELUDI I FUGA NÚM.13 BWV.858 5’\nJ.S.
+  Bach (1685-1750)\n3/ LA PLUS QUE LENTE 5’\nC. Debussy (1862-1918)\n____
+ _______________________\nBàrbara Moragues – Piano - 10:30\nProfessor: T
+ oni Sánchez\n\n1/ LA CATHEDRAL ENGLOUTIE 7’\nC. Debussy (1862-1918)\n2/
+  PRELUDI I FUGA NÚM.5BWV.850 4’\nJ.S. Bach (1685-1750)\n3/ ESTUDI OP.2 
+ NÚM.1 5’ \nA. Scriabin (1872-1915)\n4/ INTERMEZZO OP.118 NÚM.2 6’ 
+ \nJ. Brahms (1833-1897)\n____________________________\nMarc Simarro – Pi
+ ano – 11:15\nProfessor: Toni Sánchez\n\n1/ SONATA NÚM.8 OP.13 20’\nL
+ . van Beethoven (1770-1827)\nGrave\nAllegro molto e con brio\nAdagio canta
+ bile\nRondo\n2/ ESTUDI OP.2 NÚM.1 5’ \nA. Scriabin (1872-1915)\n3/ PAV
+ ANE POUR UNE INFANTE DEFUNTE 8’ \nM. Ravel (1875-1937)\n_______________
+ ______________\nSara Oliveros  – Guitarra - 12:00\nProfessor: Miquel Sa
+ mpol\n\n1/ ESTUDI OP.38 NÚM.21 2’\nN. Coste (1805-1883)\n2/ PRELUDI DE 
+ LA SUITE DE LLAÜT BWV.997 5’\nJ.S. Bach (1685-1750)\n3/ CAPRICHO ÁRABE
+  7’\nF. Tárrega (1852-1909)\n4/ RECUERDOS DE LA ALHAMBRA  6’\nF. Tá
+ rrega (1852-1909)\n_____________________________\nAlejandro Martínez – 
+ Trompeta - 12:45\nProfessor: Enrique Garcia\n\n1/ CONCERT PER A TROMPETA E
+ N MI BEMOLL 18’\nJ.N. Hummel (1778-1837)\nAllegro con spirito\nAndante\n
+ Allegro. Rondó\n2/ INTRADA 5’\nA. Honegger (1892-1955)\n_______________
+ ______________\nMiquel Aristondo – Trompeta – 13:30\nProfessor: Enriqu
+ e Garcia\n\n1/ CONCERT PER A TROMPETA EN MI BEMOLL 18’\nJ.N. Hummel (177
+ 8-1837)\nAllegro con spirito\nAndante\nAllegro. Rondó\n2/ CANTABILE ET SC
+ HERZETTO 7’\nP. Gaubert (1879-1941)\n_____________________________\nMari
+ a Capó – Flauta travessera - 14:15\nProfessora: Antònia Bassa\n\n1/ SO
+ NATA EN SOL MENOR 12’\nJ.S. Bach (1685-1750)\n2/ DANSE DE LA CHÈVRE H.3
+ 9 3’\nA. Honegger (1892-1955)\n3/ CONCERT EN RE MAJOR K.314/285d 24’\n
+ W.A. Mozart (1756-1791)\nAllegro aperto\nAdagio non troppo\nRondo. Allegre
+ tto\n4/ CONCERTINO OP.107 7’\nC. Chaminade (1857-1944)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-785@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240520
+DTEND;VALUE=DATE:20240525
+SUMMARY:Confirmació de plaça 2024-2025
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1015@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240525T100000
+DTEND;TZID=Europe/Madrid:20240525T120000
+SUMMARY:Masterclass de percussió de Juanjo Guillem
+DESCRIPTION:Reconocido por la crítica como “…un artista capaz de lo im
+ posible\, además de crear espectáculo.” \, el percusionista español J
+ uanjo Guillem aborda las mas diferentes propuestas artísticas gracias a s
+ us innumerables recursos artísticos y técnicos adquiridos a través de s
+ us expansivas interpretaciones en importantes salas de concierto de todo e
+ l mundo.   Juanjo Guillem ha interpretado numerosos conciertos para per
+ cusión y orquesta de compositores como Takemitsu\, Cerha\, Gubaidulina\, 
+ Norgard\, Tan Dun\, Miyoshi\, MacMillan\, Jesús Torres\, Louis Franz Agui
+ rre\, Olivia Carrión-Arteta\, etc…junto a grandes agrupaciones como Orq
+ . Nacional de España\, Orq. Sinfónica de Barcelona\, Orq. Sinfónica de 
+ Madrid\, Orq. de Cámara de San Petesburgo\, Orq. de Cámara de Cascais (P
+ ortugal)\, Orq. de la Comunidad de Madrid\, Orq. de las Palmas de Gran Can
+ aria entre otras y con directores como Josep Pons\, José Ramón Encinar\,
+  Pablo González\, Phillippe Bender\, Jean Paul Penin o Mikhail Agrest. Ca
+ be destacar su grabación para Karios de “Vanishing point”\, concierto
+  para 2 percusionistas y orquesta de Cesar Camarero con la Orquesta Nacion
+ al de España con Peter Hears.\n   Apasionado desde muy joven por la nu
+ eva creación\, Guillem destaca por su compromiso con el arte de su tiempo
+  interpretando obras de los compositores mas representativos de la música
+  actual como: Boulez\, Ligeti\, Berio\, Carter\, Aperghis\, Stockhausen\, 
+ Hosokawa\, Xenakis\, Manoury\, Crumb\, Reich\, Sciarrino\, Adams\, etc…\
+ , manteniendo contacto constante con compositores actuales\, muchos de los
+  cuales le dedican sus obras.\n   En su interés por ampliar el reperto
+ rio de su instrumento ha encargado y estrenado mas de 50 piezas a composit
+ ores como José Luis Turina\, Jesús Torres\, J.M. Sánchez Verdú\, Louis
+  Franz Aguirre\, Mauricio Sotelo\, Ramón Humet\, Thierry Pecou\, Gabriel 
+ Erkoreka y un largo etc… lo que hace que sea uno de los músicos que mas
+  han ayudado a dar a conocer la música escrita para percusión.\n  Desa
+ rrolla proyectos propios como solista o con músicos como Markus Stockhaus
+ en\, cuarteto Arditti o el pianista Eldar Nebolsin actuando en importantes
+  salas de conciertos de Europa\, Asia y América como el Festival de Salzb
+ urgo\, Fest internacional de Liubliana\, Auditorio Nacional de Madrid\, Th
+ emus Fest. Gotemburgo\, Music d\,Aujordhui-Perpinyan\, China Conservatory\
+ , Senyang Concert Hall\, Manhattan School of music\, RNCM Manchester\, Fes
+ t. De Monterrey\, Museo Reina Sofía\, Festival de música contemporánea 
+ de Alicante o Festival BBVA interpretando programas que incluyen las grand
+ es obras maestras escritas para percusión como Zyklus o Kontakte de K.H. 
+ Stockhausen\, Circles de L. Berio\, Drumming de S. Reich. Psappha y Pleiad
+ es de Xenakis entre otras así como novedosas creaciones de compositores a
+ ctuales que combinan diferentes artes escénicas. Crea también para Neope
+ rcusion espectáculos pedagógicos para divulgar y acercar la música a lo
+ s mas jóvenes.\n   Entre sus grabaciones destacan sus dos discos como 
+ solista “Y todo esto me ha ocurrido por culpa de la música” y “Deus
+  ex maquina” y las realizadas para diferentes sellos como Karios\, Verso
+ \, Naxos\, Non profit music\, Kusion\, que incluyen algunas de las obras m
+ as representativas escritas para percusión.\n   Involucrado en las mú
+ ltiples facetas de la música\, Juanjo Guillem creó la Asociación españ
+ ola de percusionistas de la que fue su primer presidente y organizó en 19
+ 97 la 3ª Convención Nacional de percusión en Madrid. Ha sido durante 5 
+ años coordinador artístico de las series de conciertos “Residencias”
+  organizadas por el Centro para la difusión de la música contemporánea 
+ en el museo Reina Sofía de Madrid y actualmente es director artístico de
+  los ciclos de conciertos Ritmo Vital y Konekt@rte Sonoro que se desarroll
+ an en Madrid y cuyas programación incluyen manifestaciones artísticas de
+  diversas artes y tendencias.\n  Como compositor ha escrito gran cantida
+ d de piezas\, la mayoría para percusión y ha recibido encargos de divers
+ as instituciones como Centro de la Difusión de la Música Contemporánea\
+ , Institut Valencia de la Música y Festival de Música Religiosa de Cuenc
+ a algunas de las cuales son interpretadas asiduamente por diferentes grupo
+ s internacionales.\n  Su actividad pedagógica ha estado centrada durant
+ e mucho años en el Centro de Estudios Neopercusión y ha sido profesor en
+  los conservatorios superiores de Palma de Mallorca\, Madrid y Zaragoza y 
+ ha impartido clases magistrales en innumerables escuelas de prestigio como
+  la Manhattan School of Music de Nueva York\, Royal Norther College de Man
+ chester y Royal College y Royal Academie de Londres\, conservatorios de Á
+ msterdam\, Ginebra\, Basilea\, Estrasburgo\, Pekín\, Seúl.\n   Juanjo
+  Guillem se formó musicalmente en España ( Conservatorios de Madrid\, Va
+ lencia y Barcelona)\, Francia (CNR de Strasbourg) e Inglaterra (RNCM Manch
+ ester).\n  Como músico de orquesta\, a la edad de 18 años\, fue Timbal
+ ero y principal percusionista de Orquesta del Gran Teatre del Liceu de Bar
+ celona. Dos años mas tarde Principal percusionista de la Orquesta Sinfón
+ ica de Madrid.\n   En la actualidad y desde 1999 es Timbalero y princip
+ al percusionista de la Orquesta Nacional de España y profesor-coordinador
+  del departamento de percusión del Centro Superior Katerina Gurska y de l
+ a Universidad Alfonso X “ El sabio” además de profesor invitado del C
+ onservatorio Superior de las Islas Baleares.\n \n   Juanjo Guillem toc
+ a con instrumentos de percusión Malletech\, Promusin\, PBP Mallets y JEF
+ F Mallets.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1003@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240526T170000
+DTEND;TZID=Europe/Madrid:20240526T180000
+SUMMARY:Manacor balla
+LOCATION:Plaça Font i Roig
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1017@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240530T190000
+DTEND;TZID=Europe/Madrid:20240530T200000
+SUMMARY:Acte de graduació de la UA per a majors - actuació de la coral d'
+ adults
+LOCATION:Pati de Can Frau
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-937@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240601T203000
+DTEND;TZID=Europe/Madrid:20240601T213000
+SUMMARY:Concert - Cor i Ensemble Ars Antiqua
+DESCRIPTION:José Fortea\, trompa\nArs Antiqua\, ensemble i cor de cambra\n
+ Eulàlia Salbanyà\, direcció\n\nUn concert amb obres del període barroc
+ \; una selecció d’obres molt interessants per a cor a 4\, 5 i 6 veus am
+ b i quintet de corda i continu.\nAmb la participació del trompista José 
+ Fortea\, amb un dels concerts per a trompa i orquestra més destacats del 
+ període barroc. Una experiència musical excepcional\, amb interpretacion
+ s magistrals d'aquest repertori tan ric i inspirador.\n\nPrograma\nREGINA 
+ COELI - JOAN CEREROLS (1618-1676)\nVILLANCICO AL SANTÍSIMO - JUAN FRANCÉ
+ S DE IRIBARREN (1699-1767)\nPRAISE THE LORD\, O JERUSALEM\, HENRY PURCELL 
+ (1659-1695)\nCONCERT PER A TROMPA en Mi b M - Christoph Förster (1693 –
+ 1745)\nHOR CHE IL CIEL E LA TERRA - C. MONTEVERDI - (1567 1643)\nCREDO - A
+ ntonio Vivaldi (1678-1741)
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-800@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240603
+DTEND;VALUE=DATE:20240608
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-786@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240603
+DTEND;VALUE=DATE:20240608
+SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
+ i certificat d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-788@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240614T173000
+DTEND;TZID=Europe/Madrid:20240614T181500
+SUMMARY:Concert de conjunts
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-888@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240614T191500
+DTEND;TZID=Europe/Madrid:20240614T200000
+SUMMARY:Concert de conjunts
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-793@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240617
+DTEND;VALUE=DATE:20240622
+SUMMARY:Proves d'accés als ensenyaments elementals i professionals i certi
+ ficat d'elemental
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1061@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240620T190000
+DTEND;TZID=Europe/Madrid:20240620T200000
+SUMMARY:DA - Actuació al Teatre
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-794@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240624
+DTEND;VALUE=DATE:20240625
+SUMMARY:Publicació provisional de les llistes d'aspirants admesos i exclos
+ os a les diferents proves d'accés.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1002@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240624
+DTEND;VALUE=DATE:20240625
+SUMMARY:Masterclass i recital de percussió de Magdalena Pérez
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-795@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240625
+DTEND;VALUE=DATE:20240626
+SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
+ sta d'aspirants admesos i exclosos a les diferents proves d'accés i de ce
+ rtificat elemental de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-796@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240627
+DTEND;VALUE=DATE:20240628
+SUMMARY:Publicacio definitiva de l'adjudicació de vacants als ensenyaments
+  elementals i professionals de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1069@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240903T093000
+DTEND;TZID=Europe/Madrid:20240903T113000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació - Llenguatge i harm
+ onia
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1099@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240903T113000
+DTEND;TZID=Europe/Madrid:20240903T130000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació - Piano\, guitarra\
+ , arpa\, flauta\, saxòfon i música de cambra.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1066@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240905
+DTEND;VALUE=DATE:20240907
+SUMMARY:Matrícula als ensenyaments elementals i professionals de música
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1067@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240909T090000
+DTEND;TZID=Europe/Madrid:20240911T133000
+SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
+ res de música i dansa
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1068@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240912T090000
+DTEND;TZID=Europe/Madrid:20240913T133000
+SUMMARY:Matrícula de l'alumnat de nova admissió
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1115@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T160000
+DTEND;TZID=Europe/Madrid:20240918T163000
+SUMMARY:Trompa - M. Calafell
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1116@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T160000
+DTEND;TZID=Europe/Madrid:20240918T163000
+SUMMARY:Percussió - R. Ballester
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1117@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T163000
+DTEND;TZID=Europe/Madrid:20240918T170000
+SUMMARY:Trompeta - P. Siquier
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1118@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T163000
+DTEND;TZID=Europe/Madrid:20240918T170000
+SUMMARY:Piano - L. Akaarir
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1119@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T170000
+DTEND;TZID=Europe/Madrid:20240918T173000
+SUMMARY:Trombó - D. Riudavets
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1120@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T170000
+DTEND;TZID=Europe/Madrid:20240918T173000
+SUMMARY:Guitarra - M. Sampol
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1122@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T173000
+DTEND;TZID=Europe/Madrid:20240918T180000
+SUMMARY:Clarinet - L. Queralt
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1121@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T173000
+DTEND;TZID=Europe/Madrid:20240918T180000
+SUMMARY:Guitarra - D. Salom
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1124@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T180000
+DTEND;TZID=Europe/Madrid:20240918T183000
+SUMMARY:Piano - T. Sánchez
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1123@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T180000
+DTEND;TZID=Europe/Madrid:20240918T183000
+SUMMARY:Tuba - V. Ferragut
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1125@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240918T190000
+DTEND;TZID=Europe/Madrid:20240918T193000
+SUMMARY:Dansa - L. Lloberas
+LOCATION:Auditori\, Seu central
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1126@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T153000
+DTEND;TZID=Europe/Madrid:20240919T160000
+SUMMARY:Flauta travessera - L. Bibiloni
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1127@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T153000
+DTEND;TZID=Europe/Madrid:20240919T160000
+SUMMARY:Violí\, viola - X. Amengual
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1128@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T160000
+DTEND;TZID=Europe/Madrid:20240919T163000
+SUMMARY:Oboè - A. Oria
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1129@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T160000
+DTEND;TZID=Europe/Madrid:20240919T163000
+SUMMARY:Fagot - M. Santandreu
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1130@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T163000
+DTEND;TZID=Europe/Madrid:20240919T170000
+SUMMARY:Violí - X. Asensio
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1131@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T163000
+DTEND;TZID=Europe/Madrid:20240919T170000
+SUMMARY:Cant - M.E. Lavochnik
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1133@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T170000
+DTEND;TZID=Europe/Madrid:20240919T173000
+SUMMARY:Arpa - M. A. Janer
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1132@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T170000
+DTEND;TZID=Europe/Madrid:20240919T173000
+SUMMARY:Contrabaix - X. Juan
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1134@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T173000
+DTEND;TZID=Europe/Madrid:20240919T180000
+SUMMARY:Bateria - T. Vallespir
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1135@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T173000
+DTEND;TZID=Europe/Madrid:20240919T180000
+SUMMARY:Flauta travessera - A. Bassa
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1136@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T180000
+DTEND;TZID=Europe/Madrid:20240919T183000
+SUMMARY:Violoncel - E. Belinchón
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1137@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T180000
+DTEND;TZID=Europe/Madrid:20240919T183000
+SUMMARY:Saxòfon - M.B. Serra
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1138@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240919T183000
+DTEND;TZID=Europe/Madrid:20240919T190000
+SUMMARY:Piano complementari - P.L. Abraham
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1101@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240922T200000
+DTEND;TZID=Europe/Madrid:20240922T210000
+SUMMARY:CONCERT - Premi de Fi de Grau 2024
+LOCATION:Església de Crist Rei
+DESCRIPTION:Maria Capó\, flauta\nOrquestra Lauseta\nXisco Amengual\, direc
+ tor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1076@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20240923
+DTEND;VALUE=DATE:20240924
+SUMMARY:Inici de classes
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1140@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240928T110000
+DTEND;TZID=Europe/Madrid:20240928T120000
+SUMMARY:DISCOFÒRUM VOL.9
+LOCATION:Auditori\, Seu central
+DESCRIPTION:El discofòrum és un grup d’escolta col·lectiva obert a tot
+ hom.\nUna trobada per escoltar música i fer comunitat. Al discofòrum\, c
+ ada participant proposa una cançó i exposa el per què de la proposta\, 
+ que pot ser una motivació musical\, emocional\, literària\, d’històri
+ a personal…\nA partir de l’escolta de cada proposta es generen mini-de
+ bats de 10 minuts on s’intercanvien sensacions\, preguntes\, coneixement
+ s\, mirades\, en una sessió de dues hores de durada que conclou amb un re
+ sum i una reflexió col·lectiva del que s’ha escoltat.\nA qui va dirigi
+ t\nA qualsevol persona amb ganes d’escoltar i compartir música\, crear 
+ vincles\, obrir-se a noves músiques i formes d’escolta.\nQuan i on es f
+ arà?\nDissabte 28 de setembre\, d’11 a 13 hores\, al Conservatori de Ma
+ nacor.\nCom m’hi puc apuntar?\nPer apuntar-s’hi només cal escriure un
+  mail a hola@suralita.com i proposar una cançó.\nProjecte agermanat del 
+ Discofòrum BCN.
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1141@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240928T190000
+DTEND;TZID=Europe/Madrid:20240928T200000
+SUMMARY:Cinemaclub 39 escalons
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Cicle\nPATRICIA FERREIRA\nSentiment i memoria (1 de 3)\nDissabt
+ e 28 de setembre\, 19.00 h\nConservatori de Manacor\n PARA QUE NO ME OLVID
+ ES\nPatricia Ferreira\nEspanya\, 2005. 106 min\nIrene viu amb Mateo\, el s
+ eu pare\, i amb el seu fill David\, un brillant estudiant d'arquitectura. 
+ Quan David decideix anar-se'n a viure amb Clara\, la seva al·lota\, que t
+ reballa de caixera en un hipermercat\, la seva mare\, malgrat el seu taran
+ nà liberal\, no aconsegueix entendre la seva relació. Però David compta
+  amb el suport del seu padrí\, un octogenari energic i vitalista que dura
+ nt la Guerra Civil va perdre ca seva i part de la seva família.\nReserva 
+ la teva entrada gratuïta a\nhttps://enviumanacor.com/esdevenim.../para-qu
+ e-no-me-olvides\nCinemaclub 39 escalons / Revista 07500 / Cine Goya / La P
+ erifèrica / Enviu / Federació Catalana de Cineclubs / Conservatori de Ma
+ nacor / Ajuntament de Manacor
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1102@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20240929T190000
+DTEND;TZID=Europe/Madrid:20240929T200000
+SUMMARY:CONCERT - SaxoVoce Project
+LOCATION:Auditori\, Seu central
+DESCRIPTION:“SaxoVoce”\n\nCynthia Knoch\nJoan Martí-Frasquier\nAlbena 
+ Petrovic\nXavier Gelabert
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1103@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241013T120000
+DTEND;TZID=Europe/Madrid:20241013T123000
+SUMMARY:CONCERT FAMILIAR - La volta al mon en 8 cordes
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Un espectacle per a tota la família amb...\n\nAssumpta Pons\, 
+ violí\nMiriam Olmedilla\, violoncel\n\nLa Volta al Món en Vuit Cordes é
+ s un conte musical que\, sense grans\nartificis\, i contant únicament amb
+  les dues narradores i al seu torn intèrprets del violí\n i violoncel\,
+  i amb la imaginació i participació del públic\, atrapa als\nassistents
+  en una història divertida i educativa.\nEl conte està concebut per a un
+  públic familiar amb nens de 5 anys d'ara endavant\,\nels qui des de la s
+ alutació inicial fins a l'últim concorde es veuran submergits en aquesta
+ \nentretinguda història que els portarà a viatjar per tot el món amb bo
+ na música. Els\noients comptaran a més amb una participació activa en d
+ eterminats moments de\nla narració\, la qual cosa fa d'aquesta experiènc
+ ia altament immersiva.\nEn aquest conte\, narrativa i música es barregen 
+ en perfecte equilibri alternant-se i\ncomplementant-se mútuament. Els esp
+ ectadors seran testimonis a més d'un\nampli desplegament d'efectes sonors
+  aconseguits únicament amb aquests dos\nsenzills instruments de corda fre
+ gada\, que unint les seves vuit cordes transportaran\nal públic en un mer
+ avellós viatge.\nLes peces musicals triades són molt variades\, abastant
+  des del més bell\nlirisme expressiu fins al virtuosisme més extrem\, i 
+ englobant un repertori que va\ndes del segle XVII fins als nostres dies\, 
+ des del Bach més pur fins al tango o la\nmúsica de pel·lícules.\nAques
+ t conte musical té un alt contingut pedagògic interdisciplinari\, perqu
+ è abasta\ncontinguts que van des del coneixement dels instruments de la f
+ amília de corda\nfregada\, passant per la introducció d'aspectes musical
+ s tant pràctics com\nteòrics i històrics\, per coneixements geogràfics
+  i culturals mundials i fins i tot\nde la literatura clàssica infantil\, 
+ i sent a més una guia cap a l'escolta atenta. Sense\ntot just adonar-se\,
+  al llarg d'alguna cosa de menys d'una hora\, els nens s'emporten\namb si 
+ un aprenentatge molt valuós\, a més de passar una bona estona en famíli
+ a.
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1148@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241020T113000
+DTEND;TZID=Europe/Madrid:20241020T130000
+SUMMARY:Masterclass JAZZ (s'Escat)
+LOCATION:Auditori\, Seu central
+DESCRIPTION:MASTERCLASS DE JORGE PARDO I GUINGA
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1104@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241020T200000
+DTEND;TZID=Europe/Madrid:20241020T210000
+SUMMARY:CONCERT - RITUAL Isabel Villanueva\, viola
+LOCATION:Església de Crist Rei
+DESCRIPTION:RITUAL\n\nIsabel Villanueva\, viola\n\nBiber Passacaglia from R
+ osary Sonatas 1644-1704\nKurtàg In Nomine from ‘Signs\, Games and Messa
+ ges’ 1926\nKurtàg Imre Foldes from ‘Signs\, Games and Messages’ 192
+ 6\nVon Bingen O Virtus Sapientiae 1098-1179\nKurtàg Perpetuum mobile from
+  ‘Signs\, Games and Messages’ 1926\nKurtàg Tamas Blum from ‘Signs\,
+  Games and Messages’ 1926\nBach Partita No.2 BWV 1004 1685-1750\nAlleman
+ de\nCourante\nSarabande\nGigue\nCiaccona\n\nISABEL VILLANUEVA\, viola\n\nL
+ a prestigiosa revista The Strad la qualifica com “una artista que arrisc
+ a” i Pizzicato\nMagazine la descriu com “una artista sensible que sap 
+ submergir-se en el més profund de la música”. Villanueva defensa la m
+ úsica amb passió donant a conèixer el seu instrument amb veu pròpia\, 
+ que unit a les seves carismàtiques interpretacions de gran expressivitat 
+ i bellesa sonora\, connecta immediatament amb el públic.\nVillanueva ha d
+ esenvolupat una intensa carrera que l'ha portat a tocar amb importants orq
+ uestres de Llatinoamèrica\, Rússia\, Orient Mitjà\, la Xina i Europa. E
+ n 2013 es va convertir en el primer intèrpret de viola internacional a of
+ erir recitals a l'Iran.\nDes que als 18 anys interpretés el Concert per a
+  viola de Bartók al costat de l'Orquestra Simfònica de la Ràdio Televis
+ ió Espanyola\, retransmès en La 2 TVE\, Villanueva ha actuat\, divulgant
+  un ampli repertori per a viola des del barroc fins als nostres dies\, amb
+  prestigioses formacions destacant els Moscow Soloists\, Zagreb Soloists\,
+  Orquestra Simfònica Nacional d'Estònia\, Orquestra Simfònica Estatal d
+ 'Istanbul\, Orquestra Filharmònica de Jalisco\, Orquestra Simfònica Esta
+ tal “Novaya Rossiya”\, Orquestra Filharmònica de Líban\, a més de 
+  nombroses orquestres espanyoles com l'Orquestra Simfònica de Castella i
+  Lleó\, Oviedo Filarmonía\, Real Filharmonía de Galícia\, Orquestra Si
+ mfònica de Navarra\, Filharmònica de Màlaga\,\nOrquestra de Còrdova\, 
+ Orquestra Simfònica d'Alacant ADDA\, Orquestra Simfònica de Múrcia\, Gr
+ up Enigma de Saragossa\, entre altres\, sota la batuta dels mestres Michel
+  Plasson\, Jacek Kaspszyk\, Yaron Traub\, Paul Daniel\, Andres Mustonen\, 
+ Christian Vásquez i Lior Shambadal. La temporada 21/22 va debutar amb l'O
+ rquestra Simfònica Nacional de Colòmbia en el Festival Sacre de Bogotà\
+ , la Jove Orquestra Nacional del Perú en el Gran Teatre Nacional de Lima\
+ , Orquestra Simfònica d'Alacant ADDA\, i va tornar a l'Orquestra Filharm
+ ònica de Màlaga i Orquestra Simfònica de Navarra\, entre altres\, inter
+ pretant els concerts de Bartók\, Berlioz\, García-Abril\, Britten\, Bach
+ \, Weber i Bruch.\n\nS'ha presentat com a solista i recitalista en importa
+ nts sales i festivals destacant la Sala Gran de la Filharmònica de Sant P
+ etersburg\, el Wigmore Hall de Londres\, Konzerthaus de Berlín\, Estònia
+  Concert Hall\, Société de Musique La Chaux-de-Fonds (Suïssa)\, Roudaki
+  Hall a Teheran (l'Iran)\, Xinghai Concert Hall en Guangzhou (la Xina)\, B
+ ath Music Festival\, Slovenia Philharmonic Hall\, Royal Court Theatre de C
+ openhagen\, Societat Filharmònica de Lima\, Assembly Hall de Beirut\, Rot
+ tweil Musikfestival\, i en les principals sales espanyoles incloent l'Audi
+ tori Nacional de Música de Madrid\, Palau de la Música Catalana\, Societ
+ at Filharmònica de Bilbao o el Festival de Santander.\nEl seu àlbum debu
+ t Bohèmes al costat del pianista François Dumont\, rep el premi Millor 
+ Àlbum de Música Clàssica de l'Any 2018 en els Premis MIN de la Música 
+ Independent\, sent la primera vegada que un àlbum de Viola rep aquest gua
+ rdó.\nDes dels començaments de la seva carrera Villanueva té el comprom
+ ís de divulgar les noves composicions per a viola\, estrenant més de 20 
+ obres\, i col·laborant amb referents de l'actualitat  com a S.Gubaidulin
+ a\, G.Kurtàg\, A.García-Abril\, M.Sotelo\, G.Khayam\, J.Cervelló\, H.Kh
+ oury\, J.Zárate\, B.Olivero\, T.Marc. La seva discografia inclou la grava
+ ció del Concert per a viola de José Zarate al costat de l'Orquestra d'Ex
+ tremadura per a Sony Classical (2017).\nApassionada de la música de cambr
+ a\, col·labora amb artistes de la talla del Quartet Prazak\, Alexander Si
+ tkovetsky\, Nikita Boriso-glebsky\, Tedi Papavrami\, Victor Julien-Laferri
+ ère\, Leonard Elschenbroich\, Astrig Siranossian\, Daniel Schnyder\, Rafa
+ el Aguirre\, Iddo Bar-Shaï i François Dumont. La seva inquietud creativa
+  li ha portat a compartir escenari amb artistes d'altres gèneres com les 
+ cantaores Rocío Marquez\, Rosario La Tremendita\, el pianista jazz Moisè
+ s Sánchez\, o el coreògraf i ballarí Antonio Ruz\, amb qui crea SIGNES\
+ , un innovador projecte on la viola i la dansa s'uneixen per a presentar u
+ n concert escènic de viola només coreografiado a través de la música d
+ e Bach i Kurtàg. Es va estrenar el 2021 en el Teatre Central de Sevilla i
+  ha estat presentat en nombrosos escenaris incloent els Teatres Canal de M
+ adrid o el Festival Balla Espanya de Bremen (Alemanya).\nDes del curs 22/2
+ 3 Isabel Villanueva ha estat nomenada professora de viola del Royal Colleg
+ e of Music de Londres. Ofereix regularment masterclasses per tot el món e
+ n institucions com el Conservatori de Ginebra\, El Sistema de Veneçuela\,
+  Universitat Panamericana\, Universitat de les Arts de Teheran\, Festival 
+ Interviolas de Bogotà\, Académie Musicale de Morges\, Conservatori Super
+ ior de Música de Líban\, Jove Orquestra Nacional d'Espanya\, entre altre
+ s.\nIsabel va començar la formació musical a Pamplona\, la seva ciutat n
+ atal\, i  osteriorment a Londres\, Siena i Ginebra amb els professors Igor
+  Sulyga\, Lawrence Power\, Nobuko Imai i Yuri Bashmet.\nÉs Ambaixadora Cu
+ ltural de la Fundació Prim’Enfance a Ginebra. En 2015 rep\nreconeixemen
+ t de Marca Espanya com a ’ambaixadora del talent espanyol en el món’.
+  Els importants reconeixements rebuts avalen la seva fulgurant trajectòri
+ a i la seva desbordant energia i talent\, Premi «L'Ull Crític» de la M
+ úsica Clàssica d'RNE 2015 i Premi Cultura de Música Clàssica 2019 que 
+ atorga la Comunitat de Madrid\, entre altres\, Villanueva és una de les v
+ iolistas més valorades i completes de l'actualitat.\n\nIsabel Villanueva 
+ toca amb una viola Enrico Catenar (Turin 1670) i utilitza entenimentades T
+ homastik-Infeld.
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1105@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241026T201500
+DTEND;TZID=Europe/Madrid:20241026T211500
+SUMMARY:CONCERT - Flautart Quartet
+LOCATION:Església de Porto Cristo
+DESCRIPTION:Flutes en vacances: quatre peces per a 4 flautes de JAcques Cas
+ terede.\n\nPavanna de Gabriel Fauré arranjada per a quartet de flautes.\n
+ \nSelecció de fragments de l’òpera Carmen de Bizet.\n* Obertura\n* Hav
+ anera\n* Lied\n* Aragonaise\n\nDanses característiques de la suite de “
+ Trencanous” de P. Tschaikowsky.\n \nDanses característiques de la Suit
+ e “El Trencanou” de P. Tschaikowsky\n*Marxa\n*Dansa de la Fada de Sucr
+ e\n*Dansa Àrab\n*Dansa Xinesa\n*Dansa dels Mirlitons\n*Dansa russa “Tr
+ épak”\n\nQuartor per a flautes: obra de 4 moviments de Pierre Max Duboi
+ s.
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1149@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241027T113000
+DTEND;TZID=Europe/Madrid:20241027T133000
+SUMMARY:Masterclass JAZZ s'Escat
+LOCATION:Auditori\, Seu central
+DESCRIPTION:MASTERCLASS DE HUGO ASTUDILLO
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1106@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241101T190000
+DTEND;TZID=Europe/Madrid:20241101T200000
+SUMMARY:CONCERT - Olivier Charlier & OCM
+LOCATION:Convent de Manacor
+DESCRIPTION:REPERTORI\nGustav Mahler/Thibault Bertin-Maghit\nDos moments de
+  la Primera Simfonia\n- del so de la natura\n- ⁠funeral dels caçadors\n
+ \nMozart. Concert per a violí núm 5\n\nMozart. Simfonia 29
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1154@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241104T100000
+DTEND;TZID=Europe/Madrid:20241110T120000
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1153@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241108T100000
+DTEND;TZID=Europe/Madrid:20241109T140000
+SUMMARY:Masterclass de cant Manuela Soto Nicolás
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1107@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241110T190000
+DTEND;TZID=Europe/Madrid:20241110T200000
+SUMMARY:CONCERT - Dina Nedéltcheva amb Cornucòpia "Viena\, Berlin\, Parí
+ s" músiques per a piano i cornos di bassetto
+DESCRIPTION:Programa Cornucòpia amb Dina Nedéltcheva\n“Viena\, Berlin\,
+  París”\n\nL. van Beethoven Sonata op.17 per corno di bassetto i piano 
+ (arranj. Joseph\nFriedlowsky)\n• I. Allegro moderato\, en fa mayor\n• 
+ II. Poco adagio quasi andante\n• III. Rondo. Allegro moderato\nF. Mendel
+ ssohn Peça de concert n.1 per clarinet\, corno di bassetto i piano\n\nW.A
+ . Mozart Selecció de les XXV pieces pour 3 Corni di Bassetto KV. Anh.229\
+ n\nJ. Françaix Quartet per clarinet\, corno di bassetto\, clarinet baix i
+  piano.\n• I. Introduzione\n• II. Scherzo\n• III. Andante\n• IV. F
+ inale
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1108@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241117T190000
+DTEND;TZID=Europe/Madrid:20241117T200000
+SUMMARY:CONCERT - “Música triada”
+LOCATION:Auditori\, Seu central
+DESCRIPTION:TRIO SOBREMUNT\n\nJohann Christian Bach\n(1735-1782)\n\nSonata 
+ VI per a arpa\, violí i violoncel\nAllegretto – Andante – Allegro\nJe
+ an Baptiste Bréval\n(1756-1825)\n\nDuet núm. 3 per a violí i violoncel\
+ , op. 19\nAllegro – Andante poco adagio – Presto\n\nMarcel Tournier\n(
+ 1879 – 1951)\nDos preludis romantics\, op. 17\nTrès lent – Allegro mo
+ derato\nJules Massenet\n(1842-1912)\nMeditació\, de Thaïs\nMikhaïl Glin
+ ka\n(1804-1857)\nTres cançons russes\n\nModerato – Moderato - Andante m
+ osso\n\nBenjamin Payen\, violí\nMarie Delbousquet\, violoncel\nCristina B
+ adia\, arpa
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1109@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241124T190000
+DTEND;TZID=Europe/Madrid:20241124T200000
+SUMMARY:CONCERT - Haydn & Brahms
+LOCATION:Església de Fartàritx
+DESCRIPTION:J. Haydn Cuarteto op. 33\, No. 3\n\nAllegro moderato\nScherzo: 
+ Allegretto\nAdagio ma non troppo\nFinale: Rondo – Presto\n\nJ. Brahms - 
+ Quinteto para Clarinete and cuerdas Op. 115\n\nAllegro\nAdagio \nAndantino
+ \nCon moto\n\nSilvia Insa\, Clarinet\nNina Heidenreich\, Violí\nMarc Nogu
+ és\, Violí\nHanga Fehér\, viola\nLlorenç Rosal\, Violoncel
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1174@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241124T200000
+DTEND;TZID=Europe/Madrid:20241124T210000
+SUMMARY:CONCERT - Santa Cecília - Banda elemental i jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1079@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20241129
+DTEND;VALUE=DATE:20241130
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1080@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20241202
+DTEND;VALUE=DATE:20241206
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1184@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241212T180000
+DTEND;TZID=Europe/Madrid:20241212T190000
+SUMMARY:Banda Jove - Gala de la Gent Gran
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1242@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241213T190000
+DTEND;TZID=Europe/Madrid:20241213T200000
+SUMMARY:Concert de la Coral i Orquestres de corda
+LOCATION:Institució Alcover
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1321@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20241220T140000
+DTEND;TZID=Europe/Madrid:20241220T150000
+SUMMARY:La Coral d'Adults a l'Hospital de Manacor
+LOCATION:Hospital de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1331@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250203
+DTEND;VALUE=DATE:20250204
+SUMMARY:Inici d'assajos amb pianista - 2n trimestre
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1352@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250207T200000
+DTEND;TZID=Europe/Madrid:20250207T210000
+SUMMARY:Audició alumnat CMM
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1185@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250208T190000
+DTEND;TZID=Europe/Madrid:20250208T200000
+SUMMARY:Concert - PADOUK
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1313@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250215
+DTEND;VALUE=DATE:20250216
+SUMMARY:Classe magistral de violí amb José Manuel Álvarez Losada
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1530@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250223T190000
+DTEND;TZID=Europe/Madrid:20250223T200000
+SUMMARY:Conferència de Pere Estelrich - Petite Messe Solennelle de Rossini
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1542@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250224
+DTEND;VALUE=DATE:20250225
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1186@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250302T190000
+DTEND;TZID=Europe/Madrid:20250302T200000
+SUMMARY:Concert - Petite Messe Solennelle de Rossini
+DESCRIPTION:PETITE MESSE SOLEMNELLE\nGioacchino Rossini\n(1792-1868)\nEsgle
+ sia des Convent\nDomingo 2 de Marzo 2025\n20h\nDurata: 1h15’)\nLa ultima
+  obra de Rossini en la versión original\npara solistas\, coro\, 2 pianos 
+ y armonium\nSoprano Maia Planas\nContralto Mar Campo\nTenore Roger Berengu
+ er\nBaritono Pablo Lopez\nCoro Art Vocal Ensemble*\nPiano Jaume Tomàs\nPi
+ ano Pau Oliver\nArmonium Lea Suter\nDirectora Giuliana Retali\n*Director d
+ el coro Llorenc Gelabert
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1543@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250304
+DTEND;VALUE=DATE:20250308
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1084@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250310
+DTEND;VALUE=DATE:20250315
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1361@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250316T190000
+DTEND;TZID=Europe/Madrid:20250316T200000
+SUMMARY:Concert - Barroco Jazz
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1387@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250322T190000
+DTEND;TZID=Europe/Madrid:20250322T200000
+SUMMARY:Concert - Recital de Tomeu Moll
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1686@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250327T193000
+DTEND;TZID=Europe/Madrid:20250327T203000
+SUMMARY:Concert de conjunts - 2n trimestre
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1362@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250330T190000
+DTEND;TZID=Europe/Madrid:20250330T200000
+SUMMARY:Concert - Acadèmia 1830
+LOCATION:Església de Porto Cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1735@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250401T203000
+DTEND;TZID=Europe/Madrid:20250401T213000
+SUMMARY:Presnetació del programa de la Setmana Santa Manacorina 2025
+LOCATION:Ca na Vallespina
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1187@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250404
+DTEND;VALUE=DATE:20250407
+SUMMARY:III Stage de la Banda Jove de Manacor a Menorca
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1531@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T100000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Masterclass de Trompeta
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1473@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T120000
+DTEND;TZID=Europe/Madrid:20250412T130000
+SUMMARY:Actuació pro-intercanvi - dansa
+LOCATION:Plaça Rector Rubí
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1546@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T153000
+DTEND;TZID=Europe/Madrid:20250412T170000
+SUMMARY:Xerrada i taller sobre la música i història dels viodeojocs
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1363@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T190000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Concert - Aluca\, trio vocal
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1517@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250412T190000
+DTEND;TZID=Europe/Madrid:20250412T200000
+SUMMARY:Acte d'inauguració de la Setmana Santa
+LOCATION:Convent de Manacor
+CATEGORIES:Altres
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1159@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250425
+DTEND;VALUE=DATE:20250428
+SUMMARY:Campus Rock Manacor
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1205@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250426T090000
+DTEND;TZID=Europe/Madrid:20250426T140000
+SUMMARY:Intercanvi dansa
+LOCATION:Dansa\, Seu central
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1364@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250426T190000
+DTEND;TZID=Europe/Madrid:20250426T200000
+SUMMARY:Concert - Ensemble Tramuntana
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1471@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250427T120000
+DTEND;TZID=Europe/Madrid:20250427T130000
+SUMMARY:Actuació intercanvi Reus-Manacor
+LOCATION:Teatre de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1139@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250429T180000
+DTEND;TZID=Europe/Madrid:20250429T200000
+SUMMARY:Dia Internacional de la Dansa
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1453@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250502T201500
+DTEND;TZID=Europe/Madrid:20250502T211500
+SUMMARY:Concert de Corals
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1724@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250505
+DTEND;VALUE=DATE:20250506
+SUMMARY:Inici d'assajos amb pianista - 3r trimestre
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1559@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250509T150000
+DTEND;TZID=Europe/Madrid:20250509T200000
+SUMMARY:Classe magistral de flauta amb Marta Córdoba
+LOCATION:Sala de professors\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1834@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250509T170000
+DTEND;TZID=Europe/Madrid:20250511T180000
+SUMMARY:Classes Magistrals de Música Antiga
+LOCATION:Dansa\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1086@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T090000
+DTEND;TZID=Europe/Madrid:20250510T140000
+SUMMARY:Recitals 6è EP
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU - INSTRUMENT\nDissabte\, 10 de maig\n
+ Auditori del Conservatori\n---\nFátima Bustamante Fernández – Piano - 
+ 9:00\nProfessor: Toni Sánchez\n\n1/ 3 MORCEAUX OP.2 NÚM.1 ETUDE 4'\nA. S
+ criabin (1872 - 1915)\n\n2/ PRELUDI I FUGA NÚM. VI EN RE MENOR 4'\nJ.S. B
+ ach (1685 - 1750)\n\n3/ PAVANE POUR UNE INFANTE DÉFUNTE 7'\nM. Ravel (187
+ 5 - 1937)\n\n4/ FEMMES D'ESPAGNE NÚM.2 L’ADALOUSE SENTIMENTALE 8'\nJ. T
+ urina (1882 - 1949)\n---\nElionor Martí Orpí – Piano – 09:45\nProfes
+ sora: Francisca Maria Asensio\nPianista acompanyant: Ivet Frontela\n\n1/ C
+ ONCERT NÚM. 5\, K.219. 9’\nW.A. Mozart (1756-1791)\nAllegro Aperto \n\
+ n2/ LE QUATTRO STAGIONI\, L’ESTATE\,  OP.8\, NÚM. 2. 4’\nA. Vivaldi
+  (1678-1741)\nPresto\n\n3/ INTRODUCTION ET TARANTELLE OP.43 6’\nP. de Sa
+ rasate (1844-1908)\n\n4/ SCÈNE DE BALLET OP.100. 10’\nC. A. de Bériot 
+ (1802-1870)\n---\nMaria Ferriol Calafell – Trompa - 10:30\nProfessora: M
+ argalida Calafell\nPianista acompanyant: Ivet Frontela\n\n1/ FANTASIA PER 
+ A TROMPA I PIANO OP.12 8’\nS. Brotons (1976)\n\n2/ CONCERT NÚM.1 OP.11 
+ 16’\nR. Strauss (1882)\n---\nMaria Cursach Mestre – Violí - 11:15\nPr
+ ofessor: Francisco Amengual\nPianista acompanyant: Ivet Frontela\n\n1/ CAP
+ RICI NÚM.16\, Sol menor\, OP.1. 3’\nN.Paganini (1782-1840)\nPresto\n\n2
+ / CONCERT NÚM.4\, en Re Major\, K218. 8’\nW.A.Mozart (1756-1791)\nAlleg
+ ro\n\n3/ SONATA NÚM. 1\, en Sol menor\, BWV1001. 7’\nJ.S. Bach (1685-17
+ 50)\nFuga\n\n4/ SONATA NÚM.2\, OP.82. 8’\nJ. Turina (1882-1949)\nLento\
+ nAllegretto\nAndante\nModerato\nLento\n\n5/ CONCERT en Sol menor\, OP.26. 
+ 8’\nM.Bruch (1838-1920)\nAllegro Moderato\n---\nSara Pérez Negre  – 
+ Percussió - 12:15\nProfessora: Maria Rosa Ballester\nPianista acompanyant
+ : Ivet Frontela\n\n1/ SONATA FOR TIMPANI 9'\nJ. Beck (1930-1987)\n\n2/ EST
+ UDI NÚM.6  ADVANCED ESTUDIES SNARE DRUM 3'\nM. Peters (1935-2017)\n\n3/
+  MOTION 4'\nL. Glassock (1946)\n\n4/ BLUES FOR GILBERT 6'\nM.Glentworth (1
+ 960)\n\n5/ BUTTERFLY 5'\nN. Rohwer (1965)\n\n6/ CONCERTINO MARIMBA 4'\nP.
+  Creston (1906-1985)\nPrimer moviment  \n---\nJohann Santiago Vega Pére
+ z – Guitarra – 13:00\nProfessor: Miquel Sampol\n\n1/ PRELUDI DE LA SUI
+ TE DE LLAÜT BWV 997 3 2'\nJ.S. Bach (1685-1750)\n\n2/ GRAN SOLO OP. 14 10
+ '\nF. Sor (1778-1839)\n\n3/ EN LOS TRIGALES 4'\nJ. Rodrigo (1901-1999)\n\n
+ 4/ PRELUDI NÚM.5 4'\nH. Villa-Lobos (1887-1959)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1560@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T100000
+DTEND;TZID=Europe/Madrid:20250510T130000
+SUMMARY:Classe magistral de flauta amb Marta Córdoba
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1400@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250510T120000
+DTEND;TZID=Europe/Madrid:20250510T130000
+SUMMARY:Concert col·laboratiu (música contemporània)
+LOCATION:Plaça del Palau
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1817@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250511T190000
+DTEND;TZID=Europe/Madrid:20250511T200000
+SUMMARY:Concert - Beethoven i Dvorak en diàleg
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1085@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250517T100000
+DTEND;TZID=Europe/Madrid:20250517T120000
+SUMMARY:Recitals 6è EP - Cambra
+LOCATION:Auditori\, Seu central
+DESCRIPTION:RECITALS DE FINAL DE GRAU – MÚSICA DE CAMBRA\nDissabte\, 17 
+ de maig\nAuditori del Conservatori\n---\nMúsica de cambra 9  - 10:00\nTr
+ ompa: Maria Ferriol Calafell\nViolí: Elionor Martí Orpí\nPiano: Àngela
+  Nicolau Artigues\n\nProfessor: Xavier Juan\n\n1/ TRIO OP.40 9’\nJ. Brah
+ ms (1833-1897)\nAndante\n\n2/ MIRALL TRENCAT 6’\nA. Guinovart (1962)\n3r
+  mov. Allegro vivace\n\n3/ LIBERTANGO 5’\nA. Piazzolla (1921-1992)\n---
+ \nMúsica de cambra 10  - 10:45\nPiano: Fátima Bustamante Ferández\nPer
+ cussió: Sara Pérez Negre\n\nProfessora: Maria Rosa Ballester\n\n1/ CONCE
+ RT ASIATIQUE 11’\nH. Tomassi (1901-1971)\nInvocation et danse\nScherzo p
+ our une féte de nuit\n\n2/ CASSIOPEIA 5'\nW. Mertens (1965)\n\n3/ SECOND 
+ ARABESQUE 6'\nC. Debussy (1862 - 1918)\n---\nMúsica de cambra 11 - 11:30\
+ nViolí: Maria Cursach Mestre\nGuitarra: Johann Santiago Vega Pérez\n\nPr
+ ofessor: Miquel Sampol\n\n1/ BORDEL-1900\, DE HISTOIRE DU TANGO 4'  \nA.
+  Piazzolla (1921-1992)\n\n2/ SONATA CONCERTATA 14'\nN. Paganini (1782-1840
+ )\nAllegro spiritoso\nAdagio assai espressivo\nRondeau\n3/ SEULE! OP.3\,1 
+ (LIEDER) 3’  \nG. Fauré (1845-1924)\n4/ LE PLUS  DOUX CHEMIN OP. 87
+ \,1 (LIEDER) 2’\nG. Fauré (1845-1924)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1563@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250517T200000
+DTEND;TZID=Europe/Madrid:20250517T210000
+SUMMARY:Participació de la Banda Jove al concert de les Festes de Sant Dom
+ ingo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1822@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250518T200000
+DTEND;TZID=Europe/Madrid:20250518T210000
+SUMMARY:Actuació de la Coral del Conservatori de Manacor al lliurament de 
+ l'A d'or de l'Associació Cultural s'Agrícola
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1090@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250519
+DTEND;VALUE=DATE:20250524
+SUMMARY:Confirmació de plaça 2025-2026
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1388@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250524T120000
+DTEND;TZID=Europe/Madrid:20250524T130000
+SUMMARY:Concert - Green Ice Ensemble
+LOCATION:Església del Convent
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1365@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250524T190000
+DTEND;TZID=Europe/Madrid:20250524T200000
+SUMMARY:Concert - Ars Antiqua
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1827@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250525T203000
+DTEND;TZID=Europe/Madrid:20250525T213000
+SUMMARY:Concert - Banda de Manacor a la Plaça Ramon Llull
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1725@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250526
+DTEND;VALUE=DATE:20250527
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1780@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250531T090000
+DTEND;TZID=Europe/Madrid:20250531T130000
+SUMMARY:Masterclass d'improvisació
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1366@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250531T190000
+DTEND;TZID=Europe/Madrid:20250531T200000
+SUMMARY:Concert - Orquestra UIB
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1092@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250602
+DTEND;VALUE=DATE:20250607
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1093@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250602
+DTEND;VALUE=DATE:20250607
+SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
+ i certificat d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1544@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250606T150000
+DTEND;TZID=Europe/Madrid:20250606T200000
+SUMMARY:Masterclass de clarinet
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1545@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250607T100000
+DTEND;TZID=Europe/Madrid:20250607T200000
+SUMMARY:Masterclass de clarinet
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1110@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250612T173000
+DTEND;TZID=Europe/Madrid:20250612T181500
+SUMMARY:Concert de conjunts 1
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1850@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250612T190000
+DTEND;TZID=Europe/Madrid:20250612T194500
+SUMMARY:Concert de conjunts 2
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1935@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250618T173000
+DTEND;TZID=Europe/Madrid:20250618T181500
+SUMMARY:Concert - roda d'instruments
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1111@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250619T190000
+DTEND;TZID=Europe/Madrid:20250619T200000
+SUMMARY:DA - Actuació al Teatre
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1341@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250621T183000
+DTEND;TZID=Europe/Madrid:20250621T190000
+SUMMARY:Trobada de corals infantils i juvenils de Mallorca
+LOCATION:Ses Voltes\, Palma
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1097@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250623
+DTEND;VALUE=DATE:20250627
+SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
+ ficats d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1096@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250627
+DTEND;VALUE=DATE:20250628
+SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
+ sta d'aspirants admesos i exclosos a les diferents proves d'accés i de ce
+ rtificat elemental de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1098@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250630
+DTEND;VALUE=DATE:20250701
+SUMMARY:Publicacio definitiva de l'adjudicació de vacants als ensenyaments
+  elementals i professionals de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2043@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250902T093000
+DTEND;TZID=Europe/Madrid:20250902T113000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - Lle
+ nguatge musical i harmonia
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2044@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250902T113000
+DTEND;TZID=Europe/Madrid:20250902T123000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - Fla
+ uta\, violoncel\, violí\, oboè\, saxòfon\, trompeta\, piano i piano com
+ plementari.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2045@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250902T123000
+DTEND;TZID=Europe/Madrid:20250902T133000
+SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - His
+ tòria de la música
+DESCRIPTION:12:30 - Història de la música
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1980@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250904T090000
+DTEND;TZID=Europe/Madrid:20250905T133000
+SUMMARY:Matrícula als ensenyaments elementals i professionals de música
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1981@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250908T090000
+DTEND;TZID=Europe/Madrid:20250910T133000
+SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
+ res de música i dansa
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1982@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250911T090000
+DTEND;TZID=Europe/Madrid:20250912T133000
+SUMMARY:Matrícula de l'alumnat de nova admissió
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2049@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250914T180000
+DTEND;TZID=Europe/Madrid:20250914T190000
+SUMMARY:Taller conferència de Wilfried Praet
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Taller i conferència sobre els sistemes d'afinació. Tot el qu
+ e sempre volies saber sobre paraules com temperament\, afinació mesotòni
+ ca\, el clave ben temprat\, afinació igual... i explicat de manera que to
+ thom ho pot entendre. És necessari portar ordinador o tablet personal amb
+  EXCEL instal·lat. Adreçat no solament a instrumentistes\, sinó també
+  a cantants i amants de la música\, especialment aquells que transiten el
+ s terrenys de la música antiga.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2057@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250916T160000
+DTEND;TZID=Europe/Madrid:20250916T163000
+SUMMARY:Reunió horaris de música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2059@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T153000
+DTEND;TZID=Europe/Madrid:20250917T160000
+SUMMARY:Trompeta - P. Siquier
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2060@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T153000
+DTEND;TZID=Europe/Madrid:20250917T160000
+SUMMARY:Saxòfon - M. Forteza
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2061@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T160000
+DTEND;TZID=Europe/Madrid:20250917T163000
+SUMMARY:Percussió - R. Ballester
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2063@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T163000
+DTEND;TZID=Europe/Madrid:20250917T170000
+SUMMARY:Saxòfon - Maria Bel Serra
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2064@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T163000
+DTEND;TZID=Europe/Madrid:20250917T170000
+SUMMARY:Piano - Edén Galán
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2065@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T170000
+DTEND;TZID=Europe/Madrid:20250917T173000
+SUMMARY:Trombó - Diego Riudavets
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2066@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T170000
+DTEND;TZID=Europe/Madrid:20250917T173000
+SUMMARY:Piano - Toni Sánchez
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2067@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T173000
+DTEND;TZID=Europe/Madrid:20250917T180000
+SUMMARY:Viola - Xavier Rotger
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2068@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T173000
+DTEND;TZID=Europe/Madrid:20250917T180000
+SUMMARY:Clarinet - Laia Queralt
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2069@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T180000
+DTEND;TZID=Europe/Madrid:20250917T183000
+SUMMARY:Tuba - Víctor Ferragut
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2070@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T180000
+DTEND;TZID=Europe/Madrid:20250917T183000
+SUMMARY:Piano Complementari - Pedro Abraham
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2052@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T190000
+DTEND;TZID=Europe/Madrid:20250917T193000
+SUMMARY:Reunió informativa de dansa - L. Lloberas
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2062@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T190000
+DTEND;TZID=Europe/Madrid:20250917T193000
+SUMMARY:Arpa - M. Assumpció Janer
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2053@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T194500
+DTEND;TZID=Europe/Madrid:20250917T203000
+SUMMARY:Reunió informativa - música- iniciació 1r nivell (roda)
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2054@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250917T203000
+DTEND;TZID=Europe/Madrid:20250917T211500
+SUMMARY:Reunió informativa - música - elemental 1r nivell
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1984@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Reunions d'horaris - instrument
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2071@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T160000
+SUMMARY:Flauta - Laura Bibiloni
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2072@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T153000
+DTEND;TZID=Europe/Madrid:20250918T160000
+SUMMARY:Violí - Xisco Amengual
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2073@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T160000
+DTEND;TZID=Europe/Madrid:20250918T163000
+SUMMARY:Oboè - Elena Calderón
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2074@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T160000
+DTEND;TZID=Europe/Madrid:20250918T163000
+SUMMARY:Fagot - Miquel Santandreu
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2076@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T163000
+DTEND;TZID=Europe/Madrid:20250918T170000
+SUMMARY:Cant - Maria Eugenia
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2075@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T163000
+DTEND;TZID=Europe/Madrid:20250918T170000
+SUMMARY:Violí - Xisca Asesnsio
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2078@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T170000
+DTEND;TZID=Europe/Madrid:20250918T173000
+SUMMARY:Trompa - Margalida Calafell
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2077@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T170000
+DTEND;TZID=Europe/Madrid:20250918T173000
+SUMMARY:Contrabaix - Xavi Juan
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2079@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T173000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Bateria - Toni Vallespir
+LOCATION:Aula 05\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2080@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T173000
+DTEND;TZID=Europe/Madrid:20250918T180000
+SUMMARY:Flauta - Antònia Bassa
+LOCATION:Biblioteca\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2082@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T180000
+DTEND;TZID=Europe/Madrid:20250918T183000
+SUMMARY:Guitarra - Miquel Sampol
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2081@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20250918T180000
+DTEND;TZID=Europe/Madrid:20250918T183000
+SUMMARY:Violoncel - Esteban Belinchón
+LOCATION:Aula 04\, Seu central
+DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
+ alitat.
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1977@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20250922
+DTEND;VALUE=DATE:20250923
+SUMMARY:Inici classes
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2016@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251011T200000
+DTEND;TZID=Europe/Madrid:20251011T210000
+SUMMARY:CONCERT - Premi de fi de grau 2025
+DESCRIPTION:Orquestra Lauseta\nElionor Martí\, violí\nXisco Amengual\, di
+ rector
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2139@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251027
+DTEND;VALUE=DATE:20251028
+SUMMARY:Inici assajos pianista
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2050@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251102T190000
+DTEND;TZID=Europe/Madrid:20251102T200000
+SUMMARY:Concert - Olivier Charlier / Isabel Villanueva
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1891@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251103
+DTEND;VALUE=DATE:20251108
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2112@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251106
+DTEND;VALUE=DATE:20251109
+SUMMARY:Masterclass de cant amb Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2209@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251109T201500
+DTEND;TZID=Europe/Madrid:20251109T214500
+SUMMARY:Concert Premi Fi de Grau CMM
+DESCRIPTION:L’Orquestra Lauseta\, sota la direcció de Xisco Amengual\, 
+ oferirà un concert especial amb motiu dels Premis Fi de Grau del Conserv
+ atori de Música de Manacor. La jove violinista Elionor Martí serà la 
+ solista convidada en aquesta vetllada musical que tindrà lloc el dissabt
+ e 11 d’octubre\, a les 20.15 h\, a l’Església de Crist Rei.\n\nProgra
+ ma:\n\nCharles de Bériot / arr. V. Ferragut\n Escena de Ballet\nVittorio
+  Monti / arr. V. Ferragut\n Czardas\nJohannes Brahms / arr. I. Farrington
+ \n Simfonia núm. 2
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2051@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251123T200000
+DTEND;TZID=Europe/Madrid:20251123T210000
+SUMMARY:Concert de Santa Cecília - BMM Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2141@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251124
+DTEND;VALUE=DATE:20251129
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2210@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251130T190000
+DTEND;TZID=Europe/Madrid:20251130T193000
+SUMMARY:Concert RiuDolç brass
+DESCRIPTION:RiuDolç Brass és un quintet de metall nascut l’any 2014 al
+  Conservatori Superior de Música de les Illes Balears. Format per Carlos 
+ Navarro i José Fernando García (trompetes)\, Taylor Townsend (trompa)\, 
+ Diego Riudavets (trombó) i Felipe Arroyo (tuba)\, el grup va obtenir un p
+ remi al concurs de cambra del mateix centre. Des de llavors\, mantenen la 
+ formació original i han desenvolupat un so propi\, fruit de la seva traje
+ ctòria i complicitat musical.\n\nPrograma: \n\nThe Arrival of the Queen 
+ of Sheba\, de Solomon\nG. F. Händel — arr. Joshua Hauser\nThe Casbah o
+ f Tetouan\nKerry Turner\nLibertango\nA. Piazzolla — arr. Marco Pierobon\
+ nMoment for Morricone\narr. Marco Pierobon\nChe gelida manina\, de La Boh
+ ème\nG. Puccini — arr. Yael Fiuza Souto\nLa leyenda del tiempo\nF. G. L
+ orca / Camarón de la Isla / E. Aurignac\nMisty\nErroll Garner — arr. In
+ go Luis\nGlenn Miller Medley\nIngo Luis\nBuster Keaton Blues\nMarco Pierob
+ on
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1990@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20251201
+DTEND;VALUE=DATE:20251206
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2125@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251211T193000
+DTEND;TZID=Europe/Madrid:20251211T203000
+SUMMARY:Concert de conjuns - 1r trimestre
+LOCATION:Església de Fartàritx
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2107@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251213T200000
+DTEND;TZID=Europe/Madrid:20251213T210000
+SUMMARY:Concert El Messies de Händel
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2216@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20251216T183000
+DTEND;TZID=Europe/Madrid:20251216T193000
+SUMMARY:Dansa al carrer - mostra
+LOCATION:Plaça Rector Rubí
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2372@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260131T100000
+DTEND;TZID=Europe/Madrid:20260131T140000
+SUMMARY:Classe magistral - Trompeta amb Andreu Vidal
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2183@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260131T100000
+DTEND;TZID=Europe/Madrid:20260131T200000
+SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
+ Salinas Tello
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Estratègies per a millorar la motivació\, la creativitat i or
+ ientar a l'alumnat en l'estudi.\nEnfocat a estudiants de piano de grau ele
+ mental i professional\nDr. Rafael Salinas Tello
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2338@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260202
+DTEND;VALUE=DATE:20260203
+SUMMARY:Inici assajos pianista
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2314@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260213T160000
+DTEND;TZID=Europe/Madrid:20260213T190000
+SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
+ Pau Chaves
+LOCATION:Sala de professors\, Seu central
+DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
+ l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
+ omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
+ s en format de taller per iniciar-te i també desenvolupar-te en aquestes 
+ músiques.\nGèneres\, referents\, fraseig\, harmonia aplicada\, recursos 
+ melòdics\,.. tot plegat en un espai en grup\, per explorar-ho col•lecti
+ vament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2313@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260214T100000
+DTEND;TZID=Europe/Madrid:20260214T130000
+SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
+ Pau Chaves
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
+ l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
+ omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
+ s en format de taller per iniciar-te i també desenvolupar-te en aquestes 
+ músiques.\nGèneres\, referents\, fraseig\, harmonia aplicada\, recursos 
+ melòdics\,.. tot plegat en un espai en grup\, per explorar-ho col•lecti
+ vament.\n\nAdreçat i obert a alumnat de GP/FMA de qualsevol especialitat.
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2368@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260221T170000
+DTEND;TZID=Europe/Madrid:20260221T180000
+SUMMARY:Concert de cloenda - trobada bandes infantils
+LOCATION:Teatre de Capdepera
+DESCRIPTION:Banda d'elemental del Conservatori de Manacor\nBandeta de l'Esc
+ ola Municipal de Música de Capdepera
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2339@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260223
+DTEND;VALUE=DATE:20260225
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2386@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260224T160000
+DTEND;TZID=Europe/Madrid:20260224T190000
+SUMMARY:Classe magistral - Arpa amb Cristina Badia
+LOCATION:Sala de professors\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2340@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260304
+DTEND;VALUE=DATE:20260307
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2022@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260309
+DTEND;VALUE=DATE:20260314
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2415@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260314T100000
+DTEND;TZID=Europe/Madrid:20260314T140000
+SUMMARY:Aprendre a escoltar - Amb Edén Galán
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2464@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260315T190000
+DTEND;TZID=Europe/Madrid:20260315T200000
+SUMMARY:Concert - Haï Luli: Laments d’amor
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2411@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260321T100000
+DTEND;TZID=Europe/Madrid:20260321T130000
+SUMMARY:Classe magistral - Trompa amb Maria Servera
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2541@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260410
+DTEND;VALUE=DATE:20260413
+SUMMARY:Campus Rock
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2166@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260414
+DTEND;VALUE=DATE:20260415
+SUMMARY:Classe magistral de saxòfon amb Eva van Grinsvem
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2542@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260418T120000
+DTEND;TZID=Europe/Madrid:20260418T130000
+SUMMARY:Pre-recital piano i música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2557@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260418T200000
+DTEND;TZID=Europe/Madrid:20260418T210000
+SUMMARY:Concert alumnes de cant al Convent
+LOCATION:Convent de Sant Vicenç
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2465@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260419T190000
+DTEND;TZID=Europe/Madrid:20260419T200000
+SUMMARY:Concert - STAND UP LYRIC. L'HUMOR A LA MÚSICA
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Té cabuda l'humor a la música? Hi ha centenars de cites cèle
+ bres que expliquen el que és l'humor per a l'ésser humà\, probablement 
+ una de les característiques que ens diferencien de la resta d'animals. Pe
+ rò te cabuda a una manifestació artística com l'òpera? Es pot riure a 
+ l'òpera? Somriure? És la sarsuela un gènere menor perquè precisament n
+ o amaga la intenció de jugar amb l'humor?\nUn concert filosòfic-humorís
+ itc a on escoltarem i ens endinsarem a petits racons que la lírica ha dei
+ xat a l'humor.\nCom deia un filòsof... l'humor i l'amor són els dos comp
+ onents d'una vida sana. D'amor ja coneixem molt a dins la lírica\, però 
+ d'humor??
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2586@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260425
+DTEND;VALUE=DATE:20260426
+SUMMARY:Trobada d'arpes entre el Conservatori de Manacor i el Conservatori 
+ de Palma
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2012@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260429T190000
+DTEND;TZID=Europe/Madrid:20260429T200000
+SUMMARY:Dia internacional de la dansa
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2448@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260501T110000
+DTEND;TZID=Europe/Madrid:20260504T113000
+SUMMARY:Curs Carlos Harmusch & Giuliana Retali
+LOCATION:Dansa\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2597@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260503T100000
+DTEND;TZID=Europe/Madrid:20260503T120000
+SUMMARY:Taller de composició per a acordió
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2598@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260503T190000
+DTEND;TZID=Europe/Madrid:20260503T200000
+SUMMARY:Recital d’acordió - II Temporada de música contemporània de Ma
+ nacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2591@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260505
+DTEND;VALUE=DATE:20260506
+SUMMARY:Inici assajos pianista
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2007@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260509T090000
+DTEND;TZID=Europe/Madrid:20260509T143000
+SUMMARY:Recitals 6è EP - instrument
+DESCRIPTION:Jeroni Alzina Moll – Saxòfon - 9:00\nProfessora: Maria Elisa
+ bet Serra Sunyer\nPianista acompanyant: Ivet Frontela\n\n1/ BALADA PER A S
+ AXÒFON TENOR I PIANO 9' \nF. Martin (1890- 1974) \n\n2/ CONCERT PER A S
+ AXÒFON EN MI BEMOL\, OP. 109 15' \nA. Glazunov (1865- 1936)\n\nAntoni Ba
+ ssa Julià  – Trompeta - 9:45\nProfessor: Josep Siquier Pastor\nPianist
+ a acompanyant: Ivet Frontela\n\n1/ CONCIERTO PARA TROMPETA EN MI BEMOL MAY
+ OR\, Hob. VIIe:1 15’ \nF.J. Haydn (1732-1809) \nAllegro\nAndante \nFi
+ nale: Allegro \n\n2/  CONCIERTO PARA TROMPETA EN MI BEMOL MAYOR 8’ \n
+ J.N. Hummel (1778-1837) \nAllegro con spirito \n\nJaume Bibiloni Terrasa
+  – Piano - 10:30\nProfessor: Edén Galán Pintado\n\n1/ PIANO SONATA NÚ
+ M. 17 OP. 31 NÚM. 2 “DER STURM” 27’\nL. van Beethoven (1770-1827)\n
+ \n2/ PRÉLUDE OP. 23 NÚM. 4 EN RE MAJOR 5’\nS. Rachmaninog (1873-1943)\
+ n\nRosa Nadal Gelabert – Piano – 11:15\nProfessor: Edén Galán Pintad
+ o\n\n1/ SONATA KV.330 EN DO MAJOR 15‘\nW.A. Mozart (1756-1791)\nAllegro 
+ Moderato\nAndante Cantabile\nAllegretto\n\n2/ OP. 10 NÚM. 9 3’\nF. Chop
+ in (1810-1849)\n\n3/ FANTASIESTÜCKE OP. 12 NÚM. 2 „AUFSCHWUNG“  4
+ ’\nR. Schumann (1810-1856)\n\n4/ DANZAS GITANAS OP. 84 NÚM. 1\, 4 6’\
+ nJ. Turina (1882-1949)\n\nÀngela Nicolau Artigues  – Piano - 12:00\nPr
+ ofessor: Edén Galán Pintado\n\n1/ SONATA KV.330 EN DO MAJOR 16’\nW.A. 
+ Mozart (1756-1791)\nAllegro Moderato\nAndante Cantabile\nAllegretto\n\n2/ 
+ PRÉLUDES LIVRE 1\, NÚM. 10 “LA CATHÉDRALE ENGLOUTIEE” 7’\nC. Debu
+ ssy (1862-1918)\n3/ INTERMEZZI OP. 118 NÚM. 2 6’\nJ. Brahms (1833-1897)
+ \n\nMariona Pedrals Sureda – Violí – 12:45\nProfessor: Francisco Amen
+ gual Ripoll\nPianista acompanyant: Ivet Frontela\n\n1/ PARTITA NÚM. 2 EN 
+ RE MENOR\, BWV1004  5'\nJ.S.Bach (1685-1750) \nAllemande \n\n2/ CONCERT
+  NÚM. 4 EN RE MAJOR\, K218 8' \nW.A.Mozart (1756-1791) \nAllegro \n\n3
+ / DANSES ESPANYOLES\, OP.21 7' \nP.d.Sarasate (1844-1908)\n Malagueña \
+ n\nValentina Fabiola Queirolo Venegas  – Violí – 13:30\nProfessor: F
+ rancisco Amengual Ripoll\nPianista acompanyant: Ivet Frontela\n\n1/ CONCER
+ T NÚM. 4 EN RE MAJOR\, K218 8'\nW.A.Mozart (1756-1791)\nAllegro\n\n3/ SON
+ ATA NÚM. 1 EN LA MENOR\, OP. 105 8'\nR.Schumann (1810-1856)\nMit leidensc
+ haftlichem Ausdruck\n\n4/ VARIACIONS GEOGRÀFIQUES SOBRE "EL CANT DELS OCE
+ LLS" 12'\nAlbert Guinovart (1962)\nTema\nVar. I Andaluza\nVar. II Hebraica
+ \nVar. IV Americana\nVar. V Argentina
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2008@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260519T200000
+DTEND;TZID=Europe/Madrid:20260519T213000
+SUMMARY:Recitals 6è EP - música de cambra
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Música de cambra 7\nViolí: Mariona Pedrals Sureda\nViolí: Va
+ lentina Fabiola Queirolo Venegas\n\nProfessora: Francisca Maria Asensio\n\
+ n1/ GULLIVER'S TRAVEL 10' \nG. Ph. Telemann (1681-1767)\nSpirtuoso\nLilli
+ putsche Chaconne\nBrobdingnagische Gigue\nReverie der Liliputaner\, nebst 
+ ihren Aufweckern\nLoure der gesitteten Houyhnms.Furie der unartigen Yahoos
+ \n\n2/ DUO NÚM. 2 OP.181 14' J. Kalliwoda (1801-1866)\nAllegro moderato\n
+ Larghetto\n\n3/ POR UNA CABEZA 5' C. Gardel (1887-1935)\n\nMúsica de camb
+ ra 8\nSaxòfon: Jeroni Alzina Moll\nPiano: Jaume Bibiloni Terrasa\n\nProfe
+ ssor: Toni Sánchez Sánchez\n\n1/ SUITE HELLENIQUE 7’\nP. Iturralde (19
+ 29-2020)\nKalamatianos\nFunky\nValse\nKritis\n\n2/ ADAGIO UND ALLEGRO\, op
+ . 70 10’\nR. Schumann (1810- 1856)\nAdagio \nAllegro\n\n3/ MISTY 4’\n
+ E. Garner (1921- 1977)\n\n4/ PEQUEÑA CZARDA 7’\nP. Iturralde (1929-2020
+ )\n\nMúsica de cambra 9\nTrompeta: Antoni Bassa Julià\nPiano: Rosa Nadal
+  Gelabert\n\nProfessor: Edén Galán Pintado\n1/ SONATA G1-1690 EN RE MAJO
+ R 7’\nTorelli\, Giuseppe (1658-1709)\nAllegro Moderato\nAllegro\nGrave\n
+ Allegro\n\n2/ DIVERTIMENTO PARA DOS 7’\nRodríguez Peris\, Martín José
+  (1949)\n\nDesenfado\nNana para Martín\nEn Costa Ballena\n\n3/ RUSSISCHER
+  TANZ OP. 32 7‘\nBöhm\, Oskar (1870-1938)
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2577@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260524T120000
+DTEND;TZID=Europe/Madrid:20260524T130000
+SUMMARY:Concert familiar - ensemble de percussió
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2590@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260525
+DTEND;VALUE=DATE:20260530
+SUMMARY:Pianista acompanyant a classe d'instrument
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2005@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260525
+DTEND;VALUE=DATE:20260530
+SUMMARY:Confirmació de plaça 2026-2027
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2683@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260529T143000
+DTEND;TZID=Europe/Madrid:20260530T150000
+SUMMARY:Curs Manuela Soto
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2599@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260530T120000
+DTEND;TZID=Europe/Madrid:20260530T130000
+SUMMARY:Concert Phoebus Ensemble (Portugal) - II Temporada de música conte
+ mporània de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2647@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260531T190000
+DTEND;TZID=Europe/Madrid:20260531T200000
+SUMMARY:Concert - Simfonies de Mozart amb Giuliana Retali
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2002@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260606
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2003@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260601
+DTEND;VALUE=DATE:20260606
+SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
+ i certificat d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2653@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260604T183000
+DTEND;TZID=Europe/Madrid:20260604T190000
+SUMMARY:Manacorballa
+LOCATION:Plaça Rector Rubí
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2467@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260606T200000
+DTEND;TZID=Europe/Madrid:20260606T210000
+SUMMARY:Concert - Va de barroc! Amb Ars Antiqua
+LOCATION:Convent de Manacor
+DESCRIPTION:"Va de Barroc"\, interpretat pel Cor de Cambra Ars Antiqua\, so
+ ta la direcció d'Eulàlia Salbanyà\, amb la participació dels solistes 
+ Montse Mozo (soprano) i Joan Fiol (viola de gamba)\, més l'Ensemble d'Ars
+  Antiqua (Sebastià Pou\, violí\; Xisca Asensio\, violí\; Maria José G
+ ómez \, viola\; Esteban Belinchón\; violoncel\; Xisco Aguiló\, contraba
+ ix\; i Jaume Tomás\, clave).\n\nPrograma\nBeatus Vir Primo.\nA 6 voci con
+  istromenti\nClaudio Monteverdi (1567-1643)\n\nLamento della ninfa\nMadrig
+ ali guerrieri et amorosi\, 1638/\nSoprano i cor d’homes\nClaudio Monteve
+ rdi (1567-1643)\n\nConcert per a Viola de gamba i cordes\nJohann Pfeiffer 
+ (1697 - 1761)\nA tempo giusto\nAllegro\nLargo\nAllegro\n\nKyrie i Christe\
+ nA 5 veus - BWV 233a -\nJohann Sebastian Bach (1685-1750)\n\nGloria de la 
+ Messa a cinque voci P46\nGiovanni Battista Pergolesi (1710-1736)\n\nCredo 
+ RV591\nAntonio Vivaldi (1678-1741)\nCredo\nEt incarnatus\nCrucifixus\nEt r
+ esurrexit\n\nSanctus in D minor – BWV239\nJohann Sebastian Bach (1685-17
+ 50)\n\nAgnus dei\nMusiche sacra Concernenti\, Venice (1656). A doble cor\n
+ Francesco Cavalli (1602 - 1676)
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2468@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260607T120000
+DTEND;TZID=Europe/Madrid:20260607T130000
+SUMMARY:Concert - Celebració del 25è aniversari de la Coral del Conservat
+ ori
+LOCATION:Convent de Manacor
+DESCRIPTION:A este concierto hemos invitado a Ars Antiqua (directora Eulàl
+ ia Salbanyà) y a la coral de la segunda edad de Manacor (directora: Aina 
+ Maria Perelló)\nCada coral cantará algunas piezas y acabaremos el concie
+ rto con dos canciones conjuntas.
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2041@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260615T173000
+DTEND;TZID=Europe/Madrid:20260615T181500
+SUMMARY:Concert de conjunts 1
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2042@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260615T190000
+DTEND;TZID=Europe/Madrid:20260615T194500
+SUMMARY:Concert de conjunts 2
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2766@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260616T170000
+DTEND;TZID=Europe/Madrid:20260616T180000
+SUMMARY:DA - Actuació al Teatre
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2011@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260616T190000
+DTEND;TZID=Europe/Madrid:20260616T200000
+SUMMARY:DA - Actuació al Teatre
+LOCATION:Teatre de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2686@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260617T200000
+DTEND;TZID=Europe/Madrid:20260617T210000
+SUMMARY:Jam session - combo professorat
+LOCATION:Auditori\, Seu central
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1998@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260622
+DTEND;VALUE=DATE:20260624
+SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
+ ficats d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-1999@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260624
+DTEND;VALUE=DATE:20260625
+SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
+ sta d'aspirants admesos i exclosos a les diferents proves d'accés i de ce
+ rtificat elemental de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2000@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260626
+DTEND;VALUE=DATE:20260627
+SUMMARY:Publicació definitiva de l'adjudicació de vacants als ensenyament
+ s elementals i professionals de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2832@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260902T100000
+DTEND;TZID=Europe/Madrid:20260902T130000
+SUMMARY:Convocatòria extraordinària EP - Llenguatge i instrument
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2834@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260903T090000
+DTEND;TZID=Europe/Madrid:20260904T133000
+SUMMARY:Matrícula als ensenyaments elementals i professionals de música
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2600@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260904
+DTEND;VALUE=DATE:20260905
+SUMMARY:Taller de Luthieria electrònica - II Temporada de música contempo
+ rània de Manacor
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2601@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260905T200000
+DTEND;TZID=Europe/Madrid:20260905T210000
+SUMMARY:Concert de Reyes Oteo - II Temporada de música contemporània de M
+ anacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2835@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260907T090000
+DTEND;TZID=Europe/Madrid:20260909T133000
+SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació\, mús
+ ica a mida i dansa
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2836@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260910T090000
+DTEND;TZID=Europe/Madrid:20260911T133000
+SUMMARY:Matrícula de l'alumnat de nova admissió
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2873@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260917T180000
+DTEND;TZID=Europe/Madrid:20260917T183000
+SUMMARY:Reunió horaris - música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2474@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260920T120000
+DTEND;TZID=Europe/Madrid:20260920T123000
+SUMMARY:Concert - Trio de violí\, trompa i piano
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2878@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T150000
+DTEND;TZID=Europe/Madrid:20260921T153000
+SUMMARY:Reunió horaris - Edén Galán - Piano PEI
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2876@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T150000
+DTEND;TZID=Europe/Madrid:20260921T153000
+SUMMARY:Reunió horaris - Toni Sánchez - Piano PEI
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2879@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T153000
+DTEND;TZID=Europe/Madrid:20260921T160000
+SUMMARY:Reunió horaris - Edén Galán - Piano
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2877@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T153000
+DTEND;TZID=Europe/Madrid:20260921T160000
+SUMMARY:Reunió horaris - Toni Sánchez - Piano
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2880@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T160000
+DTEND;TZID=Europe/Madrid:20260921T163000
+SUMMARY:Reunió horaris - Francisco Amengual - Violí PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2881@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T161500
+DTEND;TZID=Europe/Madrid:20260921T164500
+SUMMARY:Reunió horaris - Francisco Amengual - Violí
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2882@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T164500
+DTEND;TZID=Europe/Madrid:20260921T170000
+SUMMARY:Reunió horaris - Laia Queralt - Clarinet PEI
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2884@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T164500
+DTEND;TZID=Europe/Madrid:20260921T170000
+SUMMARY:Reunió horaris - Xavier Rotger - Viola PEI
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2883@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T170000
+DTEND;TZID=Europe/Madrid:20260921T173000
+SUMMARY:Reunió horaris - Laia Queral - Clarinet
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2885@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T170000
+DTEND;TZID=Europe/Madrid:20260921T173000
+SUMMARY:Reunió horaris - Xavier Rotger - Viola
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2887@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T173000
+DTEND;TZID=Europe/Madrid:20260921T180000
+SUMMARY:Reunió horaris - Maria Assumpció Janer - Arpa
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2886@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T173000
+DTEND;TZID=Europe/Madrid:20260921T180000
+SUMMARY:Reunió horaris - Miquel Santandreu - Fagot
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2888@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T180000
+DTEND;TZID=Europe/Madrid:20260921T183000
+SUMMARY:Reunió horaris - Antònia Bassa - Flauta travessera
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2889@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T180000
+DTEND;TZID=Europe/Madrid:20260921T183000
+SUMMARY:Reunió horaris - Margalida Calafell - Trompa
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2890@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T183000
+DTEND;TZID=Europe/Madrid:20260921T190000
+SUMMARY:Reunió horaris - Josep Siquier - Trompeta
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2891@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T190000
+DTEND;TZID=Europe/Madrid:20260921T193000
+SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2892@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260921T193000
+DTEND;TZID=Europe/Madrid:20260921T200000
+SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2893@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T150000
+DTEND;TZID=Europe/Madrid:20260922T151500
+SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2894@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T151500
+DTEND;TZID=Europe/Madrid:20260922T154500
+SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2895@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T153000
+DTEND;TZID=Europe/Madrid:20260922T160000
+SUMMARY:Reunió horaris - Laura Bibiloni - Flauta travessera
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2896@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T153000
+DTEND;TZID=Europe/Madrid:20260922T160000
+SUMMARY:Reunió horaris - Nicolau Puig - Trombó PEI
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2897@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T154500
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Nicolau Puig - Trombó
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2898@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T154500
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Miquel Flores - Saxòfon
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2900@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T160000
+DTEND;TZID=Europe/Madrid:20260922T161500
+SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí PEI
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2899@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T160000
+DTEND;TZID=Europe/Madrid:20260922T163000
+SUMMARY:Reunió horaris - Maria Eugenia Lavochnik - Cant
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2901@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T161500
+DTEND;TZID=Europe/Madrid:20260922T164500
+SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2902@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T163000
+DTEND;TZID=Europe/Madrid:20260922T170000
+SUMMARY:Reunió horaris - Víctor Xavier Ferragut - Bombardí/Tuba
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2904@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T170000
+DTEND;TZID=Europe/Madrid:20260922T173000
+SUMMARY:Reunió horaris - Elena Calderón - Oboè
+LOCATION:Aula 05\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2903@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T170000
+DTEND;TZID=Europe/Madrid:20260922T173000
+SUMMARY:Reunió horaris - Miquel Sampol - Guitarra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2905@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T173000
+DTEND;TZID=Europe/Madrid:20260922T180000
+SUMMARY:Reunió horaris - Toni Vallespir - Bateria
+LOCATION:Aula 04\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2906@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T183000
+DTEND;TZID=Europe/Madrid:20260922T190000
+SUMMARY:Reunió horaris - Alfredo Fuster - Contrabaix
+LOCATION:Aula 03\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2907@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260922T190000
+DTEND;TZID=Europe/Madrid:20260922T193000
+SUMMARY:Reunió horaris - Marc Forteza - Saxòfon
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2908@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T153000
+DTEND;TZID=Europe/Madrid:20260923T154500
+SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari PEI
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2909@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T154500
+DTEND;TZID=Europe/Madrid:20260923T161500
+SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2915@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T193000
+DTEND;TZID=Europe/Madrid:20260923T200000
+SUMMARY:Reunió iniciació a la música - roda d'instruments
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2917@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T200000
+DTEND;TZID=Europe/Madrid:20260923T203000
+SUMMARY:Reunió informativa - dansa
+LOCATION:Auditori\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2919@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20260923T203000
+DTEND;TZID=Europe/Madrid:20260923T210000
+SUMMARY:Reunió llenguatge musical - 1r ensenyaments elementals
+LOCATION:Biblioteca\, Seu central
+CATEGORIES:Reunions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2837@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20260924
+DTEND;VALUE=DATE:20260925
+SUMMARY:Inici classes
+CATEGORIES:Curs acadèmic
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2473@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261004T120000
+DTEND;TZID=Europe/Madrid:20261004T130000
+SUMMARY:Concert - Flautart. Quartet de flautes.
+LOCATION:Museu de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2472@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261018T190000
+DTEND;TZID=Europe/Madrid:20261018T200000
+SUMMARY:Concert - Quintets de corda amb clarinet
+LOCATION:Església de La Puresa
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2470@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261031T190000
+DTEND;TZID=Europe/Madrid:20261031T193000
+SUMMARY:Concert - Olivier Charlier en quartet de corda
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2972@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261101
+DTEND;VALUE=DATE:20261105
+SUMMARY:Masterclass de violí amb Olivier Charlier
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2469@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261115T190000
+DTEND;TZID=Europe/Madrid:20261115T200000
+SUMMARY:Concert - La caiguda
+LOCATION:Auditori\, Seu central
+DESCRIPTION:Suite “La caiguda”\, música de Gabriel Oliver Garau basada
+  en la novela de l’escriptor Albert Camus i la versió teatral de Cather
+ ine Camus\, traduïda i adaptada per Rodolf Sirera. \n La suite consta d
+ ’una obertura i sis moviments\, cada moviment és el resultat de la lect
+ ura de sis fragments del texte de Camus\, fragments llegits i dramatitzats
+  per l’actor Miquel Àngel Torrens. \n El protagonista de la novela re
+ alitza un monòleg intens sobre la seva vida i té un sol interlocutor que
+  resta en silenci escoltant la història del protagonista. En aquest conce
+ rt\, l’interlocutor silenciós serà el públic\, interpel.lat sobre alg
+ uns dels temes exposats per Camus: el sentit de la vida\, la falta o la te
+ rgiversació dels valors\, la innocència o la culpa\, el poder\, l’escl
+ avisme o la prostitució.\n “La caiguda” és la tercera novel.la d’
+ Albert Camus i fou editada l’any 1956\, com a introducció al concert s
+ ’interpretarà el divertiment per a trio de vent de Malcolm Arnold\, obr
+ a escrita el 1952. \n\nPROGRAMA:\nDivertimento per a flauta\, oboè i cla
+ rinet (Malcom Arnold)\nAllegro energico\nLanguido\nVivace\nAndantino\nMaes
+ toso-Prestissimo\nPiacevole\n\nLa caiguda (Biel Oliver / Albert Camus)\nSu
+ ite sobre fragments de la versió de Rodolf Sirera de l’obra La caiguda 
+ d’Albert Camus\nObertura\nJean Baptiste Clamence\nVals de París\nLouré
+ . Passacaglia. El suïcidi\nSicilienne. El sud-est asiàtic\nPassepied. El
+  comediant\nAir. Jesucrist. Final\nINTÈRPRETS:\nEnrique Sánchez\, flauta
+ \nJoan Rodríguez\, oboè\nGabriel Oliver\, clarinet\nMiquel Àngel Torren
+ s\, actor-rapsoda
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2471@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261122T200000
+DTEND;TZID=Europe/Madrid:20261122T203000
+SUMMARY:Concert de Santa Cecília - Banda elemental i Banda Jove
+LOCATION:Església de Crist Rei
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-3056@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261204T200000
+DTEND;TZID=Europe/Madrid:20261204T220000
+SUMMARY:Concert de corals
+LOCATION:Convent de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2668@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261212
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-3059@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20261210T173000
+DTEND;TZID=Europe/Madrid:20261210T183000
+SUMMARY:Concert Coral d'adults
+LOCATION:Residència gent gran - Porto cristo
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2670@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261216
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2957@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
+ Salinas Tello
+LOCATION:Auditori\, Seu central
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2671@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270313
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2672@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270318
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2976@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270405
+SUMMARY:Campus Rock Manacor 2027
+CATEGORIES:Classes magistrals i cursos
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2993@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270429
+DTEND;VALUE=DATE:20270430
+SUMMARY:Dia internacional de la dansa a l'Auditori
+LOCATION:Auditori de Manacor
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2858@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20270508T090000
+DTEND;TZID=Europe/Madrid:20270508T140000
+SUMMARY:Recitals 6è EP - instrument
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2859@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20270515T090000
+DTEND;TZID=Europe/Madrid:20270515T120000
+SUMMARY:Recitals 6è EP - música de cambra
+LOCATION:Auditori\, Seu central
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2869@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270529
+SUMMARY:Confirmació de plaça 2027-2028
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2674@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270529
+SUMMARY:Setmana d'avaluacions
+CATEGORIES:Avaluacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2870@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270605
+SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
+ i certificat d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2992@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270608
+DTEND;VALUE=DATE:20270609
+SUMMARY:Actuació de Dansa a l'Auditori
+LOCATION:Auditori\, Seu central
+CATEGORIES:Dansa
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2991@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270615
+SUMMARY:Concert de grans conjunts a l'Auditori
+LOCATION:Auditori de Manacor
+CATEGORIES:Concerts i actuacions
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2863@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270623
+SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
+ ficats d'ensenyaments elementals
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2865@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270623
+DTEND;VALUE=DATE:20270624
+SUMMARY:Publicació provisional de la llista d'aspirants d'admesos i exclos
+ os a les diferents proves d'accés i de certificat elemental de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2866@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;TZID=Europe/Madrid:20270624T100000
+DTEND;TZID=Europe/Madrid:20270624T120000
+SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
+ sta d'aspirants d'admesos i exclosos a les diferents proves d'accés i de 
+ certificat elemental de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2867@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270625
+DTEND;VALUE=DATE:20270626
+SUMMARY:Publicació definitiva de l'adjudicació de vacants als ensenyament
+ s elementals i professionals de música.
+CATEGORIES:Admissions i matrícula
+END:VEVENT
+BEGIN:VEVENT
+UID:gwido-2868@conservatorimanacor
+DTSTAMP:20261202T071502Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:Publicació horaris 2027-2028
+CATEGORIES:Reunions
+END:VEVENT
+END:VCALENDAR
