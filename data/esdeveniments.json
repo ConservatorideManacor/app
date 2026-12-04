@@ -1,6 +1,6 @@
 {
  "font": "https://conservatoridemanacor.gwido.cat/calendari/public/calendars?calendars%5B%5D=2",
- "actualitzat": "2026-12-02T08:15",
+ "actualitzat": "2026-12-04T05:58",
  "categories": [
   {
    "clau": "admissions",
@@ -3862,6 +3862,18 @@
    "descripcio": "",
    "categoria": "avaluacions",
    "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 3157,
+   "titol": "Dansa al carrer - Nadal",
+   "inici": "2026-12-22T18:30:00",
+   "fi": "2026-12-22T19:30:00",
+   "totElDia": false,
+   "lloc": "Plaça Rector Rubí",
+   "descripcio": "Convocatòria a les 17:45 al Conservatori",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
    "curs": "2026-2027"
   },
   {
