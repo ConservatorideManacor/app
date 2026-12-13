@@ -79,7 +79,7 @@ export async function importaCopia(text) {
 }
 
 const normalitzaEv = (e, cal) => {
-  const c = cal === '2' ? categoritza(e.titol) : { categoria: 'cal' + cal, categoriaNom: CALENDARIS[cal]?.nom || 'Calendari' };
+  const c = cal === '2' || cal === '3' ? categoritza(e.titol) : { categoria: 'cal' + cal, categoriaNom: CALENDARIS[cal]?.nom || 'Calendari' };
   return { ...e, id: `${cal}-${e.id}`, cal, lloc: e.lloc || '', descripcio: e.descripcio || '', fi: e.fi || e.inici, curs: cursDe(e.inici), ...c };
 };
 

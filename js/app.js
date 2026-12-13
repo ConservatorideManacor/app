@@ -50,7 +50,7 @@ async function vistaInici() {
           return `<li data-ev="${e.id}" style="cursor:pointer">
             <span class="date-box"><b>${d.getDate()}</b><small>${MESOS_CURTS[d.getMonth()]}</small></span>
             <span style="min-width:0"><strong>${esc(e.titol)}</strong><br><small>${e.totElDia ? 'Tot el dia' : hora(e.inici)}${e.lloc ? ' · ' + esc(e.lloc) : ''}</small></span>
-            <span class="tag" style="margin-left:auto;flex:none">${esc(e.categoriaNom)}</span></li>`;
+            <span class="tag" style="margin-left:auto;flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(e.categoriaNom)}">${esc(e.categoriaNom)}</span></li>`;
         }).join('')}</ul>` : '<p class="muted">No hi ha activitats properes.</p>'}
       </section>
       <section class="stack">
@@ -65,14 +65,13 @@ async function vistaInici() {
         </div>
         <div class="card">
           <h2>Evolució de la matrícula</h2>
-          <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="Alumnes per curs, de ${centre.evolucioAlumnes[0].curs} a ${centre.evolucioAlumnes.at(-1).curs}">
-            ${centre.evolucioAlumnes.map((e, i, a) => {
-              const w = 400 / a.length, h = (e.alumnes / max) * 100, x = i * w + 6;
-              return `<rect class="b ${i < a.length - 1 ? 'dim' : ''}" x="${x}" y="${120 - h}" width="${w - 12}" height="${h}" rx="3"><title>${e.curs}: ${e.alumnes} alumnes</title></rect>
-                <text x="${x + (w - 12) / 2}" y="${114 - h}" text-anchor="middle">${e.alumnes}</text>
-                <text x="${x + (w - 12) / 2}" y="138" text-anchor="middle">${e.curs.slice(2, 4)}-${e.curs.slice(7)}</text>`;
-            }).join('')}
-          </svg>
+          <div class="barres" role="img" aria-label="Alumnes per curs, de ${centre.evolucioAlumnes[0].curs} a ${centre.evolucioAlumnes.at(-1).curs}">
+            ${centre.evolucioAlumnes.map((e, i, a) => `<div class="barra${i === a.length - 1 ? ' actual' : ''}" title="${e.curs}: ${e.alumnes} alumnes">
+              <strong>${e.alumnes}</strong>
+              <i style="height:calc((100% - 48px) * ${(e.alumnes / max).toFixed(3)})"></i>
+              <span>${e.curs.slice(2, 4)}-${e.curs.slice(7)}</span>
+            </div>`).join('')}
+          </div>
         </div>
         <div class="card"><h2>Accés directe</h2>
           <div class="toolbar" style="margin:0">
