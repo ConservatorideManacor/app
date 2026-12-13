@@ -68,3 +68,9 @@ tools/                sincronització amb el Gwido
 ```
 
 Sense dependències ni compilació: HTML, CSS i JavaScript.
+
+## Tots els calendaris del Gwido i com compartir-los
+
+- **Activitats** és públic i se sincronitza sol cada dia (`data/esdeveniments.json`).
+- Els **calendaris interns** (Reunions, claustres, concerts i avaluacions · Reserva d'espais · Reserva d'espais - alumnat · Registre d'incidències · PEI) es copien amb el marcador **«Copia calendaris Gwido»** (Calendari → *Actualitza des del Gwido*). Es guarden **només al navegador** de qui els copia: no es publiquen al repositori (la carpeta `privat/` està exclosa de git).
+- **Compartir**: el botó de compartir de cada calendari el crea a Google Calendar (compte del centre), hi copia els esdeveniments i permet afegir o treure persones (*pot veure* / *pot editar*). Qui el rep el veu al seu Google Calendar i, si entra a l'aplicació amb Google, també aquí. Cal l'ID de client OAuth (secció Drive) amb l'API de Google Calendar activada.

@@ -1,4 +1,5 @@
 import { $, $$, esc, store, toast, descarrega, modal, copia } from './util.js';
+import { api as gapi, obteToken, configurat, connectat } from './google.js';
 
 /* Connexió amb Google Drive
  * ---------------------------------------------------------------
@@ -24,59 +25,17 @@ export const ROLS = [
   { clau: 'copies', nom: 'Còpies de seguretat de l\'app', desc: 'Còpies JSON de la base de dades d\'alumnat.' },
 ];
 
-const SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly';
 const API = 'https://www.googleapis.com/drive/v3';
-let token = null, tokenFins = 0, tokenClient = null;
-
 const conf = () => store.get('drive', { clientId: '', carpetes: {} });
 const desaConf = c => store.set('drive', c);
 
 export const idDeUrl = u => (String(u || '').match(/folders\/([\w-]{10,})/) || String(u || '').match(/[?&]id=([\w-]{10,})/) || String(u || '').match(/^([\w-]{20,})$/) || [])[1] || '';
 export const urlCarpeta = id => `https://drive.google.com/drive/folders/${id}`;
-
-function carregaGIS() {
-  if (window.google?.accounts?.oauth2) return Promise.resolve();
-  return new Promise((res, rej) => {
-    const s = Object.assign(document.createElement('script'), { src: 'https://accounts.google.com/gsi/client', async: true });
-    s.onload = res;
-    s.onerror = () => rej(new Error('No s\'ha pogut carregar Google Identity Services'));
-    document.head.append(s);
-  });
-}
-
-async function obteToken() {
-  if (token && Date.now() < tokenFins) return token;
-  const { clientId } = conf();
-  if (!clientId) throw new Error('Cal configurar l\'ID de client de Google (apartat Drive).');
-  await carregaGIS();
-  return new Promise((res, rej) => {
-    tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: clientId, scope: SCOPES,
-      callback: r => {
-        if (r.error) return rej(new Error(r.error_description || r.error));
-        token = r.access_token;
-        tokenFins = Date.now() + (r.expires_in - 60) * 1000;
-        res(token);
-      },
-      error_callback: e => rej(new Error(e.message || 'Inici de sessió cancel·lat')),
-    });
-    tokenClient.requestAccessToken({ prompt: token ? '' : 'consent' });
-  });
-}
-
-async function api(path, opts = {}) {
-  const t = await obteToken();
-  const r = await fetch(path.startsWith('http') ? path : API + path, { ...opts, headers: { Authorization: 'Bearer ' + t, ...(opts.headers || {}) } });
-  if (!r.ok) {
-    const e = await r.json().catch(() => ({}));
-    throw new Error(e.error?.message || `Error ${r.status}`);
-  }
-  return r.json();
-}
+const api = (path, opts) => gapi(path.startsWith('http') ? path : API + path, opts);
 
 export const drive = {
-  configurat: () => !!conf().clientId,
-  connectat: () => !!token && Date.now() < tokenFins,
+  configurat,
+  connectat,
   carpeta: rol => conf().carpetes[rol] || conf().carpetes.arrel || undefined,
   connecta: obteToken,
   async llista(id) {
@@ -86,7 +45,7 @@ export const drive = {
   },
   async creaCarpeta(nom, pare) {
     return api('/files?fields=id,name,webViewLink&supportsAllDrives=true', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
       body: JSON.stringify({ name: nom, mimeType: 'application/vnd.google-apps.folder', ...(pare ? { parents: [pare] } : {}) }),
     });
   },
