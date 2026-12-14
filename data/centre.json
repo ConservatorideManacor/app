@@ -21,24 +21,24 @@
   ],
   "edificis": [
     {"nom": "Seu central", "lloc": "Manacor", "espais": [
-      {"nom": "Auditori", "tipus": "Aula"}, {"nom": "Aula 01", "tipus": "Aula"}, {"nom": "Aula 02", "tipus": "Aula"},
-      {"nom": "Aula 03", "tipus": "Aula"}, {"nom": "Aula 04", "tipus": "Aula"}, {"nom": "Aula 05", "tipus": "Aula"},
-      {"nom": "Aula 06", "tipus": "Aula"}, {"nom": "Aula 07", "tipus": "Aula"}, {"nom": "Aula 08", "tipus": "Aula"},
-      {"nom": "Aula 09", "tipus": "Aula"}, {"nom": "Aula 10", "tipus": "Aula"}, {"nom": "Aula 11", "tipus": "Aula"},
-      {"nom": "Aula 12", "tipus": "Aula"}, {"nom": "Biblioteca", "tipus": "Aula"}, {"nom": "Dansa", "tipus": "Aula"},
-      {"nom": "Despatx", "tipus": "Oficina"}, {"nom": "Secretaria", "tipus": "Oficina", "superficie": 10},
-      {"nom": "Sala de professors", "tipus": "Sala de professors"}, {"nom": "A determinar", "tipus": "Aula", "capacitat": 50}
+      {"nom": "Auditori", "tipus": "Aula", "id": "13"}, {"nom": "Aula 01", "tipus": "Aula", "id": "1"}, {"nom": "Aula 02", "tipus": "Aula", "id": "2"},
+      {"nom": "Aula 03", "tipus": "Aula", "id": "3"}, {"nom": "Aula 04", "tipus": "Aula", "id": "4"}, {"nom": "Aula 05", "tipus": "Aula", "id": "5"},
+      {"nom": "Aula 06", "tipus": "Aula", "id": "6"}, {"nom": "Aula 07", "tipus": "Aula", "id": "7"}, {"nom": "Aula 08", "tipus": "Aula", "id": "25"},
+      {"nom": "Aula 09", "tipus": "Aula", "id": "8"}, {"nom": "Aula 10", "tipus": "Aula", "id": "9"}, {"nom": "Aula 11", "tipus": "Aula", "id": "10"},
+      {"nom": "Aula 12", "tipus": "Aula", "id": "11"}, {"nom": "Biblioteca", "tipus": "Aula", "id": "12"}, {"nom": "Dansa", "tipus": "Aula", "id": "15"},
+      {"nom": "Despatx", "tipus": "Oficina", "id": "16"}, {"nom": "Secretaria", "tipus": "Oficina", "superficie": 10, "id": "26"},
+      {"nom": "Sala de professors", "tipus": "Sala de professors", "id": "14"}, {"nom": "A determinar", "tipus": "Aula", "capacitat": 50, "id": "28"}
     ]},
     {"nom": "Capdepera", "lloc": "Capdepera (extensió)", "espais": [
-      {"nom": "Capdepera Aula 1", "tipus": "Aula", "capacitat": 50, "superficie": 49},
-      {"nom": "Capdepera Aula 2", "tipus": "Sala de professors", "capacitat": 8, "superficie": 12},
-      {"nom": "Capdepera Aula 3", "tipus": "Aula", "capacitat": 20, "superficie": 28},
-      {"nom": "Capdepera Aula 4", "tipus": "Aula", "capacitat": 15},
-      {"nom": "Capdepera Aula 5", "tipus": "Aula", "capacitat": 16, "superficie": 15},
-      {"nom": "Capdepera Aula 6", "tipus": "Aula", "capacitat": 20, "superficie": 28},
-      {"nom": "Capdepera Aula 7", "tipus": "Aula", "capacitat": 10, "superficie": 9},
-      {"nom": "Capdepera Aula 8", "tipus": "Magatzem", "capacitat": 8, "superficie": 6},
-      {"nom": "Capdepera Aula 9", "tipus": "Aula", "capacitat": 10, "superficie": 8}
+      {"nom": "Capdepera Aula 1", "tipus": "Aula", "capacitat": 50, "superficie": 49, "id": "17"},
+      {"nom": "Capdepera Aula 2", "tipus": "Sala de professors", "capacitat": 8, "superficie": 12, "id": "18"},
+      {"nom": "Capdepera Aula 3", "tipus": "Aula", "capacitat": 20, "superficie": 28, "id": "19"},
+      {"nom": "Capdepera Aula 4", "tipus": "Aula", "capacitat": 15, "id": "27"},
+      {"nom": "Capdepera Aula 5", "tipus": "Aula", "capacitat": 16, "superficie": 15, "id": "20"},
+      {"nom": "Capdepera Aula 6", "tipus": "Aula", "capacitat": 20, "superficie": 28, "id": "21"},
+      {"nom": "Capdepera Aula 7", "tipus": "Aula", "capacitat": 10, "superficie": 9, "id": "22"},
+      {"nom": "Capdepera Aula 8", "tipus": "Magatzem", "capacitat": 8, "superficie": 6, "id": "23"},
+      {"nom": "Capdepera Aula 9", "tipus": "Aula", "capacitat": 10, "superficie": 8, "id": "24"}
     ]}
   ],
   "equips": [

@@ -2,6 +2,7 @@ import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, st
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
+import { vistaHoraris } from './horaris.js';
 
 const main = $('#main');
 
@@ -237,7 +238,7 @@ async function vistaCentre() {
   const c = await dades('centre');
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Arquitectura del centre</span><h1>Centre i espais</h1>
-      <p>Les entitats, les seus i els espais, com s'avalua i quins mòduls del Gwido es fan servir per a cada cosa.</p></div>
+      <p>Les entitats, les seus i els espais, com s'avalua i quins mòduls del Gwido es fan servir per a cada cosa. L'ocupació de cada aula i les aules lliures són a <a href="#/horaris">Horaris i aules</a>.</p></div>
       ${enllacosDrive(['centre'])}</div>
     <div class="grid g2" style="margin-bottom:16px">${c.entitats.map(e => `<div class="card"><h2>${esc(e.nom)}</h2><p style="margin:0;color:var(--ink-2)">${esc(e.abast)}</p></div>`).join('')}</div>
     <div class="grid g2" style="align-items:start">
@@ -254,8 +255,8 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris' };
 
 async function encamina() {
   const ruta = location.hash.replace(/^#\/?/, '').split('/')[0];

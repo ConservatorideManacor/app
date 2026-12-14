@@ -1,0 +1,708 @@
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal } from './util.js';
+import { generaICS } from './ics.js';
+
+/* Horaris i espais
+ * ---------------------------------------------------------------
+ * Còpia dels horaris del Gwido: sessions lectives de tots els grups (els permanents —col·lectives,
+ * agrupacions, llenguatge…— i els no permanents, que són les classes individuals de cada alumne),
+ * sessions no lectives (tutories, assajos, reunions d'equip), espais, professorat i equips.
+ *
+ * Els horaris porten noms d'alumnes i de professorat: es copien amb el marcador «Copia horaris»
+ * i es guarden NOMÉS en aquest navegador (IndexedDB). No es publiquen enlloc.
+ */
+
+export const GWIDO = 'https://conservatoridemanacor.gwido.cat';
+const DIES = ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'];
+const DIES_CURTS = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
+const CATS = {
+  ind: 'Classe individual',
+  col: 'Col·lectiva i agrupacions',
+  teoria: 'Llenguatge i teoria',
+  rep: 'Repertori amb pianista',
+  dansa: 'Dansa',
+  nl: 'No lectiva (tutories, assajos, reunions)',
+};
+const TIPUS = {
+  professor: { nom: 'Professorat', un: 'professor/a' },
+  espai: { nom: 'Aules', un: 'aula' },
+  grup: { nom: 'Grups', un: 'grup' },
+  alumne: { nom: 'Alumnat', un: 'alumne/a' },
+  equip: { nom: 'Equips', un: 'equip' },
+};
+
+// ---------- Còpia local (IndexedDB) ----------
+const DB = 'conservatori-manacor-horaris';
+function obre() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('copia');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function llegeix() {
+  const db = await obre();
+  return new Promise((res, rej) => {
+    const r = db.transaction('copia').objectStore('copia').get('gwido');
+    r.onsuccess = () => res(r.result || null);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function escriu(v) {
+  const db = await obre();
+  return new Promise((res, rej) => {
+    const t = db.transaction('copia', 'readwrite');
+    v ? t.objectStore('copia').put(v, 'gwido') : t.objectStore('copia').delete('gwido');
+    t.oncomplete = res;
+    t.onerror = () => rej(t.error);
+  });
+}
+export const copiaHoraris = { llegeix, esborra: () => escriu(null) };
+
+export async function importaHoraris(text) {
+  const d = JSON.parse(text);
+  if (!Array.isArray(d.grups) || !Array.isArray(d.espais)) throw new Error('Aquest fitxer no és una còpia d\'horaris del Gwido.');
+  await escriu(d);
+  model = null;
+  return d;
+}
+
+// ---------- Model ----------
+const minuts = h => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
+export const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const dmy = s => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+// «Cognoms, Nom» → «Nom Cognoms»
+const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
+const hores = m => m && m < 60 ? m + ' min' : (m / 60).toLocaleString('ca', { maximumFractionDigits: 1 }) + ' h';
+const NO_LECTIU = /festiu|no lectiu|vacances|lliure disposici|festa escolar|suspensi/i;
+
+function categoria(g) {
+  const a = normalitza(g.assignatura);
+  if (/dansa/.test(a)) return 'dansa';
+  if (/repertori/.test(a)) return 'rep';
+  if (/llenguatge|harmonia|historia|fonaments|sensibilitzacio|analisi|roda|acompanyament/.test(a)) return 'teoria';
+  return g.permanent ? 'col' : 'ind';
+}
+
+let model = null;
+export async function carregaModel() {
+  if (model) return model;
+  const d = await llegeix().catch(() => null);
+  if (!d) return null;
+  const [centre, pub] = await Promise.all([dades('centre'), dades('esdeveniments')]);
+  const curs = centre.curs;
+
+  const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, etiqueta: e.nom }]));
+  const profs = {};
+  for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom) };
+  const perNomComplet = Object.fromEntries(Object.values(profs).map(p => [normalitza(p.complet), p.id]));
+  const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e }]));
+  const alumnes = {};
+  const grups = {};
+  const sessions = [];
+
+  for (const g of d.grups) {
+    const cat = categoria(g);
+    const titularId = perNomComplet[normalitza(g.titular)] || '';
+    const grup = { ...g, cat, titularId, mostra: g.permanent ? g.nom : g.nom, sessions: [] };
+    grups[g.id] = grup;
+    for (const m of g.membres || []) (alumnes[m.id] ||= { id: m.id, nom: natural(m.nom), grups: [] }).grups.push(g.id);
+    for (const s of g.sessions) {
+      const dia = DIES.indexOf(s.dia);
+      if (dia < 0 || !s.inici) continue;
+      if (s.profId && profs[s.profId]) profs[s.profId].nom = s.prof || profs[s.profId].nom; // nom curt com al Gwido
+      else if (s.profId) profs[s.profId] = { id: s.profId, nom: s.prof, complet: s.prof };
+      const ses = {
+        id: 's' + s.sessio, tipus: 'l', grup, cat, dia, ini: minuts(s.inici), fi: minuts(s.final),
+        espaiId: s.espaiId, profId: s.profTipus === 'equip' ? '' : s.profId, equipId: s.profTipus === 'equip' ? s.profId : '',
+        des: dmy(s.des), fins: dmy(s.fins), alumnes: (g.membres || []).map(m => m.id),
+      };
+      grup.sessions.push(ses);
+      sessions.push(ses);
+    }
+  }
+  // Sessions no lectives: la cel·la amb el títol no té posició fixa
+  for (const n of d.noLectives || []) {
+    for (const s of n.sessions) {
+      const c = s.cel;
+      const dia = DIES.indexOf(c[0]);
+      const [hi, hf] = (c[1] || '').split(' - ');
+      if (dia < 0 || !hi) continue;
+      const esp = espais[s.espaiId];
+      const espText = esp ? `${esp.edifici} ${esp.nom}` : '';
+      const titol = (c.slice(2).find(x => !/^des del|^fins|^cada |^en |^A determinar$/.test(x) && x !== espText && !(esp && x.endsWith(esp.nom))) || 'Gestió')
+        .replace(/\s*\(Programable\)\s*$/, '').trim() || 'Sessió no lectiva';
+      const esEquip = !!equips[n.id];
+      sessions.push({
+        id: 'n' + s.sessio + n.id, tipus: 'nl', cat: 'nl', titol, dia, ini: minuts(hi), fi: minuts(hf),
+        espaiId: s.espaiId && s.espaiId !== '28' ? s.espaiId : '',
+        profId: !esEquip && n.tipus === 'equip' ? n.id : '', equipId: esEquip ? n.id : '',
+        gestor: n.tipus === 'gestor' ? n.etiqueta.replace(/\s*\(.*\)$/, '') : '',
+        des: dmy(c.find(x => /^des del/.test(x))), fins: dmy(c.find(x => /^fins/.test(x))), alumnes: [],
+      });
+      if (!esEquip && n.tipus === 'equip' && !profs[n.id]) profs[n.id] = { id: n.id, nom: n.etiqueta.replace(/\s*\(.*\)$/, ''), complet: '' };
+    }
+  }
+  // Dies sense classe
+  const noLectius = new Map();
+  const info = new Map();
+  for (const f of pub.franges) {
+    if (!f.titol) continue;
+    for (let dt = dataLocal(f.inici); isoDia(dt) <= f.fi; dt.setDate(dt.getDate() + 1)) {
+      const k = isoDia(dt);
+      if (NO_LECTIU.test(f.titol) && !/parcialment|a partir de/i.test(f.titol)) noLectius.set(k, f.titol);
+      else info.set(k, f.titol);
+    }
+  }
+  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat };
+  return model;
+}
+
+// Una sessió es fa en una data concreta?
+const actiu = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
+const dilluns = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const diaDe = (mon, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return x; };
+// Dues sessions es trepitgen (mateix dia, hores que se solapen i algun dia del curs en comú)?
+const solapen = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi
+  && (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
+
+// Classe conjunta: dos grups que el mateix professor fa junts a la mateixa aula i hora (p. ex. Història 2 i 3)
+const conjunta = (a, b) => a.tipus === 'l' && b.tipus === 'l' && a.dia === b.dia && a.ini === b.ini && a.fi === b.fi && a.espaiId === b.espaiId && a.profId === b.profId;
+// Ajunta les classes conjuntes en un sol bloc
+function ajunta(sess) {
+  const out = [];
+  for (const s of sess) {
+    const j = out.find(x => conjunta(x, s));
+    if (j) { j.junts = [...(j.junts || [j]), s]; continue; }
+    out.push({ ...s });
+  }
+  return out;
+}
+function conflictes(M) {
+  const out = [];
+  const per = (clau, tipus, nomFn, filtre = () => true) => {
+    const grups = {};
+    for (const s of M.sessions) for (const k of [].concat(clau(s)).filter(Boolean)) if (filtre(s)) (grups[k] ||= []).push(s);
+    for (const [k, l] of Object.entries(grups)) {
+      l.sort((a, b) => a.dia - b.dia || a.ini - b.ini);
+      for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length && l[j].dia === l[i].dia && l[j].ini < l[i].fi; j++)
+        if (solapen(l[i], l[j]) && !conjunta(l[i], l[j])) out.push({ tipus, clau: k, nom: nomFn(k), a: l[i], b: l[j] });
+    }
+  };
+  per(s => s.espaiId, 'espai', k => M.espais[k]?.nom || k);
+  per(s => s.profId, 'professor', k => M.profs[k]?.nom || k);
+  per(s => s.alumnes, 'alumne', k => M.alumnes[k]?.nom || k, s => s.tipus === 'l');
+  return out;
+}
+
+// ---------- Textos de les sessions ----------
+const titolSessio = s => s.tipus === 'nl' ? s.titol : s.grup.mostra;
+const assigCurta = a => String(a || '').replace(/ (elemental reglat|professional|música a mida( adults)?|iniciació)$/i, '').trim();
+function textos(s, tipus, M) {
+  const aula = M.espais[s.espaiId]?.nom || '';
+  const prof = M.profs[s.profId]?.nom || M.equips[s.equipId]?.nom || s.gestor || '';
+  if (s.tipus === 'nl') return { t: s.titol, sub: [tipus === 'espai' ? prof : aula].filter(Boolean).join(' · ') };
+  const g = s.grup;
+  if (s.junts && tipus !== 'alumne' && tipus !== 'grup') {
+    const noms = s.junts.map(x => x.grup.mostra);
+    const comu = noms.reduce((p, n) => { let i = 0; while (i < p.length && p[i] === n[i]) i++; return p.slice(0, i); });
+    const t = comu.length > 8 ? comu + noms.map(n => n.slice(comu.length)).filter(Boolean).join(' + ') : noms.join(' + ');
+    return { t, sub: tipus === 'espai' ? prof : aula };
+  }
+  if (tipus === 'alumne' || tipus === 'grup') return { t: assigCurta(g.assignatura) || g.nom, sub: [prof, aula].filter(Boolean).join(' · ') };
+  if (tipus === 'espai') return { t: g.mostra, sub: prof };
+  return { t: g.mostra, sub: [g.permanent ? '' : assigCurta(g.assignatura), aula].filter(Boolean).join(' · ') };
+}
+
+// ---------- Graella setmanal ----------
+function graella(sess, tipus, M, setmana, opcions = {}) {
+  const mon = setmana;
+  const avui = isoDia(new Date());
+  const visibles = ajunta(sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M)));
+  const nDies = visibles.some(s => s.dia === 5) ? 6 : 5;
+  const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : 15 * 60;
+  const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : 21 * 60;
+  const PX = 1.7;
+  const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
+  const hores = [];
+  for (let m = ini; m <= fi; m += 60) hores.push(m);
+
+  const col = i => {
+    const dt = diaDe(mon, i);
+    const iso = isoDia(dt);
+    const festa = M.noLectius.get(iso);
+    const l = visibles.filter(s => s.dia === i).sort((a, b) => a.ini - b.ini || b.fi - a.fi);
+    // Carrils: les sessions que es trepitgen es posen una al costat de l'altra
+    const blocs = [];
+    let grup = [], finGrup = -1;
+    const tanca = () => {
+      const carrils = [];
+      for (const s of grup) {
+        let k = carrils.findIndex(f => f <= s.ini);
+        if (k < 0) { k = carrils.length; carrils.push(0); }
+        carrils[k] = s.fi;
+        blocs.push({ s, k });
+      }
+      for (const b of blocs.slice(-grup.length)) b.n = carrils.length;
+      grup = [];
+    };
+    for (const s of l) { if (s.ini >= finGrup && grup.length) tanca(); grup.push(s); finGrup = Math.max(finGrup, s.fi); }
+    if (grup.length) tanca();
+    const ara = new Date();
+    const minAra = ara.getHours() * 60 + ara.getMinutes();
+    return `<div class="hg-col ${iso === avui ? 'avui' : ''} ${festa ? 'festa' : ''}" data-col="${i}" style="height:${(fi - ini) * PX}px">
+      ${hores.map(m => `<div class="hg-linia" style="top:${(m - ini) * PX}px"></div>`).join('')}
+      ${festa ? `<div class="hg-festa">${esc(festa)}</div>` : ''}
+      ${blocs.map(({ s, k, n }) => {
+        const { t, sub } = textos(s, tipus, M);
+        const h = (s.fi - s.ini) * PX;
+        return `<button class="hb cat-${s.cat} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}"
+          style="top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
+          title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}`)}">
+          <b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
+      }).join('')}
+      ${iso === avui && minAra > ini && minAra < fi ? `<div class="hg-ara" style="top:${(minAra - ini) * PX}px"></div>` : ''}
+    </div>`;
+  };
+  const dies = [...Array(nDies).keys()];
+  const diaMobil = Math.min(Math.max(((new Date().getDay() + 6) % 7), 0), nDies - 1);
+  return `<div class="hg" data-mobil="${diaMobil}" style="--dies:${nDies}">
+    <div class="hg-cap"><div></div>${dies.map(i => {
+      const dt = diaDe(mon, i), iso = isoDia(dt);
+      return `<button class="hg-dia ${iso === avui ? 'avui' : ''} ${i === diaMobil ? 'sel' : ''}" data-dia-mobil="${i}">${DIES[i]} <small>${dt.getDate()}/${dt.getMonth() + 1}</small>${M.info.get(iso) ? `<em>${esc(M.info.get(iso))}</em>` : ''}</button>`;
+    }).join('')}</div>
+    <div class="hg-cos"><div class="hg-hores" style="height:${(fi - ini) * PX}px">${hores.map(m => `<span style="top:${(m - ini) * PX}px">${hhmm(m)}</span>`).join('')}</div>
+      ${dies.map(col).join('')}</div>
+  </div>`;
+}
+
+const llegenda = cats => `<div class="hg-llegenda">${[...cats].map(c => `<span><i class="cat-${c}"></i>${CATS[c]}</span>`).join('')}</div>`;
+
+// ---------- Exportació (.ics) ----------
+const primerDia = (desIso, dia) => { const d = dataLocal(desIso); while ((d.getDay() + 6) % 7 !== dia) d.setDate(d.getDate() + 1); return d; };
+function esdevenimentsICS(sess, tipus, M) {
+  return ajunta(sess).map(s => {
+    const des = s.des && s.des > M.curs.inici ? s.des : M.curs.inici;
+    const fins = s.fins && s.fins < M.curs.fi ? s.fins : M.curs.fi;
+    const d0 = primerDia(des, s.dia);
+    if (isoDia(d0) > fins) return null;
+    const { t, sub } = textos(s, tipus, M);
+    const ex = [];
+    for (const d = new Date(d0); isoDia(d) <= fins; d.setDate(d.getDate() + 7)) if (M.noLectius.has(isoDia(d))) ex.push(`${isoDia(d)}T${hhmm(s.ini)}:00`);
+    const aula = M.espais[s.espaiId];
+    return {
+      id: `horari-${s.id}`, titol: t, inici: `${isoDia(d0)}T${hhmm(s.ini)}:00`, fi: `${isoDia(d0)}T${hhmm(s.fi)}:00`,
+      lloc: aula ? `${aula.edifici} · ${aula.nom}` : '', descripcio: [sub, s.tipus === 'l' ? s.grup.assignatura : ''].filter(Boolean).join('\n'),
+      rrule: `FREQ=WEEKLY;UNTIL=${fins.replace(/-/g, '')}T235959Z`, exdates: ex, categoriaNom: CATS[s.cat],
+    };
+  }).filter(Boolean);
+}
+function enllacGoogleSessio(s, tipus, M) {
+  const [e] = esdevenimentsICS([s], tipus, M);
+  if (!e) return '';
+  const c = x => x.replace(/[-:]/g, '').slice(0, 15);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: e.titol, dates: `${c(e.inici)}/${c(e.fi)}`, ctz: 'Europe/Madrid', recur: 'RRULE:' + e.rrule });
+  if (e.lloc) p.set('location', e.lloc);
+  if (e.descripcio) p.set('details', e.descripcio);
+  return 'https://calendar.google.com/calendar/render?' + p;
+}
+
+// ---------- Detall d'una sessió ----------
+function obreSessio(s, tipus, M) {
+  const aula = M.espais[s.espaiId];
+  const prof = M.profs[s.profId];
+  const g = s.grup;
+  const enllac = (t, id, text) => id ? `<a href="#/horaris/${t}/${encodeURIComponent(id)}" data-close>${esc(text)}</a>` : '—';
+  const junts = M.sessions.filter(x => x !== s && conjunta(x, s));
+  const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
+  const g2 = enllacGoogleSessio(s, tipus, M);
+  modal(`
+    <span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>
+    <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
+    <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
+    <div class="table-wrap"><table><tbody>
+      ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.nom : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
+      <tr><th>Assignatura</th><td>${esc(g.assignatura)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
+      <tr><th>Aula</th><td>${aula ? enllac('espai', aula.id, `${aula.nom} (${aula.edifici})`) : 'A determinar'}</td></tr>
+      <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
+      ${g ? `<tr><th>Places</th><td>${g.alumnes} alumnes de ${g.places} places</td></tr>` : ''}
+    </tbody></table></div>
+    ${alumnes.length ? `<h3 style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips">${alumnes.map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}" data-close>${esc(a.nom)}</a>`).join('')}</div>` : ''}
+    <div class="actions">
+      ${g ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
+      ${g2 ? `<a class="btn btn-ghost btn-sm" href="${esc(g2)}" target="_blank" rel="noopener">Afegeix a Google Calendar ↗</a>` : ''}
+      <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
+    </div>`);
+}
+
+// ---------- Finestra per copiar del Gwido ----------
+function finestraCopia(M, refresca) {
+  modal(`
+    <h2>Copia els horaris del Gwido</h2>
+    <p>Es copien tots els horaris lectius i no lectius, els grups amb el seu alumnat, les aules i el professorat. La còpia porta noms d'alumnes: es guarda <strong>només en aquest navegador</strong> i no es publica enlloc.</p>
+    <ol class="passos">
+      <li><strong>Una sola vegada:</strong> arrossegau aquest botó a la barra de preferits del navegador:<br>
+        <a class="btn btn-sm marcador" href="${codiMarcadorHoraris()}" onclick="event.preventDefault();alert('Arrossegau-lo a la barra de preferits; no el cliqueu aquí.')">🕘 Copia horaris Gwido</a></li>
+      <li>Obriu el <a href="${GWIDO}/gestio/horaris" target="_blank" rel="noopener">Gwido</a> amb la sessió iniciada i clicau el marcador. Tarda un minut (són més de 800 pàgines); quan acabi es baixarà <code>gwido-horaris.json</code>.</li>
+      <li>Importau-lo aquí:</li>
+    </ol>
+    <div class="drop" data-drop>Deixau anar aquí <code>gwido-horaris.json</code> o <button class="link" data-tria>triau el fitxer</button></div>
+    <input type="file" accept=".json" hidden data-file>
+    <div class="actions">
+      ${M ? '<button class="btn btn-danger btn-sm" data-esborra>Esborra la còpia d\'aquest navegador</button>' : ''}
+      <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
+    </div>`, dlg => {
+    const f = $('[data-file]', dlg), drop = $('[data-drop]', dlg);
+    const importa = async file => {
+      try {
+        const c = await importaHoraris(await file.text());
+        toast(`Horaris copiats: ${c.grups.length} grups i ${c.grups.reduce((s, g) => s + g.sessions.length, 0)} sessions`);
+        dlg.close();
+        refresca();
+      } catch (err) { alert(err.message); }
+    };
+    $('[data-tria]', dlg).onclick = () => f.click();
+    f.onchange = () => f.files[0] && importa(f.files[0]);
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && importa(e.dataTransfer.files[0]); };
+    const es = $('[data-esborra]', dlg);
+    if (es) es.onclick = async () => { if (!confirm('Esborrar la còpia dels horaris d\'aquest navegador?')) return; await copiaHoraris.esborra(); model = null; dlg.close(); refresca(); };
+  });
+}
+
+// ---------- Vista ----------
+let setmana = null; // dilluns de la setmana que es mostra
+let pestanya = 'professor';
+
+export async function vistaHoraris(main) {
+  const [, tipus, idRaw] = location.hash.replace(/^#\/?/, '').split('/');
+  const id = idRaw ? decodeURIComponent(idRaw) : '';
+  const M = await carregaModel();
+  const refresca = () => vistaHoraris(main);
+  if (!setmana) {
+    const a = new Date();
+    const ini = M ? dataLocal(M.curs.inici) : a;
+    const fi = M ? dataLocal(M.curs.fi) : a;
+    setmana = dilluns(a < ini ? ini : a > fi ? fi : a);
+    if (a.getDay() === 6 || a.getDay() === 0) setmana.setDate(setmana.getDate() + 7);
+  }
+
+  if (!M) {
+    main.innerHTML = `
+      <div class="page-head"><div><span class="eyebrow">Horaris i espais</span><h1>Horaris</h1>
+        <p>Horaris lectius i no lectius de tot el centre per professor, aula, grup, alumne i equip, aules lliures i solapaments, tal com són al Gwido.</p></div></div>
+      <div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
+        <p>Els horaris porten noms d'alumnes i professorat, i per això no es publiquen: es copien del Gwido i es guarden només aquí.</p>
+        <button class="btn" data-copia>Copia els horaris del Gwido</button></div>`;
+    $('[data-copia]', main).onclick = () => finestraCopia(null, refresca);
+    return;
+  }
+  if (tipus === 'lliures') return vistaLliures(main, M, refresca);
+  if (tipus && TIPUS[tipus]) return vistaUn(main, M, tipus, id, refresca);
+  return vistaResum(main, M, refresca);
+}
+
+function capcalera(M, titol, sub, extra = '') {
+  const c = new Date(M.copiat);
+  return `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a>${sub ? ` · ${esc(sub)}` : ''}</span><h1>${esc(titol)}</h1>
+    <p class="muted" style="font-size:.85rem">Còpia del Gwido del ${c.toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })} · curs ${esc(M.curs.nom)}</p></div>
+    <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia>Actualitza del Gwido</button></div></div>`;
+}
+
+function navSetmana() {
+  const fi = diaDe(setmana, 4);
+  const f = d => `${d.getDate()}/${d.getMonth() + 1}`;
+  return `<div class="hg-setmana"><button class="btn btn-ghost btn-sm" data-setmana="-1" aria-label="Setmana anterior">‹</button>
+    <button class="btn btn-ghost btn-sm" data-setmana="0">Aquesta setmana</button>
+    <button class="btn btn-ghost btn-sm" data-setmana="1" aria-label="Setmana següent">›</button>
+    <strong>Setmana del ${f(setmana)} al ${f(fi)}/${fi.getFullYear()}</strong></div>`;
+}
+
+function lligaComuns(main, M, refresca, sessFn, tipus) {
+  $('[data-copia]', main).onclick = () => finestraCopia(M, refresca);
+  main.onclick = e => {
+    const b = e.target.closest('[data-s]');
+    if (b) { const s = M.sessions.find(x => x.id === b.dataset.s); if (s) obreSessio(s, tipus, M); return; }
+    const w = e.target.closest('[data-setmana]');
+    if (w) {
+      const n = Number(w.dataset.setmana);
+      if (n) setmana.setDate(setmana.getDate() + 7 * n); else { setmana = dilluns(new Date()); }
+      refresca();
+      return;
+    }
+    const dm = e.target.closest('[data-dia-mobil]');
+    if (dm) { const hg = dm.closest('.hg'); hg.dataset.mobil = dm.dataset.diaMobil; $$('.hg-dia', hg).forEach(x => x.classList.toggle('sel', x === dm)); }
+  };
+  const ex = $('[data-ics]', main);
+  if (ex) ex.onclick = () => {
+    const { nom, sess } = sessFn();
+    descarrega(`horari-${normalitza(nom).replace(/[^a-z0-9]+/g, '-')}.ics`, generaICS(esdevenimentsICS(sess, tipus, M), `Horari · ${nom}`), 'text/calendar');
+    toast('Horari exportat. A Google Calendar: Configuració → Importa.');
+  };
+  const pr = $('[data-imprimeix]', main);
+  if (pr) pr.onclick = () => print();
+}
+
+// Horari d'un professor, aula, grup, alumne o equip
+function vistaUn(main, M, tipus, id, refresca) {
+  let nom = id, sub = TIPUS[tipus].un, sess = [], resum = '';
+  const confs = conflictes(M);
+  if (tipus === 'professor') {
+    nom = M.profs[id]?.nom || id;
+    sess = M.sessions.filter(s => s.profId === id);
+    const lect = sess.filter(s => s.tipus === 'l');
+    const al = new Set(lect.flatMap(s => s.alumnes));
+    resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} lectives · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} no lectives · ${new Set(lect.map(s => s.grup.id)).size} grups · ${al.size} alumnes`;
+  } else if (tipus === 'espai') {
+    const e = M.espais[id];
+    nom = e ? e.nom : id; sub = e ? `aula · ${e.edifici}${e.capacitat ? ` · capacitat ${e.capacitat}` : ''}` : 'aula';
+    sess = M.sessions.filter(s => s.espaiId === id);
+    resum = `${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} ocupades a la setmana · ${ajunta(sess).length} sessions`;
+  } else if (tipus === 'grup') {
+    const g = M.grups[id];
+    nom = g ? (g.permanent ? g.nom : `${g.nom} · ${assigCurta(g.assignatura)}`) : id;
+    sub = g ? `${g.permanent ? 'grup' : 'classe individual'} · ${g.assignatura}` : 'grup';
+    sess = g ? g.sessions : [];
+    resum = g ? `${g.alumnes} alumnes de ${g.places} places · titular: ${esc(g.titular || '—')}` : '';
+  } else if (tipus === 'alumne') {
+    const a = M.alumnes[id];
+    nom = a ? a.nom : id;
+    sess = M.sessions.filter(s => s.alumnes.includes(id));
+    resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana` : '';
+  } else if (tipus === 'equip') {
+    const e = M.equips[id];
+    nom = e ? e.nom : id; sub = e ? `equip ${e.tipus}` : 'equip';
+    sess = M.sessions.filter(s => s.equipId === id);
+    resum = e?.membres ? `Membres: ${esc(e.membres)}` : '';
+  }
+  const meus = confs.filter(c => sess.includes(c.a) || sess.includes(c.b));
+  const cats = new Set(sess.map(s => s.cat));
+  const g = tipus === 'grup' ? M.grups[id] : null;
+  const membres = tipus === 'grup' && g ? (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean) : [];
+  const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean) : [];
+
+  main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>`)}
+    ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
+    ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
+    ${navSetmana()}
+    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegenda(cats) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${membres.length ? `<section class="card" style="margin-top:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
+    ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.nom : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
+  lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
+}
+
+// Resum: llistats de professorat, aules, grups, alumnat i equips, i avisos
+function vistaResum(main, M, refresca) {
+  const lect = M.sessions.filter(s => s.tipus === 'l');
+  const confs = conflictes(M);
+  const durada = l => l.reduce((t, s) => t + s.fi - s.ini, 0);
+  const dies = l => [...new Set(l.map(s => s.dia))].sort().map(d => DIES_CURTS[d]).join(' ');
+  // Franja d'obertura de cada edifici i dia (de la primera a la darrera classe)
+  const obertura = {};
+  for (const s of lect) {
+    const e = M.espais[s.espaiId]; if (!e) continue;
+    const k = e.edifici + '|' + s.dia;
+    const o = obertura[k] ||= [s.ini, s.fi];
+    o[0] = Math.min(o[0], s.ini); o[1] = Math.max(o[1], s.fi);
+  }
+
+  const files = {
+    professor: () => Object.values(M.profs).map(p => {
+      const l = M.sessions.filter(s => s.profId === p.id);
+      const ll = l.filter(s => s.tipus === 'l');
+      return { id: p.id, nom: p.nom, cols: [hores(durada(ajunta(ll))), hores(durada(l.filter(s => s.tipus === 'nl'))), new Set(ll.map(s => s.grup.id)).size, new Set(ll.flatMap(s => s.alumnes)).size, dies(l)], ord: -durada(ajunta(ll)) };
+    }).filter(r => r.cols[0] !== '0 h' || r.cols[1] !== '0 h'),
+    espai: () => Object.values(M.espais).filter(e => e.id !== '28').map(e => {
+      const l = ajunta(M.sessions.filter(s => s.espaiId === e.id));
+      const perDia = [0, 1, 2, 3, 4].map(d => {
+        const o = obertura[e.edifici + '|' + d];
+        if (!o) return null;
+        return Math.round(100 * durada(l.filter(s => s.dia === d && s.tipus === 'l')) / (o[1] - o[0]));
+      });
+      return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === 'Seu central' ? 0 : 1) * 1e4 - durada(l) };
+    }),
+    grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.nom, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
+    alumne: () => Object.values(M.alumnes).map(a => {
+      const l = M.sessions.filter(s => s.alumnes.includes(a.id));
+      return { id: a.id, nom: a.nom, cols: [a.grups.length, l.length, hores(durada(l)), dies(l)], ord: a.nom };
+    }),
+    equip: () => Object.values(M.equips).map(e => ({ id: e.id, nom: e.nom, cols: [e.tipus, M.sessions.filter(s => s.equipId === e.id).length], ord: e.nom })),
+  };
+  const capsals = {
+    professor: ['Professor/a', 'Lectives', 'No lectives', 'Grups', 'Alumnes', 'Dies'],
+    espai: ['Aula', 'Tipus', 'Capacitat', 'Ocupació setmanal', 'dl', 'dt', 'dc', 'dj', 'dv'],
+    grup: ['Grup', 'Assignatura', 'Alumnes', 'Titular', 'Horari'],
+    alumne: ['Alumne/a', 'Grups', 'Sessions', 'Hores', 'Dies'],
+    equip: ['Equip', 'Tipus', 'Sessions'],
+  };
+  const taula = t => {
+    const l = files[t]().sort((a, b) => typeof a.ord === 'string' ? a.ord.localeCompare(b.ord) : a.ord - b.ord);
+    return `<div class="table-wrap"><table class="hg-taula"><thead><tr>${capsals[t].map((c, i) => `<th class="${i && t !== 'grup' ? 'num' : ''}">${c}</th>`).join('')}</tr></thead><tbody>
+      ${l.map(r => `<tr data-cerca="${esc(normalitza(r.nom + ' ' + r.cols.join(' ')))}"><td><a href="#/horaris/${t}/${encodeURIComponent(r.id)}">${esc(r.nom)}</a>${r.sub ? ` <small class="muted">${esc(r.sub)}</small>` : ''}</td>
+        ${r.cols.map(c => `<td class="${t !== 'grup' ? 'num' : ''}">${r.html ? c : esc(c)}</td>`).join('')}
+        ${r.calor ? r.calor.map(p => `<td class="num calor" style="--p:${p ?? 0}">${p == null ? '' : p + '%'}</td>`).join('') : ''}</tr>`).join('')}
+    </tbody></table></div>`;
+  };
+  const tipusConf = { espai: 'aula', professor: 'professor/a', alumne: 'alumne/a' };
+  const sesHores = durada(lect);
+
+  main.innerHTML = `${capcalera(M, 'Horaris i espais', '', '<a class="btn btn-ghost btn-sm" href="#/horaris/lliures">Aules lliures</a>')}
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi"><b>${lect.length}</b><span>classes a la setmana · ${hores(sesHores)}</span></div>
+      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.sessions.length && !g.permanent).length}</b><span>classes individuals (grups no permanents)</span></div>
+      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.permanent).length}</b><span>grups permanents (col·lectives, agrupacions, llenguatge…)</span></div>
+      <div class="card kpi"><b>${new Set(lect.map(s => s.espaiId).filter(Boolean)).size}</b><span>aules en ús · ${Object.keys(M.alumnes).length} alumnes amb horari</span></div>
+    </div>
+    ${confs.length ? `<details class="card hg-avisos" style="margin-bottom:16px"><summary><strong>${confs.length} solapaments</strong> <small class="muted">— dues sessions a la mateixa hora a la mateixa aula, amb el mateix professor o amb el mateix alumne</small></summary>
+      <ul class="list">${confs.map(c => `<li><span class="tag">${tipusConf[c.tipus]}</span><span><a href="#/horaris/${c.tipus}/${encodeURIComponent(c.clau)}">${esc(c.nom)}</a> · ${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))}–${hhmm(Math.min(c.a.fi, c.b.fi))}<br><small>${esc(titolSessio(c.a))} (${hhmm(c.a.ini)}–${hhmm(c.a.fi)}) i ${esc(titolSessio(c.b))} (${hhmm(c.b.ini)}–${hhmm(c.b.fi)})</small></span></li>`).join('')}</ul></details>` : ''}
+    <div class="card">
+      <div class="hg-filtres">
+        <div class="seg" role="tablist">${Object.entries(TIPUS).map(([k, v]) => `<button data-pest="${k}" aria-pressed="${k === pestanya}">${v.nom}</button>`).join('')}</div>
+        <input type="search" placeholder="Cerca…" data-cerca-horaris style="max-width:260px">
+      </div>
+      <div data-llista>${taula(pestanya)}</div>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0" data-nota-pest>${pestanya === 'espai' ? 'Percentatge d\'ocupació de cada dia sobre la franja en què hi ha classes a l\'edifici.' : ''}</p>
+    </div>`;
+  lligaComuns(main, M, refresca, () => ({ nom: 'centre', sess: [] }), 'professor');
+  const filtra = () => {
+    const q = normalitza($('[data-cerca-horaris]', main).value);
+    $$('[data-llista] tbody tr', main).forEach(tr => { tr.hidden = q && !tr.dataset.cerca.includes(q); });
+  };
+  $('[data-cerca-horaris]', main).oninput = filtra;
+  $$('[data-pest]', main).forEach(b => b.onclick = () => {
+    pestanya = b.dataset.pest;
+    $$('[data-pest]', main).forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('[data-llista]', main).innerHTML = taula(pestanya);
+    $('[data-nota-pest]', main).textContent = pestanya === 'espai' ? 'Percentatge d\'ocupació de cada dia sobre la franja en què hi ha classes a l\'edifici.' : '';
+    filtra();
+  });
+}
+
+// Aules lliures en un dia i una franja
+function vistaLliures(main, M, refresca) {
+  const ara = new Date();
+  const est = vistaLliures.estat ||= {
+    data: isoDia(ara.getDay() === 0 || ara.getDay() === 6 ? diaDe(dilluns(ara), 7) : ara),
+    ini: Math.min(Math.max(Math.ceil((ara.getHours() * 60 + ara.getMinutes()) / 15) * 15, 15 * 60), 20 * 60), durada: 60, edifici: 'Seu central',
+  };
+  const opcionsHora = [];
+  for (let m = 8 * 60; m <= 21 * 60 + 30; m += 15) opcionsHora.push(m);
+  const pinta = () => {
+    const dt = dataLocal(est.data);
+    const dia = (dt.getDay() + 6) % 7;
+    const fi = est.ini + est.durada;
+    const festa = M.noLectius.get(est.data);
+    const aules = Object.values(M.espais).filter(e => e.edifici === est.edifici && e.id !== '28' && /Aula|Sala de prof/.test(e.tipus) || (e.edifici === est.edifici && /Auditori|Biblioteca|Dansa/.test(e.nom)))
+      .filter((e, i, l) => l.indexOf(e) === i);
+    const del = e => M.sessions.filter(s => s.espaiId === e.id && s.dia === dia && actiu(s, est.data, M));
+    const T0 = 9 * 60, T1 = 22 * 60, W = T1 - T0;
+    const files = aules.map(e => {
+      const l = del(e).sort((a, b) => a.ini - b.ini);
+      const ocup = l.filter(s => s.ini < fi && est.ini < s.fi);
+      return { e, l, ocup };
+    }).sort((a, b) => (a.ocup.length > 0) - (b.ocup.length > 0) || a.e.nom.localeCompare(b.e.nom, 'ca', { numeric: true }));
+    const lliures = files.filter(f => !f.ocup.length).length;
+    $('[data-res]', main).innerHTML = `
+      ${festa ? `<div class="note warn" style="margin-bottom:12px">${esc(festa)}: no hi ha classes.</div>` : ''}
+      <p class="hg-resum"><strong>${lliures}</strong> de ${files.length} espais lliures ${DIES[dia]} ${dt.getDate()}/${dt.getMonth() + 1} de ${hhmm(est.ini)} a ${hhmm(fi)}</p>
+      <div class="lliures">
+        <div class="ll-eix"><span></span><div>${Array.from({ length: (T1 - T0) / 60 + 1 }, (_, i) => `<i style="left:${i * 60 / W * 100}%">${hhmm(T0 + i * 60).slice(0, 2)}</i>`).join('')}</div></div>
+        ${files.map(f => `<div class="ll-fila ${f.ocup.length ? 'ocupada' : 'lliure'}">
+          <a href="#/horaris/espai/${encodeURIComponent(f.e.id)}"><strong>${esc(f.e.nom)}</strong>${f.e.capacitat ? ` <small class="muted">${f.e.capacitat}p</small>` : ''}<br><small>${f.ocup.length ? 'Ocupada: ' + f.ocup.map(s => esc(textos(s, 'espai', M).t)).join(', ') : 'Lliure'}</small></a>
+          <div class="ll-barra">
+            <span class="ll-franja" style="left:${(est.ini - T0) / W * 100}%;width:${est.durada / W * 100}%"></span>
+            ${f.l.map(s => `<button class="cat-${s.cat}" data-s="${esc(s.id)}" style="left:${Math.max(0, s.ini - T0) / W * 100}%;width:${(Math.min(s.fi, T1) - Math.max(s.ini, T0)) / W * 100}%" title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${textos(s, 'espai', M).t}`)}"></button>`).join('')}
+          </div></div>`).join('')}
+      </div>`;
+  };
+  main.innerHTML = `${capcalera(M, 'Aules lliures', 'espais')}
+    <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
+      <label>Dia <input type="date" data-l="data" value="${est.data}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
+      <label>Des de <select data-l="ini">${opcionsHora.map(m => `<option value="${m}" ${m === est.ini ? 'selected' : ''}>${hhmm(m)}</option>`).join('')}</select></label>
+      <label>Durada <select data-l="durada">${[15, 30, 45, 60, 90, 120, 180].map(m => `<option value="${m}" ${m === est.durada ? 'selected' : ''}>${m < 60 ? m + ' min' : (m / 60).toLocaleString('ca') + ' h'}</option>`).join('')}</select></label>
+      <label>Edifici <select data-l="edifici">${[...new Set(Object.values(M.espais).map(e => e.edifici))].map(e => `<option ${e === est.edifici ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></label>
+    </div></div>
+    <div data-res></div>`;
+  lligaComuns(main, M, refresca, () => ({ nom: '', sess: [] }), 'espai');
+  $$('[data-l]', main).forEach(el => el.onchange = () => {
+    const k = el.dataset.l;
+    est[k] = k === 'ini' || k === 'durada' ? Number(el.value) : el.value;
+    pinta();
+  });
+  pinta();
+}
+
+// ---------- Marcador (bookmarklet) per copiar els horaris del Gwido ----------
+// S'executa dins el Gwido amb la sessió de qui el clica; no envia res enlloc: baixa un fitxer.
+function copiaDelGwido() {
+  (async () => {
+    if (!/gwido\.cat$/.test(location.hostname)) { alert('Obriu aquest marcador amb el Gwido obert i la sessió iniciada.'); return; }
+    const t0 = document.title;
+    const H = { headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/javascript, */*' } };
+    const doc = async u => new DOMParser().parseFromString(await (await fetch(u)).text(), 'text/html');
+    const files = d => [...d.querySelectorAll('table tr')].filter(r => r.cells.length > 3 && !r.querySelector('th'));
+    const txt = c => (c?.innerText || '').trim().replace(/\s+/g, ' ');
+    const dec = s => s.replace(/\\(.)/g, (m, c) => ({ n: '\n', t: '\t' }[c] ?? c));
+    const taulaJS = (t, idTaula) => {
+      const m = t.match(new RegExp("\\$\\('#" + idTaula + "'\\)\\.html\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)"));
+      return m ? [...new DOMParser().parseFromString('<table>' + dec(m[1]) + '</table>', 'text/html').querySelectorAll('tr')] : [];
+    };
+    const pool = async (llista, fn, n = 6) => { const q = [...llista]; let fet = 0; await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const x = q.shift(); try { await fn(x); } catch (e) { console.warn(e); } document.title = `Copiant horaris… ${++fet}/${llista.length}`; } })); };
+    const info = q => fetch('/gestio/horaris/actualitza_info_sessions?' + new URLSearchParams({ grup_id: '', equip_id: '', equip_gestor_id: '', conserge_id: '', contacte_id: '', ...q }), H).then(r => r.text());
+
+    const L = await doc('/gestio/grups?stkli=2&stk0n=is&stk0v=&stk1n=inclou_no_permanents&stk1v=1&pp=5000');
+    const grups = files(L).filter(r => r.cells.length > 5).map(r => { const c = [...r.cells].map(txt); return { id: c[0], nom: c[1], alumnes: +c[2] || 0, places: +c[3] || 0, assignatura: c[4], nivell: c[5], titular: c[6], permanent: c[7] === 'Sí', sessions: [], membres: [] }; });
+    if (!grups.length) { alert('No he trobat els grups. Comprovau que teniu la sessió iniciada.'); return; }
+    await pool(grups, async g => {
+      const t = await info({ grup_id: g.id });
+      g.sessions = taulaJS(t, 'taula_sessions').filter(r => r.cells.length > 5).map(r => {
+        const c = [...r.cells].map(txt);
+        const esp = r.querySelector('a[href*="/gestio/espais/"]');
+        const pr = r.querySelector('a[href*="/gestio/professors/"], a[href*="/gestio/equips/"]');
+        const [ini, fi] = (c[1] || '').split(' - ');
+        return { sessio: r.querySelector('a[href*="/sessions/"]')?.getAttribute('href').match(/sessions\/(\d+)/)?.[1], dia: c[0], inici: ini, final: fi,
+          espai: txt(esp), espaiId: esp?.getAttribute('href').match(/espais\/(\d+)/)?.[1] || '', prof: txt(pr), profId: pr?.getAttribute('href').split('/')[3] || '',
+          profTipus: pr?.getAttribute('href').includes('equips') ? 'equip' : 'professor', periodicitat: c.find(x => /setman/.test(x)) || '',
+          des: (c.find(x => /^des del/.test(x)) || '').replace('des del dia ', ''), fins: (c.find(x => /^fins/.test(x)) || '').replace(/^fins (al dia |a )/, '') };
+      });
+      const d = await doc(`/gestio/grups/${encodeURIComponent(g.id)}/edit`);
+      const tm = [...d.querySelectorAll('table')].find(x => /Rol dins el grup/.test(x.innerText));
+      g.membres = tm ? [...tm.querySelectorAll('tr')].filter(x => x.cells.length > 2 && !x.querySelector('th')).map(x => ({ id: txt(x.cells[0]), nom: txt(x.cells[1]) })) : [];
+      const fons = d.querySelector('[name="grup[css_background_color]"]')?.value;
+      if (fons && fons.toUpperCase() !== 'FFFFFF') g.fons = '#' + fons;
+    });
+    const R = await doc('/gestio/horaris/reunions/edit');
+    const opts = n => [...R.querySelectorAll(`select[name="sessio_no_lectiva[${n}]"] option`)].map(o => ({ id: o.value, etiqueta: o.textContent.trim() })).filter(o => o.id);
+    const noLectives = [];
+    for (const [tipus, param, l] of [['equip', 'equip_id', opts('equip_id')], ['gestor', 'equip_gestor_id', opts('equip_gestor_id')]]) {
+      await pool(l, async o => {
+        const s = taulaJS(await info({ [param]: o.id }), 'taula_sessions_no_lectives').filter(x => x.cells.length > 3).map(x => ({
+          sessio: x.querySelector('a[href*="/sessions"]')?.getAttribute('href').match(/(\d+)/)?.[1], cel: [...x.cells].map(txt).filter(Boolean),
+          espaiId: x.querySelector('a[href*="/gestio/espais/"]')?.getAttribute('href').match(/espais\/(\d+)/)?.[1] || '' }));
+        if (s.length) noLectives.push({ tipus, id: o.id, etiqueta: o.etiqueta, sessions: s });
+      });
+    }
+    let d = await doc('/gestio/espais?pp=500');
+    const espais = files(d).map(r => { const c = [...r.cells].map(txt); return { id: r.querySelector('a[href*="/gestio/espais/"]')?.getAttribute('href').match(/espais\/(\d+)/)?.[1], codi: c[0], nom: c[1], tipus: c[2], vigent: c[3] === 'Sí', capacitat: +c[4] || null, superficie: +String(c[5]).replace(',', '.') || null, edifici: c[6] }; });
+    d = await doc('/gestio/professors?pp=500');
+    const professors = files(d).map(r => ({ id: txt(r.cells[0]), nom: txt(r.cells[1]) }));
+    d = await doc('/gestio/equips?pp=500');
+    const equips = files(d).map(r => { const c = [...r.cells].map(txt); return { id: r.querySelector('a[href*="/gestio/equips/"]')?.getAttribute('href').split('/')[3], nom: c[0], tipus: c[1], membres: c[7] || '' }; });
+    const b = new Blob([JSON.stringify({ font: 'Gwido-horaris', copiat: new Date().toISOString(), espais, professors, equips, grups, noLectives })], { type: 'application/json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'gwido-horaris.json' });
+    document.body.append(a); a.click();
+    document.title = t0;
+    alert(`Copiats ${grups.length} grups (${grups.reduce((s, g) => s + g.sessions.length, 0)} sessions) i ${noLectives.reduce((s, n) => s + n.sessions.length, 0)} sessions no lectives. Ara importau el fitxer a l'aplicació.`);
+  })();
+}
+export const codiMarcadorHoraris = () => 'javascript:' + encodeURIComponent(`(${copiaDelGwido.toString()})()`.replace(/\n\s*/g, ' '));
+
+// Per a la pàgina d'inici: classes d'avui (si hi ha còpia)
+export async function resumAvui() {
+  const M = await carregaModel().catch(() => null);
+  if (!M) return null;
+  const avui = new Date(), iso = isoDia(avui), dia = (avui.getDay() + 6) % 7;
+  const l = M.sessions.filter(s => s.tipus === 'l' && s.dia === dia && actiu(s, iso, M));
+  return { classes: l.length, festa: M.noLectius.get(iso) || '' };
+}

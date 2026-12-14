@@ -74,3 +74,16 @@ Sense dependències ni compilació: HTML, CSS i JavaScript.
 - **Activitats** és públic i se sincronitza sol cada dia (`data/esdeveniments.json`).
 - Els **calendaris interns** (Reunions, claustres, concerts i avaluacions · Reserva d'espais · Reserva d'espais - alumnat · Registre d'incidències · PEI) es copien amb el marcador **«Copia calendaris Gwido»** (Calendari → *Actualitza des del Gwido*). Es guarden **només al navegador** de qui els copia: no es publiquen al repositori (la carpeta `privat/` està exclosa de git).
 - **Compartir**: el botó de compartir de cada calendari el crea a Google Calendar (compte del centre), hi copia els esdeveniments i permet afegir o treure persones (*pot veure* / *pot editar*). Qui el rep el veu al seu Google Calendar i, si entra a l'aplicació amb Google, també aquí. Cal l'ID de client OAuth (secció Drive) amb l'API de Google Calendar activada.
+
+## Horaris i aules
+
+La secció **Horaris i aules** reprodueix els horaris del Gwido i hi afegeix el que li falta:
+
+- Graella setmanal per **professor/a, aula, grup, alumne/a o equip**, amb navegació per setmanes, festius i setmanes d'audicions marcades, i la línia de l'hora actual.
+- Les **classes individuals** (al Gwido, grups *no permanents*) i les **col·lectives** (grups permanents) es distingeixen per colors; les classes conjuntes (p. ex. Història 2 i 3) surten en un sol bloc.
+- **Llistats**: hores lectives i no lectives de cada professor, ocupació de cada aula per dia, grups amb horari i places, alumnat amb el seu horari complet.
+- **Aules lliures** en un dia i una franja, amb la línia de temps de cada aula.
+- **Avisos de solapaments** reals (mateixa aula, mateix professor o mateix alumne a la mateixa hora).
+- **Exporta .ics** de qualsevol horari: classes setmanals fins a final de curs, sense els dies no lectius (s'importa a Google Calendar).
+
+Els horaris porten noms d'alumnes, per això **no es publiquen**: es copien amb el marcador «Copia horaris Gwido» (botó *Actualitza del Gwido*) i es guarden només al navegador de qui els copia.

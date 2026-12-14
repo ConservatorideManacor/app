@@ -32,6 +32,8 @@ export function generaICS(esdeveniments, nom = 'Conservatori de Manacor') {
     } else {
       L.push(`DTSTART;TZID=${TZ}:${compacta(e.inici)}`, `DTEND;TZID=${TZ}:${compacta(e.fi)}`);
     }
+    if (e.rrule) L.push('RRULE:' + e.rrule);
+    if (e.exdates?.length) L.push(`EXDATE;TZID=${TZ}:` + e.exdates.map(compacta).join(','));
     L.push('SUMMARY:' + escICS(e.titol));
     if (e.lloc) L.push('LOCATION:' + escICS(e.lloc));
     if (e.descripcio) L.push('DESCRIPTION:' + escICS(e.descripcio));
