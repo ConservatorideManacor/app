@@ -133,10 +133,10 @@ export function importaFiles(files) {
   }).filter(a => a.nom || a.llinatges);
 }
 
-const filtre = { q: '', familia: '', curs: '', especialitat: '', professor: '', estat: 'actiu' };
+const filtre = { q: '', familia: '', itinerari: '', curs: '', especialitat: '', professor: '', estat: 'actiu' };
 
 export async function vistaAlumnat(main) {
-  const [esp, centre] = await Promise.all([dades('especialitats'), dades('centre')]);
+  const [esp, centre, ens] = await Promise.all([dades('especialitats'), dades('centre'), dades('ensenyaments')]);
   let llista = [];
   try { llista = await alumnes.tots(); }
   catch {
@@ -161,7 +161,8 @@ export async function vistaAlumnat(main) {
     <div class="toolbar">
       <input class="grow" type="search" placeholder="Cerca per nom, llinatges, tutor, correu…" value="${esc(filtre.q)}" data-q>
       <select data-f="familia" style="width:auto"><option value="">Tots els ensenyaments</option>${Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}" ${filtre.familia === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <select data-f="curs" style="width:auto"><option value="">Tots els cursos</option>${[1, 2, 3, 4, 5, 6].map(c => `<option ${filtre.curs == c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <select data-f="itinerari" style="width:auto" hidden></select>
+      <select data-f="curs" style="width:auto" hidden></select>
       <select data-f="especialitat" style="width:auto"><option value="">Totes les especialitats</option>${especs.map(e => `<option ${filtre.especialitat === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
       ${profs.length ? `<select data-f="professor" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option ${filtre.professor === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
       <select data-f="estat" style="width:auto"><option value="actiu" ${filtre.estat === 'actiu' ? 'selected' : ''}>Actius</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option><option value="" ${filtre.estat === '' ? 'selected' : ''}>Tots</option></select>
@@ -181,6 +182,7 @@ export async function vistaAlumnat(main) {
     const q = normalitza(filtre.q);
     return llista.filter(a => (!filtre.estat || (a.estat || 'actiu') === filtre.estat)
       && (!filtre.familia || a.familia === filtre.familia)
+      && (!filtre.itinerari || a.itinerari === filtre.itinerari)
       && (!filtre.curs || String(a.curs) === String(filtre.curs))
       && (!filtre.especialitat || a.especialitat === filtre.especialitat || a.especialitat2 === filtre.especialitat)
       && (!filtre.professor || a.professor === filtre.professor)
@@ -225,11 +227,25 @@ export async function vistaAlumnat(main) {
 
   const recarrega = () => vistaAlumnat(main);
   $('[data-q]', main).oninput = e => { filtre.q = e.target.value; pinta(); };
-  $$('[data-f]', main).forEach(s => s.onchange = () => { filtre[s.dataset.f] = s.value; pinta(); });
-  $('[data-nou]', main).onclick = () => fitxa(null, esp, centre, recarrega);
+  // Filtres encadenats: programa → itinerari → curs
+  const filtresDependents = () => {
+    const f = familiaEns(ens, filtre.familia);
+    const itins = Object.keys(f?.itineraris || {});
+    const sI = $('[data-f="itinerari"]', main), sC = $('[data-f="curs"]', main);
+    if (!itins.includes(filtre.itinerari)) filtre.itinerari = '';
+    sI.hidden = !itins.length;
+    sI.innerHTML = `<option value="">Tots els itineraris</option>${itins.map(i => `<option value="${esc(i)}" ${filtre.itinerari === i ? 'selected' : ''}>${esc(i.charAt(0) + i.slice(1).toLowerCase())}</option>`).join('')}`;
+    const cursos = filtre.itinerari ? Object.keys(f.itineraris[filtre.itinerari]) : (f?.cursos ? Array.from({ length: f.cursos }, (_, i) => String(i + 1)) : []);
+    if (!cursos.includes(String(filtre.curs))) filtre.curs = '';
+    sC.hidden = !cursos.length;
+    sC.innerHTML = `<option value="">Tots els cursos</option>${cursos.map(c => `<option value="${c}" ${String(filtre.curs) === c ? 'selected' : ''}>${ordinal(c)}</option>`).join('')}`;
+  };
+  filtresDependents();
+  $$('[data-f]', main).forEach(s => s.onchange = () => { filtre[s.dataset.f] = s.value; if (s.dataset.f === 'familia' || s.dataset.f === 'itinerari') filtresDependents(); pinta(); });
+  $('[data-nou]', main).onclick = () => fitxa(null, esp, centre, recarrega, ens);
   main.onclick = e => {
     const tr = e.target.closest('tr[data-id]');
-    if (tr) fitxa(llista.find(a => a.id === tr.dataset.id), esp, centre, recarrega);
+    if (tr) fitxa(llista.find(a => a.id === tr.dataset.id), esp, centre, recarrega, ens);
   };
   const fCsv = $('[data-file-csv]', main), fJson = $('[data-file-json]', main);
   const importaFitxer = async file => {
@@ -293,7 +309,69 @@ function edat(iso) {
   return a.getFullYear() - d.getFullYear() - ((a.getMonth() < d.getMonth() || (a.getMonth() === d.getMonth() && a.getDate() < d.getDate())) ? 1 : 0);
 }
 
-function fitxa(a, esp, centre, recarrega) {
+// ---------- Programa → itinerari → curs ----------
+// Opcions del desplegable de programa, a partir de data/ensenyaments.json
+function opcionsPrograma(ens, v) {
+  const sel = clau => (clau === `${v.familia}|${v.programaNom || ''}` || (!v.programaNom && clau === `${v.familia}|`)) ? 'selected' : '';
+  return ens.families.filter(f => f.clau !== 'acces').map(f => {
+    if (f.reglat) return `<option value="${f.clau}|" ${sel(f.clau + '|')}>${esc(f.nom)}</option>`;
+    return `<optgroup label="${esc(f.nom)}">${(f.programes || []).map(p => {
+      const fam = familiaDe(f.clau, p.nom);
+      return `<option value="${fam}|${esc(p.nom)}" ${sel(`${fam}|${p.nom}`)}>${esc(p.nom)}</option>`;
+    }).join('')}</optgroup>`;
+  }).join('');
+}
+const familiaDe = (clau, nomPrograma) => clau === 'mam' && /adults/i.test(nomPrograma) ? 'mama' : clau;
+const familiaEns = (ens, familia) => ens.families.find(f => f.clau === (familia === 'mama' ? 'mam' : familia));
+
+// Omple itinerari i curs segons el programa (i l'itinerari) triats
+function lligaPrograma(form, ens, v) {
+  const selP = $('[data-programa]', form), selI = $('[data-itinerari]', form), selC = $('[data-curs]', form);
+  const campI = $('[data-camp-itin]', form), campC = $('[data-camp-curs]', form), pla = $('[data-pla]', form);
+  const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
+  const actualitzaCurs = () => {
+    const f = familiaEns(ens, selP.value.split('|')[0]);
+    const itins = f?.itineraris || {};
+    let cursos = [];
+    if (selI.value && itins[selI.value]) cursos = Object.keys(itins[selI.value]);
+    else if (f?.cursos) cursos = Array.from({ length: f.cursos }, (_, i) => String(i + 1));
+    const ant = selC.value || v.curs;
+    selC.innerHTML = cursos.length ? `<option value="">—</option>${cursos.map(c => opt(c, ordinal(c), ant)).join('')}` : '';
+    campC.hidden = !cursos.length;
+    selC.required = !!cursos.length;
+    selC.disabled = !!Object.keys(itins).length && !selI.value;
+    mostraPla();
+  };
+  const mostraPla = () => {
+    const f = familiaEns(ens, selP.value.split('|')[0]);
+    // Les assignatures marcades «(orquestral)», «(piano)»… només surten a l'itinerari que toca
+    const itin = selI.value.toLowerCase();
+    const toca = a => {
+      const m = a.match(/\(([^)]+)\)/);
+      if (!m || !itin) return true;
+      const per = m[1].split(/[,/]/).map(x => x.trim()).filter(x => x && x !== 'opcional');
+      return !per.length || per.some(x => itin.split('/').includes(x));
+    };
+    const assig = f?.plaEstudis?.[selC.value]?.filter(toca);
+    pla.hidden = !assig;
+    if (assig) pla.innerHTML = `<strong>Pla d'estudis de ${ordinal(selC.value)}:</strong> ${assig.map(esc).join(' · ')}`;
+  };
+  const actualitzaItin = () => {
+    const f = familiaEns(ens, selP.value.split('|')[0]);
+    const itins = Object.keys(f?.itineraris || {});
+    const ant = selI.value || v.itinerari;
+    selI.innerHTML = itins.length ? `<option value="">— Triau l'itinerari —</option>${itins.map(i => opt(i, i.charAt(0) + i.slice(1).toLowerCase(), ant)).join('')}` : '';
+    campI.hidden = !itins.length;
+    selI.required = !!itins.length;
+    actualitzaCurs();
+  };
+  selP.onchange = () => { selI.value = ''; selC.value = ''; v = { ...v, itinerari: '', curs: '' }; actualitzaItin(); };
+  selI.onchange = () => { selC.value = ''; v = { ...v, curs: '' }; actualitzaCurs(); };
+  selC.onchange = mostraPla;
+  actualitzaItin();
+}
+
+function fitxa(a, esp, centre, recarrega, ens) {
   const v = a || { id: nouId(), estat: 'actiu', seu: 'Seu central', creat: new Date().toISOString() };
   const especs = esp.especialitats.map(e => e.nom);
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
@@ -303,9 +381,10 @@ function fitxa(a, esp, centre, recarrega) {
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
       <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${v.seu === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
-      <label>Ensenyament<select name="familia"><option value="">—</option>${Object.entries(FAMILIES).map(([k, n]) => `<option value="${k}" ${v.familia === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label>Curs<select name="curs"><option value="">—</option>${[1, 2, 3, 4, 5, 6].map(c => `<option ${String(v.curs) === String(c) ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-      <label>Itinerari<select name="itinerari"><option value="">—</option>${['ORQUESTRAL', 'PIANO/GUITARRA', 'PIANO', 'GUITARRA'].map(i => `<option ${v.itinerari === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label>
+      <label class="full">Programa<select name="programaTria" required data-programa><option value="">— Triau el programa —</option>${opcionsPrograma(ens, v)}</select></label>
+      <label data-camp-itin hidden>Itinerari<select name="itinerari" data-itinerari></select></label>
+      <label data-camp-curs hidden>Curs<select name="curs" data-curs></select></label>
+      <p class="note full" data-pla hidden></p>
       <label>Especialitat<input name="especialitat" list="esp-l" value="${esc(v.especialitat || '')}"></label>
       <label>2a especialitat<input name="especialitat2" list="esp-l" value="${esc(v.especialitat2 || '')}"></label>
       <datalist id="esp-l">${especs.map(e => `<option>${esc(e)}</option>`).join('')}</datalist>
@@ -326,9 +405,12 @@ function fitxa(a, esp, centre, recarrega) {
       </div>
     </form>`, dlg => {
     const form = $('[data-f]', dlg);
+    lligaPrograma(form, ens, v);
     form.onsubmit = async e => {
       e.preventDefault();
-      await alumnes.desa({ ...v, ...Object.fromEntries(new FormData(form)), modificat: new Date().toISOString() });
+      const { programaTria, ...dadesForm } = Object.fromEntries(new FormData(form));
+      const [familia, programaNom] = programaTria.split('|');
+      await alumnes.desa({ ...v, ...dadesForm, familia, programaNom, itinerari: dadesForm.itinerari || '', curs: dadesForm.curs || '', modificat: new Date().toISOString() });
       dlg.close();
       toast('Fitxa desada');
       recarrega();
