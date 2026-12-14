@@ -1,0 +1,571 @@
+import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store } from './util.js';
+import {
+  carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
+  lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta,
+} from './horaris.js';
+
+/* Assistència
+ * ---------------------------------------------------------------
+ * Control d'assistència com al Gwido: el professor passa llista de cada sessió que té a l'horari
+ * i marca cada alumne amb A (assisteix), R (retard), S (sortida abans d'hora) o F (falta), justificat
+ * (J) o injustificat (I), amb el motiu i observacions. Les absències avisades per endavant
+ * (absències previstes) surten ja marcades com a falta justificada.
+ *
+ * De moment tot es guarda NOMÉS en aquest navegador (IndexedDB), com la còpia dels horaris:
+ * quan hi hagi servidor i accés amb usuari, aquest magatzem és l'únic que s'ha de canviar.
+ */
+
+export const MARQUES = {
+  A: { nom: 'Assisteix', classe: 'a' },
+  RJ: { nom: 'Retard justificat', classe: 'j' },
+  SJ: { nom: 'Sortida justificada (ha marxat abans)', classe: 'j' },
+  FJ: { nom: 'Falta justificada', classe: 'j' },
+  RI: { nom: 'Retard injustificat', classe: 'i' },
+  SI: { nom: 'Sortida injustificada (ha marxat abans)', classe: 'i' },
+  FI: { nom: 'Falta injustificada', classe: 'i' },
+};
+// Motius de justificació (els mateixos que el Gwido)
+export const MOTIUS_LLISTA = [
+  [6, 'Malaltia o lesió'],
+  [5, 'Visita o operació mèdica'],
+  [9, 'Activitat familiar (vacances, viatge, celebració, defunció…)'],
+  [3, 'Activitat del propi centre (sortida, setmana especial…)'],
+  [4, 'Activitat d\'un altre centre o entitat'],
+  [13, 'Activitat laboral o professional'],
+  [1, 'Convalidació o exempció'],
+  [2, 'Sanció (prohibició d\'assistir a classe)'],
+  [7, 'Requeriment judicial'],
+  [8, 'Condicions meteorològiques adverses'],
+  [10, 'Activitat religiosa'],
+  [11, 'Incidència del transport públic'],
+  [12, 'Dificultat de transport amb vehicle privat'],
+  [0, 'Altres'],
+];
+export const MOTIUS = Object.fromEntries(MOTIUS_LLISTA);
+const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
+const esJust = t => /J$/.test(t);
+const esFalta = t => t && t !== 'A';
+const dc = iso => iso.split('-').reverse().join('/');
+const diaSet = iso => (dataLocal(iso).getDay() + 6) % 7;
+
+// ---------- Magatzem (IndexedDB) ----------
+const DB = 'conservatori-manacor-assistencia';
+let dbp = null;
+function obre() {
+  return dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore('controls', { keyPath: 'clau' });
+      r.result.createObjectStore('previstes', { keyPath: 'id', autoIncrement: true });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tots(store) {
+  const db = await obre();
+  return new Promise((res, rej) => {
+    const r = db.transaction(store).objectStore(store).getAll();
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function opera(store, fn) {
+  const db = await obre();
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, 'readwrite');
+    const r = fn(t.objectStore(store));
+    t.oncomplete = () => res(r?.result);
+    t.onerror = () => rej(t.error);
+  });
+}
+let cache = null;
+async function carrega() {
+  if (cache) return cache;
+  const [controls, previstes] = await Promise.all([tots('controls'), tots('previstes')]);
+  const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)
+  for (const c of controls) for (const s of c.sessions) perSessio.set(`${s}|${c.data}`, c);
+  cache = { controls, previstes, perSessio };
+  return cache;
+}
+const desaControl = async c => { await opera('controls', s => s.put(c)); cache = null; };
+const esborraControl = async clau => { await opera('controls', s => s.delete(clau)); cache = null; };
+const desaPrevista = async p => { await opera('previstes', s => s.put(p)); cache = null; };
+const esborraPrevista = async id => { await opera('previstes', s => s.delete(id)); cache = null; };
+
+// ---------- Sessions de cada professor ----------
+// Bloc = sessió (o classe conjunta) amb identificador estable
+const idsBloc = b => (b.junts || [b]).map(x => x.id).sort();
+const clauBloc = b => idsBloc(b)[0];
+const alumnesBloc = b => [...new Set((b.junts || [b]).flatMap(x => x.alumnes))];
+const grupsBloc = b => (b.junts || [b]).map(x => x.grup).filter(Boolean);
+
+function equipsDe(M, profId) {
+  const p = M.profs[profId];
+  if (!p?.complet) return new Set();
+  const n = normalitza(p.complet);
+  return new Set(Object.values(M.equips).filter(e => (e.membres || '').split(',').some(m => normalitza(m.trim()) === n)).map(e => e.id));
+}
+export function sessionsDe(M, profId) {
+  const eq = equipsDe(M, profId);
+  return M.sessions.filter(s => s.profId === profId || (s.equipId && eq.has(s.equipId)));
+}
+// Sessions lectives (blocs) d'un professor en un dia concret
+function blocsDia(M, profId, iso) {
+  if (M.noLectius.has(iso)) return [];
+  const d = diaSet(iso);
+  return ajunta(sessionsDe(M, profId).filter(s => s.tipus === 'l' && s.dia === d && actiu(s, iso, M))).sort((a, b) => a.ini - b.ini);
+}
+// Totes les sessions lectives d'un professor entre dues dates, amb la data de cada una
+function ocurrencies(M, sess, des, fins) {
+  const out = [];
+  for (const b of ajunta(sess.filter(s => s.tipus === 'l'))) {
+    const d0 = dataLocal([des, M.curs.inici, b.des || ''].sort().pop());
+    const fi = [fins, M.curs.fi, b.fins || '9999'].sort()[0];
+    while ((d0.getDay() + 6) % 7 !== b.dia) d0.setDate(d0.getDate() + 1);
+    for (const d = d0; isoDia(d) <= fi; d.setDate(d.getDate() + 7)) {
+      const iso = isoDia(d);
+      if (!M.noLectius.has(iso)) out.push({ b, iso });
+    }
+  }
+  return out.sort((x, y) => x.iso.localeCompare(y.iso) || x.b.ini - y.b.ini);
+}
+// Ha passat (o està passant) la sessió?
+const minAra = () => { const a = new Date(); return a.getHours() * 60 + a.getMinutes(); };
+const jaHaComencat = (b, iso) => iso < isoDia(new Date()) || (iso === isoDia(new Date()) && b.ini <= minAra());
+const controlDe = (A, b, iso) => idsBloc(b).map(id => A.perSessio.get(`${id}|${iso}`)).find(Boolean) || null;
+
+// Absència prevista que cobreix un alumne en una sessió
+function previstaDe(A, alumneId, iso, ini, fi) {
+  return A.previstes.find(p => p.alumneId === alumneId && p.des <= iso && iso <= (p.fins || p.des)
+    && (p.ini == null || (p.ini < fi && ini < p.fi)));
+}
+
+// Botó per passar llista des del detall d'una sessió (horaris)
+export function botoLlista(s, iso, M) {
+  if (s.tipus !== 'l' || M.noLectius.has(iso) || iso > isoDia(new Date())) return '';
+  return `<a class="btn btn-sm" href="#/llista/${encodeURIComponent(s.id)}/${iso}" data-close>Passa llista · ${DC[s.dia]} ${dataLocal(iso).getDate()}/${dataLocal(iso).getMonth() + 1}</a>`;
+}
+
+// ---------- «El meu horari» ----------
+let diaMeu = null;
+export async function vistaMeu(main) {
+  const M = await carregaModel();
+  const refresca = () => vistaMeu(main);
+  if (!M) return senseCopia(main, 'El meu horari', refresca);
+  const A = await carrega();
+  setmanaActual(M);
+  let jo = store.get('jo', '');
+  if (jo && !M.profs[jo]) jo = '';
+  const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
+  const selector = `<label class="jo">Som <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+
+  if (!jo) {
+    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>El meu horari</h1>
+      <p>El vostre horari setmanal, les classes d'avui per passar llista i les sessions que encara no teniu passades.</p></div></div>
+      <div class="card empty"><h2>Qui sou?</h2><p>Triau el vostre nom; aquest navegador el recordarà.</p>${selector}</div>`;
+    $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+    return;
+  }
+
+  const p = M.profs[jo];
+  const avui = isoDia(new Date());
+  diaMeu ||= avui;
+  const sess = sessionsDe(M, jo);
+  const blocs = blocsDia(M, jo, diaMeu);
+  const nl = sess.filter(s => s.tipus === 'nl' && s.dia === diaSet(diaMeu) && actiu(s, diaMeu, M) && !M.noLectius.has(diaMeu)).sort((a, b) => a.ini - b.ini);
+  const pendents = ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
+  const festa = M.noLectius.get(diaMeu);
+  const estat = (b, iso) => {
+    const c = controlDe(A, b, iso);
+    if (c) {
+      const f = Object.values(c.alumnes).filter(x => esFalta(x.t)).length;
+      return `<span class="pill ok">✓ Llista passada${f ? ` · ${f} absènci${f > 1 ? 'es' : 'a'}` : ''}</span>`;
+    }
+    return jaHaComencat(b, iso) ? '<span class="pill pendent">Pendent</span>' : '<span class="pill">Encara no ha començat</span>';
+  };
+  const marca = (s, iso) => s.tipus === 'l' && !M.noLectius.has(iso) && jaHaComencat(s, iso) ? (controlDe(A, s, iso) ? ' fet' : ' pendent') : '';
+  const fDia = dataLocal(diaMeu);
+
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>${esc(p.complet || p.nom)}</h1>
+      <p class="muted" style="font-size:.85rem">${selector} · <a href="#/horaris/professor/${encodeURIComponent(jo)}">vista d'horaris</a></p></div>
+      <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-copia>Actualitza del Gwido</button></div></div>
+
+    <div class="grid g2 meu">
+      <section class="card">
+        <div class="meu-dia"><button class="btn btn-ghost btn-sm" data-dia="-1" aria-label="Dia anterior">‹</button>
+          <h2>${diaMeu === avui ? 'Avui, ' : ''}${esc(dataLlarga(diaMeu))}</h2>
+          <button class="btn btn-ghost btn-sm" data-dia="1" aria-label="Dia següent">›</button>
+          ${diaMeu !== avui ? '<button class="btn btn-ghost btn-sm" data-dia="0">Avui</button>' : ''}</div>
+        ${festa ? `<div class="note warn">${esc(festa)}: no hi ha classes.</div>` : ''}
+        ${!festa && !blocs.length && !nl.length ? '<p class="muted">Aquest dia no teniu cap classe.</p>' : ''}
+        <ul class="list classes">${blocs.map(b => {
+          const g = grupsBloc(b);
+          return `<li><span class="hora">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
+            <span><strong>${esc(textos(b, 'professor', M).t)}</strong><br><small class="muted">${esc([M.espais[b.espaiId]?.nom, `${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}`, g.length === 1 && !g[0].permanent ? assigCurta(g[0].assignatura) : ''].filter(Boolean).join(' · '))}</small><br>${estat(b, diaMeu)}</span>
+            ${diaMeu <= avui ? `<a class="btn btn-sm ${controlDe(A, b, diaMeu) ? 'btn-ghost' : ''}" href="#/llista/${encodeURIComponent(clauBloc(b))}/${diaMeu}">${controlDe(A, b, diaMeu) ? 'Revisa' : 'Passa llista'}</a>` : ''}</li>`;
+        }).join('')}
+        ${nl.map(s => `<li class="nl"><span class="hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span><span>${esc(s.titol)}<br><small class="muted">${esc([M.espais[s.espaiId]?.nom, M.equips[s.equipId]?.nom].filter(Boolean).join(' · ') || 'No lectiva')}</small></span></li>`).join('')}</ul>
+      </section>
+      <section class="card">
+        <h2>Sessions sense passar llista <span class="tag ${pendents.length ? 'warn' : ''}">${pendents.length}</span></h2>
+        ${pendents.length ? `<p class="muted" style="font-size:.85rem">Des del començament del curs. Clicau-ne una per passar-hi llista.</p>
+          <ul class="list pendents">${pendents.slice().reverse().slice(0, 40).map(o => `<li><a href="#/llista/${encodeURIComponent(clauBloc(o.b))}/${o.iso}"><span>${DC[o.b.dia]} ${dc(o.iso).slice(0, 5)} · ${hhmm(o.b.ini)}</span> <strong>${esc(textos(o.b, 'professor', M).t)}</strong></a></li>`).join('')}</ul>
+          ${pendents.length > 40 ? `<p class="muted">… i ${pendents.length - 40} més d'abans.</p>` : ''}`
+          : '<p>Ho teniu tot al dia. 👏</p>'}
+      </section>
+    </div>
+
+    <h2 style="margin:22px 0 8px">Horari setmanal</h2>
+    <p class="hg-resum">${hores(ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0))} lectives · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} no lectives · clicau una classe per passar-hi llista</p>
+    ${navSetmana()}
+    ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
+    ${llegenda(new Set(sess.map(s => s.cat)))}
+    <p class="muted hg-marques"><span class="hb-m fet"></span> llista passada <span class="hb-m pendent"></span> pendent de passar</p>`;
+
+  lligaComuns(main, M, refresca, () => ({ nom: p.nom, sess }), 'professor');
+  $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+  $$('[data-dia]', main).forEach(b => b.onclick = () => {
+    const n = Number(b.dataset.dia);
+    if (!n) diaMeu = avui;
+    else { const d = dataLocal(diaMeu); do d.setDate(d.getDate() + n); while (d.getDay() === 0); diaMeu = isoDia(d); }
+    refresca();
+  });
+}
+
+function senseCopia(main, titol, refresca) {
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>${esc(titol)}</h1></div></div>
+    <div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
+      <p>Per passar llista calen els horaris i l'alumnat de cada grup, que es copien del Gwido.</p>
+      <button class="btn" data-copia>Copia els horaris del Gwido</button></div>`;
+  $('[data-copia]', main).onclick = () => finestraCopia(null, refresca);
+}
+
+// ---------- Passar llista ----------
+export async function vistaLlista(main) {
+  const [, idRaw, isoRaw] = location.hash.replace(/^#\/?/, '').split('/');
+  const M = await carregaModel();
+  const refresca = () => vistaLlista(main);
+  if (!M) return senseCopia(main, 'Passa llista', refresca);
+  const A = await carrega();
+  const id = decodeURIComponent(idRaw || '');
+  const s0 = M.sessions.find(s => s.id === id);
+  if (!s0 || s0.tipus !== 'l') { main.innerHTML = '<div class="card empty"><h2>No trob aquesta sessió</h2><p>Potser els horaris han canviat des que es va fer l\'enllaç. <a href="#/meu">Tornau a El meu horari</a>.</p></div>'; return; }
+  // La sessió amb les classes conjuntes del mateix professor, aula i hora
+  const b = ajunta(M.sessions.filter(s => s.tipus === 'l' && s.dia === s0.dia && s.ini === s0.ini && s.espaiId === s0.espaiId && s.profId === s0.profId))
+    .find(x => idsBloc(x).includes(id)) || s0;
+  const avui = isoDia(new Date());
+  // Dates en què es fa aquesta sessió (fins avui)
+  const dates = ocurrencies(M, b.junts || [b], M.curs.inici, M.curs.fi).map(o => o.iso);
+  const iso = isoRaw && /^\d{4}-\d{2}-\d{2}$/.test(isoRaw) ? isoRaw : (dates.filter(d => d <= avui).pop() || dates[0]);
+  const i = dates.indexOf(iso);
+  const control = controlDe(A, b, iso);
+  const grups = grupsBloc(b);
+  const grupDe = Object.fromEntries((b.junts || [b]).flatMap(x => x.alumnes.map(a => [a, x.grup.id])));
+  const alumnes = alumnesBloc(b).map(a => M.alumnes[a]).filter(Boolean).sort((x, y) => x.nom.localeCompare(y.nom));
+  // Recompte d'absències de cada alumne en aquests grups (per veure-ho d'un cop d'ull)
+  const recompte = {};
+  for (const c of A.controls) if (c.grups.some(g => grups.some(x => x.id === g)) && c.data !== iso)
+    for (const [a, v] of Object.entries(c.alumnes)) if (esFalta(v.t)) { const r = recompte[a] ||= { F: 0, R: 0, S: 0 }; r[v.t[0]]++; }
+  const valor = a => control?.alumnes[a.id] || (() => {
+    const p = previstaDe(A, a.id, iso, b.ini, b.fi);
+    return p ? { t: 'FJ', motiu: String(p.motiu), obs: p.descripcio || '', prevista: true } : { t: 'A' };
+  })();
+  const fora = M.noLectius.get(iso);
+  const prof = M.profs[b.profId];
+
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/meu">El meu horari</a> · control d'assistència</span>
+      <h1>${esc(grups.length > 1 ? textos(b, 'professor', M).t : titolSessio(b))}</h1>
+      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(grups[0].assignatura) + ' · ' : ''}${esc(M.espais[b.espaiId]?.nom || '')}${prof ? ' · ' + esc(prof.nom) : ''}</p></div>
+      <div class="hg-accions"><a class="btn btn-ghost btn-sm" href="#/horaris/grup/${encodeURIComponent(grups[0].id)}">Fitxa del grup</a></div></div>
+
+    <div class="card llista">
+      <div class="llista-cap">
+        <a class="btn btn-ghost btn-sm" ${i > 0 ? `href="#/llista/${encodeURIComponent(id)}/${dates[i - 1]}"` : 'aria-disabled="true"'} aria-label="Sessió anterior">‹</a>
+        <div><strong>${esc(dataLlarga(iso))}</strong><br><small class="muted">${hhmm(b.ini)}–${hhmm(b.fi)}${grups.length > 1 ? ` · classe conjunta de ${grups.length} grups` : ''}</small></div>
+        <a class="btn btn-ghost btn-sm" ${i >= 0 && i < dates.length - 1 && dates[i + 1] <= avui ? `href="#/llista/${encodeURIComponent(id)}/${dates[i + 1]}"` : 'aria-disabled="true"'} aria-label="Sessió següent">›</a>
+        <span class="pill ${control ? 'ok' : 'pendent'}" style="margin-left:auto">${control ? `✓ Desada el ${new Date(control.desat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}` : 'Pendent'}</span>
+      </div>
+      ${fora ? `<div class="note warn">${esc(fora)}: aquest dia no hi ha classe.</div>` : ''}
+      ${i < 0 && !fora ? '<div class="note warn">Aquest grup no té classe aquest dia segons l\'horari.</div>' : ''}
+      ${iso > avui ? '<div class="note">Aquesta sessió encara no s\'ha fet.</div>' : ''}
+      ${!alumnes.length ? '<p class="muted">Aquest grup no té alumnat a la còpia del Gwido.</p>' : `
+      <form data-form>
+        <div class="llista-eines"><button type="button" class="btn btn-ghost btn-sm" data-tots>Tothom present</button>
+          <span class="muted llista-ajuda">${Object.entries(MARQUES).map(([k, v]) => `<abbr title="${esc(v.nom)}">${k}</abbr>`).join(' ')} · J justificada, I injustificada</span></div>
+        <ol class="llista-alumnes">${alumnes.map((a, n) => {
+          const v = valor(a);
+          const r = recompte[a.id];
+          return `<li data-alumne="${esc(a.id)}" class="${v.t !== 'A' ? 'absent' : ''}">
+            <span class="llista-nom"><a href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>
+              ${grups.length > 1 ? `<small class="muted">${esc(M.grups[grupDe[a.id]]?.nom || '')}</small>` : ''}
+              ${v.prevista ? '<small class="pill">Absència avisada</small>' : ''}
+              ${r ? `<small class="muted" title="En altres sessions d'aquest grup">${[r.F && `${r.F} F`, r.R && `${r.R} R`, r.S && `${r.S} S`].filter(Boolean).join(' · ')}</small>` : ''}</span>
+            <span class="marques" role="radiogroup" aria-label="Assistència de ${esc(a.nom)}">${Object.entries(MARQUES).map(([k, m]) => `<label class="m-${m.classe}" title="${esc(m.nom)}"><input type="radio" name="t-${n}" value="${k}" ${v.t === k ? 'checked' : ''}><span>${k}</span></label>`).join('')}</span>
+            <span class="llista-extra">
+              <select data-motiu ${esJust(v.t) ? '' : 'hidden'} aria-label="Motiu"><option value="">Motiu…</option>${MOTIUS_LLISTA.map(([k, t]) => `<option value="${k}" ${String(v.motiu) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+              <input data-obs placeholder="Observacions" value="${esc(v.obs || '')}" aria-label="Observacions">
+            </span>
+          </li>`;
+        }).join('')}</ol>
+        <div class="llista-peu">
+          <span class="muted" data-resum></span>
+          ${control ? '<button type="button" class="btn btn-ghost btn-sm" data-esborra>Esborra el control</button>' : ''}
+          <button class="btn" ${fora ? 'disabled' : ''}>Desa</button>
+        </div>
+      </form>`}
+    </div>`;
+
+  const form = $('[data-form]', main);
+  if (!form) return;
+  const resum = () => {
+    const c = {};
+    $$('input[type=radio]:checked', form).forEach(r => { c[r.value] = (c[r.value] || 0) + 1; });
+    $('[data-resum]', form).textContent = `${c.A || 0} presents de ${alumnes.length}` + Object.entries(c).filter(([k]) => k !== 'A').map(([k, n]) => ` · ${n} ${k}`).join('');
+  };
+  form.onchange = e => {
+    const li = e.target.closest('li');
+    if (e.target.type === 'radio' && li) {
+      li.classList.toggle('absent', e.target.value !== 'A');
+      $('[data-motiu]', li).hidden = !esJust(e.target.value);
+    }
+    resum();
+  };
+  $('[data-tots]', form).onclick = () => {
+    $$('li[data-alumne]', form).forEach(li => { $('input[value=A]', li).checked = true; li.classList.remove('absent'); $('[data-motiu]', li).hidden = true; });
+    resum();
+  };
+  resum();
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const dades = {};
+    let senseMotiu = 0;
+    for (const li of $$('li[data-alumne]', form)) {
+      const t = $('input[type=radio]:checked', li).value;
+      const motiu = esJust(t) ? $('[data-motiu]', li).value : '';
+      if (esJust(t) && !motiu) senseMotiu++;
+      const obs = $('[data-obs]', li).value.trim();
+      dades[li.dataset.alumne] = { t, ...(motiu ? { motiu } : {}), ...(obs ? { obs } : {}), grup: grupDe[li.dataset.alumne] };
+    }
+    if (senseMotiu && !confirm(`Hi ha ${senseMotiu} absènci${senseMotiu > 1 ? 'es justificades' : 'a justificada'} sense motiu. Desar igualment?`)) return;
+    await desaControl({
+      clau: `${clauBloc(b)}|${iso}`, sessions: idsBloc(b), data: iso, ini: b.ini, fi: b.fi, espaiId: b.espaiId,
+      profId: b.profId, grups: grups.map(g => g.id), alumnes: dades, desat: new Date().toISOString(), per: store.get('jo', ''),
+      creat: control?.creat || new Date().toISOString(),
+    });
+    toast('Llista desada');
+    // Següent sessió pendent del mateix dia, si n'hi ha
+    location.hash = '#/meu';
+  };
+  const es = $('[data-esborra]', form);
+  if (es) es.onclick = async () => {
+    if (!confirm('Esborrar aquest control d\'assistència? La sessió tornarà a sortir com a pendent.')) return;
+    await esborraControl(control.clau);
+    toast('Control esborrat');
+    refresca();
+  };
+}
+
+// ---------- Assistència dins la fitxa d'un grup o d'un alumne ----------
+const pct = (a, t) => t ? Math.round(100 * a / t) : null;
+function estadistica(A, filtre) {
+  const r = { sessions: 0, A: 0, R: 0, S: 0, F: 0, FJ: 0, FI: 0 };
+  for (const c of A.controls) for (const [a, v] of Object.entries(c.alumnes)) {
+    if (!filtre(c, a, v)) continue;
+    r.sessions++;
+    if (v.t === 'A') r.A++; else r[v.t[0]]++;
+    if (v.t === 'FJ') r.FJ++;
+    if (v.t === 'FI') r.FI++;
+  }
+  r.pct = pct(r.sessions - r.F, r.sessions);
+  return r;
+}
+
+export async function seccioAssistencia(el, M, tipus, id) {
+  const A = await carrega();
+  if (tipus === 'grup') {
+    const g = M.grups[id];
+    if (!g || !g.sessions.length) return;
+    const cs = A.controls.filter(c => c.grups.includes(id)).sort((a, b) => a.data.localeCompare(b.data) || a.ini - b.ini);
+    const avui = isoDia(new Date());
+    const pend = ocurrencies(M, g.sessions, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
+    const membres = (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
+    const darrers = cs.slice(-16);
+    el.innerHTML = `<section class="card" style="margin-top:16px">
+      <h2>Assistència <small class="muted">${cs.length} sessions controlades${pend.length ? ` · <a href="#/llista/${encodeURIComponent(clauBloc(pend.at(-1).b))}/${pend.at(-1).iso}">${pend.length} pendents</a>` : ''}</small></h2>
+      ${cs.length ? `<div class="table-wrap"><table class="graella-ass"><thead><tr><th>Alumne/a</th>${darrers.map(c => `<th><a href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}" title="${esc(dataLlarga(c.data))}">${dc(c.data).slice(0, 5)}</a></th>`).join('')}<th class="num">% assist.</th></tr></thead>
+        <tbody>${membres.map(a => {
+          const e = estadistica(A, (c, al) => al === a.id && c.grups.includes(id));
+          return `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a></td>${darrers.map(c => { const v = c.alumnes[a.id]; return `<td class="m-cel ${v ? 'm-' + MARQUES[v.t].classe : ''}" title="${v ? esc(MARQUES[v.t].nom + (v.motiu ? ' · ' + MOTIUS[v.motiu] : '') + (v.obs ? ' · ' + v.obs : '')) : ''}">${v ? (v.t === 'A' ? '·' : v.t) : ''}</td>`; }).join('')}
+            <td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`;
+        }).join('')}</tbody></table></div>
+        ${cs.length > darrers.length ? `<p class="muted" style="font-size:.8rem">Es mostren les darreres ${darrers.length} sessions; el percentatge és de tot el curs.</p>` : ''}`
+        : '<p class="muted">Encara no s\'ha passat llista de cap sessió d\'aquest grup.</p>'}
+    </section>`;
+    return;
+  }
+  // Alumne
+  const a = M.alumnes[id];
+  if (!a) return;
+  const absencies = [];
+  for (const c of A.controls) { const v = c.alumnes[id]; if (v && v.t !== 'A') absencies.push({ c, v }); }
+  absencies.sort((x, y) => y.c.data.localeCompare(x.c.data));
+  const previstes = A.previstes.filter(p => p.alumneId === id).sort((x, y) => y.des.localeCompare(x.des));
+  const files = a.grups.map(gid => M.grups[gid]).filter(g => g && g.sessions.length).map(g => ({ g, e: estadistica(A, (c, al) => al === id && c.grups.includes(g.id)) }));
+  el.innerHTML = `<section class="card" style="margin-top:16px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Assistència</h2>
+      <button class="btn btn-ghost btn-sm" data-prevista style="margin-left:auto">Avisa d'una absència</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Grup</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Retards</th><th class="num">Sortides</th><th class="num">% assist.</th></tr></thead>
+      <tbody>${files.map(({ g, e }) => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(g.permanent ? g.nom : assigCurta(g.assignatura) + ' (individual)')}</a></td><td class="num">${e.sessions}</td>
+        <td class="num">${e.F ? `${e.F} <small class="muted">(${e.FJ} J · ${e.FI} I)</small>` : 0}</td><td class="num">${e.R}</td><td class="num">${e.S}</td><td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`).join('')}</tbody></table></div>
+    ${previstes.length ? `<h3>Absències avisades</h3><ul class="list">${previstes.map(p => `<li><span class="tag">${dc(p.des)}${p.fins && p.fins !== p.des ? ' – ' + dc(p.fins) : ''}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''}</span><span>${esc(MOTIUS[p.motiu] || '')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</span><button class="link" data-esborra-prevista="${p.id}" style="margin-left:auto">Anul·la</button></li>`).join('')}</ul>` : ''}
+    ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}
+  </section>`;
+  const refresca = () => seccioAssistencia(el, M, tipus, id);
+  $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
+  $$('[data-esborra-prevista]', el).forEach(b => b.onclick = async () => {
+    if (!confirm('Anul·lar aquesta absència avisada?')) return;
+    await esborraPrevista(Number(b.dataset.esborraPrevista));
+    refresca();
+  });
+}
+
+function finestraPrevista(a, refresca) {
+  const avui = isoDia(new Date());
+  modal(`<h2>Absència avisada</h2>
+    <p class="muted">${esc(a.nom)} · quan el professorat passi llista, sortirà ja marcat com a falta justificada.</p>
+    <form class="form" data-f>
+      <div class="grid g2"><label>Des del dia<input type="date" name="des" value="${avui}" required></label><label>Fins al dia<input type="date" name="fins" value="${avui}"></label></div>
+      <label class="chk"><input type="checkbox" name="totDia" checked> Tot el dia</label>
+      <div class="grid g2" data-hores hidden><label>De<input type="time" name="ini" value="16:00"></label><label>A<input type="time" name="fi" value="21:00"></label></div>
+      <label>Motiu<select name="motiu" required>${MOTIUS_LLISTA.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+      <label>Descripció<input name="descripcio" placeholder="Opcional"></label>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancel·la</button><button class="btn">Desa</button></div>
+    </form>`, dlg => {
+    const f = $('[data-f]', dlg);
+    f.totDia.onchange = () => { $('[data-hores]', f).hidden = f.totDia.checked; };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const m = t => { const [h, mi] = t.split(':').map(Number); return h * 60 + mi; };
+      await desaPrevista({
+        alumneId: a.id, des: f.des.value, fins: f.fins.value && f.fins.value >= f.des.value ? f.fins.value : f.des.value,
+        ...(f.totDia.checked ? {} : { ini: m(f.ini.value), fi: m(f.fi.value) }),
+        motiu: Number(f.motiu.value), descripcio: f.descripcio.value.trim(), creat: new Date().toISOString(), per: store.get('jo', ''),
+      });
+      dlg.close();
+      toast('Absència avisada desada');
+      refresca();
+    };
+  });
+}
+
+// ---------- Seguiment (equip directiu) ----------
+const filtreAss = { des: null, fins: null, llindar: 75 };
+export async function vistaAssistencia(main) {
+  const M = await carregaModel();
+  const refresca = () => vistaAssistencia(main);
+  if (!M) return senseCopia(main, 'Assistència', refresca);
+  const A = await carrega();
+  const avui = isoDia(new Date());
+  filtreAss.des ||= M.curs.inici;
+  filtreAss.fins ||= avui < M.curs.fi ? avui : M.curs.fi;
+  const { des, fins, llindar } = filtreAss;
+  const dinsRang = c => c.data >= des && c.data <= fins;
+  const cs = A.controls.filter(dinsRang);
+
+  // Sessions previstes i pendents per professor
+  const perProf = Object.values(M.profs).map(p => {
+    const sess = M.sessions.filter(s => s.profId === p.id && s.tipus === 'l');
+    if (!sess.length) return null;
+    const oc = ocurrencies(M, sess, des, fins).filter(o => jaHaComencat(o.b, o.iso));
+    const fets = oc.filter(o => controlDe(A, o.b, o.iso)).length;
+    return { p, total: oc.length, fets, pend: oc.length - fets };
+  }).filter(Boolean).sort((a, b) => b.pend - a.pend || a.p.nom.localeCompare(b.p.nom));
+  const total = perProf.reduce((t, r) => t + r.total, 0);
+  const fets = perProf.reduce((t, r) => t + r.fets, 0);
+
+  // Alumnat per sota del llindar
+  const perAlumne = {};
+  for (const c of cs) for (const [a, v] of Object.entries(c.alumnes)) {
+    const r = perAlumne[a] ||= { n: 0, F: 0, FI: 0, R: 0 };
+    r.n++;
+    if (v.t[0] === 'F') r.F++;
+    if (v.t === 'FI') r.FI++;
+    if (v.t[0] === 'R') r.R++;
+  }
+  const baixos = Object.entries(perAlumne).map(([a, r]) => ({ a: M.alumnes[a], ...r, pct: pct(r.n - r.F, r.n) }))
+    .filter(r => r.a && r.pct < llindar).sort((x, y) => x.pct - y.pct);
+  const absencies = cs.flatMap(c => Object.entries(c.alumnes).filter(([, v]) => v.t !== 'A').map(([a, v]) => ({ c, a, v })))
+    .sort((x, y) => y.c.data.localeCompare(x.c.data) || y.c.ini - x.c.ini);
+  const nAbs = absencies.length;
+  const nRegs = cs.reduce((t, c) => t + Object.keys(c.alumnes).length, 0);
+
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Seguiment</span><h1>Assistència</h1>
+      <p>Controls d'assistència del professorat, sessions pendents de passar, absències i alumnat amb poca assistència.</p></div>
+      <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Absències (CSV)</button><button class="btn btn-ghost btn-sm" data-copia-seg>Còpia de seguretat</button></div></div>
+    <div class="note" style="margin-bottom:14px">Ara mateix les llistes es guarden <strong>només en aquest navegador</strong>. Quan l'aplicació tengui servidor i accés amb usuari, cada professor les passarà des del seu mòbil i aquí es veuran les de tothom.</div>
+    <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
+      <label>Des del <input type="date" data-f="des" value="${des}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
+      <label>Fins al <input type="date" data-f="fins" value="${fins}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
+      <label>Avisa per sota del <select data-f="llindar">${[50, 60, 70, 75, 80, 85, 90].map(n => `<option value="${n}" ${n === llindar ? 'selected' : ''}>${n}%</option>`).join('')}</select></label>
+    </div></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card kpi"><b>${pct(fets, total) ?? 0}%</b><span>sessions amb llista passada (${fets} de ${total})</span></div>
+      <div class="card kpi"><b>${total - fets}</b><span>sessions pendents de passar</span></div>
+      <div class="card kpi"><b>${pct(nRegs - absencies.filter(x => x.v.t[0] === 'F').length, nRegs) ?? '—'}${nRegs ? '%' : ''}</b><span>d'assistència de l'alumnat</span></div>
+      <div class="card kpi"><b>${baixos.length}</b><span>alumnes per sota del ${llindar}%</span></div>
+    </div>
+    <div class="grid g2">
+      <section class="card"><h2>Professorat</h2>
+        <div class="table-wrap"><table><thead><tr><th>Professor/a</th><th class="num">Passades</th><th class="num">Pendents</th><th class="num">%</th></tr></thead>
+        <tbody>${perProf.map(r => `<tr><td><a href="#/horaris/professor/${encodeURIComponent(r.p.id)}">${esc(r.p.nom)}</a></td><td class="num">${r.fets}</td><td class="num ${r.pend ? 'baix' : ''}">${r.pend}</td><td class="num">${pct(r.fets, r.total) ?? '—'}%</td></tr>`).join('')}</tbody></table></div></section>
+      <section class="card"><h2>Alumnat amb poca assistència</h2>
+        ${baixos.length ? `<div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Injust.</th><th class="num">%</th></tr></thead>
+        <tbody>${baixos.map(r => `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(r.a.id)}">${esc(r.a.nom)}</a></td><td class="num">${r.n}</td><td class="num">${r.F}</td><td class="num">${r.FI}</td><td class="num baix">${r.pct}%</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="muted">Cap alumne per sota del ${llindar}% en aquest període.</p>`}
+        <h2 style="margin-top:18px">Darreres absències <small class="muted">${nAbs}</small></h2>
+        ${nAbs ? `<ul class="list">${absencies.slice(0, 25).map(({ c, a, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span><a href="#/horaris/alumne/${encodeURIComponent(a)}">${esc(M.alumnes[a]?.nom || a)}</a> · ${dc(c.data)} ${hhmm(c.ini)}<br><small class="muted">${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? ' · ' + esc(MOTIUS[v.motiu]) : ''}${v.obs ? ' · ' + esc(v.obs) : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">Cap absència en aquest període.</p>'}
+      </section>
+    </div>`;
+
+  $$('[data-f]', main).forEach(el => el.onchange = () => { filtreAss[el.dataset.f] = el.dataset.f === 'llindar' ? Number(el.value) : el.value; refresca(); });
+  $('[data-csv]', main).onclick = () => {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const files = [['Data', 'Dia', 'Hora', 'Alumne/a', 'Tipus', 'Motiu', 'Observacions', 'Grup', 'Professor/a'],
+      ...absencies.map(({ c, a, v }) => [c.data, DIES[diaSet(c.data)], `${hhmm(c.ini)}-${hhmm(c.fi)}`, M.alumnes[a]?.nom || a, MARQUES[v.t].nom, MOTIUS[v.motiu] || '', v.obs || '', M.grups[v.grup || c.grups[0]]?.nom || '', M.profs[c.profId]?.nom || ''])];
+    descarrega(`absencies-${des}-${fins}.csv`, '﻿' + files.map(f => f.map(q).join(';')).join('\n'), 'text/csv');
+  };
+  $('[data-copia-seg]', main).onclick = () => finestraCopiaSeguretat(refresca);
+}
+
+function finestraCopiaSeguretat(refresca) {
+  modal(`<h2>Còpia de seguretat de l'assistència</h2>
+    <p>Les llistes només són en aquest navegador. Baixau-ne una còpia de tant en tant, o passau-les a un altre ordinador. El fitxer porta noms d'alumnes: guardau-lo en un lloc privat.</p>
+    <div class="actions" style="justify-content:flex-start"><button class="btn" data-baixa>Baixa la còpia</button>
+      <button class="btn btn-ghost" data-tria>Importa una còpia…</button><input type="file" accept=".json" hidden data-file></div>
+    <p class="muted" style="font-size:.85rem">En importar, s'hi afegeixen les llistes del fitxer; si una sessió ja era aquí, es queda la desada més recentment.</p>
+    <div class="actions"><button class="btn btn-ghost" data-close>Tanca</button></div>`, dlg => {
+    $('[data-baixa]', dlg).onclick = async () => {
+      const A = await carrega();
+      descarrega(`assistencia-${isoDia(new Date())}.json`, JSON.stringify({ font: 'assistencia', copiat: new Date().toISOString(), controls: A.controls, previstes: A.previstes }), 'application/json');
+    };
+    const f = $('[data-file]', dlg);
+    $('[data-tria]', dlg).onclick = () => f.click();
+    f.onchange = async () => {
+      try {
+        const d = JSON.parse(await f.files[0].text());
+        if (d.font !== 'assistencia') throw new Error('Aquest fitxer no és una còpia de l\'assistència.');
+        const A = await carrega();
+        const ja = new Map(A.controls.map(c => [c.clau, c]));
+        let n = 0;
+        for (const c of d.controls || []) if (!ja.has(c.clau) || ja.get(c.clau).desat < c.desat) { await desaControl(c); n++; }
+        const clauP = p => `${p.alumneId}|${p.des}|${p.fins}|${p.ini}|${p.motiu}`;
+        const jaP = new Set(A.previstes.map(clauP));
+        for (const p of d.previstes || []) if (!jaP.has(clauP(p))) { const { id, ...x } = p; await desaPrevista(x); }
+        toast(`${n} llistes importades`);
+        dlg.close();
+        refresca();
+      } catch (err) { alert(err.message); }
+    };
+  });
+}

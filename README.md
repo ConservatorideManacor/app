@@ -87,3 +87,13 @@ La secció **Horaris i aules** reprodueix els horaris del Gwido i hi afegeix el 
 - **Exporta .ics** de qualsevol horari: classes setmanals fins a final de curs, sense els dies no lectius (s'importa a Google Calendar).
 
 Els horaris porten noms d'alumnes, per això **no es publiquen**: es copien amb el marcador «Copia horaris Gwido» (botó *Actualitza del Gwido*) i es guarden només al navegador de qui els copia.
+
+## El meu horari i assistència
+
+- **El meu horari** (`#/meu`): cada professor tria el seu nom i veu les classes del dia, les sessions on encara no ha passat llista (des de començament de curs) i l'horari setmanal amb un punt verd (llista passada) o taronja (pendent).
+- **Passa llista** (`#/llista/<sessió>/<data>`): com al Gwido, tothom surt present (A) i es marca RJ, SJ, FJ (retard, sortida o falta justificats) o RI, SI, FI (injustificats), amb el motiu de justificació i observacions. Les classes conjuntes es passen juntes. Al costat de cada alumne surten les faltes que ja du en aquell grup.
+- **Absències avisades**: des de la fitxa de l'alumne (*Avisa d'una absència*); quan es passa llista surten ja com a falta justificada amb el motiu.
+- A la fitxa de cada **grup** hi ha la graella d'assistència i el percentatge de cada alumne; a la de cada **alumne**, el resum per grup i la llista d'absències.
+- **Assistència** (`#/assistencia`): seguiment per a l'equip directiu: sessions passades i pendents per professor, alumnat per sota d'un percentatge, darreres absències, exportació CSV i còpia de seguretat.
+
+De moment les llistes es guarden **només al navegador** on es passen (IndexedDB `conservatori-manacor-assistencia`). Perquè cada professor les passi des del seu mòbil i l'equip directiu les vegi totes, cal el servidor amb accés per usuari; el magatzem de `js/assistencia.js` és l'única peça que s'ha de canviar.

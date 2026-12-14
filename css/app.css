@@ -354,3 +354,73 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
   .hb { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hg-col.festa { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Assistència ---------- */
+:root { --m-a: #4a90c9; --m-j: #3fa37a; --m-i: #d0574f; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: .76rem; font-weight: 500; white-space: nowrap; }
+.pill.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.pill.pendent { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.tag.warn { background: var(--warn); color: #fff; }
+.jo select { width: auto; display: inline-block; margin-left: 4px; }
+.meu { align-items: start; }
+.meu-dia { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.meu-dia h2 { margin: 0; font-size: 1rem; flex: 1; text-align: center; }
+.meu-dia h2::first-letter { text-transform: uppercase; }
+.classes li { align-items: center; }
+.classes li > span:nth-child(2) { flex: 1; min-width: 0; }
+.classes .hora { display: flex; flex-direction: column; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 48px; }
+.classes .hora small { color: var(--ink-3); font-weight: 400; }
+.classes li.nl { opacity: .75; }
+.pendents a { display: flex; gap: 8px; text-decoration: none; color: inherit; }
+.pendents a span { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pendents a:hover strong { text-decoration: underline; }
+.hb.fet::after, .hb.pendent::after, .hb-m::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; }
+.hb.fet::after, .hb-m.fet::after { background: var(--ok); }
+.hb.pendent::after, .hb-m.pendent::after { background: var(--warn); }
+.hg-marques { font-size: .8rem; display: flex; align-items: center; gap: 6px; }
+.hb-m { position: relative; display: inline-block; width: 12px; height: 12px; margin-left: 8px; }
+.hb-m::after { top: 2px; right: 2px; }
+
+.llista-cap { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.llista-cap [aria-disabled="true"] { opacity: .3; pointer-events: none; }
+.llista-eines { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.llista-ajuda { font-size: .78rem; }
+.llista-ajuda abbr { text-decoration: none; font-weight: 600; cursor: help; }
+.llista-alumnes { list-style: none; margin: 0; padding: 0; counter-reset: al; }
+.llista-alumnes li { counter-increment: al; display: grid; grid-template-columns: 1.6em minmax(170px, 1.2fr) auto minmax(200px, 1fr); gap: 6px 14px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line); border-radius: 6px; }
+.llista-alumnes li.absent { background: color-mix(in srgb, var(--warn) 7%, transparent); }
+.llista-nom { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.llista-alumnes li::before { content: counter(al) '.'; color: var(--ink-3); font-size: .8rem; }
+.llista-nom a { font-weight: 500; color: inherit; }
+.marques { display: inline-flex; gap: 3px; }
+.marques label { position: relative; cursor: pointer; }
+.marques input { position: absolute; opacity: 0; pointer-events: none; }
+.marques span { display: inline-grid; place-items: center; min-width: 34px; height: 32px; padding: 0 4px; border-radius: 7px; border: 1px solid var(--line); font-size: .78rem; font-weight: 600; color: var(--ink-3); background: var(--surface); }
+.marques label:hover span { border-color: var(--ink-3); }
+.marques input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+.marques .m-a input:checked + span { background: var(--m-a); border-color: var(--m-a); color: #fff; }
+.marques .m-j input:checked + span { background: var(--m-j); border-color: var(--m-j); color: #fff; }
+.marques .m-i input:checked + span { background: var(--m-i); border-color: var(--m-i); color: #fff; }
+.llista-extra { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.llista-extra select { flex: 1 1 150px; min-width: 0; }
+.llista-extra input { flex: 1 1 150px; min-width: 0; }
+.llista-peu { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding: 12px 0 4px; background: var(--surface); border-top: 1px solid var(--line); margin-top: 6px; }
+.llista-peu [data-resum] { margin-right: auto; font-size: .85rem; }
+.tag.m-a { background: var(--m-a); color: #fff; }
+.tag.m-j { background: var(--m-j); color: #fff; }
+.tag.m-i { background: var(--m-i); color: #fff; }
+.graella-ass th, .graella-ass td { text-align: center; padding: 4px 6px; font-size: .8rem; }
+.graella-ass th:first-child, .graella-ass td:first-child { text-align: left; white-space: nowrap; }
+.graella-ass td.m-cel { font-weight: 600; color: var(--ink-3); }
+.graella-ass td.m-j { color: var(--m-j); background: color-mix(in srgb, var(--m-j) 10%, transparent); }
+.graella-ass td.m-i { color: var(--m-i); background: color-mix(in srgb, var(--m-i) 10%, transparent); }
+td.baix { color: var(--m-i); font-weight: 600; }
+@media (max-width: 760px) {
+  .llista-alumnes li > .marques, .llista-alumnes li > .llista-extra { grid-column: 2; }
+  .marques { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .marques span { min-width: 0; width: 100%; height: 40px; }
+  .llista-extra { flex-direction: column; }
+  .llista-extra select, .llista-extra input { flex: none; width: 100%; }
+  .llista-alumnes li { grid-template-columns: 1.4em 1fr; padding: 8px 2px; }
+}
+@media print { .llista-peu { position: static; } }
