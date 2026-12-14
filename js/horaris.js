@@ -1,5 +1,6 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal } from './util.js';
 import { generaICS } from './ics.js';
+import { seccioAssistencia, botoLlista } from './assistencia.js';
 
 /* Horaris i espais
  * ---------------------------------------------------------------
@@ -12,9 +13,9 @@ import { generaICS } from './ics.js';
  */
 
 export const GWIDO = 'https://conservatoridemanacor.gwido.cat';
-const DIES = ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'];
+export const DIES = ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'];
 const DIES_CURTS = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
-const CATS = {
+export const CATS = {
   ind: 'Classe individual',
   col: 'Col·lectiva i agrupacions',
   teoria: 'Llenguatge i teoria',
@@ -73,7 +74,7 @@ export const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${Strin
 const dmy = s => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
 // «Cognoms, Nom» → «Nom Cognoms»
 const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
-const hores = m => m && m < 60 ? m + ' min' : (m / 60).toLocaleString('ca', { maximumFractionDigits: 1 }) + ' h';
+export const hores = m => m && m < 60 ? m + ' min' : (m / 60).toLocaleString('ca', { maximumFractionDigits: 1 }) + ' h';
 const NO_LECTIU = /festiu|no lectiu|vacances|lliure disposici|festa escolar|suspensi/i;
 
 function categoria(g) {
@@ -159,17 +160,17 @@ export async function carregaModel() {
 }
 
 // Una sessió es fa en una data concreta?
-const actiu = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
-const dilluns = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
-const diaDe = (mon, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return x; };
+export const actiu = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
+export const dilluns = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+export const diaDe = (mon, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return x; };
 // Dues sessions es trepitgen (mateix dia, hores que se solapen i algun dia del curs en comú)?
 const solapen = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi
   && (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
 
 // Classe conjunta: dos grups que el mateix professor fa junts a la mateixa aula i hora (p. ex. Història 2 i 3)
-const conjunta = (a, b) => a.tipus === 'l' && b.tipus === 'l' && a.dia === b.dia && a.ini === b.ini && a.fi === b.fi && a.espaiId === b.espaiId && a.profId === b.profId;
+export const conjunta = (a, b) => a.tipus === 'l' && b.tipus === 'l' && a.dia === b.dia && a.ini === b.ini && a.fi === b.fi && a.espaiId === b.espaiId && a.profId === b.profId;
 // Ajunta les classes conjuntes en un sol bloc
-function ajunta(sess) {
+export function ajunta(sess) {
   const out = [];
   for (const s of sess) {
     const j = out.find(x => conjunta(x, s));
@@ -196,9 +197,9 @@ function conflictes(M) {
 }
 
 // ---------- Textos de les sessions ----------
-const titolSessio = s => s.tipus === 'nl' ? s.titol : s.grup.mostra;
-const assigCurta = a => String(a || '').replace(/ (elemental reglat|professional|música a mida( adults)?|iniciació)$/i, '').trim();
-function textos(s, tipus, M) {
+export const titolSessio = s => s.tipus === 'nl' ? s.titol : s.grup.mostra;
+export const assigCurta = a => String(a || '').replace(/ (elemental reglat|professional|música a mida( adults)?|iniciació)$/i, '').trim();
+export function textos(s, tipus, M) {
   const aula = M.espais[s.espaiId]?.nom || '';
   const prof = M.profs[s.profId]?.nom || M.equips[s.equipId]?.nom || s.gestor || '';
   if (s.tipus === 'nl') return { t: s.titol, sub: [tipus === 'espai' ? prof : aula].filter(Boolean).join(' · ') };
@@ -215,7 +216,7 @@ function textos(s, tipus, M) {
 }
 
 // ---------- Graella setmanal ----------
-function graella(sess, tipus, M, setmana, opcions = {}) {
+export function graella(sess, tipus, M, setmana, opcions = {}) {
   const mon = setmana;
   const avui = isoDia(new Date());
   const visibles = ajunta(sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M)));
@@ -256,7 +257,7 @@ function graella(sess, tipus, M, setmana, opcions = {}) {
       ${blocs.map(({ s, k, n }) => {
         const { t, sub } = textos(s, tipus, M);
         const h = (s.fi - s.ini) * PX;
-        return `<button class="hb cat-${s.cat} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}"
+        return `<button class="hb cat-${s.cat}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
           style="top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}`)}">
           <b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
@@ -276,7 +277,7 @@ function graella(sess, tipus, M, setmana, opcions = {}) {
   </div>`;
 }
 
-const llegenda = cats => `<div class="hg-llegenda">${[...cats].map(c => `<span><i class="cat-${c}"></i>${CATS[c]}</span>`).join('')}</div>`;
+export const llegenda = cats => `<div class="hg-llegenda">${[...cats].map(c => `<span><i class="cat-${c}"></i>${CATS[c]}</span>`).join('')}</div>`;
 
 // ---------- Exportació (.ics) ----------
 const primerDia = (desIso, dia) => { const d = dataLocal(desIso); while ((d.getDay() + 6) % 7 !== dia) d.setDate(d.getDate() + 1); return d; };
@@ -308,7 +309,7 @@ function enllacGoogleSessio(s, tipus, M) {
 }
 
 // ---------- Detall d'una sessió ----------
-function obreSessio(s, tipus, M) {
+export function obreSessio(s, tipus, M, iso = '') {
   const aula = M.espais[s.espaiId];
   const prof = M.profs[s.profId];
   const g = s.grup;
@@ -329,6 +330,7 @@ function obreSessio(s, tipus, M) {
     </tbody></table></div>
     ${alumnes.length ? `<h3 style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips">${alumnes.map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}" data-close>${esc(a.nom)}</a>`).join('')}</div>` : ''}
     <div class="actions">
+      ${g && iso ? botoLlista(s, iso, M) : ''}
       ${g ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
       ${g2 ? `<a class="btn btn-ghost btn-sm" href="${esc(g2)}" target="_blank" rel="noopener">Afegeix a Google Calendar ↗</a>` : ''}
       <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
@@ -336,7 +338,7 @@ function obreSessio(s, tipus, M) {
 }
 
 // ---------- Finestra per copiar del Gwido ----------
-function finestraCopia(M, refresca) {
+export function finestraCopia(M, refresca) {
   modal(`
     <h2>Copia els horaris del Gwido</h2>
     <p>Es copien tots els horaris lectius i no lectius, els grups amb el seu alumnat, les aules i el professorat. La còpia porta noms d'alumnes: es guarda <strong>només en aquest navegador</strong> i no es publica enlloc.</p>
@@ -372,14 +374,9 @@ function finestraCopia(M, refresca) {
 }
 
 // ---------- Vista ----------
-let setmana = null; // dilluns de la setmana que es mostra
-let pestanya = 'professor';
-
-export async function vistaHoraris(main) {
-  const [, tipus, idRaw] = location.hash.replace(/^#\/?/, '').split('/');
-  const id = idRaw ? decodeURIComponent(idRaw) : '';
-  const M = await carregaModel();
-  const refresca = () => vistaHoraris(main);
+export let setmana = null; // dilluns de la setmana que es mostra
+// Setmana inicial: l'actual (o la primera/darrera del curs); el cap de setmana, la següent
+export function setmanaActual(M) {
   if (!setmana) {
     const a = new Date();
     const ini = M ? dataLocal(M.curs.inici) : a;
@@ -387,6 +384,16 @@ export async function vistaHoraris(main) {
     setmana = dilluns(a < ini ? ini : a > fi ? fi : a);
     if (a.getDay() === 6 || a.getDay() === 0) setmana.setDate(setmana.getDate() + 7);
   }
+  return setmana;
+}
+let pestanya = 'professor';
+
+export async function vistaHoraris(main) {
+  const [, tipus, idRaw] = location.hash.replace(/^#\/?/, '').split('/');
+  const id = idRaw ? decodeURIComponent(idRaw) : '';
+  const M = await carregaModel();
+  const refresca = () => vistaHoraris(main);
+  setmanaActual(M);
 
   if (!M) {
     main.innerHTML = `
@@ -410,7 +417,7 @@ function capcalera(M, titol, sub, extra = '') {
     <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia>Actualitza del Gwido</button></div></div>`;
 }
 
-function navSetmana() {
+export function navSetmana() {
   const fi = diaDe(setmana, 4);
   const f = d => `${d.getDate()}/${d.getMonth() + 1}`;
   return `<div class="hg-setmana"><button class="btn btn-ghost btn-sm" data-setmana="-1" aria-label="Setmana anterior">‹</button>
@@ -419,11 +426,11 @@ function navSetmana() {
     <strong>Setmana del ${f(setmana)} al ${f(fi)}/${fi.getFullYear()}</strong></div>`;
 }
 
-function lligaComuns(main, M, refresca, sessFn, tipus) {
+export function lligaComuns(main, M, refresca, sessFn, tipus) {
   $('[data-copia]', main).onclick = () => finestraCopia(M, refresca);
   main.onclick = e => {
     const b = e.target.closest('[data-s]');
-    if (b) { const s = M.sessions.find(x => x.id === b.dataset.s); if (s) obreSessio(s, tipus, M); return; }
+    if (b) { const s = M.sessions.find(x => x.id === b.dataset.s); if (s) obreSessio(s, tipus, M, b.dataset.d || ''); return; }
     const w = e.target.closest('[data-setmana]');
     if (w) {
       const n = Number(w.dataset.setmana);
@@ -488,8 +495,11 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegenda(cats) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${membres.length ? `<section class="card" style="margin-top:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
+    ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.nom : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
+  const ass = $('[data-assistencia]', main);
+  if (ass) seccioAssistencia(ass, M, tipus, id);
 }
 
 // Resum: llistats de professorat, aules, grups, alumnat i equips, i avisos

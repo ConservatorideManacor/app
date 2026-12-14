@@ -3,6 +3,7 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris } from './horaris.js';
+import { vistaMeu, vistaLlista, vistaAssistencia } from './assistencia.js';
 
 const main = $('#main');
 
@@ -255,13 +256,13 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència' };
 
 async function encamina() {
   const ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
   const vista = RUTES[ruta] || vistaInici;
-  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (ruta || 'inici')));
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'meu' })[ruta] || ruta || 'inici')));
   document.body.classList.remove('menu-obert');
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
   main.onclick = null;
