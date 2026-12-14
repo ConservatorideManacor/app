@@ -1,5 +1,5 @@
 {
- "font": "Gwido · Estudis > Programes i Apartats (curs 2026-2027). Nombre d'alumnes = matrícula al moment de la consulta (02/12/2026).",
+ "font": "Gwido · Estudis > Programes, Apartats, Assignatures i Grups (curs 2026-2027, consultat el 14/12/2026).",
  "sistemesClassificacio": [
   {
    "nom": "Ensenyaments reglats",
@@ -29,7 +29,7 @@
   }
  ],
  "variants": {
-  "SAC": "Variant de l'assignatura que el Gwido crea a cada programa reglat (p. ex. «SAC - Llenguatge musical»). Confirmau el significat exacte amb secretaria.",
+  "SAC": "Variant que el Gwido crea per a cada assignatura reglada («SAC - Harmonia»…). Pendent de confirmar el significat amb secretaria.",
   "PENDENT": "Assignatura pendent d'un curs anterior que l'alumne arrossega.",
   "especialitat 2": "Segona especialitat instrumental (amb cost addicional)."
  },
@@ -46,29 +46,27 @@
      "alumnes": 30,
      "preu": "102,10 €",
      "edat": "4-5 anys",
-     "assignatures": [
-      {
-       "nom": "Sensibilització",
-       "obligatoria": true,
-       "alumnes": 30
-      }
-     ],
      "nivells": {
       "4": "4 anys",
       "5": "5 anys"
-     }
+     },
+     "apartats": [
+      {
+       "nom": "Sensibilització",
+       "obligatori": true
+      }
+     ]
     },
     {
      "nom": "Sensibilització a la dansa",
      "alumnes": 23,
      "preu": "98,90 €",
      "edat": "4-5 anys",
-     "assignatures": [
+     "apartats": [
       {
-       "nom": "Sensibilització a la dansa (1 sessió)",
-       "obligatoria": true,
-       "alumnes": 23,
-       "preu": "98,90 €"
+       "nom": "Sensibilització a la dansa sessió 1",
+       "obligatori": true,
+       "preu": 98.9
       }
      ]
     }
@@ -86,46 +84,60 @@
      "alumnes": 52,
      "preu": "194,10 €",
      "edat": "6-7 anys",
-     "assignatures": [
-      {
-       "nom": "Iniciació a la música",
-       "obligatoria": true,
-       "alumnes": 52
-      },
-      {
-       "nom": "Iniciació a la música - roda d'instruments",
-       "alumnes": 35
-      },
-      {
-       "nom": "Instrument 30'",
-       "alumnes": 17,
-       "preu": "323,50 €"
-      },
-      {
-       "nom": "Instrument en parella 45'",
-       "alumnes": 0,
-       "preu": "323,50 €"
-      }
-     ],
      "nivells": {
       "1": "1r",
       "2": "2n"
-     }
+     },
+     "apartats": [
+      {
+       "nom": "Iniciació a la música",
+       "obligatori": true
+      },
+      {
+       "nom": "Iniciació a la música - roda",
+       "obligatori": false
+      },
+      {
+       "nom": "Instrument 30'",
+       "obligatori": false,
+       "preu": 323.5
+      },
+      {
+       "nom": "Instrument en parella 45'",
+       "obligatori": false,
+       "preu": 323.5
+      }
+     ]
     },
     {
      "nom": "Iniciació a la dansa",
      "alumnes": 20,
      "preu": "98,90 €/sessió",
-     "assignatures": [
-      {
-       "nom": "Iniciació a la dansa (1 a 4 sessions setmanals)",
-       "alumnes": 20,
-       "preu": "98,90 €/sessió"
-      }
-     ],
      "estils": [
       "Modern",
       "Contemporani"
+     ],
+     "apartats": [
+      {
+       "nom": "Iniciació a la dansa sessió 1",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Iniciació a la dansa sessió 2",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Iniciació a la dansa sessió 3",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Iniciació a la dansa sessió 4",
+       "obligatori": false,
+       "preu": 98.9
+      }
      ]
     }
    ]
@@ -152,35 +164,293 @@
      "4": 6
     }
    },
-   "plaEstudis": {
-    "1": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Llenguatge musical",
-     "Repertori amb pianista acompanyant (orquestral, opcional)"
-    ],
-    "2": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Llenguatge musical",
-     "Repertori amb pianista acompanyant (orquestral, opcional)"
-    ],
-    "3": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Llenguatge musical",
-     "Cant coral",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "4": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Llenguatge musical",
-     "Cant coral",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ]
-   },
-   "segonaEspecialitat": "103,00 €"
+   "segonaEspecialitat": "103,00 €",
+   "plans": {
+    "ORQUESTRAL": {
+     "1": {
+      "alumnes": 15,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 15,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "3": {
+      "alumnes": 9,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "4": {
+      "alumnes": 7,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    },
+    "PIANO/GUITARRA": {
+     "1": {
+      "alumnes": 10,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 16,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "3": {
+      "alumnes": 3,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "4": {
+      "alumnes": 6,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "clau": "pei",
@@ -200,24 +470,142 @@
      "2": 1
     }
    },
-   "plaEstudis": {
-    "1": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Llenguatge musical",
-     "Cant coral (piano/guitarra)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "2": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Llenguatge musical",
-     "Piano complementari (orquestral)",
-     "Cant coral (piano/guitarra)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ]
-   },
-   "segonaEspecialitat": "104,59 €"
+   "segonaEspecialitat": "104,59 €",
+   "plans": {
+    "ORQUESTRAL": {
+     "1": {
+      "alumnes": 11,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 2,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Piano complementari",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    },
+    "PIANO/GUITARRA": {
+     "1": {
+      "alumnes": 4,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 1,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "clau": "ep",
@@ -226,14 +614,6 @@
    "reglat": true,
    "cursos": 6,
    "descripcio": "Sis cursos reglats. Itineraris orquestral, piano i guitarra (piano/guitarra conjunt fins a 3r). 6è acaba amb recitals d'instrument i música de cambra.",
-   "preusPerCurs": {
-    "1": "336,99 €",
-    "2": "336,99 €",
-    "3": "348,63 €",
-    "4": "348,63 €",
-    "5": "499,70 €",
-    "6": "499,70 €"
-   },
    "itineraris": {
     "ORQUESTRAL": {
      "1": 4,
@@ -259,60 +639,534 @@
      "6": 1
     }
    },
-   "plaEstudis": {
-    "1": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Llenguatge musical",
-     "Cant coral (piano/guitarra)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "2": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Llenguatge musical",
-     "Piano complementari (orquestral)",
-     "Cant coral (piano/guitarra)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "3": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Harmonia",
-     "Música de cambra",
-     "Piano complementari (orquestral)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "4": [
-     "Instrument individual",
-     "Instrument col·lectiu",
-     "Harmonia",
-     "Música de cambra",
-     "Història de la música",
-     "Piano complementari (orquestral)",
-     "Acompanyament (piano)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "5": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Música de cambra",
-     "Història de la música",
-     "Fonaments de la composició",
-     "Acompanyament (piano)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ],
-    "6": [
-     "Instrument individual",
-     "Instrument col·lectiu (orquestral)",
-     "Música de cambra",
-     "Història de la música",
-     "Fonaments de la composició",
-     "Acompanyament (piano)",
-     "Repertori amb pianista acompanyant (orquestral)"
-    ]
-   },
-   "segonaEspecialitat": "104,59 €"
+   "segonaEspecialitat": "104,59 €",
+   "plans": {
+    "ORQUESTRAL": {
+     "1": {
+      "alumnes": 4,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 6,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Piano complementari",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "3": {
+      "alumnes": 12,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Piano complementari",
+        "obligatori": true
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "4": {
+      "alumnes": 5,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Piano complementari",
+        "obligatori": true
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "5": {
+      "alumnes": 0,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     },
+     "6": {
+      "alumnes": 5,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       },
+       {
+        "nom": "Repertori amb pianista acompanyant",
+        "obligatori": false
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    },
+    "PIANO/GUITARRA": {
+     "1": {
+      "alumnes": 0,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       }
+      ]
+     },
+     "2": {
+      "alumnes": 2,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       }
+      ]
+     },
+     "3": {
+      "alumnes": 2,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2
+       }
+      ]
+     }
+    },
+    "PIANO": {
+     "4": {
+      "alumnes": 0,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Acompanyament",
+        "obligatori": true
+       }
+      ]
+     },
+     "5": {
+      "alumnes": 1,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Acompanyament",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       }
+      ]
+     },
+     "6": {
+      "alumnes": 1,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Acompanyament",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       }
+      ]
+     }
+    },
+    "GUITARRA": {
+     "4": {
+      "alumnes": 0,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       }
+      ]
+     },
+     "5": {
+      "alumnes": 0,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       }
+      ]
+     },
+     "6": {
+      "alumnes": 1,
+      "preu": "499,70 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true
+       },
+       {
+        "nom": "Història de la música",
+        "obligatori": true
+       },
+       {
+        "nom": "Fonaments de la composició",
+        "obligatori": true
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "clau": "mam",
@@ -324,71 +1178,134 @@
     {
      "nom": "Música a mida",
      "alumnes": 34,
-     "assignatures": [
-      {
-       "nom": "Instrument individual 30'",
-       "preu": "286,10 €"
-      },
-      {
-       "nom": "Instrument individual 45'",
-       "preu": "429,10 €"
-      },
-      {
-       "nom": "Instrument individual 60'",
-       "preu": "572,10 €"
-      },
+     "apartats": [
       {
        "nom": "Combo i col·lectiva",
-       "preu": "326,90 €"
+       "obligatori": false,
+       "preu": 326.9
       },
       {
-       "nom": "Llenguatge musical 60'",
-       "preu": "272,40 €"
+       "nom": "Conjunt instrumental 1",
+       "obligatori": false
       },
       {
-       "nom": "Llenguatge musical 120'",
-       "preu": "163,50 €"
-      },
-      {
-       "nom": "Conjunt instrumental 1 i 2",
-       "preu": "0,00 €"
+       "nom": "Conjunt instrumental 2",
+       "obligatori": false
       },
       {
        "nom": "Coral",
-       "preu": "0,00 €"
+       "obligatori": false
       },
       {
-       "nom": "Repertori amb pianista acompanyant"
+       "nom": "Instrument individual 1 30'",
+       "obligatori": false,
+       "preu": 286.1
+      },
+      {
+       "nom": "Instrument individual 1 45'",
+       "obligatori": false,
+       "preu": 429.1
+      },
+      {
+       "nom": "Instrument individual 1 60'",
+       "obligatori": false,
+       "preu": 572.1
+      },
+      {
+       "nom": "Instrument individual 2 30'",
+       "obligatori": false,
+       "preu": 286.1
+      },
+      {
+       "nom": "Instrument individual 2 45'",
+       "obligatori": false,
+       "preu": 429.1
+      },
+      {
+       "nom": "Instrument individual 2 60'",
+       "obligatori": false,
+       "preu": 572.1
+      },
+      {
+       "nom": "Llenguatge musical 1 120'",
+       "obligatori": false,
+       "preu": 163.5
+      },
+      {
+       "nom": "Llenguatge musical 1 60'",
+       "obligatori": false,
+       "preu": 272.4
+      },
+      {
+       "nom": "Repertori amb pianista acompanyant",
+       "obligatori": false
       }
      ]
     },
     {
      "nom": "Música a mida adults",
-     "alumnes": 71,
-     "assignatures": [
+     "alumnes": 72,
+     "apartats": [
       {
-       "nom": "Instrument individual 30' / 45' / 60'",
-       "preu": "286,10 € / 429,10 € / 572,10 €"
+       "nom": "Instrument individual 1 30'",
+       "obligatori": false,
+       "preu": 286.1
       },
       {
-       "nom": "Conjunt vocal (Coral d'adults)",
-       "preu": "0,00 €",
-       "alumnes": 37
+       "nom": "Instrument individual 1 45'",
+       "obligatori": false,
+       "preu": 429.1
       },
       {
-       "nom": "Conjunt instrumental 1 i 2",
-       "preu": "0,00 €"
+       "nom": "Instrument individual 1 60'",
+       "obligatori": false,
+       "preu": 572.1
       },
       {
        "nom": "Combo i col·lectiva",
-       "preu": "326,90 €"
+       "obligatori": false,
+       "preu": 326.9
       },
       {
-       "nom": "Llenguatge musical 60' / 120'",
-       "preu": "272,40 € / 163,50 €"
+       "nom": "Conjunt instrumental 1",
+       "obligatori": false
       },
       {
-       "nom": "Repertori amb pianista acompanyant"
+       "nom": "Conjunt vocal",
+       "obligatori": false
+      },
+      {
+       "nom": "Instrument individual 2 30'",
+       "obligatori": false,
+       "preu": 286.1
+      },
+      {
+       "nom": "Instrument individual 2 45'",
+       "obligatori": false,
+       "preu": 429.1
+      },
+      {
+       "nom": "Instrument individual 2 60'",
+       "obligatori": false,
+       "preu": 572.1
+      },
+      {
+       "nom": "Conjunt instrumental 2",
+       "obligatori": false
+      },
+      {
+       "nom": "Llenguatge musical 1 120'",
+       "obligatori": false,
+       "preu": 163.5
+      },
+      {
+       "nom": "Llenguatge musical 1 60'",
+       "obligatori": false,
+       "preu": 272.4
+      },
+      {
+       "nom": "Repertori amb pianista acompanyant",
+       "obligatori": false
       }
      ]
     }
@@ -405,12 +1322,6 @@
      "nom": "Dansa elemental",
      "alumnes": 33,
      "preu": "98,90 €/sessió",
-     "assignatures": [
-      {
-       "nom": "1 a 4 sessions setmanals",
-       "preu": "98,90 €/sessió"
-      }
-     ],
      "nivells": {
       "1": "1r",
       "2": "2n"
@@ -418,21 +1329,59 @@
      "estils": [
       "Modern",
       "Contemporani"
+     ],
+     "apartats": [
+      {
+       "nom": "Dansa elemental sessió 1",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Dansa elemental sessió 2",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Dansa elemental sessió 3",
+       "obligatori": false,
+       "preu": 98.9
+      },
+      {
+       "nom": "Dansa elemental sessió 4",
+       "obligatori": false,
+       "preu": 98.9
+      }
      ]
     },
     {
      "nom": "Dansa a mida",
      "alumnes": 26,
      "preu": "160,80 €/sessió",
-     "assignatures": [
-      {
-       "nom": "1 a 4 sessions setmanals",
-       "preu": "160,80 €/sessió"
-      }
-     ],
      "estils": [
       "Modern",
       "Contemporani"
+     ],
+     "apartats": [
+      {
+       "nom": "Dansa a mida sessió 1",
+       "obligatori": false,
+       "preu": 160.8
+      },
+      {
+       "nom": "Dansa a mida sessió 2",
+       "obligatori": false,
+       "preu": 160.8
+      },
+      {
+       "nom": "Dansa a mida sessió 3",
+       "obligatori": false,
+       "preu": 160.8
+      },
+      {
+       "nom": "Dansa a mida sessió 4",
+       "obligatori": false,
+       "preu": 160.8
+      }
      ]
     }
    ]
@@ -445,5 +1394,101 @@
    "descripcio": "Programes «Z -» del Gwido: proves d'accés a cada curs d'EE (1r-4t) i d'EP (1r-6è, amb variants piano i guitarra) i Certificat d'ensenyaments elementals. Es fan al juny; el curs 2026-2027 en va tenir 64 inscrits."
   }
  ],
- "dedueixDeGrups": "Nivells de Sensibilització (4/5 anys), Iniciació a la música (1r/2n) i Dansa elemental (1r/2n) deduïts dels noms dels grups del Gwido: confirmar amb secretaria."
+ "dedueixDeGrups": "Nivells de Sensibilització (4/5 anys), Iniciació a la música (1r/2n) i Dansa elemental (1r/2n) deduïts dels noms dels grups del Gwido: confirmar amb secretaria.",
+ "especialitatsReglades": {
+  "Arpa": [
+   "ORQUESTRAL"
+  ],
+  "Bombardí": [
+   "ORQUESTRAL"
+  ],
+  "Clarinet": [
+   "ORQUESTRAL"
+  ],
+  "Contrabaix": [
+   "ORQUESTRAL"
+  ],
+  "Fagot": [
+   "ORQUESTRAL"
+  ],
+  "Flauta travessera": [
+   "ORQUESTRAL"
+  ],
+  "Guitarra": [
+   "PIANO/GUITARRA",
+   "GUITARRA"
+  ],
+  "Oboè": [
+   "ORQUESTRAL"
+  ],
+  "Percussió": [
+   "ORQUESTRAL"
+  ],
+  "Piano": [
+   "PIANO/GUITARRA",
+   "PIANO"
+  ],
+  "Saxòfon": [
+   "ORQUESTRAL"
+  ],
+  "Trombó": [
+   "ORQUESTRAL"
+  ],
+  "Trompa": [
+   "ORQUESTRAL"
+  ],
+  "Trompeta": [
+   "ORQUESTRAL"
+  ],
+  "Tuba": [
+   "ORQUESTRAL"
+  ],
+  "Viola": [
+   "ORQUESTRAL"
+  ],
+  "Violoncel": [
+   "ORQUESTRAL"
+  ],
+  "Violí": [
+   "ORQUESTRAL"
+  ]
+ },
+ "especialitatsNomesMusicaAMida": [
+  "Bateria",
+  "Cant",
+  "Guitarra elèctrica"
+ ],
+ "agrupacionsObertes": [
+  {
+   "nom": "Banda elemental",
+   "grup": "EE - Banda elemental 2n a 4rt",
+   "assignaturaGwido": "Banda elemental música a mida"
+  },
+  {
+   "nom": "Banda jove",
+   "grup": "EP - Banda Jove",
+   "assignaturaGwido": "Banda jove música a mida"
+  },
+  {
+   "nom": "Orquestra de corda elemental",
+   "grup": "EE - Orquestra elemental 2n a 4rt",
+   "assignaturaGwido": "Orquestra de corda elemental música a mida"
+  },
+  {
+   "nom": "Orquestra de corda jove",
+   "grup": "EP - Orquestra jove",
+   "assignaturaGwido": "Orquestra de corda jove música a mida"
+  },
+  {
+   "nom": "Cant coral",
+   "grup": "EE - Cant coral",
+   "assignaturaGwido": "Cant coral música a mida"
+  },
+  {
+   "nom": "Coral d'adults",
+   "grup": "MMA - Coral d'adults",
+   "assignaturaGwido": "Coral adults (Música a mida adults · Conjunt vocal)"
+  }
+ ],
+ "doblaEspecialitat": "La segona especialitat (instrument 2) es pot fer a EE (103 €), PEI i EP (104,59 €), però no als itineraris Piano i Guitarra de 4t a 6è d'EP. A EE, PEI i EP 1r-2n afegeix instrument individual i col·lectiu (a Piano/guitarra 1r-2n d'EP i PEI 1r, només l'individual). A partir de 3r d'EP afegeix també Música de cambra: doble cambra (assignatura «Música de cambra doble especialitat», nivells 1-4 = 3r-6è)."
 }

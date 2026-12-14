@@ -38,7 +38,7 @@ export const alumnes = {
 
 export const FAMILIES = {
   sns: 'Sensibilització', ini: 'Iniciació', ee: 'Ensenyaments elementals', pei: 'PEI',
-  ep: 'Ensenyaments professionals', mam: 'Música a mida', mama: 'Música a mida adults', dansa: 'Dansa',
+  ep: 'Ensenyaments professionals', mam: 'Música a mida', mama: 'Música a mida adults', dansa: 'Dansa', agr: 'Només agrupació',
 };
 const CAMPS = [
   ['nom', 'Nom'], ['llinatges', 'Llinatges'], ['dataNaixement', 'Data de naixement'], ['familia', 'Ensenyament'],
@@ -203,7 +203,7 @@ export async function vistaAlumnat(main) {
       <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Programa · itinerari · curs</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
       ${v.map(a => `<tr data-id="${a.id}" style="cursor:pointer">
         <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
-        <td>${esc(a.programaNom || FAMILIES[a.familia] || a.programa || '—')}${a.itinerari || a.curs ? `<br><small>${[a.itinerari ? a.itinerari.charAt(0) + a.itinerari.slice(1).toLowerCase() : '', a.curs ? etiquetaCurs(ens, a) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td>
+        <td>${esc(a.familia === 'agr' ? 'Només agrupació: ' + (a.agrupacio || '?') : (a.programaNom || FAMILIES[a.familia] || a.programa || '—'))}${a.itinerari || a.curs ? `<br><small>${[a.itinerari ? a.itinerari.charAt(0) + a.itinerari.slice(1).toLowerCase() : '', a.curs ? etiquetaCurs(ens, a) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td>
         <td>${esc(a.especialitat || '—')}${a.especialitat2 ? `<br><small>+ ${esc(a.especialitat2)}</small>` : ''}</td>
         <td>${esc(a.professor || '—')}</td>
         <td><small>${esc(a.tutorNom || '')}${a.telefon ? '<br>' + esc(a.telefon) : ''}</small></td>
@@ -326,65 +326,127 @@ function edat(iso) {
 // Opcions del desplegable de programa, a partir de data/ensenyaments.json
 function opcionsPrograma(ens, v) {
   const sel = clau => (clau === `${v.familia}|${v.programaNom || ''}` || (!v.programaNom && clau === `${v.familia}|`)) ? 'selected' : '';
-  return ens.families.filter(f => f.clau !== 'acces').map(f => {
+  const blocs = ens.families.filter(f => f.clau !== 'acces').map(f => {
     if (f.reglat) return `<option value="${f.clau}|" ${sel(f.clau + '|')}>${esc(f.nom)}</option>`;
     return `<optgroup label="${esc(f.nom)}">${(f.programes || []).map(p => {
       const fam = familiaDe(f.clau, p.nom);
       return `<option value="${fam}|${esc(p.nom)}" ${sel(`${fam}|${p.nom}`)}>${esc(p.nom)}</option>`;
     }).join('')}</optgroup>`;
-  }).join('');
+  });
+  blocs.push(`<optgroup label="Altres"><option value="agr|" ${sel('agr|')}>Només una agrupació (banda, orquestra, coral…)</option></optgroup>`);
+  return blocs.join('');
 }
 export const etiquetaCurs = (ens, a) => familiaEns(ens, a.familia)?.programes?.find(p => p.nom === a.programaNom)?.nivells?.[a.curs] || (ordinal(a.curs) + ' curs');
 const familiaDe = (clau, nomPrograma) => clau === 'mam' && /adults/i.test(nomPrograma) ? 'mama' : clau;
 const familiaEns = (ens, familia) => ens.families.find(f => f.clau === (familia === 'mama' ? 'mam' : familia));
+const euros = n => n.toLocaleString('ca', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const preuNum = t => +(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0;
 
-// Omple itinerari i curs segons el programa (i l'itinerari) triats
-function lligaPrograma(form, ens, v) {
-  const selP = $('[data-programa]', form), selI = $('[data-itinerari]', form), selC = $('[data-curs]', form);
-  const campI = $('[data-camp-itin]', form), campC = $('[data-camp-curs]', form), pla = $('[data-pla]', form);
+/* Fitxa de matrícula: programa → itinerari → curs, i a partir d'aquí el que el pla d'estudis permet:
+ * especialitat (filtrada per itinerari), 2a especialitat (amb doble cambra des de 3r d'EP),
+ * assignatures o sessions dels programes no reglats, o una agrupació sola. */
+function lligaPrograma(form, ens, v, especsTotes) {
+  const q = s => $(s, form);
+  const selP = q('[data-programa]'), selI = q('[data-itinerari]'), selC = q('[data-curs]');
   const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
-  const actualitzaCurs = () => {
+  const mostra = (camp, si) => { q(camp).hidden = !si; q(camp).querySelectorAll('select,input').forEach(x => { x.disabled = !si; }); };
+  const itinNom = i => i.charAt(0) + i.slice(1).toLowerCase();
+  const estat = () => {
     const [fam, nomP] = selP.value.split('|');
     const f = familiaEns(ens, fam);
+    const prog = f?.programes?.find(p => p.nom === nomP);
+    const pla = f?.plans?.[selI.value]?.[selC.value];
+    return { fam, f, prog, pla };
+  };
+
+  const pintaEspecialitats = () => {
+    const { fam, f, pla } = estat();
+    const reglat = !!f?.plans;
+    const sE = q('[data-especialitat]'), s2 = q('[data-especialitat2]');
+    const ant1 = sE.value || v.especialitat, ant2 = s2.value || v.especialitat2;
+    let llista = [];
+    if (reglat) llista = Object.entries(ens.especialitatsReglades).filter(([, its]) => !selI.value || its.includes(selI.value)).map(([e]) => e);
+    else if (['ini', 'mam', 'mama'].includes(fam)) llista = especsTotes;
+    mostra('[data-camp-esp]', llista.length > 0);
+    sE.innerHTML = `<option value="">—</option>${llista.map(e => opt(e, e, ant1)).join('')}`;
+    // 2a especialitat: només si el pla d'aquest curs i itinerari en té
+    const e2 = pla?.apartats.filter(a => a.especialitat === 2) || [];
+    mostra('[data-camp-esp2]', e2.length > 0);
+    s2.innerHTML = `<option value="">No</option>${Object.keys(ens.especialitatsReglades).filter(e => e !== sE.value).map(e => opt(e, e, ant2)).join('')}`;
+    resum();
+  };
+
+  const resum = () => {
+    const { fam, f, prog, pla } = estat();
+    const box = q('[data-pla]');
+    const tria = q('[data-tria]');
+    tria.innerHTML = '';
+    let html = '';
+    if (pla) {
+      const e1 = pla.apartats.filter(a => a.especialitat !== 2);
+      const e2 = pla.apartats.filter(a => a.especialitat === 2);
+      const amb2 = e2.length > 0 && !q('[data-camp-esp2]').hidden && !!q('[data-especialitat2]').value;
+      const preu2 = amb2 ? (e2.find(a => a.preu)?.preu || 0) : 0;
+      html = `<strong>${ordinal(selC.value)} curs · ${esc(itinNom(selI.value))}</strong><br>
+        ${e1.map(a => esc(a.nom) + (a.obligatori ? '' : ' <small>(opcional)</small>')).join(' · ')}
+        ${amb2 ? `<br><strong>2a especialitat (${esc(q('[data-especialitat2]').value)}):</strong> ${e2.map(a => esc(a.nom) + (/cambra/i.test(a.nom) ? ' <span class="tag">doble cambra</span>' : '')).join(' · ')}` : ''}
+        <br><strong>Preu:</strong> ${esc(pla.preu)}${preu2 ? ` + ${euros(preu2)} = ${euros(preuNum(pla.preu) + preu2)}` : ''}`;
+    } else if (prog?.apartats) {
+      // No reglats: es trien assignatures (Música a mida) o sessions (Dansa)
+      const tots = prog.apartats;
+      const triables = tots.filter(a => !a.obligatori);
+      const obl = tots.filter(a => a.obligatori);
+      if (triables.length) {
+        const marcats = new Set(v.apartats || []);
+        tria.innerHTML = `<span class="lbl">${/sessió/.test(triables[0].nom) ? 'Sessions setmanals' : 'Assignatures'}</span>
+          <div class="checks">${triables.map(a => `<label class="chk"><input type="checkbox" name="apartats" value="${esc(a.nom)}" ${marcats.has(a.nom) ? 'checked' : ''}> ${esc(a.nom)}${a.preu ? ` <small class="muted">${euros(a.preu)}</small>` : ''}</label>`).join('')}</div>`;
+        tria.querySelectorAll('input').forEach(i => i.onchange = () => { v = { ...v, apartats: [...tria.querySelectorAll('input:checked')].map(x => x.value) }; resum(); });
+      }
+      const marcatsAra = [...tria.querySelectorAll('input:checked')].map(x => x.value);
+      const total = [...obl, ...tots.filter(a => marcatsAra.includes(a.nom))].reduce((t, a) => t + (a.preu || 0), 0) + preuNum(prog.preu);
+      html = `${obl.length ? `<strong>Inclou:</strong> ${obl.map(a => esc(a.nom)).join(' · ')}<br>` : ''}${total ? `<strong>Preu:</strong> ${euros(total)}` : ''}`;
+    } else if (fam === 'agr') {
+      const ag = ens.agrupacionsObertes.find(x => x.nom === q('[data-agrupacio]').value);
+      html = ag ? `S'inscriu només a <strong>${esc(ag.nom)}</strong> (grup «${esc(ag.grup)}»). Al Gwido correspon a Música a mida → «${esc(ag.assignaturaGwido)}».` : 'Triau l\'agrupació.';
+    }
+    tria.hidden = !tria.innerHTML;
+    box.hidden = !html;
+    box.innerHTML = html;
+  };
+
+  const actualitzaCurs = () => {
+    const { f, prog } = estat();
     const itins = f?.itineraris || {};
-    const nivells = f?.programes?.find(p => p.nom === nomP)?.nivells;
+    const nivells = prog?.nivells;
     let cursos = [];
     if (selI.value && itins[selI.value]) cursos = Object.keys(itins[selI.value]);
-    else if (f?.cursos) cursos = Array.from({ length: f.cursos }, (_, i) => String(i + 1));
     else if (nivells) cursos = Object.keys(nivells);
     const ant = selC.value || v.curs;
     selC.innerHTML = cursos.length ? `<option value="">—</option>${cursos.map(c => opt(c, nivells?.[c] || ordinal(c), ant)).join('')}` : '';
-    campC.hidden = !cursos.length;
-    selC.required = !!cursos.length;
-    selC.disabled = !!Object.keys(itins).length && !selI.value;
-    mostraPla();
-  };
-  const mostraPla = () => {
-    const f = familiaEns(ens, selP.value.split('|')[0]);
-    // Les assignatures marcades «(orquestral)», «(piano)»… només surten a l'itinerari que toca
-    const itin = selI.value.toLowerCase();
-    const toca = a => {
-      const m = a.match(/\(([^)]+)\)/);
-      if (!m || !itin) return true;
-      const per = m[1].split(/[,/]/).map(x => x.trim()).filter(x => x && x !== 'opcional');
-      return !per.length || per.some(x => itin.split('/').includes(x));
-    };
-    const assig = f?.plaEstudis?.[selC.value]?.filter(toca);
-    pla.hidden = !assig;
-    if (assig) pla.innerHTML = `<strong>Pla d'estudis de ${ordinal(selC.value)}:</strong> ${assig.map(esc).join(' · ')}`;
+    mostra('[data-camp-curs]', cursos.length > 0 && (!Object.keys(itins).length || !!selI.value));
+    selC.required = cursos.length > 0;
+    q('[data-camp-curs] .lbl-curs').textContent = nivells ? 'Nivell' : 'Curs';
+    pintaEspecialitats();
   };
   const actualitzaItin = () => {
-    const f = familiaEns(ens, selP.value.split('|')[0]);
+    const { fam, f, prog } = estat();
     const itins = Object.keys(f?.itineraris || {});
     const ant = selI.value || v.itinerari;
-    selI.innerHTML = itins.length ? `<option value="">— Triau l'itinerari —</option>${itins.map(i => opt(i, i.charAt(0) + i.slice(1).toLowerCase(), ant)).join('')}` : '';
-    campI.hidden = !itins.length;
-    selI.required = !!itins.length;
+    selI.innerHTML = itins.length ? `<option value="">— Triau l'itinerari —</option>${itins.map(i => opt(i, itinNom(i), ant)).join('')}` : '';
+    mostra('[data-camp-itin]', itins.length > 0);
+    selI.required = itins.length > 0;
+    mostra('[data-camp-agr]', fam === 'agr');
+    const estils = prog?.estils;
+    mostra('[data-camp-estil]', !!estils);
+    if (estils) q('[data-estil]').innerHTML = `<option value="">—</option>${estils.map(e => opt(e, e, v.estil)).join('')}`;
     actualitzaCurs();
   };
-  selP.onchange = () => { selI.value = ''; selC.value = ''; v = { ...v, itinerari: '', curs: '' }; actualitzaItin(); };
-  selI.onchange = () => { selC.value = ''; v = { ...v, curs: '' }; actualitzaCurs(); };
-  selC.onchange = mostraPla;
+  selP.onchange = () => { v = { ...v, itinerari: '', curs: '', apartats: [] }; selI.value = ''; selC.value = ''; actualitzaItin(); };
+  selI.onchange = () => { v = { ...v, curs: '' }; selC.value = ''; actualitzaCurs(); };
+  selC.onchange = pintaEspecialitats;
+  q('[data-especialitat]').onchange = pintaEspecialitats;
+  q('[data-especialitat2]').onchange = resum;
+  q('[data-agrupacio]').onchange = resum;
   actualitzaItin();
 }
 
@@ -399,12 +461,14 @@ function fitxa(a, esp, centre, recarrega, ens) {
       ${inp('dataNaixement', 'Data de naixement', 'date')}
       <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${v.seu === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
       <label class="full">Programa<select name="programaTria" required data-programa><option value="">— Triau el programa —</option>${opcionsPrograma(ens, v)}</select></label>
+      <label data-camp-agr hidden class="full">Agrupació<select name="agrupacio" data-agrupacio required><option value="">—</option>${ens.agrupacionsObertes.map(g => `<option ${v.agrupacio === g.nom ? 'selected' : ''}>${esc(g.nom)}</option>`).join('')}</select></label>
       <label data-camp-itin hidden>Itinerari<select name="itinerari" data-itinerari></select></label>
-      <label data-camp-curs hidden>Curs<select name="curs" data-curs></select></label>
+      <label data-camp-curs hidden><span class="lbl-curs">Curs</span><select name="curs" data-curs></select></label>
+      <label data-camp-estil hidden>Estil<select name="estil" data-estil></select></label>
+      <label data-camp-esp hidden>Especialitat<select name="especialitat" data-especialitat></select></label>
+      <label data-camp-esp2 hidden>2a especialitat<select name="especialitat2" data-especialitat2></select></label>
+      <div class="full" data-tria hidden></div>
       <p class="note full" data-pla hidden></p>
-      <label>Especialitat<input name="especialitat" list="esp-l" value="${esc(v.especialitat || '')}"></label>
-      <label>2a especialitat<input name="especialitat2" list="esp-l" value="${esc(v.especialitat2 || '')}"></label>
-      <datalist id="esp-l">${especs.map(e => `<option>${esc(e)}</option>`).join('')}</datalist>
       ${inp('professor', 'Professor/a d\'instrument')}
       ${inp('grups', 'Grups / agrupacions')}
       ${inp('tutorNom', 'Tutor/a legal')}${inp('telefon', 'Telèfon', 'tel')}${inp('email', 'Correu electrònic', 'email')}
@@ -422,12 +486,14 @@ function fitxa(a, esp, centre, recarrega, ens) {
       </div>
     </form>`, dlg => {
     const form = $('[data-f]', dlg);
-    lligaPrograma(form, ens, v);
+    lligaPrograma(form, ens, v, especs);
     form.onsubmit = async e => {
       e.preventDefault();
-      const { programaTria, ...dadesForm } = Object.fromEntries(new FormData(form));
+      const fd = new FormData(form);
+      const { programaTria, ...dadesForm } = Object.fromEntries(fd);
       const [familia, programaNom] = programaTria.split('|');
-      await alumnes.desa({ ...v, ...dadesForm, familia, programaNom, itinerari: dadesForm.itinerari || '', curs: dadesForm.curs || '', modificat: new Date().toISOString() });
+      const buit = { itinerari: '', curs: '', estil: '', especialitat: '', especialitat2: '', agrupacio: '' };
+      await alumnes.desa({ ...v, ...buit, ...dadesForm, apartats: fd.getAll('apartats'), familia, programaNom, modificat: new Date().toISOString() });
       dlg.close();
       toast('Fitxa desada');
       recarrega();
