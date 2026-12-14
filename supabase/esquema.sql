@@ -161,10 +161,16 @@ create policy "previstes: alta" on public.previstes for insert to authenticated
 create policy "previstes: baixa" on public.previstes for delete to authenticated
   using (es_admin() or alumne_id = any (alumnes_meus()) or usuari = auth.uid());
 
+-- Accés a l'API: només per a qui ha entrat (les files que veu les decideixen els permisos de dalt).
+-- Cal perquè el projecte no dona accés automàtic a les taules noves.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.acces, public.horaris, public.assignacions, public.matricules, public.controls, public.previstes to authenticated;
 -- Ningú sense entrar no pot llegir res
 revoke all on public.acces, public.horaris, public.assignacions, public.matricules, public.controls, public.previstes from anon;
-revoke execute on function public.la_meva_assistencia(), public.qui_som() from anon, public;
-grant execute on function public.la_meva_assistencia(), public.qui_som() to authenticated;
+revoke execute on function public.correu_actual(), public.es_admin(), public.prof_actual(), public.alumnes_actuals(),
+  public.grups_meus(), public.alumnes_meus(), public.qui_som(), public.la_meva_assistencia() from anon, public;
+grant execute on function public.correu_actual(), public.es_admin(), public.prof_actual(), public.alumnes_actuals(),
+  public.grups_meus(), public.alumnes_meus(), public.qui_som(), public.la_meva_assistencia() to authenticated;
 
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
