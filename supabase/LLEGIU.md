@@ -31,7 +31,7 @@ Les pàgines públiques (calendari, ensenyaments, grups, professorat, centre) co
 ### 3. Configurar l'entrada per correu
 1. **Authentication → Sign In / Providers → Email**: activat. Deixau la llargària del codi a 6 xifres.
 2. **Authentication → URL Configuration**:
-   - *Site URL*: `https://conservatorimanacor.github.io/conservatorimanacor/`
+   - *Site URL*: `https://conservatorimanacor.github.io/`
    - *Redirect URLs*: afegiu també `http://localhost:8790/` (per a les proves).
 3. **Authentication → Emails → Templates → Magic link**. Perquè es pugui entrar amb el codi (també si el correu s'obre en un altre aparell), poseu-hi:
    - *Subject*: `Codi per entrar al Conservatori de Manacor`
