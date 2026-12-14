@@ -1,0 +1,79 @@
+# Servidor del Conservatori (Supabase)
+
+Amb el servidor, cada persona entra a l'aplicació amb el seu correu i hi veu només el que li toca:
+
+| Rol | Què veu i què pot fer |
+|---|---|
+| **Equip directiu** (`admin`) | Tot: horaris de tothom, assistència de tots els grups, seguiment, alumnat, usuaris. Actualitza els horaris del Gwido. |
+| **Professorat** (`professor`) | El seu horari i els seus grups. Passa llista només dels seus grups i avisa d'absències del seu alumnat. |
+| **Alumne o tutor/a** (`alumne`) | El seu horari i la seva assistència (sense les observacions internes). Pot avisar d'una absència. Un tutor pot tenir més d'un fill. |
+
+Qui entra amb un correu que no és a la llista d'usuaris no veu res. Els permisos els aplica el servidor (seguretat a nivell de fila), no l'aplicació: encara que algú manipulàs el navegador, no podria llegir ni escriure el que no li toca.
+
+Les pàgines públiques (calendari, ensenyaments, grups, professorat, centre) continuen obertes com ara.
+
+## Posada en marxa (una sola vegada, uns 20 minuts)
+
+### 1. Crear el projecte
+1. Entrau a <https://supabase.com> i creau un compte (millor amb un correu del centre).
+2. **New project**. Nom: `conservatori-manacor`. Regió: **Central EU (Frankfurt)** o **West EU (Ireland)**, perquè les dades de l'alumnat quedin a la Unió Europea. Guardau la contrasenya de la base de dades en un lloc segur (no la necessitareu per a l'app).
+3. El pla gratuït basta per començar (500 MB, 50.000 usuaris). Un projecte gratuït es posa en pausa si passa una setmana sense ús; amb el curs en marxa no passarà.
+
+### 2. Crear les taules i els permisos
+1. **SQL Editor → New query**.
+2. Enganxau tot el contingut de [`esquema.sql`](esquema.sql) i clicau **Run**. Es pot tornar a executar més endavant sense perdre dades.
+3. Donau-vos accés d'equip directiu: en una consulta nova, canviau el correu i el nom i executau:
+   ```sql
+   insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');
+   ```
+   La resta de persones ja les afegireu des de l'aplicació (**Usuaris**).
+
+### 3. Configurar l'entrada per correu
+1. **Authentication → Sign In / Providers → Email**: activat. Deixau la llargària del codi a 6 xifres.
+2. **Authentication → URL Configuration**:
+   - *Site URL*: `https://micalangel.github.io/conservatorimanacor/`
+   - *Redirect URLs*: afegiu també `http://localhost:8790/` (per a les proves).
+3. **Authentication → Emails → Templates → Magic link**. Perquè es pugui entrar amb el codi (també si el correu s'obre en un altre aparell), poseu-hi:
+   - *Subject*: `Codi per entrar al Conservatori de Manacor`
+   - *Body*:
+     ```html
+     <h2>Conservatori de Manacor</h2>
+     <p>El vostre codi per entrar és:</p>
+     <p style="font-size:28px;font-weight:bold;letter-spacing:4px">{{ .Token }}</p>
+     <p>O clicau aquí des del mateix navegador: <a href="{{ .ConfirmationURL }}">Entra</a></p>
+     <p>Si no l'heu demanat, no en feu cas.</p>
+     ```
+   Feu el mateix amb la plantilla **Confirm signup** (la reben els que entren per primera vegada).
+4. **Correu de sortida (important).** El correu que Supabase du de sèrie només envia a l'equip del projecte i molt pocs per hora: serveix per provar, però no per a tot el professorat. A **Authentication → Emails → SMTP Settings** configurau un servidor propi, per exemple:
+   - el Google Workspace del centre (`smtp.gmail.com`, port 465, un compte del centre i una *contrasenya d'aplicació*), o
+   - un servei d'enviament com Brevo o Resend (tenen pla gratuït).
+
+   Remitent recomanat: `Conservatori de Manacor <no-respongueu@…>`.
+
+### 4. Connectar l'aplicació
+1. **Project Settings → API Keys**: copiau l'adreça del projecte (`https://….supabase.co`) i la clau **anon / publishable**.
+2. Posau-les a [`js/config.js`](../js/config.js) (o passau-les a qui mantengui l'app). Aquesta clau és pública per disseny: es pot publicar. **Mai** hi poseu la clau `service_role` ni la contrasenya de la base de dades.
+3. Publicau el canvi. A partir d'aquí l'app demana entrar a les pàgines privades.
+
+### 5. Primeres passes dins l'aplicació
+1. Entrau amb el vostre correu (us arribarà el codi).
+2. **Horaris → Actualitza del Gwido**: importau `gwido-horaris.json` com sempre. Ara es puja al servidor i es reparteix: cada professor rep només els seus grups i cada alumne només el seu horari.
+3. **Usuaris → Importa una llista…**: enganxau des d'un full de càlcul una línia per persona amb `correu; nom; rol`. Els noms es cerquen als horaris per lligar cada persona al seu horari; els que no es trobin, els lligau a mà amb **Edita**.
+4. Si teníeu llistes passades en aquest navegador d'abans del servidor: **Assistència → Còpia de seguretat → Puja-les al servidor**.
+
+Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes, baixes), el repartiment es refà sol. Les llistes passades no es perden.
+
+## Què es guarda al servidor
+
+| Taula | Contingut |
+|---|---|
+| `acces` | Correu, nom, rol i a qui està lligat cada usuari. |
+| `horaris` | La còpia dels horaris del Gwido (sencera, només per a l'equip directiu) i la part de cada professor i alumne. |
+| `assignacions`, `matricules` | Quins grups té cada professor i a quins grups és cada alumne (per als permisos). |
+| `controls` | Cada llista passada: data, grup, marca de cada alumne (A, RJ, SJ, FJ, RI, SI, FI), motiu i observacions. |
+| `previstes` | Absències avisades. |
+
+Les dades personals de la base d'alumnat (telèfons, correus de les famílies…) **no** es pugen: continuen només al navegador de qui les gestiona.
+
+## Proves sense servidor
+Amb `js/config.js` buit, l'aplicació funciona com abans: tot es guarda al navegador i no demana entrar.

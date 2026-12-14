@@ -361,7 +361,7 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .pill.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
 .pill.pendent { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .tag.warn { background: var(--warn); color: #fff; }
-.jo select { width: auto; display: inline-block; margin-left: 4px; }
+.jo select { width: auto; max-width: min(100%, 320px); display: inline-block; margin-left: 4px; text-overflow: ellipsis; }
 .meu { align-items: start; }
 .meu-dia { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .meu-dia h2 { margin: 0; font-size: 1rem; flex: 1; text-align: center; }
@@ -424,3 +424,20 @@ td.baix { color: var(--m-i); font-weight: 600; }
   .llista-alumnes li { grid-template-columns: 1.4em 1fr; padding: 8px 2px; }
 }
 @media print { .llista-peu { position: static; } }
+
+/* ---------- Entrada i usuaris (servidor) ---------- */
+.usuari { display: flex; align-items: center; gap: 8px; }
+.usuari-nom { font-size: .85rem; font-weight: 500; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.usuari-nom small { display: block; font-weight: 400; color: var(--ink-2); font-size: .72rem; }
+.entra { max-width: 440px; margin: 6vh auto 0; }
+.entra h1 { margin-top: 0; }
+.entra .note { margin-top: 12px; }
+body.rol-professor [data-admin], body.rol-alumne [data-admin] { display: none !important; }
+@media (max-width: 760px) { .usuari-nom { max-width: 110px; } .usuari-nom small { display: none; } }
+body.rol-alumne .nomes-prof { display: none !important; }
+body.rol-alumne a[href^="#/horaris/"] { pointer-events: none; color: inherit; text-decoration: none; }
+.meu > * { min-width: 0; }
+.pendents a strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-head > div { min-width: 0; }
+#main { min-width: 0; }
+.pendents li > a { flex: 1; min-width: 0; }

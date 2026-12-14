@@ -97,3 +97,13 @@ Els horaris porten noms d'alumnes, per això **no es publiquen**: es copien amb 
 - **Assistència** (`#/assistencia`): seguiment per a l'equip directiu: sessions passades i pendents per professor, alumnat per sota d'un percentatge, darreres absències, exportació CSV i còpia de seguretat.
 
 De moment les llistes es guarden **només al navegador** on es passen (IndexedDB `conservatori-manacor-assistencia`). Perquè cada professor les passi des del seu mòbil i l'equip directiu les vegi totes, cal el servidor amb accés per usuari; el magatzem de `js/assistencia.js` és l'única peça que s'ha de canviar.
+
+## Servidor amb accés per usuari
+
+Amb el servidor (Supabase), cada persona entra amb el seu correu, sense contrasenya, i veu només el que li toca: l'equip directiu ho veu tot; el professorat, el seu horari i els seus grups, i passa llista només dels seus; l'alumnat i les famílies, el seu horari i la seva assistència. Els permisos els aplica el servidor.
+
+- `supabase/esquema.sql`: taules, permisos per rol i funcions.
+- `supabase/LLEGIU.md`: com posar-lo en marxa (crear el projecte, l'entrada per correu i el primer administrador).
+- `js/config.js`: adreça del projecte i clau pública. Si és buit, l'aplicació funciona com abans, tot en local.
+- `js/servidor.js`: connexió, entrada i repartiment dels horaris (la part de cada professor i de cada alumne).
+- `js/usuaris.js`: pantalla d'entrada i gestió d'usuaris (**Usuaris**, només per a l'equip directiu).
