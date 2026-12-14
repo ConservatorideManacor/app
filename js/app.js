@@ -86,19 +86,33 @@ async function vistaInici() {
 
 async function vistaEnsenyaments() {
   const ens = await dades('ensenyaments');
-  const curs = (fam, n) => {
-    const it = Object.entries(fam.itineraris || {}).filter(([, v]) => v[n] != null);
+  // Assignatures marcades «(orquestral)», «(piano)»… només a l'itinerari que toca
+  const toca = (a, itin) => {
+    const m = a.match(/\(([^)]+)\)/);
+    if (!m || !itin) return true;
+    const per = m[1].split(/[,/]/).map(x => x.trim()).filter(x => x && x !== 'opcional');
+    return !per.length || per.some(x => itin.toLowerCase().split('/').includes(x));
+  };
+  const net = a => a.replace(/\s*\(([^)]+)\)/, (t, x) => /opcional/.test(x) ? ' (opcional)' : '');
+  const itinNom = i => i.charAt(0) + i.slice(1).toLowerCase();
+  const curs = (fam, n, itin) => {
     const preu = fam.preusPerCurs?.[n] || fam.preu;
-    return `<div class="curs"><h4>${ordinal(n)} curs ${preu ? `<small class="muted">· ${preu}</small>` : ''}</h4>
-      <ul>${fam.plaEstudis[n].map(a => `<li>${esc(a)}</li>`).join('')}</ul>
-      ${it.length ? `<p style="margin:8px 0 0;font-size:.8rem">${it.map(([k, v]) => `<span class="tag">${esc(k.toLowerCase())}: ${v[n]}</span>`).join(' ')}</p>` : ''}</div>`;
+    const al = fam.itineraris?.[itin]?.[n];
+    return `<div class="curs"><h4>${ordinal(n)} curs ${al != null ? `<span class="tag">${al} al.</span>` : ''}</h4>
+      <ul>${fam.plaEstudis[n].filter(a => toca(a, itin)).map(a => `<li>${esc(net(a))}</li>`).join('')}</ul>
+      ${preu ? `<small class="muted">${preu}</small>` : ''}</div>`;
+  };
+  const blocReglat = f => {
+    const itins = Object.keys(f.itineraris || {});
+    return `<div class="chips" role="tablist" style="margin:6px 0 12px">${itins.map((i, k) => `<button class="chip" data-itin="${f.clau}|${esc(i)}" aria-pressed="${k === 0}">${esc(itinNom(i))} <small>${Object.values(f.itineraris[i]).reduce((x, y) => x + y, 0)}</small></button>`).join('')}</div>
+      ${itins.map((i, k) => `<div class="cursos" data-itin-cos="${f.clau}|${esc(i)}" ${k ? 'hidden' : ''}>${Object.keys(f.itineraris[i]).map(n => curs(f, n, i)).join('')}</div>`).join('')}`;
   };
   const total = f => f.programes ? f.programes.reduce((s, p) => s + (p.alumnes || 0), 0)
     : Object.values(f.itineraris || {}).reduce((s, o) => s + Object.values(o).reduce((a, b) => a + b, 0), 0);
 
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Estudis</span><h1>Ensenyaments i programes</h1>
-      <p>Com està organitzat el centre per dins: cada família d'ensenyament, els seus cursos, l'itinerari i les assignatures de cada curs, amb el nombre d'alumnes i el preu. Extret de l'estructura de programes i apartats del Gwido.</p></div>
+      <p>Com està organitzat el centre per dins: cada programa, els seus itineraris, els cursos de cada itinerari i les assignatures de cada curs, amb el nombre d'alumnes i el preu. Extret de l'estructura de programes i apartats del Gwido.</p></div>
       ${enllacosDrive(['programacions'])}</div>
     <div class="grid g4" style="margin-bottom:16px">
       ${ens.families.filter(f => f.clau !== 'acces').map(f => `<a class="card kpi" href="#/ensenyaments" data-salta="${f.clau}" style="text-decoration:none;color:inherit"><b>${total(f)}</b><span>${esc(f.nom)}</span></a>`).join('')}
@@ -108,10 +122,11 @@ async function vistaEnsenyaments() {
         <details class="card" id="f-${f.clau}" ${f.reglat && f.plaEstudis ? 'open' : ''}>
           <summary><span>${esc(f.nom)} <span class="tag ${f.reglat ? 'accent' : ''}">${f.reglat ? 'reglat' : 'no reglat'}</span> <small class="muted">· ${esc(f.entitat)}</small></span></summary>
           <p>${esc(f.descripcio)}</p>
-          ${f.plaEstudis ? `<div class="cursos">${Object.keys(f.plaEstudis).map(n => curs(f, n)).join('')}</div>
+          ${f.plaEstudis ? `${blocReglat(f)}
             ${f.segonaEspecialitat ? `<p class="muted" style="margin-top:10px;font-size:.85rem">Segona especialitat: ${f.segonaEspecialitat}. Cada assignatura té també les variants «SAC» i «PENDENT» al Gwido.</p>` : ''}` : ''}
           ${f.programes ? f.programes.map(p => `
             <h3 style="margin-top:14px">${esc(p.nom)} ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} <span class="tag">${p.alumnes} alumnes</span> ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</h3>
+            ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
             <div class="table-wrap"><table><tbody>${p.assignatures.map(a => `<tr><td>${esc(a.nom)}${a.obligatoria ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.alumnes != null ? a.alumnes + ' al.' : ''}</td><td class="num">${esc(a.preu || '')}</td></tr>`).join('')}</tbody></table></div>`).join('') : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
@@ -119,31 +134,73 @@ async function vistaEnsenyaments() {
         <p class="note" style="margin-top:12px"><strong>SAC</strong>: ${esc(ens.variants.SAC)}</p>
       </div>
     </div>`;
-  main.onclick = e => { const a = e.target.closest('[data-salta]'); if (a) { e.preventDefault(); const d = $('#f-' + a.dataset.salta); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } };
+  main.onclick = e => {
+    const t = e.target.closest('[data-itin]');
+    if (t) {
+      const [fam] = t.dataset.itin.split('|');
+      $$(`[data-itin^="${fam}|"]`, main).forEach(x => x.setAttribute('aria-pressed', x === t));
+      $$(`[data-itin-cos^="${fam}|"]`, main).forEach(x => { x.hidden = x.dataset.itinCos !== t.dataset.itin; });
+      return;
+    }
+    const a = e.target.closest('[data-salta]'); if (a) { e.preventDefault(); const d = $('#f-' + a.dataset.salta); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } };
+}
+
+// Cursos que cobreix un grup, deduïts del nom del Gwido («3r i 4rt», «2n a 4rt», «Llenguatge musical 3A», «5 anys»…)
+function cursosGrup(nom, ens) {
+  const n = nom.replace(/\(\d{4}\)/, '');
+  // EP: «Harmonia 1» = 1r curs en què apareix Harmonia al pla d'estudis (3r), «Harmonia 2» = el següent…
+  const ep = n.match(/^EP - (.+?)\s+(\d)\b/);
+  if (ep && ens && !/cambra/i.test(ep[1])) {
+    const pla = ens.families.find(f => f.clau === 'ep').plaEstudis;
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s*\(.*\)/, '');
+    const primer = Object.keys(pla).find(c => pla[c].some(a => norm(a) === norm(ep[1])));
+    if (primer) { const c = String(+primer + +ep[2] - 1); if (pla[c]) return [c]; }
+  }
+  let m = n.match(/(\d)\s*(?:r|n|t|rt|è)?\s+a\s+(\d)/i);
+  if (m) return Array.from({ length: m[2] - m[1] + 1 }, (_, i) => String(+m[1] + i));
+  m = n.match(/(\d)\s*(?:r|n|t|rt|è)\s+i\s+(\d)/i);
+  if (m) return [m[1], m[2]];
+  m = n.match(/(\d)\s*anys/);
+  if (m) return [m[1]];
+  if (/^EP -/.test(n)) return []; // a EP el número és el nivell de l'assignatura o el grup, no el curs
+  m = n.match(/\b(\d)\s*(?:r|n|t|rt|è)?\s*[A-B]?\b(?!.*\d)/);
+  return m ? [m[1]] : [];
 }
 
 async function vistaGrups() {
-  const { grups, font } = await dades('grups');
+  const [{ grups, font }, ens] = await Promise.all([dades('grups'), dades('ensenyaments')]);
+  grups.forEach(g => { g.cursos = cursosGrup(g.nom, ens); });
   const fams = [...new Set(grups.map(g => g.familia))];
-  let fam = '', nomesAgr = false;
+  let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
-      <p>Tots els grups del curs amb la seva ocupació. Les agrupacions (bandes, orquestres, corals, ensembles) són el cor de l'activitat de concerts.</p></div>
+      <p>Tots els grups del curs amb la seva ocupació, per programa i curs. Les agrupacions (bandes, orquestres, corals, ensembles) són el cor de l'activitat de concerts.</p></div>
       ${enllacosDrive(['agrupacions'])}</div>
     <div class="toolbar">
       <div class="chips">${['', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${f === ''}">${f || 'Tots'}</button>`).join('')}</div>
       <label class="chip"><input type="checkbox" data-agr> Només agrupacions</label>
     </div>
+    <div class="chips" data-cursos style="margin-bottom:12px"></div>
     <div data-t></div><p class="muted" style="font-size:.8rem;margin-top:10px">${esc(font)}</p>`;
+  const etiqueta = c => (fam === 'Sensibilització' ? `${c} anys` : ordinal(c));
+  const pintaCursos = () => {
+    const cs = [...new Set(grups.filter(g => g.familia === fam).flatMap(g => g.cursos))].sort();
+    $('[data-cursos]', main).innerHTML = fam && cs.length ? ['', ...cs].map(c => `<button class="chip" data-curs="${c}" aria-pressed="${c === curs}">${c ? etiqueta(c) : 'Tots els cursos'}</button>`).join('') : '';
+  };
   const pinta = () => {
-    const v = grups.filter(g => (!fam || g.familia === fam) && (!nomesAgr || g.agrupacio));
+    const v = grups.filter(g => (!fam || g.familia === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
     $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
-      <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Família</th><th class="num">Alumnes</th><th class="num">Places</th><th style="width:30%">Ocupació</th></tr></thead><tbody>
-      ${v.map(g => { const p = g.alumnes / g.places; return `<tr><td>${esc(g.nom)} ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${esc(g.familia)}</td><td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')}
+      <div class="table-wrap"><table><thead><tr><th>Grup</th>${fam ? '' : '<th>Programa</th>'}<th>Curs</th><th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
+      ${v.map(g => { const p = g.alumnes / g.places; return `<tr><td>${esc(g.nom)} ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td>${fam ? '' : `<td>${esc(g.familia)}</td>`}<td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td><td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')}
       </tbody></table></div>`;
   };
-  $$('[data-fam]', main).forEach(b => b.onclick = () => { fam = b.dataset.fam; $$('[data-fam]', main).forEach(x => x.setAttribute('aria-pressed', x === b)); pinta(); });
+  main.onclick = e => {
+    const b = e.target.closest('[data-fam]');
+    if (b) { fam = b.dataset.fam; curs = ''; $$('[data-fam]', main).forEach(x => x.setAttribute('aria-pressed', x === b)); pintaCursos(); pinta(); }
+    const c = e.target.closest('[data-curs]');
+    if (c) { curs = c.dataset.curs; $$('[data-curs]', main).forEach(x => x.setAttribute('aria-pressed', x === c)); pinta(); }
+  };
   $('[data-agr]', main).onchange = e => { nomesAgr = e.target.checked; pinta(); };
   pinta();
 }

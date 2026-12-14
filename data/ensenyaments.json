@@ -1,115 +1,449 @@
 {
-  "font": "Gwido · Estudis > Programes i Apartats (curs 2026-2027). Nombre d'alumnes = matrícula al moment de la consulta (02/12/2026).",
-  "sistemesClassificacio": [
-    {"nom": "Ensenyaments reglats", "tipus": ["A - Ensenyaments elementals", "B - Ensenyaments professionals", "C - PEI", "D - Prova d'accés", "E - Certificat"]},
-    {"nom": "Dansa", "tipus": ["Dansa"]},
-    {"nom": "Nivells (model Generalitat)", "tipus": ["A - Sensibilització", "B - Bàsic", "C - Aprofundiment", "D - Avançat", "E - Altres programes"]}
-  ],
-  "variants": {
-    "SAC": "Variant de l'assignatura que el Gwido crea a cada programa reglat (p. ex. «SAC - Llenguatge musical»). Confirmau el significat exacte amb secretaria.",
-    "PENDENT": "Assignatura pendent d'un curs anterior que l'alumne arrossega.",
-    "especialitat 2": "Segona especialitat instrumental (amb cost addicional)."
+ "font": "Gwido · Estudis > Programes i Apartats (curs 2026-2027). Nombre d'alumnes = matrícula al moment de la consulta (02/12/2026).",
+ "sistemesClassificacio": [
+  {
+   "nom": "Ensenyaments reglats",
+   "tipus": [
+    "A - Ensenyaments elementals",
+    "B - Ensenyaments professionals",
+    "C - PEI",
+    "D - Prova d'accés",
+    "E - Certificat"
+   ]
   },
-  "families": [
+  {
+   "nom": "Dansa",
+   "tipus": [
+    "Dansa"
+   ]
+  },
+  {
+   "nom": "Nivells (model Generalitat)",
+   "tipus": [
+    "A - Sensibilització",
+    "B - Bàsic",
+    "C - Aprofundiment",
+    "D - Avançat",
+    "E - Altres programes"
+   ]
+  }
+ ],
+ "variants": {
+  "SAC": "Variant de l'assignatura que el Gwido crea a cada programa reglat (p. ex. «SAC - Llenguatge musical»). Confirmau el significat exacte amb secretaria.",
+  "PENDENT": "Assignatura pendent d'un curs anterior que l'alumne arrossega.",
+  "especialitat 2": "Segona especialitat instrumental (amb cost addicional)."
+ },
+ "families": [
+  {
+   "clau": "sns",
+   "nom": "Sensibilització",
+   "entitat": "Escola de Música i Dansa",
+   "reglat": false,
+   "descripcio": "Primer contacte amb la música i la dansa per a infants de 4 i 5 anys.",
+   "programes": [
     {
-      "clau": "sns", "nom": "Sensibilització", "entitat": "Escola de Música i Dansa", "reglat": false,
-      "descripcio": "Primer contacte amb la música i la dansa per a infants de 4 i 5 anys.",
-      "programes": [
-        {"nom": "Sensibilització a la música", "alumnes": 30, "preu": "102,10 €", "edat": "4-5 anys",
-         "assignatures": [{"nom": "Sensibilització", "obligatoria": true, "alumnes": 30}]},
-        {"nom": "Sensibilització a la dansa", "alumnes": 23, "preu": "98,90 €", "edat": "4-5 anys",
-         "assignatures": [{"nom": "Sensibilització a la dansa (1 sessió)", "obligatoria": true, "alumnes": 23, "preu": "98,90 €"}]}
-      ]
+     "nom": "Sensibilització a la música",
+     "alumnes": 30,
+     "preu": "102,10 €",
+     "edat": "4-5 anys",
+     "assignatures": [
+      {
+       "nom": "Sensibilització",
+       "obligatoria": true,
+       "alumnes": 30
+      }
+     ],
+     "nivells": {
+      "4": "4 anys",
+      "5": "5 anys"
+     }
     },
     {
-      "clau": "ini", "nom": "Iniciació", "entitat": "Escola de Música i Dansa", "reglat": false,
-      "descripcio": "Iniciació a la música amb roda d'instruments i llenguatge, i iniciació a la dansa (moderna i contemporània).",
-      "programes": [
-        {"nom": "Iniciació a la música", "alumnes": 52, "preu": "194,10 €", "edat": "6-7 anys",
-         "assignatures": [
-           {"nom": "Iniciació a la música", "obligatoria": true, "alumnes": 52},
-           {"nom": "Iniciació a la música - roda d'instruments", "alumnes": 35},
-           {"nom": "Instrument 30'", "alumnes": 17, "preu": "323,50 €"},
-           {"nom": "Instrument en parella 45'", "alumnes": 0, "preu": "323,50 €"}]},
-        {"nom": "Iniciació a la dansa", "alumnes": 20, "preu": "98,90 €/sessió",
-         "assignatures": [{"nom": "Iniciació a la dansa (1 a 4 sessions setmanals)", "alumnes": 20, "preu": "98,90 €/sessió"}]}
-      ]
-    },
-    {
-      "clau": "ee", "nom": "Ensenyaments elementals (EE)", "entitat": "Conservatori Professional", "reglat": true, "cursos": 4,
-      "descripcio": "Quatre cursos reglats. Dos itineraris: orquestral (vent, corda, percussió) i piano/guitarra. Des de 3r s'hi afegeix cant coral.",
-      "preu": "208,00 €",
-      "itineraris": {
-        "ORQUESTRAL": {"1": 15, "2": 15, "3": 9, "4": 7},
-        "PIANO/GUITARRA": {"1": 10, "2": 16, "3": 3, "4": 6}
-      },
-      "plaEstudis": {
-        "1": ["Instrument individual", "Instrument col·lectiu", "Llenguatge musical", "Repertori amb pianista acompanyant (orquestral, opcional)"],
-        "2": ["Instrument individual", "Instrument col·lectiu", "Llenguatge musical", "Repertori amb pianista acompanyant (orquestral, opcional)"],
-        "3": ["Instrument individual", "Instrument col·lectiu", "Llenguatge musical", "Cant coral", "Repertori amb pianista acompanyant (orquestral)"],
-        "4": ["Instrument individual", "Instrument col·lectiu", "Llenguatge musical", "Cant coral", "Repertori amb pianista acompanyant (orquestral)"]
-      },
-      "segonaEspecialitat": "103,00 €"
-    },
-    {
-      "clau": "pei", "nom": "PEI", "entitat": "Conservatori Professional", "reglat": true, "cursos": 2,
-      "descripcio": "Programa reglat classificat a part (tipus C). Pla d'estudis equivalent als dos primers cursos d'EP.",
-      "preu": "336,99 €",
-      "itineraris": {"ORQUESTRAL": {"1": 11, "2": 2}, "PIANO/GUITARRA": {"1": 4, "2": 1}},
-      "plaEstudis": {
-        "1": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Llenguatge musical", "Cant coral (piano/guitarra)", "Repertori amb pianista acompanyant (orquestral)"],
-        "2": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Llenguatge musical", "Piano complementari (orquestral)", "Cant coral (piano/guitarra)", "Repertori amb pianista acompanyant (orquestral)"]
-      },
-      "segonaEspecialitat": "104,59 €"
-    },
-    {
-      "clau": "ep", "nom": "Ensenyaments professionals (EP)", "entitat": "Conservatori Professional", "reglat": true, "cursos": 6,
-      "descripcio": "Sis cursos reglats. Itineraris orquestral, piano i guitarra (piano/guitarra conjunt fins a 3r). 6è acaba amb recitals d'instrument i música de cambra.",
-      "preusPerCurs": {"1": "336,99 €", "2": "336,99 €", "3": "348,63 €", "4": "348,63 €", "5": "499,70 €", "6": "499,70 €"},
-      "itineraris": {
-        "ORQUESTRAL": {"1": 4, "2": 6, "3": 12, "4": 5, "5": 0, "6": 5},
-        "PIANO/GUITARRA": {"1": 0, "2": 2, "3": 2},
-        "PIANO": {"4": 0, "5": 1, "6": 1},
-        "GUITARRA": {"4": 0, "5": 0, "6": 1}
-      },
-      "plaEstudis": {
-        "1": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Llenguatge musical", "Cant coral (piano/guitarra)", "Repertori amb pianista acompanyant (orquestral)"],
-        "2": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Llenguatge musical", "Piano complementari (orquestral)", "Cant coral (piano/guitarra)", "Repertori amb pianista acompanyant (orquestral)"],
-        "3": ["Instrument individual", "Instrument col·lectiu", "Harmonia", "Música de cambra", "Piano complementari (orquestral)", "Repertori amb pianista acompanyant (orquestral)"],
-        "4": ["Instrument individual", "Instrument col·lectiu", "Harmonia", "Música de cambra", "Història de la música", "Piano complementari (orquestral)", "Acompanyament (piano)", "Repertori amb pianista acompanyant (orquestral)"],
-        "5": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Música de cambra", "Història de la música", "Fonaments de la composició", "Acompanyament (piano)", "Repertori amb pianista acompanyant (orquestral)"],
-        "6": ["Instrument individual", "Instrument col·lectiu (orquestral)", "Música de cambra", "Història de la música", "Fonaments de la composició", "Acompanyament (piano)", "Repertori amb pianista acompanyant (orquestral)"]
-      },
-      "segonaEspecialitat": "104,59 €"
-    },
-    {
-      "clau": "mam", "nom": "Música a mida", "entitat": "Escola de Música i Dansa", "reglat": false,
-      "descripcio": "Formació no reglada a la carta, per a infants/joves i per a adults. Es paga per assignatura.",
-      "programes": [
-        {"nom": "Música a mida", "alumnes": 34, "assignatures": [
-          {"nom": "Instrument individual 30'", "preu": "286,10 €"}, {"nom": "Instrument individual 45'", "preu": "429,10 €"},
-          {"nom": "Instrument individual 60'", "preu": "572,10 €"}, {"nom": "Combo i col·lectiva", "preu": "326,90 €"},
-          {"nom": "Llenguatge musical 60'", "preu": "272,40 €"}, {"nom": "Llenguatge musical 120'", "preu": "163,50 €"},
-          {"nom": "Conjunt instrumental 1 i 2", "preu": "0,00 €"}, {"nom": "Coral", "preu": "0,00 €"},
-          {"nom": "Repertori amb pianista acompanyant"}]},
-        {"nom": "Música a mida adults", "alumnes": 71, "assignatures": [
-          {"nom": "Instrument individual 30' / 45' / 60'", "preu": "286,10 € / 429,10 € / 572,10 €"},
-          {"nom": "Conjunt vocal (Coral d'adults)", "preu": "0,00 €", "alumnes": 37},
-          {"nom": "Conjunt instrumental 1 i 2", "preu": "0,00 €"}, {"nom": "Combo i col·lectiva", "preu": "326,90 €"},
-          {"nom": "Llenguatge musical 60' / 120'", "preu": "272,40 € / 163,50 €"}, {"nom": "Repertori amb pianista acompanyant"}]}
-      ]
-    },
-    {
-      "clau": "dansa", "nom": "Dansa", "entitat": "Escola de Música i Dansa", "reglat": false,
-      "descripcio": "Sensibilització (dansa creativa), iniciació, dansa elemental i dansa a mida: moderna i contemporània. Es paga per sessió setmanal.",
-      "programes": [
-        {"nom": "Dansa elemental", "alumnes": 33, "preu": "98,90 €/sessió", "assignatures": [{"nom": "1 a 4 sessions setmanals", "preu": "98,90 €/sessió"}]},
-        {"nom": "Dansa a mida", "alumnes": 26, "preu": "160,80 €/sessió", "assignatures": [{"nom": "1 a 4 sessions setmanals", "preu": "160,80 €/sessió"}]}
-      ]
-    },
-    {
-      "clau": "acces", "nom": "Proves d'accés i certificat", "entitat": "Conservatori Professional", "reglat": true,
-      "descripcio": "Programes «Z -» del Gwido: proves d'accés a cada curs d'EE (1r-4t) i d'EP (1r-6è, amb variants piano i guitarra) i Certificat d'ensenyaments elementals. Es fan al juny; el curs 2026-2027 en va tenir 64 inscrits."
+     "nom": "Sensibilització a la dansa",
+     "alumnes": 23,
+     "preu": "98,90 €",
+     "edat": "4-5 anys",
+     "assignatures": [
+      {
+       "nom": "Sensibilització a la dansa (1 sessió)",
+       "obligatoria": true,
+       "alumnes": 23,
+       "preu": "98,90 €"
+      }
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "clau": "ini",
+   "nom": "Iniciació",
+   "entitat": "Escola de Música i Dansa",
+   "reglat": false,
+   "descripcio": "Iniciació a la música amb roda d'instruments i llenguatge, i iniciació a la dansa (moderna i contemporània).",
+   "programes": [
+    {
+     "nom": "Iniciació a la música",
+     "alumnes": 52,
+     "preu": "194,10 €",
+     "edat": "6-7 anys",
+     "assignatures": [
+      {
+       "nom": "Iniciació a la música",
+       "obligatoria": true,
+       "alumnes": 52
+      },
+      {
+       "nom": "Iniciació a la música - roda d'instruments",
+       "alumnes": 35
+      },
+      {
+       "nom": "Instrument 30'",
+       "alumnes": 17,
+       "preu": "323,50 €"
+      },
+      {
+       "nom": "Instrument en parella 45'",
+       "alumnes": 0,
+       "preu": "323,50 €"
+      }
+     ],
+     "nivells": {
+      "1": "1r",
+      "2": "2n"
+     }
+    },
+    {
+     "nom": "Iniciació a la dansa",
+     "alumnes": 20,
+     "preu": "98,90 €/sessió",
+     "assignatures": [
+      {
+       "nom": "Iniciació a la dansa (1 a 4 sessions setmanals)",
+       "alumnes": 20,
+       "preu": "98,90 €/sessió"
+      }
+     ],
+     "estils": [
+      "Modern",
+      "Contemporani"
+     ]
+    }
+   ]
+  },
+  {
+   "clau": "ee",
+   "nom": "Ensenyaments elementals (EE)",
+   "entitat": "Conservatori Professional",
+   "reglat": true,
+   "cursos": 4,
+   "descripcio": "Quatre cursos reglats. Dos itineraris: orquestral (vent, corda, percussió) i piano/guitarra. Des de 3r s'hi afegeix cant coral.",
+   "preu": "208,00 €",
+   "itineraris": {
+    "ORQUESTRAL": {
+     "1": 15,
+     "2": 15,
+     "3": 9,
+     "4": 7
+    },
+    "PIANO/GUITARRA": {
+     "1": 10,
+     "2": 16,
+     "3": 3,
+     "4": 6
+    }
+   },
+   "plaEstudis": {
+    "1": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Llenguatge musical",
+     "Repertori amb pianista acompanyant (orquestral, opcional)"
+    ],
+    "2": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Llenguatge musical",
+     "Repertori amb pianista acompanyant (orquestral, opcional)"
+    ],
+    "3": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Llenguatge musical",
+     "Cant coral",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "4": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Llenguatge musical",
+     "Cant coral",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ]
+   },
+   "segonaEspecialitat": "103,00 €"
+  },
+  {
+   "clau": "pei",
+   "nom": "PEI",
+   "entitat": "Conservatori Professional",
+   "reglat": true,
+   "cursos": 2,
+   "descripcio": "Programa reglat classificat a part (tipus C). Pla d'estudis equivalent als dos primers cursos d'EP.",
+   "preu": "336,99 €",
+   "itineraris": {
+    "ORQUESTRAL": {
+     "1": 11,
+     "2": 2
+    },
+    "PIANO/GUITARRA": {
+     "1": 4,
+     "2": 1
+    }
+   },
+   "plaEstudis": {
+    "1": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Llenguatge musical",
+     "Cant coral (piano/guitarra)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "2": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Llenguatge musical",
+     "Piano complementari (orquestral)",
+     "Cant coral (piano/guitarra)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ]
+   },
+   "segonaEspecialitat": "104,59 €"
+  },
+  {
+   "clau": "ep",
+   "nom": "Ensenyaments professionals (EP)",
+   "entitat": "Conservatori Professional",
+   "reglat": true,
+   "cursos": 6,
+   "descripcio": "Sis cursos reglats. Itineraris orquestral, piano i guitarra (piano/guitarra conjunt fins a 3r). 6è acaba amb recitals d'instrument i música de cambra.",
+   "preusPerCurs": {
+    "1": "336,99 €",
+    "2": "336,99 €",
+    "3": "348,63 €",
+    "4": "348,63 €",
+    "5": "499,70 €",
+    "6": "499,70 €"
+   },
+   "itineraris": {
+    "ORQUESTRAL": {
+     "1": 4,
+     "2": 6,
+     "3": 12,
+     "4": 5,
+     "5": 0,
+     "6": 5
+    },
+    "PIANO/GUITARRA": {
+     "1": 0,
+     "2": 2,
+     "3": 2
+    },
+    "PIANO": {
+     "4": 0,
+     "5": 1,
+     "6": 1
+    },
+    "GUITARRA": {
+     "4": 0,
+     "5": 0,
+     "6": 1
+    }
+   },
+   "plaEstudis": {
+    "1": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Llenguatge musical",
+     "Cant coral (piano/guitarra)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "2": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Llenguatge musical",
+     "Piano complementari (orquestral)",
+     "Cant coral (piano/guitarra)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "3": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Harmonia",
+     "Música de cambra",
+     "Piano complementari (orquestral)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "4": [
+     "Instrument individual",
+     "Instrument col·lectiu",
+     "Harmonia",
+     "Música de cambra",
+     "Història de la música",
+     "Piano complementari (orquestral)",
+     "Acompanyament (piano)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "5": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Música de cambra",
+     "Història de la música",
+     "Fonaments de la composició",
+     "Acompanyament (piano)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ],
+    "6": [
+     "Instrument individual",
+     "Instrument col·lectiu (orquestral)",
+     "Música de cambra",
+     "Història de la música",
+     "Fonaments de la composició",
+     "Acompanyament (piano)",
+     "Repertori amb pianista acompanyant (orquestral)"
+    ]
+   },
+   "segonaEspecialitat": "104,59 €"
+  },
+  {
+   "clau": "mam",
+   "nom": "Música a mida",
+   "entitat": "Escola de Música i Dansa",
+   "reglat": false,
+   "descripcio": "Formació no reglada a la carta, per a infants/joves i per a adults. Es paga per assignatura.",
+   "programes": [
+    {
+     "nom": "Música a mida",
+     "alumnes": 34,
+     "assignatures": [
+      {
+       "nom": "Instrument individual 30'",
+       "preu": "286,10 €"
+      },
+      {
+       "nom": "Instrument individual 45'",
+       "preu": "429,10 €"
+      },
+      {
+       "nom": "Instrument individual 60'",
+       "preu": "572,10 €"
+      },
+      {
+       "nom": "Combo i col·lectiva",
+       "preu": "326,90 €"
+      },
+      {
+       "nom": "Llenguatge musical 60'",
+       "preu": "272,40 €"
+      },
+      {
+       "nom": "Llenguatge musical 120'",
+       "preu": "163,50 €"
+      },
+      {
+       "nom": "Conjunt instrumental 1 i 2",
+       "preu": "0,00 €"
+      },
+      {
+       "nom": "Coral",
+       "preu": "0,00 €"
+      },
+      {
+       "nom": "Repertori amb pianista acompanyant"
+      }
+     ]
+    },
+    {
+     "nom": "Música a mida adults",
+     "alumnes": 71,
+     "assignatures": [
+      {
+       "nom": "Instrument individual 30' / 45' / 60'",
+       "preu": "286,10 € / 429,10 € / 572,10 €"
+      },
+      {
+       "nom": "Conjunt vocal (Coral d'adults)",
+       "preu": "0,00 €",
+       "alumnes": 37
+      },
+      {
+       "nom": "Conjunt instrumental 1 i 2",
+       "preu": "0,00 €"
+      },
+      {
+       "nom": "Combo i col·lectiva",
+       "preu": "326,90 €"
+      },
+      {
+       "nom": "Llenguatge musical 60' / 120'",
+       "preu": "272,40 € / 163,50 €"
+      },
+      {
+       "nom": "Repertori amb pianista acompanyant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clau": "dansa",
+   "nom": "Dansa",
+   "entitat": "Escola de Música i Dansa",
+   "reglat": false,
+   "descripcio": "Sensibilització (dansa creativa), iniciació, dansa elemental i dansa a mida: moderna i contemporània. Es paga per sessió setmanal.",
+   "programes": [
+    {
+     "nom": "Dansa elemental",
+     "alumnes": 33,
+     "preu": "98,90 €/sessió",
+     "assignatures": [
+      {
+       "nom": "1 a 4 sessions setmanals",
+       "preu": "98,90 €/sessió"
+      }
+     ],
+     "nivells": {
+      "1": "1r",
+      "2": "2n"
+     },
+     "estils": [
+      "Modern",
+      "Contemporani"
+     ]
+    },
+    {
+     "nom": "Dansa a mida",
+     "alumnes": 26,
+     "preu": "160,80 €/sessió",
+     "assignatures": [
+      {
+       "nom": "1 a 4 sessions setmanals",
+       "preu": "160,80 €/sessió"
+      }
+     ],
+     "estils": [
+      "Modern",
+      "Contemporani"
+     ]
+    }
+   ]
+  },
+  {
+   "clau": "acces",
+   "nom": "Proves d'accés i certificat",
+   "entitat": "Conservatori Professional",
+   "reglat": true,
+   "descripcio": "Programes «Z -» del Gwido: proves d'accés a cada curs d'EE (1r-4t) i d'EP (1r-6è, amb variants piano i guitarra) i Certificat d'ensenyaments elementals. Es fan al juny; el curs 2026-2027 en va tenir 64 inscrits."
+  }
+ ],
+ "dedueixDeGrups": "Nivells de Sensibilització (4/5 anys), Iniciació a la música (1r/2n) i Dansa elemental (1r/2n) deduïts dels noms dels grups del Gwido: confirmar amb secretaria."
 }

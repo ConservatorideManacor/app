@@ -150,7 +150,7 @@ export async function vistaAlumnat(main) {
   main.innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow">Alumnat</span><h1>Base de dades d'alumnes</h1>
-      <p>Organitzada segons l'estructura real del centre (ensenyament → curs → itinerari → especialitat). Importau-hi l'exportació del Gwido o d'un full de càlcul.</p></div>
+      <p>Organitzada segons l'estructura real del centre: programa → itinerari → curs → especialitat. Importau-hi l'exportació del Gwido o d'un full de càlcul.</p></div>
       <div class="toolbar" style="margin:0">
         <button class="btn btn-ghost" data-importa>⤒ Importa CSV</button>
         <button class="btn" data-nou>＋ Alumne/a</button>
@@ -200,10 +200,10 @@ export async function vistaAlumnat(main) {
       return;
     }
     t.innerHTML = `<p class="muted">${v.length} de ${llista.length} alumnes</p>
-      <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Ensenyament</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Programa · itinerari · curs</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
       ${v.map(a => `<tr data-id="${a.id}" style="cursor:pointer">
         <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
-        <td>${esc(FAMILIES[a.familia] || a.programa || '—')}${a.curs ? ` <span class="tag">${ordinal(a.curs)}</span>` : ''}${a.itinerari ? `<br><small>${esc(a.itinerari)}</small>` : ''}</td>
+        <td>${esc(a.programaNom || FAMILIES[a.familia] || a.programa || '—')}${a.itinerari || a.curs ? `<br><small>${[a.itinerari ? a.itinerari.charAt(0) + a.itinerari.slice(1).toLowerCase() : '', a.curs ? etiquetaCurs(ens, a) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td>
         <td>${esc(a.especialitat || '—')}${a.especialitat2 ? `<br><small>+ ${esc(a.especialitat2)}</small>` : ''}</td>
         <td>${esc(a.professor || '—')}</td>
         <td><small>${esc(a.tutorNom || '')}${a.telefon ? '<br>' + esc(a.telefon) : ''}</small></td>
@@ -212,17 +212,30 @@ export async function vistaAlumnat(main) {
     pintaStats(v);
   };
 
+  // Resum per programa → itinerari → curs (el «quants n'hi ha» d'un cop d'ull)
   const pintaStats = v => {
     const s = $('[data-stats]', main);
     if (!s) return;
-    const per = k => v.reduce((m, a) => (m[a[k] || '—'] = (m[a[k] || '—'] || 0) + 1, m), {});
-    const fam = per('familia');
-    const top = Object.entries(per('especialitat')).filter(([k]) => k !== '—').sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const reglats = ['ee', 'pei', 'ep'];
+    const files = Object.keys(FAMILIES).map(k => {
+      const d = v.filter(a => a.familia === k);
+      if (!d.length) return '';
+      const f = familiaEns(ens, k);
+      const cursos = f?.cursos ? Array.from({ length: f.cursos }, (_, i) => String(i + 1)) : [];
+      const itins = Object.keys(f?.itineraris || {});
+      const cel = (llista, c, valid) => { if (valid && !valid.includes(c)) return '<td></td>'; const n = llista.filter(a => String(a.curs) === c).length; return `<td class="num">${n || '<span class="muted">·</span>'}</td>`; };
+      const fila = (nom, llista, cls = '', valid) => `<tr class="${cls}"><td>${nom}</td><td class="num"><strong>${llista.length}</strong></td>${cursos.length ? cursos.map(c => cel(llista, c, valid)).join('') + '<td></td>'.repeat(6 - cursos.length) : '<td colspan="6"></td>'}</tr>`;
+      return fila(`<button class="link" data-resum="${k}">${esc(FAMILIES[k])}</button>`, d, 'resum-fam')
+        + itins.map(i => { const l = d.filter(a => a.itinerari === i); return l.length ? fila(`<span class="resum-itin">${esc(i.charAt(0) + i.slice(1).toLowerCase())}</span>`, l, '', Object.keys(f.itineraris[i])) : ''; }).join('');
+    }).join('');
+    const nReg = v.filter(a => reglats.includes(a.familia)).length;
     s.innerHTML = `
-      <div class="card kpi"><b>${v.length}</b><span>alumnes (filtre actual)</span></div>
-      <div class="card kpi"><b>${(fam.ee || 0) + (fam.ep || 0) + (fam.pei || 0)}</b><span>en ensenyaments reglats (EE · EP · PEI)</span></div>
-      <div class="card kpi"><b>${v.filter(a => a.categories && /nombrosa|monoparental/i.test(a.categories)).length}</b><span>amb família nombrosa o monoparental</span></div>
-      <div class="card kpi"><span>Especialitats amb més alumnes</span><br>${top.map(([k, n]) => `<span class="tag accent">${esc(k)} · ${n}</span>`).join(' ') || '—'}</div>`;
+      <div class="card" style="grid-column:1/-1">
+        <h2 style="margin-bottom:4px">Resum per programa</h2>
+        <p class="muted" style="margin:0 0 10px;font-size:.85rem">${v.length} alumnes al filtre actual · ${nReg} en ensenyaments reglats (EE · PEI · EP) · ${v.length - nReg} a l'Escola de Música i Dansa</p>
+        <div class="table-wrap"><table class="resum"><thead><tr><th>Programa · itinerari</th><th class="num">Total</th>${[1, 2, 3, 4, 5, 6].map(c => `<th class="num">${ordinal(c)}</th>`).join('')}</tr></thead><tbody>${files}</tbody></table></div>
+      </div>`;
+    $$('[data-resum]', s).forEach(b => b.onclick = () => { filtre.familia = b.dataset.resum; $('[data-f="familia"]', main).value = filtre.familia; filtresDependents(); pinta(); });
   };
 
   const recarrega = () => vistaAlumnat(main);
@@ -321,6 +334,7 @@ function opcionsPrograma(ens, v) {
     }).join('')}</optgroup>`;
   }).join('');
 }
+export const etiquetaCurs = (ens, a) => familiaEns(ens, a.familia)?.programes?.find(p => p.nom === a.programaNom)?.nivells?.[a.curs] || (ordinal(a.curs) + ' curs');
 const familiaDe = (clau, nomPrograma) => clau === 'mam' && /adults/i.test(nomPrograma) ? 'mama' : clau;
 const familiaEns = (ens, familia) => ens.families.find(f => f.clau === (familia === 'mama' ? 'mam' : familia));
 
@@ -330,13 +344,16 @@ function lligaPrograma(form, ens, v) {
   const campI = $('[data-camp-itin]', form), campC = $('[data-camp-curs]', form), pla = $('[data-pla]', form);
   const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
   const actualitzaCurs = () => {
-    const f = familiaEns(ens, selP.value.split('|')[0]);
+    const [fam, nomP] = selP.value.split('|');
+    const f = familiaEns(ens, fam);
     const itins = f?.itineraris || {};
+    const nivells = f?.programes?.find(p => p.nom === nomP)?.nivells;
     let cursos = [];
     if (selI.value && itins[selI.value]) cursos = Object.keys(itins[selI.value]);
     else if (f?.cursos) cursos = Array.from({ length: f.cursos }, (_, i) => String(i + 1));
+    else if (nivells) cursos = Object.keys(nivells);
     const ant = selC.value || v.curs;
-    selC.innerHTML = cursos.length ? `<option value="">—</option>${cursos.map(c => opt(c, ordinal(c), ant)).join('')}` : '';
+    selC.innerHTML = cursos.length ? `<option value="">—</option>${cursos.map(c => opt(c, nivells?.[c] || ordinal(c), ant)).join('')}` : '';
     campC.hidden = !cursos.length;
     selC.required = !!cursos.length;
     selC.disabled = !!Object.keys(itins).length && !selI.value;
