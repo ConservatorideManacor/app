@@ -392,6 +392,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
       html = `<strong>${ordinal(selC.value)} curs · ${esc(itinNom(selI.value))}</strong><br>
         ${e1.map(a => esc(a.nom)).join(' · ')}
         ${amb2 ? `<br><strong>2a especialitat (${esc(q('[data-especialitat2]').value)}):</strong> ${e2.map(a => esc(a.nom) + (/cambra/i.test(a.nom) ? ' <span class="tag">doble cambra</span>' : '')).join(' · ')}` : ''}
+        ${(() => { const m = [...e1, ...(amb2 ? e2 : [])].reduce((t, a) => t + (a.minuts || 0), 0); return m ? `<br><strong>Horari:</strong> ≈ ${(m / 60).toLocaleString('ca', { maximumFractionDigits: 1 })} h/setmana` : ''; })()}
         <br><strong>Preu:</strong> ${esc(pla.preu)}${preu2 ? ` + ${euros(preu2)} = ${euros(preuNum(pla.preu) + preu2)}` : ''}`;
     } else if (prog?.apartats) {
       // No reglats: es trien assignatures (Música a mida) o sessions (Dansa)
