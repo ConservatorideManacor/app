@@ -8,7 +8,7 @@
  * Mai hi poseu la clau «service_role» ni cap secret.
  */
 export const SERVIDOR = {
-  url: '',  // p. ex. https://abcdefgh.supabase.co
-  clau: '', // Project Settings → API Keys → anon / publishable
+  url: 'https://bwfexmvidulwxdunmadu.supabase.co',
+  clau: 'sb_publishable_i3JDCGpFQbMsrTIIKh8Urg__gzLJw8B', // clau pública (Project Settings → API Keys → Publishable)
 };
-export const LLIBRERIA = 'https://esm.sh/@supabase/supabase-js@2.49.4';
+export const LLIBRERIA = 'https://esm.sh/@supabase/supabase-js@2.120.0';
