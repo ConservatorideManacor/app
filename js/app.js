@@ -95,7 +95,7 @@ async function vistaEnsenyaments() {
     const e2 = pl.apartats.filter(a => a.especialitat === 2);
     const preu2 = e2.find(a => a.preu)?.preu;
     return `<div class="curs"><h4>${ordinal(n)} curs <span class="tag">${pl.alumnes} al.</span></h4>
-      <ul>${e1.map(a => `<li>${esc(a.nom)}${a.obligatori ? '' : ' <small class="muted">(opcional)</small>'}</li>`).join('')}</ul>
+      <ul>${e1.map(a => `<li>${esc(a.nom)}</li>`).join('')}</ul>
       ${e2.length ? `<p class="esp2"><strong>2a especialitat</strong>${preu2 ? ` · +${euros(preu2)}` : ''}<br>${e2.map(a => esc(a.nom) + (/cambra/i.test(a.nom) ? ' <span class="tag">doble cambra</span>' : '')).join(' · ')}</p>` : '<p class="esp2 muted">Sense segona especialitat</p>'}
       <small class="muted">${esc(pl.preu)}</small></div>`;
   };

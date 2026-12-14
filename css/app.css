@@ -270,3 +270,9 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; }
 .chk { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 400; flex-direction: row !important; }
 .chk input { width: auto; margin: 0; }
+.matricula { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px 6px; margin: 0 0 10px; position: relative; }
+.matricula legend { font-weight: 600; font-size: .9rem; padding: 0 6px; }
+.matricula .treu-mat { position: absolute; top: -2px; right: 12px; font-size: .8rem; background: var(--surface); padding: 0 6px; }
+.mat-linia + .mat-linia { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--line); }
+.form .checks label.chk { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; }
+.form .checks label.chk input { width: 16px; height: 16px; flex: none; margin: 0; padding: 0; }
