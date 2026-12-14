@@ -53,7 +53,8 @@
      "apartats": [
       {
        "nom": "Sensibilització",
-       "obligatori": true
+       "obligatori": true,
+       "minuts": 60
       }
      ]
     },
@@ -66,7 +67,8 @@
       {
        "nom": "Sensibilització a la dansa sessió 1",
        "obligatori": true,
-       "preu": 98.9
+       "preu": 98.9,
+       "minuts": 60
       }
      ]
     }
@@ -91,7 +93,8 @@
      "apartats": [
       {
        "nom": "Iniciació a la música",
-       "obligatori": true
+       "obligatori": true,
+       "minuts": 60
       },
       {
        "nom": "Iniciació a la música - roda",
@@ -100,12 +103,14 @@
       {
        "nom": "Instrument 30'",
        "obligatori": false,
-       "preu": 323.5
+       "preu": 323.5,
+       "minuts": 30
       },
       {
        "nom": "Instrument en parella 45'",
        "obligatori": false,
-       "preu": 323.5
+       "preu": 323.5,
+       "minuts": 45
       }
      ]
     },
@@ -174,31 +179,52 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva corda elemental",
+         "Col·lectiva percussió elemental",
+         "Col·lectiva vent elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva corda elemental",
+         "Col·lectiva percussió elemental",
+         "Col·lectiva vent elemental"
+        ]
        }
       ]
      },
@@ -209,31 +235,50 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        }
       ]
      },
@@ -244,35 +289,58 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        }
       ]
      },
@@ -283,35 +351,58 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Banda elemental",
+         "Orquestra de corda elemental"
+        ]
        }
       ]
      }
@@ -324,27 +415,51 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        }
       ]
      },
@@ -355,27 +470,51 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        }
       ]
      },
@@ -386,31 +525,59 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        }
       ]
      },
@@ -421,31 +588,59 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 103,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat",
+         "Piano elemental reglat"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental",
+         "Col·lectiva  piano elemental"
+        ]
        }
       ]
      }
@@ -480,31 +675,50 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        }
       ]
      },
@@ -515,35 +729,59 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Piano complementari",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 30,
+        "gwido": [
+         "Piano complementari"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "minuts": 15,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        }
       ]
      }
@@ -556,21 +794,39 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        }
       ]
      },
@@ -581,26 +837,48 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional doble especialitat"
+        ]
        }
       ]
      }
@@ -649,31 +927,50 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        }
       ]
      },
@@ -684,35 +981,59 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Piano complementari",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 30,
+        "gwido": [
+         "Piano complementari"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "minuts": 15,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        }
       ]
      },
@@ -723,45 +1044,75 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Piano complementari",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 30,
+        "gwido": [
+         "Piano complementari"
+        ]
        },
        {
         "nom": "Harmonia",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
        }
       ]
      },
@@ -772,49 +1123,83 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Piano complementari",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 30,
+        "gwido": [
+         "Piano complementari"
+        ]
        },
        {
         "nom": "Harmonia",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
        }
       ]
      },
@@ -825,29 +1210,50 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
@@ -858,12 +1264,19 @@
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
        }
       ]
      },
@@ -874,29 +1287,50 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 120,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        },
        {
         "nom": "Repertori amb pianista acompanyant",
-        "obligatori": false
+        "obligatori": false,
+        "gwido": [
+         "Repertori amb piano"
+        ]
        },
        {
         "nom": "Instrument individual",
@@ -907,12 +1341,19 @@
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Banda jove",
+         "Orquestra de corda jove"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
        }
       ]
      }
@@ -925,21 +1366,39 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        }
       ]
      },
@@ -950,21 +1409,39 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Llenguatge musical",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
        },
        {
         "nom": "Cant coral",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        }
       ]
      },
@@ -975,37 +1452,64 @@
        {
         "nom": "Instrument individual",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional"
+        ]
        },
        {
         "nom": "Harmonia",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": true,
-        "especialitat": 1
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Instrument individual",
         "obligatori": false,
         "preu": 104.59,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Guitarra professional",
+         "Piano professional"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Conjunt professional doble especialitat"
+        ]
        },
        {
         "nom": "Música de cambra",
         "obligatori": false,
-        "especialitat": 2
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
        }
       ]
      }
@@ -1017,27 +1521,51 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Piano professional"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional"
+        ]
        },
        {
         "nom": "Harmonia",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Acompanyament",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Acompanyament"
+        ]
        }
       ]
      },
@@ -1047,23 +1575,43 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Piano professional"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Acompanyament",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Acompanyament"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        }
       ]
      },
@@ -1073,23 +1621,43 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Piano professional"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Acompanyament",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Acompanyament"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        }
       ]
      }
@@ -1101,23 +1669,43 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
        },
        {
         "nom": "Instrument col·lectiu",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional"
+        ]
        },
        {
         "nom": "Harmonia",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        }
       ]
      },
@@ -1127,19 +1715,35 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Guitarra professional"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        }
       ]
      },
@@ -1149,19 +1753,35 @@
       "apartats": [
        {
         "nom": "Instrument individual",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Guitarra professional"
+        ]
        },
        {
         "nom": "Música de cambra",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
        },
        {
         "nom": "Història de la música",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Història de la música"
+        ]
        },
        {
         "nom": "Fonaments de la composició",
-        "obligatori": true
+        "obligatori": true,
+        "minuts": 150,
+        "gwido": [
+         "Fonaments de composició"
+        ]
        }
       ]
      }
@@ -1182,63 +1802,76 @@
       {
        "nom": "Combo i col·lectiva",
        "obligatori": false,
-       "preu": 326.9
+       "preu": 326.9,
+       "minuts": 60
       },
       {
        "nom": "Conjunt instrumental 1",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 60
       },
       {
        "nom": "Conjunt instrumental 2",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 60
       },
       {
        "nom": "Coral",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 60
       },
       {
        "nom": "Instrument individual 1 30'",
        "obligatori": false,
-       "preu": 286.1
+       "preu": 286.1,
+       "minuts": 30
       },
       {
        "nom": "Instrument individual 1 45'",
        "obligatori": false,
-       "preu": 429.1
+       "preu": 429.1,
+       "minuts": 45
       },
       {
        "nom": "Instrument individual 1 60'",
        "obligatori": false,
-       "preu": 572.1
+       "preu": 572.1,
+       "minuts": 60
       },
       {
        "nom": "Instrument individual 2 30'",
        "obligatori": false,
-       "preu": 286.1
+       "preu": 286.1,
+       "minuts": 30
       },
       {
        "nom": "Instrument individual 2 45'",
        "obligatori": false,
-       "preu": 429.1
+       "preu": 429.1,
+       "minuts": 45
       },
       {
        "nom": "Instrument individual 2 60'",
        "obligatori": false,
-       "preu": 572.1
+       "preu": 572.1,
+       "minuts": 60
       },
       {
        "nom": "Llenguatge musical 1 120'",
        "obligatori": false,
-       "preu": 163.5
+       "preu": 163.5,
+       "minuts": 120
       },
       {
        "nom": "Llenguatge musical 1 60'",
        "obligatori": false,
-       "preu": 272.4
+       "preu": 272.4,
+       "minuts": 60
       },
       {
        "nom": "Repertori amb pianista acompanyant",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 20
       }
      ]
     },
@@ -1249,45 +1882,54 @@
       {
        "nom": "Instrument individual 1 30'",
        "obligatori": false,
-       "preu": 286.1
+       "preu": 286.1,
+       "minuts": 30
       },
       {
        "nom": "Instrument individual 1 45'",
        "obligatori": false,
-       "preu": 429.1
+       "preu": 429.1,
+       "minuts": 45
       },
       {
        "nom": "Instrument individual 1 60'",
        "obligatori": false,
-       "preu": 572.1
+       "preu": 572.1,
+       "minuts": 60
       },
       {
        "nom": "Combo i col·lectiva",
        "obligatori": false,
-       "preu": 326.9
+       "preu": 326.9,
+       "minuts": 60
       },
       {
        "nom": "Conjunt instrumental 1",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 60
       },
       {
        "nom": "Conjunt vocal",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 60
       },
       {
        "nom": "Instrument individual 2 30'",
        "obligatori": false,
-       "preu": 286.1
+       "preu": 286.1,
+       "minuts": 30
       },
       {
        "nom": "Instrument individual 2 45'",
        "obligatori": false,
-       "preu": 429.1
+       "preu": 429.1,
+       "minuts": 45
       },
       {
        "nom": "Instrument individual 2 60'",
        "obligatori": false,
-       "preu": 572.1
+       "preu": 572.1,
+       "minuts": 60
       },
       {
        "nom": "Conjunt instrumental 2",
@@ -1296,16 +1938,19 @@
       {
        "nom": "Llenguatge musical 1 120'",
        "obligatori": false,
-       "preu": 163.5
+       "preu": 163.5,
+       "minuts": 120
       },
       {
        "nom": "Llenguatge musical 1 60'",
        "obligatori": false,
-       "preu": 272.4
+       "preu": 272.4,
+       "minuts": 60
       },
       {
        "nom": "Repertori amb pianista acompanyant",
-       "obligatori": false
+       "obligatori": false,
+       "minuts": 20
       }
      ]
     }
@@ -1334,22 +1979,26 @@
       {
        "nom": "Dansa elemental sessió 1",
        "obligatori": false,
-       "preu": 98.9
+       "preu": 98.9,
+       "minuts": 90
       },
       {
        "nom": "Dansa elemental sessió 2",
        "obligatori": false,
-       "preu": 98.9
+       "preu": 98.9,
+       "minuts": 90
       },
       {
        "nom": "Dansa elemental sessió 3",
        "obligatori": false,
-       "preu": 98.9
+       "preu": 98.9,
+       "minuts": 90
       },
       {
        "nom": "Dansa elemental sessió 4",
        "obligatori": false,
-       "preu": 98.9
+       "preu": 98.9,
+       "minuts": 90
       }
      ]
     },
@@ -1365,22 +2014,26 @@
       {
        "nom": "Dansa a mida sessió 1",
        "obligatori": false,
-       "preu": 160.8
+       "preu": 160.8,
+       "minuts": 60
       },
       {
        "nom": "Dansa a mida sessió 2",
        "obligatori": false,
-       "preu": 160.8
+       "preu": 160.8,
+       "minuts": 60
       },
       {
        "nom": "Dansa a mida sessió 3",
        "obligatori": false,
-       "preu": 160.8
+       "preu": 160.8,
+       "minuts": 90
       },
       {
        "nom": "Dansa a mida sessió 4",
        "obligatori": false,
-       "preu": 160.8
+       "preu": 160.8,
+       "minuts": 90
       }
      ]
     }
@@ -1490,5 +2143,52 @@
    "assignaturaGwido": "Coral adults (Música a mida adults · Conjunt vocal)"
   }
  ],
- "doblaEspecialitat": "La segona especialitat (instrument 2) es pot fer a EE (103 €), PEI i EP (104,59 €), però no als itineraris Piano i Guitarra de 4t a 6è d'EP. A EE, PEI i EP 1r-2n afegeix instrument individual i col·lectiu (a Piano/guitarra 1r-2n d'EP i PEI 1r, només l'individual). A partir de 3r d'EP afegeix també Música de cambra: doble cambra (assignatura «Música de cambra doble especialitat», nivells 1-4 = 3r-6è)."
+ "doblaEspecialitat": "La segona especialitat (instrument 2) es pot fer a EE (103 €), PEI i EP (104,59 €), però no als itineraris Piano i Guitarra de 4t a 6è d'EP. A EE, PEI i EP 1r-2n afegeix instrument individual i col·lectiu (a Piano/guitarra 1r-2n d'EP i PEI 1r, només l'individual). A partir de 3r d'EP afegeix també Música de cambra: doble cambra (assignatura «Música de cambra doble especialitat», nivells 1-4 = 3r-6è).",
+ "centre": {
+  "edificis": [
+   "Seu central (Manacor)",
+   "Capdepera"
+  ],
+  "periodesAvaluacio": {
+   "2026-2027": [
+    {
+     "nom": "1r trimestre",
+     "inici": "2026-09-24",
+     "fi": "2026-12-16"
+    },
+    {
+     "nom": "2n trimestre",
+     "inici": "2027-01-07",
+     "fi": "2027-03-18"
+    },
+    {
+     "nom": "3r trimestre",
+     "inici": "2027-04-05",
+     "fi": "2027-06-06"
+    },
+    {
+     "nom": "Convocatòria extraordinària",
+     "inici": "2026-09-02",
+     "fi": "2026-09-20"
+    }
+   ]
+  },
+  "escalesAvaluacio": {
+   "Competències": [
+    "Avançat",
+    "Mitjà",
+    "Bàsic",
+    "…",
+    "Dispensa"
+   ],
+   "Sensibilització": [
+    "Assolit",
+    "En progrés",
+    "Iniciat",
+    "No assolit"
+   ],
+   "Decimal": "0–10"
+  },
+  "font": "Gwido (estructura, sense dades personals), desembre 2026"
+ }
 }
