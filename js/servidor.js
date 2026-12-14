@@ -1,0 +1,183 @@
+import { SERVIDOR, LLIBRERIA } from './config.js';
+import { normalitza, urlBase } from './util.js';
+
+/* Connexió amb el servidor (Supabase)
+ * ---------------------------------------------------------------
+ * Entrada amb el correu (codi o enllaç per correu, sense contrasenyes), qui és cadascú
+ * (taula «acces») i lectura/escriptura dels horaris i de l'assistència. Els permisos els
+ * aplica el servidor (supabase/esquema.sql): aquí només es demana i es desa.
+ * Sense configurar (js/config.js buit) no es carrega res i l'app funciona en local.
+ */
+export const ambServidor = !!(SERVIDOR.url && SERVIDOR.clau);
+
+let clientP = null;
+function sb() {
+  return clientP ||= import(LLIBRERIA).then(({ createClient }) => {
+    const c = createClient(SERVIDOR.url, SERVIDOR.clau, {
+      auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+    c.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT' || ev === 'USER_UPDATED') perfilP = null; });
+    return c;
+  });
+}
+const comprova = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+// Les consultes tornen com a molt 1000 files: es demanen per pàgines
+async function totes(consulta) {
+  const out = [];
+  for (let i = 0; ; i += 1000) {
+    const d = comprova(await consulta().range(i, i + 999));
+    out.push(...d);
+    if (d.length < 1000) return out;
+  }
+}
+async function perTrossos(llista, n, fn) { for (let i = 0; i < llista.length; i += n) await fn(llista.slice(i, i + n)); }
+
+// ---------- Entrada ----------
+let perfilP = null;
+/* Perfil de qui ha entrat: null (no ha entrat) o { email, nom, rol, profId, alumneIds }.
+ * rol és null si el correu no és a la taula d'accés. */
+export function perfil() {
+  if (!ambServidor) return Promise.resolve(null);
+  return perfilP ||= (async () => {
+    const c = await sb();
+    const { data: { session } } = await c.auth.getSession(); // primer: bescanvia el ?code= d'un enllaç per correu
+    // Neteja ?code= de l'adreça
+    if (/[?&](code|error_description)=/.test(location.search)) {
+      const err = new URLSearchParams(location.search).get('error_description');
+      history.replaceState(null, '', location.pathname + (location.hash || '#/'));
+      if (err && !session) throw new Error(err);
+    }
+    if (!session) return null;
+    const [f] = comprova(await c.rpc('qui_som'));
+    return {
+      email: session.user.email, nom: f?.nom || session.user.email, rol: f?.rol || null,
+      profId: f?.prof_id || '', alumneIds: f?.alumne_ids || [],
+    };
+  })().catch(e => { perfilP = null; throw e; });
+}
+export async function demanaCodi(email) {
+  const c = await sb();
+  comprova(await c.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { emailRedirectTo: urlBase() } }));
+}
+export async function verificaCodi(email, codi) {
+  const c = await sb();
+  comprova(await c.auth.verifyOtp({ email: email.trim().toLowerCase(), token: codi.trim(), type: 'email' }));
+  perfilP = null;
+}
+export async function surt() {
+  const c = await sb();
+  await c.auth.signOut();
+  perfilP = null;
+}
+
+// ---------- Accés (gestió d'usuaris, només admins) ----------
+export const acces = {
+  async tots() { const c = await sb(); return totes(() => c.from('acces').select('*').order('nom')); },
+  async desa(f) {
+    const c = await sb();
+    comprova(await c.from('acces').upsert({ ...f, email: f.email.trim().toLowerCase(), actualitzat: new Date().toISOString() }));
+  },
+  async esborra(email) { const c = await sb(); comprova(await c.from('acces').delete().eq('email', email)); },
+};
+
+// ---------- Horaris ----------
+const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
+
+/* Parteix la còpia del Gwido: la de cada professor (els seus grups, amb l'alumnat, i les seves
+ * sessions no lectives i les dels seus equips) i la de cada alumne (només els seus grups i,
+ * de cada grup, només ell mateix). També torna qui fa classe a cada grup i qui hi és. */
+export function partsDeCopia(d) {
+  const base = { font: d.font, copiat: d.copiat, curs: d.curs, espais: d.espais, professors: d.professors };
+  const nomDe = Object.fromEntries(d.professors.map(p => [p.id, normalitza(natural(p.nom))]));
+  const ids = new Set([...d.professors.map(p => p.id),
+    ...d.grups.flatMap(g => g.sessions.filter(s => s.profTipus !== 'equip').map(s => s.profId)),
+    ...(d.noLectives || []).filter(n => n.tipus === 'equip' && !d.equips.some(e => e.id === n.id)).map(n => n.id)]);
+  const parts = [], assignacions = [], matricules = [];
+  for (const id of ids) {
+    if (!id) continue;
+    const eq = new Set(d.equips.filter(e => nomDe[id] && (e.membres || '').split(',').some(m => normalitza(m.trim()) === nomDe[id])).map(e => e.id));
+    const grups = d.grups.filter(g => g.sessions.some(s => s.profTipus === 'equip' ? eq.has(s.profId) : s.profId === id));
+    const noLectives = (d.noLectives || []).filter(n => n.id === id || eq.has(n.id));
+    if (!grups.length && !noLectives.length) continue;
+    parts.push({ clau: 'prof:' + id, dades: { ...base, equips: d.equips.filter(e => eq.has(e.id)), grups, noLectives } });
+    for (const g of grups) assignacions.push({ prof_id: id, grup_id: g.id });
+  }
+  const perAlumne = new Map();
+  for (const g of d.grups) for (const m of g.membres || []) {
+    if (!perAlumne.has(m.id)) perAlumne.set(m.id, []);
+    perAlumne.get(m.id).push({ ...g, alumnes: 1, membres: [m] });
+    matricules.push({ alumne_id: m.id, grup_id: g.id });
+  }
+  for (const [id, grups] of perAlumne) parts.push({ clau: 'alumne:' + id, dades: { ...base, equips: [], grups, noLectives: [] } });
+  return { parts, assignacions, matricules };
+}
+// Ajunta parts (un tutor amb més d'un fill)
+function ajuntaParts(ll) {
+  if (ll.length < 2) return ll[0] || null;
+  const uneix = (k, clau = x => x.id) => [...new Map(ll.flatMap(p => p[k] || []).map(x => [clau(x), x])).values()];
+  const grups = new Map();
+  for (const g of ll.flatMap(p => p.grups)) {
+    const j = grups.get(g.id);
+    grups.set(g.id, j ? { ...j, membres: [...j.membres, ...g.membres.filter(m => !j.membres.some(x => x.id === m.id))] } : g);
+  }
+  return { ...ll[0], espais: uneix('espais'), professors: uneix('professors'), equips: uneix('equips'), grups: [...grups.values()], noLectives: uneix('noLectives', n => n.id + n.tipus) };
+}
+
+export const horarisServidor = {
+  async llegeix() {
+    const p = await perfil();
+    if (!p?.rol) return null;
+    const c = await sb();
+    if (p.rol === 'admin') return comprova(await c.from('horaris').select('dades').eq('clau', 'tot').maybeSingle())?.dades || null;
+    return ajuntaParts((await totes(() => c.from('horaris').select('dades').order('clau'))).map(f => f.dades));
+  },
+  // Només admins: puja la còpia sencera i la part de cadascú
+  async puja(d, progres = () => {}) {
+    const c = await sb();
+    const { parts, assignacions, matricules } = partsDeCopia(d);
+    const ara = new Date().toISOString();
+    progres('Còpia sencera…');
+    comprova(await c.from('horaris').upsert({ clau: 'tot', dades: d, actualitzat: ara }));
+    comprova(await c.from('horaris').delete().neq('clau', 'tot'));
+    await perTrossos(parts, 40, async t => {
+      progres(`Horari de cada persona… ${Math.min(parts.length, parts.indexOf(t[0]) + t.length)}/${parts.length}`);
+      comprova(await c.from('horaris').insert(t.map(x => ({ ...x, actualitzat: ara }))));
+    });
+    progres('Grups i alumnat…');
+    comprova(await c.from('assignacions').delete().neq('grup_id', ''));
+    comprova(await c.from('matricules').delete().neq('grup_id', ''));
+    await perTrossos(assignacions, 1000, async t => comprova(await c.from('assignacions').insert(t)));
+    await perTrossos(matricules, 1000, async t => comprova(await c.from('matricules').insert(t)));
+    return { persones: parts.length };
+  },
+  async esborra() {
+    const c = await sb();
+    comprova(await c.from('horaris').delete().neq('clau', ''));
+  },
+};
+
+// ---------- Assistència ----------
+export const assistenciaServidor = {
+  async carrega() {
+    const p = await perfil();
+    if (!p?.rol) return { controls: [], previstes: [] };
+    const c = await sb();
+    const controls = p.rol === 'alumne'
+      ? await totes(() => c.rpc('la_meva_assistencia'))
+      : (await totes(() => c.from('controls').select('dades').order('clau'))).map(f => f.dades);
+    const previstes = (await totes(() => c.from('previstes').select('id, dades').order('id'))).map(f => ({ ...f.dades, id: f.id }));
+    return { controls, previstes };
+  },
+  async desaControl(x) {
+    const c = await sb();
+    comprova(await c.from('controls').upsert({ clau: x.clau, data: x.data, sessions: x.sessions, grups: x.grups, prof_id: x.profId || null, dades: x, desat: x.desat }));
+  },
+  async esborraControl(clau) { const c = await sb(); comprova(await c.from('controls').delete().eq('clau', clau)); },
+  async desaPrevista(x) {
+    const c = await sb();
+    const { id, ...dades } = x;
+    const fila = { alumne_id: dades.alumneId, des: dades.des, fins: dades.fins || null, dades };
+    comprova(await (id ? c.from('previstes').update(fila).eq('id', id) : c.from('previstes').insert(fila)));
+  },
+  async esborraPrevista(id) { const c = await sb(); comprova(await c.from('previstes').delete().eq('id', id)); },
+};

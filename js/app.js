@@ -3,7 +3,10 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris } from './horaris.js';
-import { vistaMeu, vistaLlista, vistaAssistencia } from './assistencia.js';
+import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia } from './assistencia.js';
+import { oblidaModel } from './horaris.js';
+import { ambServidor, perfil, surt } from './servidor.js';
+import { vistaEntra, vistaSenseAcces, vistaUsuaris, ROLS } from './usuaris.js';
 
 const main = $('#main');
 
@@ -256,8 +259,31 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', entra: 'Entra' };
+// Amb servidor: pàgines que demanen entrar, i qui hi pot entrar
+const PRIVADES = {
+  meu: ['admin', 'professor', 'alumne'], llista: ['admin', 'professor'], horaris: ['admin', 'professor'],
+  assistencia: ['admin'], alumnat: ['admin'], usuaris: ['admin'],
+};
+
+// ---------- Sessió ----------
+async function pintaSessio() {
+  if (!ambServidor) return null;
+  let P = null;
+  try { P = await perfil(); } catch (e) { console.error(e); }
+  document.body.classList.toggle('amb-sessio', !!P);
+  for (const r of Object.keys(ROLS)) document.body.classList.toggle('rol-' + r, P?.rol === r);
+  $$('[data-rols]').forEach(a => { a.hidden = !P?.rol || !a.dataset.rols.split(' ').includes(P.rol); });
+  const u = $('[data-usuari]');
+  u.hidden = false;
+  u.innerHTML = P
+    ? `<span class="usuari-nom" title="${esc(P.email)}">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</span><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
+    : '<a class="btn btn-sm" href="#/entra">Entra</a>';
+  const b = $('[data-surt]', u);
+  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); location.hash = '#/'; pintaSessio(); };
+  return P;
+}
 
 async function encamina() {
   const ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
@@ -268,7 +294,19 @@ async function encamina() {
   main.onclick = null;
   main.innerHTML = '<p class="muted">Carregant…</p>';
   scrollTo(0, 0);
-  try { await vista(main); }
+  try {
+    if (ambServidor && (PRIVADES[ruta] || ruta === 'entra')) {
+      const P = await pintaSessio();
+      const entra = () => {
+        oblidaModel(); oblidaAssistencia(); pintaSessio();
+        if (ruta === 'entra') location.hash = '#/meu'; else encamina();
+      };
+      if (!P) return vistaEntra(main, entra);
+      if (ruta === 'entra') { location.hash = '#/meu'; return; }
+      if (!P.rol || !PRIVADES[ruta].includes(P.rol)) return vistaSenseAcces(main, P);
+    }
+    await vista(main);
+  }
   catch (e) {
     console.error(e);
     main.innerHTML = `<div class="card empty"><h2>No s'ha pogut carregar</h2><p>${esc(e.message)}</p><p class="muted">Si heu obert el fitxer directament, cal servir-lo: <code>python3 -m http.server</code></p></div>`;
@@ -276,5 +314,9 @@ async function encamina() {
   main.focus({ preventScroll: true });
 }
 addEventListener('hashchange', encamina);
+if (ambServidor) {
+  $$('[data-rols]').forEach(a => { a.hidden = true; });
+  pintaSessio();
+} else $$('[data-servidor]').forEach(a => { a.hidden = true; });
 encamina();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});

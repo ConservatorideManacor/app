@@ -1,8 +1,9 @@
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
-  lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta,
+  lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
 } from './horaris.js';
+import { ambServidor, assistenciaServidor, perfil } from './servidor.js';
 
 /* Assistència
  * ---------------------------------------------------------------
@@ -11,8 +12,8 @@ import {
  * (J) o injustificat (I), amb el motiu i observacions. Les absències avisades per endavant
  * (absències previstes) surten ja marcades com a falta justificada.
  *
- * De moment tot es guarda NOMÉS en aquest navegador (IndexedDB), com la còpia dels horaris:
- * quan hi hagi servidor i accés amb usuari, aquest magatzem és l'únic que s'ha de canviar.
+ * Sense servidor, tot es guarda NOMÉS en aquest navegador (IndexedDB). Amb servidor (js/config.js),
+ * es guarda al servidor i cadascú només hi veu i hi escriu el que li toca (supabase/esquema.sql).
  */
 
 export const MARQUES = {
@@ -79,19 +80,30 @@ async function opera(store, fn) {
     t.onerror = () => rej(t.error);
   });
 }
+const local = {
+  carrega: async () => ({ controls: await tots('controls'), previstes: await tots('previstes') }),
+  desaControl: c => opera('controls', s => s.put(c)),
+  esborraControl: clau => opera('controls', s => s.delete(clau)),
+  desaPrevista: p => opera('previstes', s => s.put(p)),
+  esborraPrevista: id => opera('previstes', s => s.delete(id)),
+};
+const magatzem = ambServidor ? assistenciaServidor : local;
 let cache = null;
 async function carrega() {
   if (cache) return cache;
-  const [controls, previstes] = await Promise.all([tots('controls'), tots('previstes')]);
+  const { controls, previstes } = await magatzem.carrega();
   const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)
   for (const c of controls) for (const s of c.sessions) perSessio.set(`${s}|${c.data}`, c);
   cache = { controls, previstes, perSessio };
   return cache;
 }
-const desaControl = async c => { await opera('controls', s => s.put(c)); cache = null; };
-const esborraControl = async clau => { await opera('controls', s => s.delete(clau)); cache = null; };
-const desaPrevista = async p => { await opera('previstes', s => s.put(p)); cache = null; };
-const esborraPrevista = async id => { await opera('previstes', s => s.delete(id)); cache = null; };
+const desaControl = async c => { cache = null; await magatzem.desaControl(c); };
+const esborraControl = async clau => { cache = null; await magatzem.esborraControl(clau); };
+const desaPrevista = async p => { cache = null; await magatzem.desaPrevista(p); };
+const esborraPrevista = async id => { cache = null; await magatzem.esborraPrevista(id); };
+export const oblidaAssistencia = () => { cache = null; };
+// Qui signa les llistes: el nom de qui ha entrat o el professor triat en aquest navegador
+const qui = async () => (await perfil())?.nom || store.get('jo', '');
 
 // ---------- Sessions de cada professor ----------
 // Bloc = sessió (o classe conjunta) amb identificador estable
@@ -144,7 +156,7 @@ function previstaDe(A, alumneId, iso, ini, fi) {
 // Botó per passar llista des del detall d'una sessió (horaris)
 export function botoLlista(s, iso, M) {
   if (s.tipus !== 'l' || M.noLectius.has(iso) || iso > isoDia(new Date())) return '';
-  return `<a class="btn btn-sm" href="#/llista/${encodeURIComponent(s.id)}/${iso}" data-close>Passa llista · ${DC[s.dia]} ${dataLocal(iso).getDate()}/${dataLocal(iso).getMonth() + 1}</a>`;
+  return `<a class="btn btn-sm nomes-prof" href="#/llista/${encodeURIComponent(s.id)}/${iso}" data-close>Passa llista · ${DC[s.dia]} ${dataLocal(iso).getDate()}/${dataLocal(iso).getMonth() + 1}</a>`;
 }
 
 // ---------- «El meu horari» ----------
@@ -153,13 +165,20 @@ export async function vistaMeu(main) {
   const M = await carregaModel();
   const refresca = () => vistaMeu(main);
   if (!M) return senseCopia(main, 'El meu horari', refresca);
+  const P = await perfil();
+  if (P?.rol === 'alumne') return vistaMevaAlumne(main, M, P);
   const A = await carrega();
   setmanaActual(M);
-  let jo = store.get('jo', '');
+  let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
   if (jo && !M.profs[jo]) jo = '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
-  const selector = `<label class="jo">Som <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
 
+  if (!jo && P?.rol === 'professor') {
+    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>El meu horari</h1></div></div>
+      <div class="card empty"><h2>No trobam el vostre horari</h2><p>El vostre compte (${esc(P.email)}) encara no està lligat a cap professor dels horaris, o no teniu cap classe assignada. Demanau-ho a l'equip directiu.</p></div>`;
+    return;
+  }
   if (!jo) {
     main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>El meu horari</h1>
       <p>El vostre horari setmanal, les classes d'avui per passar llista i les sessions que encara no teniu passades.</p></div></div>
@@ -188,8 +207,8 @@ export async function vistaMeu(main) {
   const fDia = dataLocal(diaMeu);
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>${esc(p.complet || p.nom)}</h1>
-      <p class="muted" style="font-size:.85rem">${selector} · <a href="#/horaris/professor/${encodeURIComponent(jo)}">vista d'horaris</a></p></div>
-      <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-copia>Actualitza del Gwido</button></div></div>
+      <p class="muted" style="font-size:.85rem">${selector}${selector ? ' · ' : ''}<a href="#/horaris/professor/${encodeURIComponent(jo)}">vista d'horaris</a></p></div>
+      <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-copia data-admin>Actualitza del Gwido</button></div></div>
 
     <div class="grid g2 meu">
       <section class="card">
@@ -224,7 +243,7 @@ export async function vistaMeu(main) {
     <p class="muted hg-marques"><span class="hb-m fet"></span> llista passada <span class="hb-m pendent"></span> pendent de passar</p>`;
 
   lligaComuns(main, M, refresca, () => ({ nom: p.nom, sess }), 'professor');
-  $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+  if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
   $$('[data-dia]', main).forEach(b => b.onclick = () => {
     const n = Number(b.dataset.dia);
     if (!n) diaMeu = avui;
@@ -233,11 +252,33 @@ export async function vistaMeu(main) {
   });
 }
 
+// ---------- Alumne o tutor: el seu horari i la seva assistència ----------
+async function vistaMevaAlumne(main, M, P) {
+  const ids = P.alumneIds.filter(id => M.alumnes[id]);
+  setmanaActual(M);
+  const refresca = () => vistaMeu(main);
+  if (!ids.length) {
+    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Alumnat</span><h1>El meu horari</h1></div></div>
+      <div class="card empty"><h2>No trobam el vostre horari</h2><p>El vostre compte (${esc(P.email)}) encara no està lligat a cap alumne, o no teniu cap grup assignat. Demanau-ho a secretaria.</p></div>`;
+    return;
+  }
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Alumnat</span><h1>${esc(ids.map(id => M.alumnes[id].nom).join(' · '))}</h1>
+      <p>El vostre horari setmanal i el control d'assistència. Si no podeu venir a classe, avisau-ho aquí.</p></div></div>
+    ${navSetmana()}
+    ${ids.map(id => {
+      const sess = M.sessions.filter(s => s.alumnes.includes(id));
+      return `${ids.length > 1 ? `<h2 style="margin:18px 0 8px">${esc(M.alumnes[id].nom)}</h2>` : ''}
+        ${graella(sess, 'alumne', M, setmanaActual(M))}${llegenda(new Set(sess.map(s => s.cat)))}<div data-assistencia="${esc(id)}"></div>`;
+    }).join('')}`;
+  lligaComuns(main, M, refresca, () => ({ nom: P.nom, sess: M.sessions.filter(s => s.alumnes.some(a => ids.includes(a))) }), 'alumne');
+  for (const el of $$('[data-assistencia]', main)) await seccioAssistencia(el, M, 'alumne', el.dataset.assistencia);
+}
+
 function senseCopia(main, titol, refresca) {
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>${esc(titol)}</h1></div></div>
-    <div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
-      <p>Per passar llista calen els horaris i l'alumnat de cada grup, que es copien del Gwido.</p>
-      <button class="btn" data-copia>Copia els horaris del Gwido</button></div>`;
+    ${ambServidor ? senseHorarisServidor() : `<div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
+      <p>Per passar llista calen els horaris i l'alumnat de cada grup, que es copien del Gwido.</p>`}
+      <button class="btn" data-copia data-admin>Copia els horaris del Gwido</button></div>`;
   $('[data-copia]', main).onclick = () => finestraCopia(null, refresca);
 }
 
@@ -348,11 +389,19 @@ export async function vistaLlista(main) {
       dades[li.dataset.alumne] = { t, ...(motiu ? { motiu } : {}), ...(obs ? { obs } : {}), grup: grupDe[li.dataset.alumne] };
     }
     if (senseMotiu && !confirm(`Hi ha ${senseMotiu} absènci${senseMotiu > 1 ? 'es justificades' : 'a justificada'} sense motiu. Desar igualment?`)) return;
-    await desaControl({
-      clau: `${clauBloc(b)}|${iso}`, sessions: idsBloc(b), data: iso, ini: b.ini, fi: b.fi, espaiId: b.espaiId,
-      profId: b.profId, grups: grups.map(g => g.id), alumnes: dades, desat: new Date().toISOString(), per: store.get('jo', ''),
-      creat: control?.creat || new Date().toISOString(),
-    });
+    const boto = $('button:not([type])', form) || e.submitter;
+    if (boto) boto.disabled = true;
+    try {
+      await desaControl({
+        clau: `${clauBloc(b)}|${iso}`, sessions: idsBloc(b), data: iso, ini: b.ini, fi: b.fi, espaiId: b.espaiId,
+        profId: b.profId, grups: grups.map(g => g.id), alumnes: dades, desat: new Date().toISOString(), per: await qui(),
+        creat: control?.creat || new Date().toISOString(),
+      });
+    } catch (err) {
+      if (boto) boto.disabled = false;
+      alert(`No s'ha pogut desar la llista: ${err.message}\n\nNo tanqueu la pàgina i tornau-ho a provar (potser no hi ha connexió).`);
+      return;
+    }
     toast('Llista desada');
     // Següent sessió pendent del mateix dia, si n'hi ha
     location.hash = '#/meu';
@@ -360,7 +409,7 @@ export async function vistaLlista(main) {
   const es = $('[data-esborra]', form);
   if (es) es.onclick = async () => {
     if (!confirm('Esborrar aquest control d\'assistència? La sessió tornarà a sortir com a pendent.')) return;
-    await esborraControl(control.clau);
+    try { await esborraControl(control.clau); } catch (err) { alert(err.message); return; }
     toast('Control esborrat');
     refresca();
   };
@@ -425,7 +474,7 @@ export async function seccioAssistencia(el, M, tipus, id) {
   $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
   $$('[data-esborra-prevista]', el).forEach(b => b.onclick = async () => {
     if (!confirm('Anul·lar aquesta absència avisada?')) return;
-    await esborraPrevista(Number(b.dataset.esborraPrevista));
+    try { await esborraPrevista(Number(b.dataset.esborraPrevista)); } catch (err) { alert(err.message); return; }
     refresca();
   });
 }
@@ -447,11 +496,11 @@ function finestraPrevista(a, refresca) {
     f.onsubmit = async e => {
       e.preventDefault();
       const m = t => { const [h, mi] = t.split(':').map(Number); return h * 60 + mi; };
-      await desaPrevista({
+      try { await desaPrevista({
         alumneId: a.id, des: f.des.value, fins: f.fins.value && f.fins.value >= f.des.value ? f.fins.value : f.des.value,
         ...(f.totDia.checked ? {} : { ini: m(f.ini.value), fi: m(f.fi.value) }),
-        motiu: Number(f.motiu.value), descripcio: f.descripcio.value.trim(), creat: new Date().toISOString(), per: store.get('jo', ''),
-      });
+        motiu: Number(f.motiu.value), descripcio: f.descripcio.value.trim(), creat: new Date().toISOString(), per: await qui(),
+      }); } catch (err) { alert(`No s'ha pogut desar: ${err.message}`); return; }
       dlg.close();
       toast('Absència avisada desada');
       refresca();
@@ -503,7 +552,7 @@ export async function vistaAssistencia(main) {
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Seguiment</span><h1>Assistència</h1>
       <p>Controls d'assistència del professorat, sessions pendents de passar, absències i alumnat amb poca assistència.</p></div>
       <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Absències (CSV)</button><button class="btn btn-ghost btn-sm" data-copia-seg>Còpia de seguretat</button></div></div>
-    <div class="note" style="margin-bottom:14px">Ara mateix les llistes es guarden <strong>només en aquest navegador</strong>. Quan l'aplicació tengui servidor i accés amb usuari, cada professor les passarà des del seu mòbil i aquí es veuran les de tothom.</div>
+    ${ambServidor ? '' : `<div class="note" style="margin-bottom:14px">Ara mateix les llistes es guarden <strong>només en aquest navegador</strong>. Quan l'aplicació tengui servidor i accés amb usuari, cada professor les passarà des del seu mòbil i aquí es veuran les de tothom.</div>`}
     <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
       <label>Des del <input type="date" data-f="des" value="${des}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
       <label>Fins al <input type="date" data-f="fins" value="${fins}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
@@ -540,11 +589,22 @@ export async function vistaAssistencia(main) {
 
 function finestraCopiaSeguretat(refresca) {
   modal(`<h2>Còpia de seguretat de l'assistència</h2>
-    <p>Les llistes només són en aquest navegador. Baixau-ne una còpia de tant en tant, o passau-les a un altre ordinador. El fitxer porta noms d'alumnes: guardau-lo en un lloc privat.</p>
+    <p>${ambServidor ? 'Les llistes són al servidor del centre. Podeu baixar-ne una còpia per guardar-la fora.' : 'Les llistes només són en aquest navegador. Baixau-ne una còpia de tant en tant, o passau-les a un altre ordinador.'} El fitxer porta noms d'alumnes: guardau-lo en un lloc privat.</p>
     <div class="actions" style="justify-content:flex-start"><button class="btn" data-baixa>Baixa la còpia</button>
       <button class="btn btn-ghost" data-tria>Importa una còpia…</button><input type="file" accept=".json" hidden data-file></div>
     <p class="muted" style="font-size:.85rem">En importar, s'hi afegeixen les llistes del fitxer; si una sessió ja era aquí, es queda la desada més recentment.</p>
-    <div class="actions"><button class="btn btn-ghost" data-close>Tanca</button></div>`, dlg => {
+    ${ambServidor ? '<p data-locals hidden></p>' : ''}
+    <div class="actions"><button class="btn btn-ghost" data-close>Tanca</button></div>`, async dlg => {
+    // Llistes passades abans del servidor, guardades en aquest navegador: es poden pujar
+    const lp = $('[data-locals]', dlg);
+    if (lp) {
+      const L = await local.carrega().catch(() => ({ controls: [], previstes: [] }));
+      if (L.controls.length || L.previstes.length) {
+        lp.hidden = false;
+        lp.innerHTML = `Aquest navegador té ${L.controls.length} llist${L.controls.length === 1 ? 'a' : 'es'} i ${L.previstes.length} absènci${L.previstes.length === 1 ? 'a avisada' : 'es avisades'} d'abans del servidor. <button class="btn btn-sm" data-puja>Puja-les al servidor</button>`;
+        $('[data-puja]', lp).onclick = () => importa({ font: 'assistencia', ...L });
+      }
+    }
     $('[data-baixa]', dlg).onclick = async () => {
       const A = await carrega();
       descarrega(`assistencia-${isoDia(new Date())}.json`, JSON.stringify({ font: 'assistencia', copiat: new Date().toISOString(), controls: A.controls, previstes: A.previstes }), 'application/json');
@@ -552,8 +612,10 @@ function finestraCopiaSeguretat(refresca) {
     const f = $('[data-file]', dlg);
     $('[data-tria]', dlg).onclick = () => f.click();
     f.onchange = async () => {
+      try { await importa(JSON.parse(await f.files[0].text())); } catch (err) { alert(err.message); }
+    };
+    const importa = async d => {
       try {
-        const d = JSON.parse(await f.files[0].text());
         if (d.font !== 'assistencia') throw new Error('Aquest fitxer no és una còpia de l\'assistència.');
         const A = await carrega();
         const ja = new Map(A.controls.map(c => [c.clau, c]));

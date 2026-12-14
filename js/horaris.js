@@ -1,6 +1,7 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista } from './assistencia.js';
+import { ambServidor, horarisServidor, perfil } from './servidor.js';
 
 /* Horaris i espais
  * ---------------------------------------------------------------
@@ -58,15 +59,23 @@ async function escriu(v) {
     t.onerror = () => rej(t.error);
   });
 }
-export const copiaHoraris = { llegeix, esborra: () => escriu(null) };
+// Amb servidor, la còpia és al servidor i cadascú en rep només la seva part
+export const copiaHoraris = {
+  llegeix: () => ambServidor ? horarisServidor.llegeix() : llegeix(),
+  esborra: () => ambServidor ? horarisServidor.esborra() : escriu(null),
+};
 
-export async function importaHoraris(text) {
+export async function importaHoraris(text, progres) {
   const d = JSON.parse(text);
   if (!Array.isArray(d.grups) || !Array.isArray(d.espais)) throw new Error('Aquest fitxer no és una còpia d\'horaris del Gwido.');
-  await escriu(d);
+  if (ambServidor) {
+    if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els horaris.');
+    await horarisServidor.puja(d, progres);
+  } else await escriu(d);
   model = null;
   return d;
 }
+export const oblidaModel = () => { model = null; };
 
 // ---------- Model ----------
 const minuts = h => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
@@ -88,7 +97,7 @@ function categoria(g) {
 let model = null;
 export async function carregaModel() {
   if (model) return model;
-  const d = await llegeix().catch(() => null);
+  const d = await copiaHoraris.llegeix().catch(e => { console.error(e); return null; });
   if (!d) return null;
   const [centre, pub] = await Promise.all([dades('centre'), dades('esdeveniments')]);
   const curs = centre.curs;
@@ -328,10 +337,10 @@ export function obreSessio(s, tipus, M, iso = '') {
       <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
       ${g ? `<tr><th>Places</th><td>${g.alumnes} alumnes de ${g.places} places</td></tr>` : ''}
     </tbody></table></div>
-    ${alumnes.length ? `<h3 style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips">${alumnes.map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}" data-close>${esc(a.nom)}</a>`).join('')}</div>` : ''}
+    ${alumnes.length ? `<h3 class="nomes-prof" style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips nomes-prof">${alumnes.map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}" data-close>${esc(a.nom)}</a>`).join('')}</div>` : ''}
     <div class="actions">
       ${g && iso ? botoLlista(s, iso, M) : ''}
-      ${g ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
+      ${g ? `<a class="btn btn-ghost btn-sm nomes-prof" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
       ${g2 ? `<a class="btn btn-ghost btn-sm" href="${esc(g2)}" target="_blank" rel="noopener">Afegeix a Google Calendar ↗</a>` : ''}
       <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
     </div>`);
@@ -341,7 +350,9 @@ export function obreSessio(s, tipus, M, iso = '') {
 export function finestraCopia(M, refresca) {
   modal(`
     <h2>Copia els horaris del Gwido</h2>
-    <p>Es copien tots els horaris lectius i no lectius, els grups amb el seu alumnat, les aules i el professorat. La còpia porta noms d'alumnes: es guarda <strong>només en aquest navegador</strong> i no es publica enlloc.</p>
+    <p>Es copien tots els horaris lectius i no lectius, els grups amb el seu alumnat, les aules i el professorat. La còpia porta noms d'alumnes: ${ambServidor
+      ? 'es puja al <strong>servidor del centre</strong>, on cada professor en veu només els seus grups i cada alumne només el seu horari. No es publica enlloc.'
+      : 'es guarda <strong>només en aquest navegador</strong> i no es publica enlloc.'}</p>
     <ol class="passos">
       <li><strong>Una sola vegada:</strong> arrossegau aquest botó a la barra de preferits del navegador:<br>
         <a class="btn btn-sm marcador" href="${codiMarcadorHoraris()}" onclick="event.preventDefault();alert('Arrossegau-lo a la barra de preferits; no el cliqueu aquí.')">🕘 Copia horaris Gwido</a></li>
@@ -351,17 +362,18 @@ export function finestraCopia(M, refresca) {
     <div class="drop" data-drop>Deixau anar aquí <code>gwido-horaris.json</code> o <button class="link" data-tria>triau el fitxer</button></div>
     <input type="file" accept=".json" hidden data-file>
     <div class="actions">
-      ${M ? '<button class="btn btn-danger btn-sm" data-esborra>Esborra la còpia d\'aquest navegador</button>' : ''}
+      ${M ? `<button class="btn btn-danger btn-sm" data-esborra>${ambServidor ? 'Esborra els horaris del servidor' : 'Esborra la còpia d\'aquest navegador'}</button>` : ''}
       <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
     </div>`, dlg => {
-    const f = $('[data-file]', dlg), drop = $('[data-drop]', dlg);
+    const f = $('[data-file]', dlg), drop = $('[data-drop]', dlg), html0 = drop.innerHTML;
     const importa = async file => {
       try {
-        const c = await importaHoraris(await file.text());
+        drop.textContent = 'Important…';
+        const c = await importaHoraris(await file.text(), t => { drop.textContent = 'Pujant al servidor: ' + t; });
         toast(`Horaris copiats: ${c.grups.length} grups i ${c.grups.reduce((s, g) => s + g.sessions.length, 0)} sessions`);
         dlg.close();
         refresca();
-      } catch (err) { alert(err.message); }
+      } catch (err) { drop.innerHTML = html0; $('[data-tria]', dlg).onclick = () => f.click(); alert(err.message); }
     };
     $('[data-tria]', dlg).onclick = () => f.click();
     f.onchange = () => f.files[0] && importa(f.files[0]);
@@ -369,7 +381,7 @@ export function finestraCopia(M, refresca) {
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && importa(e.dataTransfer.files[0]); };
     const es = $('[data-esborra]', dlg);
-    if (es) es.onclick = async () => { if (!confirm('Esborrar la còpia dels horaris d\'aquest navegador?')) return; await copiaHoraris.esborra(); model = null; dlg.close(); refresca(); };
+    if (es) es.onclick = async () => { if (!confirm(ambServidor ? 'Esborrar els horaris del servidor? Ningú no podrà veure el seu horari fins que els torneu a copiar.' : 'Esborrar la còpia dels horaris d\'aquest navegador?')) return; await copiaHoraris.esborra(); model = null; dlg.close(); refresca(); };
   });
 }
 
@@ -399,9 +411,9 @@ export async function vistaHoraris(main) {
     main.innerHTML = `
       <div class="page-head"><div><span class="eyebrow">Horaris i espais</span><h1>Horaris</h1>
         <p>Horaris lectius i no lectius de tot el centre per professor, aula, grup, alumne i equip, aules lliures i solapaments, tal com són al Gwido.</p></div></div>
-      <div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
-        <p>Els horaris porten noms d'alumnes i professorat, i per això no es publiquen: es copien del Gwido i es guarden només aquí.</p>
-        <button class="btn" data-copia>Copia els horaris del Gwido</button></div>`;
+      ${ambServidor ? senseHorarisServidor() : `<div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
+        <p>Els horaris porten noms d'alumnes i professorat, i per això no es publiquen: es copien del Gwido i es guarden només aquí.</p>`}
+        <button class="btn" data-copia data-admin>Copia els horaris del Gwido</button></div>`;
     $('[data-copia]', main).onclick = () => finestraCopia(null, refresca);
     return;
   }
@@ -410,11 +422,14 @@ export async function vistaHoraris(main) {
   return vistaResum(main, M, refresca);
 }
 
+export const senseHorarisServidor = () => `<div class="card empty"><h2>Encara no hi ha horaris al servidor</h2>
+        <p>L'equip directiu els ha de copiar del Gwido una vegada; després cadascú hi veu el seu horari.</p>`;
+
 function capcalera(M, titol, sub, extra = '') {
   const c = new Date(M.copiat);
   return `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a>${sub ? ` · ${esc(sub)}` : ''}</span><h1>${esc(titol)}</h1>
     <p class="muted" style="font-size:.85rem">Còpia del Gwido del ${c.toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })} · curs ${esc(M.curs.nom)}</p></div>
-    <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia>Actualitza del Gwido</button></div></div>`;
+    <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia data-admin>Actualitza del Gwido</button></div></div>`;
 }
 
 export function navSetmana() {
@@ -427,7 +442,8 @@ export function navSetmana() {
 }
 
 export function lligaComuns(main, M, refresca, sessFn, tipus) {
-  $('[data-copia]', main).onclick = () => finestraCopia(M, refresca);
+  const cp = $('[data-copia]', main);
+  if (cp) cp.onclick = () => finestraCopia(M, refresca);
   main.onclick = e => {
     const b = e.target.closest('[data-s]');
     if (b) { const s = M.sessions.find(x => x.id === b.dataset.s); if (s) obreSessio(s, tipus, M, b.dataset.d || ''); return; }
@@ -557,7 +573,7 @@ function vistaResum(main, M, refresca) {
   const tipusConf = { espai: 'aula', professor: 'professor/a', alumne: 'alumne/a' };
   const sesHores = durada(lect);
 
-  main.innerHTML = `${capcalera(M, 'Horaris i espais', '', '<a class="btn btn-ghost btn-sm" href="#/horaris/lliures">Aules lliures</a>')}
+  main.innerHTML = `${capcalera(M, 'Horaris i espais', '', '<a class="btn btn-ghost btn-sm" href="#/horaris/lliures" data-admin>Aules lliures</a>')}
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${lect.length}</b><span>classes a la setmana · ${hores(sesHores)}</span></div>
       <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.sessions.length && !g.permanent).length}</b><span>classes individuals (grups no permanents)</span></div>
