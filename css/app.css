@@ -260,3 +260,8 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .barra.actual i { background: var(--ink); }
 .barra span { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 480px) { .barres { gap: 4px; } .barra strong { font-size: .8rem; } .barra span { font-size: .7rem; } }
+.resum td, .resum th { padding: 6px 10px; }
+.resum .resum-fam td { border-top: 1px solid var(--line); font-weight: 500; }
+.resum-itin { padding-left: 14px; color: var(--ink-2); font-size: .88rem; }
+
+[hidden] { display: none !important; }
