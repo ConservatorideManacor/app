@@ -1,18 +1,19 @@
 :root {
-  --bg: #ffffff;
+  /* Colors amables: fons càlid, targetes blanques i un blau tranquil per a les accions */
+  --bg: #f7f5f0;
   --surface: #ffffff;
-  --surface-2: #f6f7f8;
-  --ink: #111418;
-  --ink-2: #555b63;
-  --ink-3: #8c939b;
-  --line: #e7e9ec;
-  --accent: #111418;
+  --surface-2: #f2efe8;
+  --ink: #1e252c;
+  --ink-2: #505a65;
+  --ink-3: #87909a;
+  --line: #e7e2d8;
+  --accent: #2f6db3;
   --accent-ink: #ffffff;
-  --accent-soft: #f1f2f4;
-  --ok: #2e7d4f;
-  --warn: #b26b00;
-  --radius: 10px;
-  --shadow: none;
+  --accent-soft: #e6eff9;
+  --ok: #2e8a5b;
+  --warn: #b8730a;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(40, 35, 25, .04), 0 6px 18px rgba(40, 35, 25, .05);
   --c-admissions: #d9774a;
   --c-avaluacions: #8b6cc7;
   --c-reunions: #9aa1a9;
@@ -25,13 +26,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121416; --surface: #17191c; --surface-2: #1e2125; --ink: #eceef0; --ink-2: #b3b8be; --ink-3: #7d848c;
-    --line: #2a2e33; --accent: #eceef0; --accent-ink: #121416; --accent-soft: #24282d; --ok: #6cc391; --warn: #e6a640; color-scheme: dark;
+    --bg: #121416; --surface: #191c20; --surface-2: #20242a; --ink: #eceef0; --ink-2: #b3b8be; --ink-3: #7d848c;
+    --line: #2a2e33; --accent: #84b4ec; --accent-ink: #0f1720; --accent-soft: #1c2938; --ok: #6cc391; --warn: #e6a640; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121416; --surface: #17191c; --surface-2: #1e2125; --ink: #eceef0; --ink-2: #b3b8be; --ink-3: #7d848c;
-  --line: #2a2e33; --accent: #eceef0; --accent-ink: #121416; --accent-soft: #24282d; --ok: #6cc391; --warn: #e6a640; color-scheme: dark;
+  --bg: #121416; --surface: #191c20; --surface-2: #20242a; --ink: #eceef0; --ink-2: #b3b8be; --ink-3: #7d848c;
+  --line: #2a2e33; --accent: #84b4ec; --accent-ink: #0f1720; --accent-soft: #1c2938; --ok: #6cc391; --warn: #e6a640; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -69,8 +70,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .sidebar a { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 9px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
 .sidebar a span { width: 18px; text-align: center; color: var(--ink-3); }
 .sidebar a:hover { background: var(--surface-2); color: var(--ink); }
-.sidebar a.active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.sidebar a.active span { color: var(--ink); }
+.sidebar a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.sidebar a.active span { color: var(--accent); }
 .sidebar-foot { margin-top: auto; padding: 12px; font-size: .75rem; color: var(--ink-3); }
 main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1280px; width: 100%; outline: none; }
 
@@ -546,3 +547,81 @@ h3.sub { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; col
 }
 /* Focus visible a tot arreu (teclat) */
 :focus-visible { outline: 2px solid var(--accent, #e5484d); outline-offset: 2px; }
+
+/* ---------- Espais més clars ---------- */
+main { padding-top: 32px; }
+.page-head { margin-bottom: 26px; }
+.grid { gap: 20px; }
+.stack { gap: 20px; }
+.card { padding: 20px 22px; border-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.card h2 { margin-bottom: .7em; }
+.card-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card-cap a { font-size: .88rem; color: var(--accent); text-decoration: none; }
+.list li { padding-block: 10px; }
+.btn { border-radius: 10px; }
+.btn-ghost { background: var(--surface); }
+.sidebar { background: color-mix(in srgb, var(--surface) 60%, var(--bg)); }
+.sidebar .nav-sec { margin-top: 14px; }
+.topbar { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.date-box { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.date-box small { color: var(--accent); opacity: .8; }
+.note { border-radius: 12px; }
+.note.warn { background: color-mix(in srgb, var(--warn) 10%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.nota-enllac { display: block; text-decoration: none; color: inherit; margin-bottom: 16px; }
+.nota-enllac:hover { border-color: var(--warn); }
+
+/* Portada */
+.portada .gran { font-size: 1.05rem; margin-bottom: .6em; }
+.portada .gran strong { font-size: 1.5rem; color: var(--accent); }
+.avui-card { background: linear-gradient(180deg, var(--accent-soft), var(--surface) 70%); }
+details.xifres { margin-top: 26px; }
+details.xifres > summary, details.graella-plegada > summary { cursor: pointer; color: var(--ink-2); font-weight: 500; padding: 6px 0; }
+
+/* El meu horari: la setmana resumida */
+.setmana-resum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.sr-dia { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.sr-dia.avui { border-color: var(--accent); background: var(--accent-soft); }
+.sr-dia.buit { opacity: .6; }
+.sr-cap { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+.sr-cap small { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.sr-dia ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: .84rem; display: grid; gap: 4px; }
+.sr-dia li b { font-variant-numeric: tabular-nums; margin-right: 4px; }
+.sr-dia li small { color: var(--ink-3); }
+.sr-dia li.nl { color: var(--ink-3); }
+.sr-festa { font-size: .84rem; margin: 6px 0 0; }
+details.graella-plegada { margin-top: 10px; }
+
+/* Assistència */
+.ass-llista li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ass-nom { flex: 1 1 200px; min-width: 0; }
+.ass-passada { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-decoration: none; color: inherit; }
+
+/* Passar llista amb paraules */
+:root { --m-r: #c98a14; --m-f: #d0574f; }
+.marques span { min-width: 0; padding: 0 12px; height: 36px; font-size: .82rem; }
+.marques .m-r input:checked + span { background: var(--m-r); border-color: var(--m-r); color: #fff; }
+.marques .m-f input:checked + span { background: var(--m-f); border-color: var(--m-f); color: #fff; }
+.just { display: inline-flex; gap: 3px; }
+.just label { position: relative; cursor: pointer; }
+.just input { position: absolute; opacity: 0; pointer-events: none; }
+.just span { display: inline-grid; place-items: center; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); font-size: .8rem; font-weight: 600; color: var(--ink-3); background: var(--surface); }
+.just input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.just .m-j input:checked + span { background: var(--m-j); border-color: var(--m-j); color: #fff; }
+.just .m-i input:checked + span { background: var(--m-i); border-color: var(--m-i); color: #fff; }
+.llista-alumnes li { grid-template-columns: 1.6em minmax(170px, 1fr) auto; }
+.llista-alumnes li > .llista-extra { grid-column: 2 / -1; }
+.llista-alumnes li > .llista-extra:has(.just[hidden]) select[hidden] + input { max-width: 420px; }
+@media (max-width: 760px) {
+  .marques { grid-template-columns: repeat(4, 1fr); }
+  .marques span { padding: 0 2px; height: 42px; }
+  .just { display: grid; grid-template-columns: 1fr 1fr; }
+  .just label { display: block; }
+  .just span { height: 40px; width: 100%; }
+  .marques span { font-size: .76rem; line-height: 1.1; text-align: center; }
+  .llista-peu { flex-wrap: wrap; }
+  .llista-peu [data-resum] { flex: 1 0 100%; }
+}
+
+/* Matrícula: major d'edat */
+.major-edat { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.major-edat input { margin-top: 3px; }
