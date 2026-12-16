@@ -339,8 +339,15 @@ function edat(iso) {
 // Opcions del desplegable de programa, a partir de data/ensenyaments.json
 function opcionsPrograma(ens, v) {
   const sel = clau => (clau === `${v.familia}|${v.programaNom || ''}` || (!v.programaNom && clau === `${v.familia}|`)) ? 'selected' : '';
+  // Els reglats (EE, PEI, EP) van junts sota «Ensenyaments reglats», com els altres programes sota el seu nom
+  const reglats = ens.families.filter(f => f.reglat && f.clau !== 'acces');
+  let posats = false;
   const blocs = ens.families.filter(f => f.clau !== 'acces').map(f => {
-    if (f.reglat) return `<option value="${f.clau}|" ${sel(f.clau + '|')}>${esc(f.nom)}</option>`;
+    if (f.reglat) {
+      if (posats) return '';
+      posats = true;
+      return `<optgroup label="Ensenyaments reglats">${reglats.map(r => `<option value="${r.clau}|" ${sel(r.clau + '|')}>${esc(r.nom)}</option>`).join('')}</optgroup>`;
+    }
     return `<optgroup label="${esc(f.nom)}">${(f.programes || []).map(p => {
       const fam = familiaDe(f.clau, p.nom);
       return `<option value="${fam}|${esc(p.nom)}" ${sel(`${fam}|${p.nom}`)}>${esc(p.nom)}</option>`;
