@@ -2,10 +2,10 @@ import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, st
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
-import { vistaHoraris } from './horaris.js';
+import { vistaHoraris, carregaModel } from './horaris.js';
 import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
-import { ambServidor, perfil, surt } from './servidor.js';
+import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori } from './directori.js';
 
@@ -211,8 +211,37 @@ async function vistaGrups() {
   pinta();
 }
 
+// Llista del professorat: nom, correu del centre (si s'ha entrat) i enllaç al seu horari (admin i professorat)
+async function llistaProfessorat() {
+  const P = ambServidor ? await perfil().catch(() => null) : null;
+  const veuHoraris = !ambServidor || ['admin', 'professor'].includes(P?.rol);
+  const [dir, M] = await Promise.all([
+    P?.rol ? directoriProfessorat().catch(() => []) : [],
+    veuHoraris ? carregaModel().catch(() => null) : null,
+  ]);
+  const nat = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
+  const per = {};
+  if (M) {
+    const amb = new Set(M.sessions.map(s => s.profId));
+    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id) };
+  }
+  for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
+  const llista = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+  if (!llista.length) return ambServidor && !P ? `<section class="card" style="margin-bottom:16px"><h2>Professorat</h2>
+    <p class="muted" style="margin:0"><a href="#/entra">Entrau</a> per veure-hi el correu del centre de cada professor.</p></section>` : '';
+  return `<section class="card" style="margin-bottom:16px" data-llista-profs>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Professorat (${llista.length})</h2>
+      <input type="search" data-cerca-prof placeholder="Cerca per nom o correu" style="margin-left:auto;max-width:280px"></div>
+    <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}</tr></thead><tbody>
+    ${llista.map(p => `<tr data-fila="${esc((p.nom + ' ' + p.correu).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
+      <td>${veuHoraris && p.horari ? `<a href="#/horaris/professor/${encodeURIComponent(p.id)}">${esc(p.nom)}</a>` : esc(p.nom)}</td>
+      <td>${p.correu ? `<a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a>` : '<span class="muted">—</span>'}</td>
+      ${veuHoraris ? `<td class="num">${p.horari ? `<a class="btn btn-sm btn-ghost" href="#/horaris/professor/${encodeURIComponent(p.id)}">◷ Horari</a>` : ''}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div></section>`;
+}
+
 async function vistaProfessorat() {
-  const [esp, cal, centre] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre')]);
+  const [esp, cal, centre, llista] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), llistaProfessorat()]);
   const per = {};
   for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
   const profs = cal.professoratDetectat;
@@ -221,6 +250,7 @@ async function vistaProfessorat() {
     <div class="page-head"><div><span class="eyebrow">Equip docent</span><h1>Professorat i especialitats</h1>
       <p>Especialitats actives agrupades per departament, amb l'alumnat de cada una, i el professorat d'instrument detectat a les reunions d'horaris del curs ${esc(profs.curs || '')}.</p></div>
       ${enllacosDrive(['professorat', 'programacions'])}</div>
+    ${llista}
     <div class="grid g2" style="align-items:start">
       <div class="stack">${Object.entries(per).map(([dep, l]) => `
         <section class="card"><h2>${esc(esp.departaments[dep])}</h2>
@@ -237,6 +267,11 @@ async function vistaProfessorat() {
           <p class="muted" style="font-size:.8rem;margin-top:8px">Detectat automàticament al calendari públic. El claustre complet (31 membres) és al Gwido.</p></section>
       </div>
     </div>`;
+  const cerca = $('[data-cerca-prof]', main);
+  if (cerca) cerca.oninput = () => {
+    const q = cerca.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    $$('[data-llista-profs] tbody tr', main).forEach(tr => { tr.hidden = !!q && !tr.dataset.fila.includes(q); });
+  };
 }
 
 async function vistaCentre() {
