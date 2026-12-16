@@ -97,7 +97,7 @@ export function vistaSenseAcces(main, P, motiu = '') {
 export async function vistaUsuaris(main) {
   const [llista, M, P] = await Promise.all([acces.tots(), carregaModel().catch(() => null), perfil()]);
   const refresca = () => vistaUsuaris(main);
-  const profs = M ? Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
+  const profs = M ? Object.values(M.profs).filter(p => p.correu || M.sessions.some(s => s.profId === p.id)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
   const nomProf = id => M?.profs[id]?.complet || M?.profs[id]?.nom || id;
   const nomAlumne = id => M?.alumnes[id]?.nom || id;
   const n = r => llista.filter(f => f.rol === r).length;
@@ -120,13 +120,21 @@ export async function vistaUsuaris(main) {
       <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
         <td>${lligat(f) ? esc(lligat(f)) : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
         <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
-    ${profsSenseCompte.length ? `<details class="card" style="margin-top:16px"><summary><strong>${profsSenseCompte.length} professors dels horaris encara sense accés</strong></summary>
-      <p class="muted">${profsSenseCompte.map(p => esc(p.complet || p.nom)).join(' · ')}</p></details>` : ''}`;
+    ${profsSenseCompte.length ? `<div class="card" style="margin-top:16px">
+      <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
+        <button class="btn btn-sm" data-tots>Dona'ls accés a tots</button></div>
+      <p class="muted" style="font-size:.85rem">L'usuari de cadascú serà el seu correu del centre sense «@conservatoridemanacor.es» (p. ex. <strong>${esc(usuariProf(profsSenseCompte[0]))}</strong>). Es crearà una contrasenya provisional per a cadascú, que podreu copiar per repartir-les.</p>
+      <div class="table-wrap" style="max-height:260px"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${esc(p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 
   $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
   $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista);
   $$('[data-edita]', main).forEach(b => b.onclick = () => finestraUsuari(llista.find(f => f.email === b.dataset.edita), M, profs, refresca, P));
   $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca, llista);
+  const tots = $('[data-tots]', main);
+  if (tots) tots.onclick = () => {
+    if (!confirm(`Crear l'accés de ${profsSenseCompte.length} professors amb una contrasenya provisional cadascun?`)) return;
+    creaEnBloc(profsSenseCompte.map(p => ({ email: aCorreu(usuariProf(p)), nom: p.complet || p.nom, rol: 'professor', prof_id: p.id, alumne_ids: [] })), tots, refresca);
+  };
 }
 
 const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
@@ -139,6 +147,8 @@ export function nomUsuari(nom) {
   const nLl = m.length >= 4 ? 2 : 1;
   return (m.slice(0, m.length - nLl).map(x => x[0]).join('') + m[m.length - nLl]).replace(/[^a-z0-9]/g, '').slice(0, 30);
 }
+// Usuari d'un professor: el seu correu del centre sense el domini (o l'identificador del Gwido)
+const usuariProf = p => mostraUsuari(p.correu || '') || p.id;
 // Contrasenya provisional fàcil de dictar: dues paraules i quatre xifres
 function generaContrasenya() {
   const P = ['sol', 'mar', 'pi', 'nota', 'clau', 'do', 're', 'mi', 'fa', 'la', 'flauta', 'piano', 'viola', 'tambor', 'oboe', 'arpa', 'corda', 'veu', 'cor', 'ritme', 'tempo', 'lira', 'tecla', 'arc'];
@@ -196,7 +206,9 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
     form.nom.oninput = proposa;
     form.prof_id.onchange = () => {
       const p = profs.find(x => x.id === form.prof_id.value);
-      if (p && !form.nom.value.trim()) { form.nom.value = natural(p.complet || p.nom); proposa(); }
+      if (!p) return;
+      if (!form.nom.value.trim()) form.nom.value = p.complet || p.nom;
+      if (!tocat) form.email.value = usuariProf(p);
     };
     $('[data-genera]', form).onclick = () => { form.contrasenya.value = generaContrasenya(); };
     const ca = $('[data-cerca-alumne]', form);
@@ -264,8 +276,12 @@ function finestraImporta(M, profs, refresca, llista = []) {
         <div class="table-wrap" style="max-height:220px;margin-top:6px"><table><tbody>${files.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(mostraUsuari(x.email))}</td><td>${esc(ROLS[x.rol])}</td></tr>`).join('')}</tbody></table></div>` : '';
       $('[data-desa]', dlg).disabled = !files.length;
     };
-    $('[data-desa]', dlg).onclick = async () => {
-      const b = $('[data-desa]', dlg);
+    $('[data-desa]', dlg).onclick = () => creaEnBloc(files, $('[data-desa]', dlg), refresca);
+  });
+}
+
+// Crea els comptes d'una llista amb una contrasenya provisional cadascun i les mostra per copiar-les
+async function creaEnBloc(files, b, refresca) {
       b.disabled = true;
       const fets = [], errors = [];
       for (const [i, x] of files.entries()) {
@@ -285,6 +301,4 @@ function finestraImporta(M, profs, refresca, llista = []) {
         <div class="actions"><button class="btn btn-ghost" data-copia>Copia-ho tot (per enganxar a un full de càlcul)</button><button class="btn" data-close>Fet</button></div>`, d2 => {
         $('[data-copia]', d2).onclick = async () => { await navigator.clipboard.writeText(`Nom\tUsuari\tContrasenya provisional\n${text}`); toast('Copiat'); };
       });
-    };
-  });
 }

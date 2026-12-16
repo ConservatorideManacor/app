@@ -10,9 +10,10 @@ import { normalitza, urlBase } from './util.js';
  */
 export const ambServidor = !!(SERVIDOR.url && SERVIDOR.clau);
 
-/* Noms d'usuari: el servidor només coneix correus, així que «mallull» es desa com a
- * «mallull@usuaris.conservatoridemanacor.es» (una adreça que no rep correu). */
-export const DOMINI_USUARIS = 'usuaris.conservatoridemanacor.es';
+/* Noms d'usuari: el servidor només coneix correus. L'usuari és la part del davant del correu
+ * del centre: «famengual» és famengual@conservatoridemanacor.es. Qui no en té pot entrar
+ * amb un correu sencer (p. ex. el d'una família). */
+export const DOMINI_USUARIS = 'conservatoridemanacor.es';
 export const aCorreu = u => { u = String(u || '').trim().toLowerCase(); return !u || u.includes('@') ? u : `${u}@${DOMINI_USUARIS}`; };
 export const mostraUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS) ? e.slice(0, -DOMINI_USUARIS.length - 1) : e;
 export const esNomUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS);
@@ -121,7 +122,8 @@ const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim(
  * sessions no lectives i les dels seus equips) i la de cada alumne (només els seus grups i,
  * de cada grup, només ell mateix). També torna qui fa classe a cada grup i qui hi és. */
 export function partsDeCopia(d) {
-  const base = { font: d.font, copiat: d.copiat, curs: d.curs, espais: d.espais, professors: d.professors };
+  // Els correus del professorat només van a la còpia sencera (equip directiu)
+  const base = { font: d.font, copiat: d.copiat, curs: d.curs, espais: d.espais, professors: d.professors.map(({ id, nom }) => ({ id, nom })) };
   const nomDe = Object.fromEntries(d.professors.map(p => [p.id, normalitza(natural(p.nom))]));
   const ids = new Set([...d.professors.map(p => p.id),
     ...d.grups.flatMap(g => g.sessions.filter(s => s.profTipus !== 'equip').map(s => s.profId)),

@@ -104,7 +104,7 @@ export async function carregaModel() {
 
   const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, etiqueta: e.nom }]));
   const profs = {};
-  for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom) };
+  for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom), correu: p.correu || '' };
   const perNomComplet = Object.fromEntries(Object.values(profs).map(p => [normalitza(p.complet), p.id]));
   const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e }]));
   const alumnes = {};
@@ -712,7 +712,7 @@ function copiaDelGwido() {
     let d = await doc('/gestio/espais?pp=500');
     const espais = files(d).map(r => { const c = [...r.cells].map(txt); return { id: r.querySelector('a[href*="/gestio/espais/"]')?.getAttribute('href').match(/espais\/(\d+)/)?.[1], codi: c[0], nom: c[1], tipus: c[2], vigent: c[3] === 'Sí', capacitat: +c[4] || null, superficie: +String(c[5]).replace(',', '.') || null, edifici: c[6] }; });
     d = await doc('/gestio/professors?pp=500');
-    const professors = files(d).map(r => ({ id: txt(r.cells[0]), nom: txt(r.cells[1]) }));
+    const professors = files(d).map(r => ({ id: txt(r.cells[0]), nom: txt(r.cells[1]), correu: (txt(r.cells[4]).toLowerCase().match(/[^\s,;]+@conservatoridemanacor\.es/) || [''])[0] }));
     d = await doc('/gestio/equips?pp=500');
     const equips = files(d).map(r => { const c = [...r.cells].map(txt); return { id: r.querySelector('a[href*="/gestio/equips/"]')?.getAttribute('href').split('/')[3], nom: c[0], tipus: c[1], membres: c[7] || '' }; });
     const b = new Blob([JSON.stringify({ font: 'Gwido-horaris', copiat: new Date().toISOString(), espais, professors, equips, grups, noLectives })], { type: 'application/json' });
