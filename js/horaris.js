@@ -76,6 +76,7 @@ export async function importaHoraris(text, progres) {
   return d;
 }
 export const oblidaModel = () => { model = null; };
+export let errorModel = ''; // per què no s'ha pogut llegir la còpia (si ha fallat)
 
 // ---------- Model ----------
 const minuts = h => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
@@ -97,7 +98,8 @@ function categoria(g) {
 let model = null;
 export async function carregaModel() {
   if (model) return model;
-  const d = await copiaHoraris.llegeix().catch(e => { console.error(e); return null; });
+  errorModel = '';
+  const d = await copiaHoraris.llegeix().catch(e => { console.error(e); errorModel = e.message || String(e); return null; });
   if (!d) return null;
   const [centre, pub] = await Promise.all([dades('centre'), dades('esdeveniments')]);
   const curs = centre.curs;
