@@ -1,5 +1,6 @@
 import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal } from './util.js';
 import { drive } from './drive.js';
+import { carregaModel } from './horaris.js';
 
 /* Base de dades d'alumnat
  * ---------------------------------------------------------------
@@ -344,6 +345,43 @@ const familiaEns = (ens, familia) => ens.families.find(f => f.clau === (familia 
 const euros = n => n.toLocaleString('ca', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const preuNum = t => +(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0;
 
+// ---------- Grups i professorat de cada assignatura (de la còpia dels horaris del Gwido) ----------
+const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
+const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const net = s => normalitza(s).replace(/\s+/g, ' ').trim();
+const clauApartat = a => a.especialitat === 2 ? `${a.nom} (2a especialitat)` : a.nom;
+// Cursos d'un grup: el camp «nivell» o, si no n'hi ha, el que diu el nom («1r», «2n a 4rt»); null = qualsevol
+function cursosDeGrup(g) {
+  if (g.nivell) return [String(g.nivell)];
+  const n = (g.nom || '').replace(/^[^-]*-\s*/, '');
+  const r = n.match(/\b(\d)\s*(?:r|n|t|rt|è|e)\s+a\s+(\d)\s*(?:r|n|t|rt|è|e)?\b/i);
+  if (r) return Array.from({ length: +r[2] - +r[1] + 1 }, (_, i) => String(+r[1] + i));
+  const l = [...n.matchAll(/\b(\d)\s*(?:r|n|t|rt|è|e)\b/gi)].map(x => x[1]);
+  return l.length ? l : null;
+}
+// Opcions per a una assignatura del pla: grups col·lectius del curs, o professorat si les classes són individuals
+function opcionsAssignatura(M, a, fam, curs, esp) {
+  if (!M) return null;
+  let noms = (a.gwido || []).map(net);
+  if (!noms.length && /individual/i.test(a.nom) && esp) noms = [net(`${esp} ${fam === 'ee' ? 'elemental reglat' : 'professional'}`)];
+  let gs = Object.values(M.grups).filter(g => noms.includes(net(g.assignatura)) && !/pendent/i.test(g.assignatura));
+  if (!gs.length) return { tipus: 'cap', opcions: [] };
+  const prof = g => M.profs[g.titularId]?.complet || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor';
+  if (gs.every(g => (g.places || 0) <= 1)) {
+    const per = {};
+    for (const g of gs) { const k = g.titularId || g.titular || '?'; (per[k] ||= { valor: 'prof:' + k, nom: prof(g), n: 0 }).n++; }
+    return { tipus: 'prof', opcions: Object.values(per).sort((x, y) => x.nom.localeCompare(y.nom, 'ca')).map(o => ({ valor: o.valor, text: `${o.nom} · ${o.n} alumne${o.n === 1 ? '' : 's'}`, prof: o.nom })) };
+  }
+  gs = gs.filter(g => { const c = cursosDeGrup(g); return !c || !curs || c.includes(String(curs)); });
+  const pei = gs.filter(g => /\bPEI\b/.test(g.nom));
+  if (pei.length && pei.length < gs.length) gs = fam === 'pei' ? pei : gs.filter(g => !pei.includes(g));
+  return { tipus: 'grup', opcions: gs.sort((x, y) => x.nom.localeCompare(y.nom, 'ca', { numeric: true })).map(g => {
+    const n = (g.membres || []).length, ple = g.places && n >= g.places;
+    const hora = g.sessions.map(x => `${DC[x.dia]} ${hm(x.ini)}`).join(', ');
+    return { valor: g.id, ple, text: `${g.nom} · ${ple ? 'PLE ' : ''}${n}/${g.places || '?'} places · ${prof(g)}${hora ? ' · ' + hora : ''}`, prof: prof(g) };
+  }) };
+}
+
 /* Fitxa de matrícula: programa → itinerari → curs, i a partir d'aquí el que el pla d'estudis permet:
  * especialitat (filtrada per itinerari), 2a especialitat (amb doble cambra des de 3r d'EP),
  * assignatures o sessions dels programes no reglats, o una agrupació sola. */
@@ -353,6 +391,8 @@ function lligaPrograma(form, ens, v, especsTotes) {
   const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
   const mostra = (camp, si) => { q(camp).hidden = !si; q(camp).querySelectorAll('select,input').forEach(x => { x.disabled = !si; }); };
   const itinNom = nomItinerari;
+  let M = null;
+  carregaModel().then(x => { M = x; resum(); }).catch(() => {});
   const estat = () => {
     const [fam, nomP] = selP.value.split('|');
     const f = familiaEns(ens, fam);
@@ -389,9 +429,26 @@ function lligaPrograma(form, ens, v, especsTotes) {
       const e2 = pla.apartats.filter(a => a.especialitat === 2);
       const amb2 = e2.length > 0 && !q('[data-camp-esp2]').hidden && !!q('[data-especialitat2]').value;
       const preu2 = amb2 ? (e2.find(a => a.preu)?.preu || 0) : 0;
-      html = `<strong>${ordinal(selC.value)} curs · ${esc(itinNom(selI.value))}</strong><br>
-        ${e1.map(a => esc(a.nom)).join(' · ')}
-        ${amb2 ? `<br><strong>2a especialitat (${esc(q('[data-especialitat2]').value)}):</strong> ${e2.map(a => esc(a.nom) + (/cambra/i.test(a.nom) ? ' <span class="tag">doble cambra</span>' : '')).join(' · ')}` : ''}
+      // Assignatures del curs, cadascuna amb el seu grup o professor
+      const triats = { ...(v.grups || {}), ...Object.fromEntries([...form.querySelectorAll('[data-grup-ap]')].map(x => [x.dataset.grupAp, x.value])) };
+      const esp1 = q('[data-especialitat]').value, esp2 = q('[data-especialitat2]').value;
+      const fila = a => {
+        // Curs de l'assignatura (Harmonia comença a 3r d'EP: el seu grup «1» és el de 3r)
+        const inici = Math.min(...Object.entries(f.plans[selI.value] || {}).filter(([, p]) => p.apartats.some(y => y.nom === a.nom)).map(([c]) => +c));
+        const k = clauApartat(a), o = opcionsAssignatura(M, a, fam, isFinite(inici) ? +selC.value - inici + 1 : selC.value, a.especialitat === 2 ? esp2 : esp1);
+        let cel;
+        if (!o) cel = '<small class="muted">—</small>';
+        else if (!o.opcions.length) cel = `<small class="muted">${/individual/i.test(a.nom) && !(a.especialitat === 2 ? esp2 : esp1) ? 'Triau l\'especialitat' : 'Cap grup al Gwido'}</small>`;
+        else {
+          const act = triats[k] ?? (o.opcions.length === 1 && !o.opcions[0].ple ? o.opcions[0].valor : '');
+          cel = `<select data-grup-ap="${esc(k)}" data-tipus="${o.tipus}"><option value="">— ${o.tipus === 'prof' ? 'Triau el professor' : 'Triau el grup'} —</option>${o.opcions.map(x => `<option value="${esc(x.valor)}" ${x.ple && x.valor !== act ? 'disabled' : ''} ${x.valor === act ? 'selected' : ''}>${esc(x.text)}</option>`).join('')}</select>`;
+        }
+        return `<tr><td>${esc(a.nom)}${a.especialitat === 2 ? ` <small class="muted">(2a esp.)</small>` : ''}${/cambra/i.test(a.nom) && a.especialitat === 2 ? ' <span class="tag">doble cambra</span>' : ''}</td><td>${cel}</td></tr>`;
+      };
+      html = `<strong>${ordinal(selC.value)} curs · ${esc(itinNom(selI.value))}</strong>
+        <div class="table-wrap assignatures-mat"><table><thead><tr><th>Assignatura</th><th>Grup o professor</th></tr></thead><tbody>
+        ${e1.map(fila).join('')}${amb2 ? `<tr><th colspan="2">2a especialitat (${esc(esp2)})</th></tr>${e2.map(fila).join('')}` : ''}</tbody></table></div>
+        ${!M ? '<small class="muted">Per veure-hi els grups, les places i el professorat, cal tenir copiats els horaris del Gwido (Horaris i aules).</small><br>' : ''}
         ${(() => { const m = [...e1, ...(amb2 ? e2 : [])].reduce((t, a) => t + (a.minuts || 0), 0); return m ? `<br><strong>Horari:</strong> ≈ ${(m / 60).toLocaleString('ca', { maximumFractionDigits: 1 })} h/setmana` : ''; })()}
         <br><strong>Preu:</strong> ${esc(pla.preu)}${preu2 ? ` + ${euros(preu2)} = ${euros(preuNum(pla.preu) + preu2)}` : ''}`;
     } else if (prog?.apartats) {
@@ -415,6 +472,12 @@ function lligaPrograma(form, ens, v, especsTotes) {
     tria.hidden = !tria.innerHTML;
     box.hidden = !html;
     box.innerHTML = html;
+    box.querySelectorAll('[data-grup-ap]').forEach(sel => sel.onchange = () => {
+      v = { ...v, grups: { ...(v.grups || {}), [sel.dataset.grupAp]: sel.value } };
+      // El professor d'instrument de la fitxa surt del que es tria per a l'instrument individual
+      const pr = form.closest('form')?.querySelector('[name=professor]');
+      if (pr && /^Instrument individual$/.test(sel.dataset.grupAp) && sel.value) pr.value = sel.selectedOptions[0].text.split(' · ')[0];
+    });
   };
 
   const actualitzaCurs = () => {
@@ -478,7 +541,9 @@ function llegeixBloc(bloc, ens) {
   const m = { familia, programaNom, itinerari: val('[data-itinerari]'), curs: val('[data-curs]'), estil: val('[data-estil]'), especialitat: val('[data-especialitat]'), especialitat2: val('[data-especialitat2]'), agrupacio: val('[data-agrupacio]'), apartats: [...bloc.querySelectorAll('[data-tria] input:checked')].map(x => x.value) };
   // Reglats: el pla complet del curs (i el de la 2a especialitat, si n'hi ha) és obligatori
   const pla = familiaEns(ens, familia)?.plans?.[m.itinerari]?.[m.curs];
-  if (pla) m.assignatures = pla.apartats.filter(x => x.especialitat !== 2 || m.especialitat2).map(x => x.especialitat === 2 ? `${x.nom} (2a especialitat)` : x.nom);
+  if (pla) m.assignatures = pla.apartats.filter(x => x.especialitat !== 2 || m.especialitat2).map(clauApartat);
+  const grups = Object.fromEntries([...bloc.querySelectorAll('[data-grup-ap]')].map(x => [x.dataset.grupAp, x.value]).filter(([, x]) => x));
+  if (Object.keys(grups).length) m.grups = grups;
   return m;
 }
 // Matrícules d'un alumne (compatible amb les fitxes antigues, que en tenien una sola)
