@@ -45,7 +45,9 @@ const CAMPS = [
   ['nom', 'Nom'], ['llinatges', 'Llinatges'], ['dataNaixement', 'Data de naixement'], ['familia', 'Ensenyament'],
   ['curs', 'Curs'], ['itinerari', 'Itinerari'], ['especialitat', 'Especialitat'], ['especialitat2', '2a especialitat'],
   ['professor', 'Professor/a d\'instrument'], ['grups', 'Grups / agrupacions'], ['seu', 'Seu'],
-  ['tutorNom', 'Tutor/a legal'], ['telefon', 'Telèfon'], ['email', 'Correu electrònic'],
+  ['emailAlumne', 'Correu de l\'alumne'],
+  ['tutorNom', 'Tutor/a 1'], ['tutorRelacio', 'Relació tutor/a 1'], ['telefon', 'Telèfon tutor/a 1'], ['email', 'Correu tutor/a 1'],
+  ['tutor2Nom', 'Tutor/a 2'], ['tutor2Relacio', 'Relació tutor/a 2'], ['tutor2Telefon', 'Telèfon tutor/a 2'], ['tutor2Email', 'Correu tutor/a 2'],
   ['categories', 'Categories'], ['carpetaDrive', 'Carpeta Drive'], ['observacions', 'Observacions'], ['estat', 'Estat'],
 ];
 
@@ -80,9 +82,15 @@ const SINONIMS = {
   professor: ['professor', 'professora', 'professor/a', 'prof. titular', 'tutor acadèmic', 'professor instrument'],
   grups: ['grups', 'grup', 'agrupacions'],
   seu: ['seu', 'edifici', 'centre'],
-  tutorNom: ['tutor', 'tutor/a', 'tutor legal', 'pare/mare', 'responsable'],
-  telefon: ['telèfon', 'telefon', 'mòbil', 'mobil', 'telefono', 'phone'],
-  email: ['correu', 'correu electrònic', 'email', 'e-mail', 'correu-e'],
+  emailAlumne: ['correu alumne', 'correu de l\'alumne', 'email alumne', 'correu alumne/a'],
+  tutor2Nom: ['tutor 2', 'tutor/a 2', 'segon tutor', 'tutor2'],
+  tutor2Relacio: ['relacio tutor 2', 'relació tutor/a 2', 'parentiu 2'],
+  tutor2Telefon: ['telèfon 2', 'telefon 2', 'telèfon tutor 2', 'telèfon tutor/a 2', 'mòbil 2'],
+  tutor2Email: ['correu 2', 'email 2', 'correu tutor 2', 'correu tutor/a 2'],
+  tutorRelacio: ['relacio', 'relació', 'parentiu', 'relació tutor/a 1', 'relacio tutor 1'],
+  tutorNom: ['tutor', 'tutor/a', 'tutor legal', 'pare/mare', 'responsable', 'tutor 1', 'tutor/a 1'],
+  telefon: ['telèfon tutor/a 1', 'telèfon', 'telefon', 'mòbil', 'mobil', 'telefono', 'phone'],
+  email: ['correu tutor/a 1', 'correu', 'correu electrònic', 'email', 'e-mail', 'correu-e'],
   categories: ['categories', 'categoria'],
   carpetaDrive: ['carpeta drive', 'drive'],
   observacions: ['observacions', 'notes', 'comentaris'],
@@ -127,7 +135,9 @@ export function importaFiles(files) {
       id: nouId(), nom, llinatges: llin, dataNaixement: dataISO(g(f, 'dataNaixement')),
       familia: ip.familia, curs: g(f, 'curs').replace(/\D/g, '') || ip.curs, itinerari: itinerariReal(g(f, 'itinerari') || ip.itinerari, g(f, 'especialitat')), programa: prog,
       especialitat: g(f, 'especialitat'), especialitat2: g(f, 'especialitat2'), professor: g(f, 'professor'), grups: g(f, 'grups'),
-      seu: g(f, 'seu') || 'Manacor', tutorNom: g(f, 'tutorNom'), telefon: g(f, 'telefon'), email: g(f, 'email'),
+      seu: g(f, 'seu') || 'Manacor', emailAlumne: g(f, 'emailAlumne'),
+      tutorNom: g(f, 'tutorNom'), tutorRelacio: g(f, 'tutorRelacio'), telefon: g(f, 'telefon'), email: g(f, 'email'),
+      tutor2Nom: g(f, 'tutor2Nom'), tutor2Relacio: g(f, 'tutor2Relacio'), tutor2Telefon: g(f, 'tutor2Telefon'), tutor2Email: g(f, 'tutor2Email'),
       categories: g(f, 'categories'), carpetaDrive: g(f, 'carpetaDrive'), observacions: g(f, 'observacions'), estat: 'actiu',
       creat: new Date().toISOString(),
     };
@@ -188,7 +198,7 @@ export async function vistaAlumnat(main) {
         && (!filtre.curs || String(m.curs) === String(filtre.curs))
         && (!filtre.especialitat || m.especialitat === filtre.especialitat || m.especialitat2 === filtre.especialitat)))
       && (!filtre.professor || a.professor === filtre.professor)
-      && (!q || normalitza([a.nom, a.llinatges, a.tutorNom, a.email, a.telefon, a.grups, a.observacions].join(' ')).includes(q)));
+      && (!q || normalitza([a.nom, a.llinatges, a.emailAlumne, a.tutorNom, a.email, a.telefon, a.tutor2Nom, a.tutor2Email, a.tutor2Telefon, a.grups, a.observacions].join(' ')).includes(q)));
   };
 
   const pinta = () => {
@@ -208,7 +218,7 @@ export async function vistaAlumnat(main) {
         <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? nomItinerari(m.itinerari) : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
         <td>${[...new Set(matricules(a).flatMap(m => [m.especialitat, m.especialitat2 && '+ ' + m.especialitat2]).filter(Boolean))].map(esc).join('<br>') || '—'}</td>
         <td>${esc(a.professor || '—')}</td>
-        <td><small>${esc(a.tutorNom || '')}${a.telefon ? '<br>' + esc(a.telefon) : ''}</small></td>
+        <td><small>${[[a.tutorNom, a.telefon], [a.tutor2Nom, a.tutor2Telefon]].filter(([n, t]) => n || t).map(([n, t]) => esc([n, t].filter(Boolean).join(' · '))).join('<br>')}</small></td>
         <td>${a.carpetaDrive ? `<a href="${esc(a.carpetaDrive)}" target="_blank" rel="noopener" title="Carpeta del Drive" onclick="event.stopPropagation()">▲</a>` : ''}</td>
       </tr>`).join('')}</tbody></table></div>`;
     pintaStats(v);
@@ -555,32 +565,56 @@ function fitxa(a, esp, centre, recarrega, ens) {
   const v = a || { id: nouId(), estat: 'actiu', seu: 'Manacor', creat: new Date().toISOString() };
   const especs = esp.especialitats.map(e => e.nom);
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
+  const RELACIONS = ['Mare', 'Pare', 'Tutor/a legal', 'Avi/àvia', 'Altres'];
+  const rel = k => `<label>Relació amb l'alumne<select name="${k}"><option value="">—</option>${RELACIONS.map(r => `<option ${v[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`;
+  const tutor = (n, kNom, kRel, kTel, kMail) => `<div class="form full pestanya" data-pestanya="t${n}" hidden>
+      ${inp(kNom, 'Nom i llinatges')}${rel(kRel)}
+      ${inp(kTel, 'Telèfon', 'tel')}${inp(kMail, 'Correu electrònic', 'email')}
+      ${n === 2 ? '<p class="muted full" style="font-size:.85rem;margin:0">Només si l\'alumne té un segon tutor o tutora (pare i mare separats, etc.).</p>' : ''}</div>`;
+  const correus = () => [v.emailAlumne, v.email, v.tutor2Email].filter(Boolean);
   modal(`
     <h2>${a ? esc(`${v.nom} ${v.llinatges || ''}`) : 'Nou alumne/a'}</h2>
     <form class="form" data-f>
+      <div class="chips full pestanyes" role="tablist">
+        <button type="button" class="chip actiu" role="tab" data-tab="al">Alumne/a i matrícula</button>
+        <button type="button" class="chip" role="tab" data-tab="t1">Tutor/a 1${v.tutorNom ? ` <small>${esc(v.tutorNom.split(' ')[0])}</small>` : ''}</button>
+        <button type="button" class="chip" role="tab" data-tab="t2">Tutor/a 2${v.tutor2Nom ? ` <small>${esc(v.tutor2Nom.split(' ')[0])}</small>` : ''}</button>
+      </div>
+      <div class="form full pestanya" data-pestanya="al">
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
+      ${inp('emailAlumne', 'Correu de l\'alumne (si en té)', 'email')}
       <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
       <div class="full matricules" data-matricules></div>
       <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>＋ Afegeix una altra matrícula</button></div>
       ${inp('professor', 'Professor/a d\'instrument')}
       ${inp('grups', 'Grups / agrupacions')}
-      ${inp('tutorNom', 'Tutor/a legal')}${inp('telefon', 'Telèfon', 'tel')}${inp('email', 'Correu electrònic', 'email')}
       <label class="full">Categories<input name="categories" list="cat-l" value="${esc(v.categories || '')}" placeholder="p. ex. Família nombrosa, Alumnat PEI"></label>
       <datalist id="cat-l">${centre.categoriesAlumnat.map(c => `<option>${esc(c)}</option>`).join('')}</datalist>
       <label class="full">Carpeta del Drive (expedient)<input type="url" name="carpetaDrive" value="${esc(v.carpetaDrive || '')}" placeholder="https://drive.google.com/drive/folders/…"></label>
       <label class="full">Observacions<textarea name="observacions" rows="3">${esc(v.observacions || '')}</textarea></label>
       <label>Estat<select name="estat"><option value="actiu" ${v.estat !== 'baixa' ? 'selected' : ''}>Actiu</option><option value="baixa" ${v.estat === 'baixa' ? 'selected' : ''}>Baixa</option></select></label>
+      </div>
+      ${tutor(1, 'tutorNom', 'tutorRelacio', 'telefon', 'email')}
+      ${tutor(2, 'tutor2Nom', 'tutor2Relacio', 'tutor2Telefon', 'tutor2Email')}
       <div class="actions full">
         <button class="btn">Desa</button>
         ${drive.configurat() ? '<button type="button" class="btn btn-ghost" data-crea-carpeta>▲ Crea carpeta al Drive</button>' : ''}
-        ${a && v.email ? `<a class="btn btn-ghost" href="mailto:${esc(v.email)}">Correu</a>` : ''}
+        ${a && correus().length ? `<a class="btn btn-ghost" href="mailto:${esc(correus().join(','))}">Correu</a>` : ''}
         ${a ? '<button type="button" class="btn btn-danger" data-esborra>Esborra</button>' : ''}
         <button type="button" class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
       </div>
     </form>`, dlg => {
     const form = $('[data-f]', dlg);
     const cont = $('[data-matricules]', form);
+    // Pestanyes: Alumne/a i matrícula · Tutor/a 1 · Tutor/a 2
+    const obre = t => {
+      $$('[data-tab]', form).forEach(b => { b.classList.toggle('actiu', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+      $$('[data-pestanya]', form).forEach(p => { p.hidden = p.dataset.pestanya !== t; });
+    };
+    $$('[data-tab]', form).forEach(b => b.onclick = () => obre(b.dataset.tab));
+    // Si un camp obligatori és en una pestanya amagada, s'hi va
+    form.addEventListener('invalid', e => { const p = e.target.closest('[data-pestanya]'); if (p?.hidden) obre(p.dataset.pestanya); }, true);
     const renumera = () => $$('[data-mat]', cont).forEach((b, i, t) => { $('legend', b).textContent = `Matrícula ${i + 1}`; $('[data-treu-mat]', b).hidden = t.length < 2; });
     const afegeix = m => {
       cont.insertAdjacentHTML('beforeend', blocMatricula(ens, m, 0));
