@@ -465,7 +465,7 @@ export async function seccioAssistencia(el, M, tipus, id) {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Assistència</h2>
       <button class="btn btn-ghost btn-sm" data-prevista style="margin-left:auto">Avisa d'una absència</button></div>
     <div class="table-wrap"><table><thead><tr><th>Grup</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Retards</th><th class="num">Sortides</th><th class="num">% assist.</th></tr></thead>
-      <tbody>${files.map(({ g, e }) => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(g.permanent ? g.nom : assigCurta(g.assignatura) + ' (individual)')}</a></td><td class="num">${e.sessions}</td>
+      <tbody>${files.map(({ g, e }) => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)')}</a></td><td class="num">${e.sessions}</td>
         <td class="num">${e.F ? `${e.F} <small class="muted">(${e.FJ} J · ${e.FI} I)</small>` : 0}</td><td class="num">${e.R}</td><td class="num">${e.S}</td><td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`).join('')}</tbody></table></div>
     ${previstes.length ? `<h3>Absències avisades</h3><ul class="list">${previstes.map(p => `<li><span class="tag">${dc(p.des)}${p.fins && p.fins !== p.des ? ' – ' + dc(p.fins) : ''}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''}</span><span>${esc(MOTIUS[p.motiu] || '')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</span><button class="link" data-esborra-prevista="${p.id}" style="margin-left:auto">Anul·la</button></li>`).join('')}</ul>` : ''}
     ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}
@@ -675,13 +675,13 @@ export async function vistaMeusAlumnes(main) {
     }
   }
   const llista = [...perAlumne.values()].sort((a, b) => a.a.nom.localeCompare(b.a.nom, 'ca'));
-  const nomGrup = g => g.permanent ? g.nom : assigCurta(g.assignatura) + ' (individual)';
+  const nomGrup = g => g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)';
   main.innerHTML = `${cap}
     <section class="card">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <h2 style="margin:0">${llista.length} alumne${llista.length === 1 ? '' : 's'}</h2>
         <input type="search" data-cerca placeholder="Cerca per nom" style="margin-left:auto;max-width:240px"></div>
-      ${grups.some(g => g.permanent) ? `<div class="chips" style="margin-bottom:10px"><button class="chip actiu" data-g="">Tots</button>${grups.filter(g => g.permanent).map(g => `<button class="chip" data-g="${esc(g.id)}">${esc(g.nom)} <small>${(g.membres || []).length}</small></button>`).join('')}<button class="chip" data-g="ind">Classes individuals</button></div>` : ''}
+      ${grups.some(g => g.permanent) ? `<div class="chips" style="margin-bottom:10px"><button class="chip actiu" data-g="">Tots</button>${grups.filter(g => g.permanent).map(g => `<button class="chip" data-g="${esc(g.id)}">${esc(g.mostra)} <small>${(g.membres || []).length}</small></button>`).join('')}<button class="chip" data-g="ind">Classes individuals</button></div>` : ''}
       <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Amb vós</th><th>Horari</th><th class="num">Assistència</th></tr></thead><tbody>
       ${llista.map(x => {
         const gs = [...x.grups.values()];

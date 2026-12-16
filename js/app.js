@@ -1,4 +1,4 @@
-import { nomItinerari } from './util.js';
+import { nomItinerari, nomGrup, ORDRE_PROGRAMES } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -194,12 +194,19 @@ async function vistaGrups() {
     const cs = [...new Set(grups.filter(g => g.familia === fam).flatMap(g => g.cursos))].sort();
     $('[data-cursos]', main).innerHTML = fam && cs.length ? ['', ...cs].map(c => `<button class="chip" data-curs="${c}" aria-pressed="${c === curs}">${c ? etiqueta(c) : 'Tots els cursos'}</button>`).join('') : '';
   };
+  // Grups agrupats pel programa que diu el seu nom (EE, EP, INI, DA - INI…), en l'ordre dels ensenyaments
+  const perPrograma = v => {
+    const per = {};
+    for (const g of v) (per[nomGrup(g.nom).programa] ||= []).push(g);
+    return Object.entries(per).sort(([a], [b]) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99))
+      .map(([p, l]) => [p, l.sort((x, y) => nomGrup(x.nom).nom.localeCompare(nomGrup(y.nom).nom, 'ca', { numeric: true }))]);
+  };
   const pinta = () => {
     const v = grups.filter(g => (!fam || g.familia === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
     $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
-      <div class="table-wrap"><table><thead><tr><th>Grup</th>${fam ? '' : '<th>Programa</th>'}<th>Curs</th><th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
-      ${v.map(g => { const p = g.alumnes / g.places; return `<tr><td>${esc(g.nom)} ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td>${fam ? '' : `<td>${esc(g.familia)}</td>`}<td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td><td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')}
+      <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th><th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
+      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="5">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}">${esc(nomGrup(g.nom).nom)} ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td><td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
       </tbody></table></div>`;
   };
   main.onclick = e => {

@@ -70,6 +70,28 @@ export async function copia(text) {
   catch { prompt('Copiau aquest enllaç:', text); }
 }
 
+// Noms de grup del Gwido («EE - Llenguatge musical 1A», «DA - INI - Modern A») → programa i nom normal.
+// El Gwido obliga a posar el programa al nom per distingir-los; aquí el programa va a part.
+const PROGRAMES_GRUP = { EE: 'Ensenyaments elementals', EP: 'Ensenyaments professionals', PEI: 'PEI', INI: 'Iniciació', SNS: 'Sensibilització', MMA: 'Música a mida adults', MM: 'Música a mida' };
+const PROGRAMES_DANSA = { 'A MIDA': 'Dansa a mida', ELEMENTAL: 'Dansa elemental', INI: 'Iniciació a la dansa', SNS: 'Sensibilització a la dansa' };
+export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa', 'Iniciació', 'Iniciació a la dansa', 'Ensenyaments elementals', 'PEI', 'Ensenyaments professionals', 'Música a mida', 'Música a mida adults', 'Dansa elemental', 'Dansa a mida', 'Agrupacions'];
+export function nomGrup(nomGwido) {
+  let n = String(nomGwido || '').trim(), programa = 'Agrupacions';
+  let m = n.match(/^DA\s*-\s*(A MIDA|ELEMENTAL|INI|SNS)\s*-\s*(.*)$/i);
+  if (m) {
+    programa = PROGRAMES_DANSA[m[1].toUpperCase()];
+    n = m[2].replace(/^Contemporani\b/i, 'Dansa contemporània').replace(/^Modern[a]?\b/i, 'Dansa moderna').replace(/^Creativa\b/i, 'Dansa creativa');
+  } else if ((m = n.match(/^([A-Z]{2,3})\s*-\s*(.*)$/)) && PROGRAMES_GRUP[m[1]]) {
+    programa = PROGRAMES_GRUP[m[1]]; n = m[2];
+  }
+  if (/\bPEI$/.test(n)) { programa = 'PEI'; n = n.replace(/\s*PEI$/, ''); }
+  n = n.replace(/Col\.lectiva/g, 'Col·lectiva').replace(/\b4rt\b/g, '4t').replace(/\s*-\s*Capdepera$/, ' (Capdepera)')
+    .replace(/ - Roda \((\d)\)$/, ' · roda $1').replace(/ - Roda$/, ' · roda')
+    .replace(/Història de la Música/, 'Història de la música').replace(/Música de Cambra/, 'Música de cambra')
+    .replace(/Cant Coral Professional/, 'Cant coral').replace(/Banda Jove/, 'Banda jove')
+    .replace(/^Llenguatge musical iniciació/, 'Llenguatge musical').replace(/\((20\d\d)\)$/, '(nascuts el $1)');
+  return { programa, nom: n.charAt(0).toUpperCase() + n.slice(1) };
+}
 // Itineraris reglats: el Gwido ajunta Piano i Guitarra de 1r a 3r («PIANO/GUITARRA»); aquí van separats
 export const NOMS_ITINERARIS = { ORQUESTRAL: 'Instruments orquestrals', PIANO: 'Piano', GUITARRA: 'Guitarra' };
 export const nomItinerari = i => NOMS_ITINERARIS[i] || (i ? i.charAt(0) + i.slice(1).toLowerCase() : '');
