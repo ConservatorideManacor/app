@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 
@@ -635,14 +635,15 @@ function fitxa(a, esp, centre, recarrega, ens) {
     <form class="form" data-f>
       <ol class="passos-mat full" role="tablist">
         <li><button type="button" role="tab" data-tab="al"><b>1</b> Alumne/a</button></li>
-        <li><button type="button" role="tab" data-tab="tu"><b>2</b> Família</button></li>
+        <li data-pas-tu><button type="button" role="tab" data-tab="tu"><b>2</b> Família</button></li>
         <li><button type="button" role="tab" data-tab="ma"><b>3</b> Matrícula</button></li>
         <li><button type="button" role="tab" data-tab="re"><b>4</b> Resum</button></li>
       </ol>
       <div class="form full pestanya" data-pestanya="al">
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
-      ${inp('emailAlumne', 'Correu de l\'alumne (si en té)', 'email')}
+      <label class="chk full major-edat"><input type="checkbox" name="majorEdat" value="1" ${v.majorEdat ? 'checked' : ''}> <span><strong>Major d'edat</strong> · no cal posar tutors (es marca tot sol si té 18 anys o més)</span></label>
+      ${inp('emailAlumne', 'Correu de l\'alumne', 'email')}${inp('telefonAlumne', 'Telèfon de l\'alumne', 'tel')}
       <label>Seu on farà classe<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
       <label>Estat<select name="estat"><option value="actiu" ${v.estat !== 'baixa' ? 'selected' : ''}>Actiu</option><option value="baixa" ${v.estat === 'baixa' ? 'selected' : ''}>Baixa</option></select></label>
       </div>
@@ -679,6 +680,17 @@ function fitxa(a, esp, centre, recarrega, ens) {
     // Passes: Alumne/a → Família → Matrícula → Resum (es pot anar a qualsevol pas clicant-lo)
     const PASSOS = ['al', 'tu', 'ma', 're'];
     let actual = 'al';
+    // Major d'edat: el pas Família no cal (es bota i no surt a la barra)
+    const major = () => form.majorEdat.checked;
+    const passos = () => PASSOS.filter(x => x !== 'tu' || !major());
+    const mou = n => { const l = passos(); obre(l[Math.max(0, Math.min(l.length - 1, l.indexOf(actual) + n))]); };
+    const edat = iso => { if (!iso) return null; const n = dataLocal(iso), a = new Date(); return a.getFullYear() - n.getFullYear() - (a < new Date(a.getFullYear(), n.getMonth(), n.getDate()) ? 1 : 0); };
+    const actualitzaMajor = () => {
+      $('[data-pas-tu]', form).hidden = major();
+      passos().forEach((x, k) => { $(`[data-tab="${x}"] b`, form).textContent = k + 1; });
+    };
+    form.dataNaixement.addEventListener('change', () => { const e = edat(form.dataNaixement.value); if (e != null) form.majorEdat.checked = e >= 18; actualitzaMajor(); });
+    form.majorEdat.addEventListener('change', actualitzaMajor);
     const obre = t => {
       actual = t;
       const i = PASSOS.indexOf(t);
@@ -697,11 +709,11 @@ function fitxa(a, esp, centre, recarrega, ens) {
     form.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || e.target.matches('textarea, button') || actual === 're') return;
       e.preventDefault();
-      if (valid()) obre(PASSOS[PASSOS.indexOf(actual) + 1]);
+      if (valid()) mou(1);
     });
     $$('[data-tab]', form).forEach(b => b.onclick = () => obre(b.dataset.tab));
-    $('[data-seguent]', form).onclick = () => { if (valid()) obre(PASSOS[PASSOS.indexOf(actual) + 1]); };
-    $('[data-anterior]', form).onclick = () => obre(PASSOS[PASSOS.indexOf(actual) - 1]);
+    $('[data-seguent]', form).onclick = () => { if (valid()) mou(1); };
+    $('[data-anterior]', form).onclick = () => mou(-1);
     $('[data-imprimeix-mat]', form).onclick = () => {
       const w = open('', '_blank');
       if (!w) return;
@@ -725,13 +737,15 @@ function fitxa(a, esp, centre, recarrega, ens) {
       $('[data-resum-mat]', form).innerHTML = `
         <h2>${esc(`${f.nom || ''} ${f.llinatges || ''}`.trim() || 'Alumne/a sense nom')}</h2>
         <p>${[f.dataNaixement && 'Nascut/da el ' + f.dataNaixement.split('-').reverse().join('/'), 'Seu: ' + f.seu, f.emailAlumne].filter(Boolean).map(esc).join(' · ')}</p>
-        <h2>Família</h2>
-        ${tutors.length ? `<ul>${tutors.map(t => `<li><strong>${esc(t[0])}</strong>${t[1] ? ` (${esc(t[1])})` : ''}${t[2] ? ' · ' + esc(t[2]) : ''}${t[3] ? ' · ' + esc(t[3]) : ''}</li>`).join('')}</ul>` : '<p class="falta">Falta el tutor o tutora.</p>'}
+        <h2>${major() ? 'Contacte' : 'Família'}</h2>
+        ${major() ? `<p>Major d'edat: es contacta directament amb l'alumne/a${f.telefonAlumne || f.emailAlumne ? ' (' + esc([f.telefonAlumne, f.emailAlumne].filter(Boolean).join(' · ')) + ')' : ''}.</p>`
+          : tutors.length ? `<ul>${tutors.map(t => `<li><strong>${esc(t[0])}</strong>${t[1] ? ` (${esc(t[1])})` : ''}${t[2] ? ' · ' + esc(t[2]) : ''}${t[3] ? ' · ' + esc(t[3]) : ''}</li>`).join('')}</ul>` : '<p class="falta">Falta el tutor o tutora.</p>'}
         <h2>Matrícula</h2>${mats.join('') || '<p class="falta">Sense matrícula.</p>'}
         ${f.professor ? `<p><strong>Professor/a d'instrument:</strong> ${esc(f.professor)}</p>` : ''}`;
     };
     // Si un camp obligatori és en una pestanya amagada, s'hi va
     form.addEventListener('invalid', e => { const p = e.target.closest('[data-pestanya]'); if (p?.hidden) obre(p.dataset.pestanya); }, true);
+    actualitzaMajor();
     obre('al');
     const renumera = () => $$('[data-mat]', cont).forEach((b, i, t) => { $('legend', b).textContent = `Matrícula ${i + 1}`; $('[data-treu-mat]', b).hidden = t.length < 2; });
     const afegeix = m => {
@@ -746,7 +760,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
     $('[data-afegeix-mat]', form).onclick = () => afegeix({});
     form.onsubmit = async e => {
       e.preventDefault();
-      const dadesForm = Object.fromEntries(new FormData(form));
+      const dadesForm = { ...Object.fromEntries(new FormData(form)), majorEdat: form.majorEdat.checked };
       const mats = $$('[data-mat]', cont).map(b => llegeixBloc(b, ens));
       const p = mats[0] || {};
       // Els camps de dalt reflecteixen la primera matrícula (per a l'exportació CSV i les fitxes antigues)
