@@ -211,6 +211,29 @@ export const horarisServidor = {
 };
 
 // ---------- Assistència ----------
+// ---------- Calendaris del Gwido ----------
+// Cadascú rep només els calendaris que el seu rol pot veure (ho decideix el servidor)
+export const calendarisServidor = {
+  async llegeix() {
+    if (!(await perfil())?.rol) return null;
+    const c = await sb();
+    const files = comprova(await c.from('calendaris').select('clau, nom, dades, actualitzat'));
+    if (!files?.length) return null;
+    const fr = files.find(f => f.clau === 'franges');
+    const cals = files.filter(f => f.clau !== 'franges');
+    return { font: 'Gwido', exportat: fr?.dades?.exportat || cals[0]?.actualitzat, franges: fr?.dades?.franges || [],
+      calendaris: cals.map(f => ({ id: f.clau, nom: f.nom, esdeveniments: f.dades.esdeveniments || [] })) };
+  },
+  // Només admins. rolsDe(id) → ['admin', 'professor'…]
+  async puja(d, rolsDe) {
+    const c = await sb();
+    const ara = new Date().toISOString();
+    const files = d.calendaris.map(x => ({ clau: String(x.id), nom: x.nom, rols: rolsDe(String(x.id)), dades: { esdeveniments: x.esdeveniments }, actualitzat: ara }));
+    files.push({ clau: 'franges', nom: 'Dies no lectius', rols: ['admin', 'professor', 'alumne'], dades: { franges: d.franges || [], exportat: d.exportat }, actualitzat: ara });
+    for (const f of files) comprova(await c.from('calendaris').upsert(f));
+  },
+};
+
 export const assistenciaServidor = {
   async carrega() {
     const p = await perfil();

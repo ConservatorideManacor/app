@@ -199,6 +199,24 @@ create or replace function public.directori_professorat() returns table (id text
 revoke execute on function public.directori_professorat() from anon, public;
 grant execute on function public.directori_professorat() to authenticated;
 
+-- ---------- Calendaris del Gwido (còpia que puja l'equip directiu) ----------
+-- Una fila per calendari; «rols» diu qui el pot veure. La fila 'franges' són els dies no lectius.
+create table if not exists public.calendaris (
+  clau text primary key,                       -- id del calendari al Gwido ('2', '3'…) o 'franges'
+  nom text not null default '',
+  rols text[] not null default '{admin}',      -- 'admin', 'professor', 'alumne'
+  dades jsonb not null default '{}'::jsonb,
+  actualitzat timestamptz not null default now()
+);
+alter table public.calendaris enable row level security;
+drop policy if exists "calendaris: lectura" on public.calendaris;
+drop policy if exists "calendaris: admins" on public.calendaris;
+create policy "calendaris: lectura" on public.calendaris for select to authenticated using (
+  es_admin() or exists (select 1 from public.acces a where a.email = correu_actual() and a.rol = any (rols)));
+create policy "calendaris: admins" on public.calendaris for all to authenticated using (es_admin()) with check (es_admin());
+grant select, insert, update, delete on public.calendaris to authenticated;
+revoke all on public.calendaris from anon;
+
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
 -- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');

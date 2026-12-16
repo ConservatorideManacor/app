@@ -1,5 +1,6 @@
 import { store, dades, normalitza } from './util.js';
 import { api, configurat, connectat } from './google.js';
+import { ambServidor, calendarisServidor, perfil } from './servidor.js';
 
 /* Calendaris del centre
  * ---------------------------------------------------------------
@@ -13,12 +14,13 @@ import { api, configurat, connectat } from './google.js';
 
 // Colors suaus amb el mateix to que el Gwido, perquè el personal els reconegui
 export const CALENDARIS = {
-  2: { nom: 'Activitats', color: '#e5484d', public: true },
-  3: { nom: 'Reunions, claustres, concerts i avaluacions', color: '#30a46c' },
-  5: { nom: "Reserva d'espais", color: '#0ea5b7' },
-  7: { nom: "Reserva d'espais - alumnat", color: '#d6409f' },
-  6: { nom: "Registre d'incidències", color: '#f08c3a', sensible: true },
-  8: { nom: 'PEI', color: '#8b8d98' },
+  // rols: qui el veu amb el servidor (l'equip directiu ho veu tot)
+  2: { nom: 'Activitats', color: '#e5484d', public: true, rols: ['admin', 'professor', 'alumne'] },
+  3: { nom: 'Reunions, claustres, concerts i avaluacions', color: '#30a46c', rols: ['admin', 'professor'] },
+  5: { nom: "Reserva d'espais", color: '#0ea5b7', rols: ['admin', 'professor'] },
+  7: { nom: "Reserva d'espais - alumnat", color: '#d6409f', rols: ['admin', 'professor'] },
+  6: { nom: "Registre d'incidències", color: '#f08c3a', sensible: true, rols: ['admin'] },
+  8: { nom: 'PEI', color: '#8b8d98', rols: ['admin', 'professor', 'alumne'] },
 };
 export const PREFIX_GOOGLE = 'Conservatori · ';
 
@@ -74,7 +76,11 @@ export const copiaLocal = { llegeix, esborra: () => escriu(null) };
 export async function importaCopia(text) {
   const d = JSON.parse(text);
   if (d.font !== 'Gwido' || !Array.isArray(d.calendaris)) throw new Error('Aquest fitxer no és una còpia de calendaris del Gwido.');
-  await escriu(d);
+  if (ambServidor) {
+    if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els calendaris.');
+    await calendarisServidor.puja(d, id => CALENDARIS[id]?.rols || ['admin']);
+    await escriu(null); // la còpia ara és al servidor
+  } else await escriu(d);
   return d;
 }
 
@@ -152,7 +158,7 @@ function deGoogle(g, cal, calNom) {
  */
 export async function carregaTot({ ambGoogle = false } = {}) {
   const pub = await dades('esdeveniments');
-  const copia = await llegeix().catch(() => null);
+  const copia = ambServidor ? await calendarisServidor.llegeix().catch(e => { console.warn('Calendaris:', e); return null; }) : await llegeix().catch(() => null);
   const cals = [];
   const evs = [];
   const vist = new Set();
