@@ -1,5 +1,8 @@
 import { $, $$, esc, MESOS, DIES, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase } from './util.js';
 import { generaICS, enllacGoogle, subscripcioGoogle } from './ics.js';
+import { ambServidor } from './servidor.js';
+// Amb servidor, només l'equip directiu copia els calendaris del Gwido
+const potCopiar = () => !ambServidor || document.body.classList.contains('rol-admin');
 import { carregaTot, importaCopia, copiaLocal, google, codiMarcador, cursDe, CALENDARIS } from './calendaris.js';
 import { configurat, connectat, obteToken } from './google.js';
 
@@ -78,8 +81,9 @@ export async function vistaCalendari(main) {
         </ul>
         <div class="cal-side-foot">
           ${d.copia
-            ? `<small>Còpia del Gwido: ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}</small><button class="btn btn-ghost btn-sm" data-actualitza>Actualitza des del Gwido</button>`
-            : `<p class="note">Ara només es veu el calendari públic. Per veure'ls tots, copiau-los del Gwido.</p><button class="btn btn-sm" data-actualitza>Copia els calendaris del Gwido</button>`}
+            ? `<small>Còpia del Gwido: ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}</small>${potCopiar() ? '<button class="btn btn-ghost btn-sm" data-actualitza>Actualitza des del Gwido</button>' : ''}`
+            : potCopiar() ? `<p class="note">Ara només es veu el calendari públic. Per veure'ls tots, copiau-los del Gwido.</p><button class="btn btn-sm" data-actualitza>Copia els calendaris del Gwido</button>`
+            : `<p class="note">Ara només es veu el calendari públic. Els altres hi sortiran quan l'equip directiu els copiï del Gwido.</p>`}
           ${configurat() && !connectat() ? '<button class="btn btn-ghost btn-sm" data-google>Inicia sessió amb Google</button>' : ''}
         </div>
       </aside>
@@ -140,7 +144,8 @@ export async function vistaCalendari(main) {
   };
   $('[data-subscriu]', main).onclick = () => finestraSubscripcio(d, base);
   $('[data-nou]', main).onclick = () => editaPropi(d, null, refresca);
-  $('[data-actualitza]', main).onclick = () => finestraCopia(d, refresca);
+  const act = $('[data-actualitza]', main);
+  if (act) act.onclick = () => finestraCopia(d, refresca);
   const g = $('[data-google]', main);
   if (g) g.onclick = async () => { try { await obteToken(); refresca(); } catch (err) { alert(err.message); } };
   main.onclick = e => {
@@ -166,7 +171,8 @@ export async function vistaCalendari(main) {
 function finestraCopia(d, refresca) {
   modal(`
     <h2>Copia els calendaris del Gwido</h2>
-    <p>La còpia es guarda <strong>només en aquest navegador</strong>: els calendaris interns no es publiquen enlloc. Per compartir-ne un, feu servir el botó <em>Comparteix</em> de cada calendari.</p>
+    ${ambServidor ? `<p>La còpia es puja al servidor del centre i cadascú hi veu només el que li toca: <strong>Activitats</strong> i <strong>PEI</strong>, tothom; <strong>Reunions</strong> i les <strong>reserves d'espais</strong>, el professorat; el <strong>Registre d'incidències</strong>, només l'equip directiu.</p>`
+      : `<p>La còpia es guarda <strong>només en aquest navegador</strong>: els calendaris interns no es publiquen enlloc. Per compartir-ne un, feu servir el botó <em>Comparteix</em> de cada calendari.</p>`}
     <ol class="passos">
       <li><strong>Una sola vegada:</strong> arrossegau aquest botó a la barra d'adreces preferides del navegador:<br>
         <a class="btn btn-sm marcador" href="${codiMarcador()}" onclick="event.preventDefault();alert('Arrossegau-lo a la barra de preferits; no el cliqueu aquí.')">📅 Copia calendaris Gwido</a></li>
@@ -176,7 +182,7 @@ function finestraCopia(d, refresca) {
     <div class="drop" data-drop>Deixau anar aquí <code>gwido-calendaris.json</code> o <button class="link" data-tria>triau el fitxer</button></div>
     <input type="file" accept=".json" hidden data-file>
     <div class="actions">
-      ${d.copia ? '<button class="btn btn-danger btn-sm" data-esborra>Esborra la còpia d\'aquest navegador</button>' : ''}
+      ${d.copia && !ambServidor ? '<button class="btn btn-danger btn-sm" data-esborra>Esborra la còpia d\'aquest navegador</button>' : ''}
       <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
     </div>`, dlg => {
     const f = $('[data-file]', dlg), drop = $('[data-drop]', dlg);
