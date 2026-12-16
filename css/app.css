@@ -472,3 +472,9 @@ body.tancat #main { max-width: 460px; margin: 6vh auto 0; width: 100%; }
 .form.pestanya[hidden] { display: none; }
 .assignatures-mat td.durada { white-space: nowrap; width: 1%; font-size: .8rem; }
 tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align: left; font-size: .85rem; padding-top: 10px; }
+
+/* Fitxa del grup */
+.fitxa-grup-cap { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
+.fitxa-grup-cap .lbl { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3, #888); }
+.fitxa-grup select { width: 100%; min-width: 140px; font-size: .85rem; }
+.warn-txt { color: var(--m-i, #b45309); }

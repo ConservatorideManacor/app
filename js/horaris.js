@@ -65,9 +65,45 @@ export const copiaHoraris = {
   esborra: () => ambServidor ? horarisServidor.esborra() : escriu(null),
 };
 
+// Canvis de professor o aula fets des de l'aplicació (fitxa del grup). Es guarden dins la còpia
+// («canvisApp») i es tornen a aplicar quan es copia de nou del Gwido, fins que el Gwido ja els tingui.
+function aplicaCanvis(d, canvis) {
+  const nomProf = id => d.professors.find(p => p.id === id)?.nom;
+  for (const [gid, c] of Object.entries(canvis || {})) {
+    const g = d.grups.find(x => x.id === gid);
+    if (!g) continue;
+    for (const s of g.sessions) {
+      const x = c.sessions?.[s.sessio];
+      if (!x) continue;
+      if (x.profId && x.profId !== s.profId) { s.profId = x.profId; s.prof = natural(nomProf(x.profId) || x.profId); s.profTipus = 'professor'; }
+      if (x.espaiId && x.espaiId !== s.espaiId) { s.espaiId = x.espaiId; s.espai = d.espais.find(e => e.id === x.espaiId)?.nom || ''; }
+    }
+    // Titular: el professor que fa més sessions del grup
+    const comptes = {};
+    for (const s of g.sessions) if (s.profTipus !== 'equip' && s.profId) comptes[s.profId] = (comptes[s.profId] || 0) + 1;
+    const tit = Object.entries(comptes).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (tit && nomProf(tit)) g.titular = natural(nomProf(tit));
+  }
+  d.canvisApp = { ...(d.canvisApp || {}), ...(canvis || {}) };
+  return d;
+}
+// Només equip directiu: canvia el professor o l'aula de sessions d'un grup i ho desa (també la part de cadascú)
+export async function canviaGrup(grupId, sessions, progres) {
+  const M = await carregaModel();
+  if (!M) throw new Error('No hi ha còpia dels horaris.');
+  const d = aplicaCanvis(structuredClone(M.d), { [grupId]: { sessions, quan: new Date().toISOString() } });
+  if (ambServidor) {
+    if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot canviar grups.');
+    await horarisServidor.puja(d, progres);
+  } else await escriu(d);
+  model = null;
+}
+
 export async function importaHoraris(text, progres) {
-  const d = JSON.parse(text);
+  let d = JSON.parse(text);
   if (!Array.isArray(d.grups) || !Array.isArray(d.espais)) throw new Error('Aquest fitxer no és una còpia d\'horaris del Gwido.');
+  const abans = model?.d?.canvisApp || (await copiaHoraris.llegeix().catch(() => null))?.canvisApp;
+  if (abans) d = aplicaCanvis(d, abans);
   if (ambServidor) {
     if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els horaris.');
     await horarisServidor.puja(d, progres);
@@ -510,15 +546,88 @@ function vistaUn(main, M, tipus, id, refresca) {
 
   main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>`)}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
+    ${g ? fitxaGrup(M, g) : ''}
+    ${membres.length ? `<section class="card" style="margin-bottom:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
     ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
     ${navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegenda(cats) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
-    ${membres.length ? `<section class="card" style="margin-top:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.nom : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
+  if (g) lligaFitxaGrup(main, M, g, refresca);
   const ass = $('[data-assistencia]', main);
   if (ass) seccioAssistencia(ass, M, tipus, id);
+}
+
+// ---------- Fitxa del grup: programa, professor, aula, places i horari; l'equip directiu hi canvia professor i aula ----------
+const potEditar = () => !ambServidor || document.body.classList.contains('rol-admin');
+const solapa = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi;
+function avisos(M, s, espaiId, profId) {
+  const altres = M.sessions.filter(x => x.grup?.id !== s.grup.id && solapa(x, s));
+  const av = [];
+  const a = espaiId && altres.find(x => x.espaiId === espaiId);
+  if (a) av.push(`aula ocupada per ${titolSessio(a)}`);
+  const p = profId && altres.find(x => x.profId === profId);
+  if (p) av.push(`${M.profs[profId]?.nom || 'el professor'} ja té ${titolSessio(p)}`);
+  return av;
+}
+function fitxaGrup(M, g) {
+  const edita = potEditar();
+  const profs = (M.d.professors || []).map(p => M.profs[p.id]).filter(Boolean).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
+  const perEdifici = {};
+  for (const e of Object.values(M.espais).filter(e => e.vigent !== false)) (perEdifici[e.edifici] ||= []).push(e);
+  const optsAula = act => Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { numeric: true })).map(e => `<option value="${esc(e.id)}" ${e.id === act ? 'selected' : ''}>${esc(e.nom)}${e.capacitat ? ` · ${e.capacitat} places` : ''}</option>`).join('')}</optgroup>`).join('');
+  const optsProf = act => profs.map(p => `<option value="${esc(p.id)}" ${p.id === act ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('');
+  const titular = M.profs[g.titularId];
+  const aules = [...new Set(g.sessions.map(s => s.espaiId).filter(Boolean))].map(id => M.espais[id]).filter(Boolean);
+  const n = (g.membres || []).length;
+  const canviat = M.d.canvisApp?.[g.id];
+  return `<section class="card fitxa-grup" style="margin-bottom:16px">
+    <div class="fitxa-grup-cap">
+      <div><span class="lbl">Programa</span><strong>${esc(g.programa || '—')}</strong></div>
+      <div><span class="lbl">Assignatura</span><strong>${esc(g.assignatura || '—')}</strong></div>
+      <div><span class="lbl">Professor/a</span><strong>${titular ? `<a href="#/horaris/professor/${encodeURIComponent(titular.id)}">${esc(titular.complet || titular.nom)}</a>` : esc(g.titular || '—')}</strong></div>
+      <div><span class="lbl">Aula</span><strong>${aules.map(e => `<a href="#/horaris/espai/${encodeURIComponent(e.id)}">${esc(e.nom)}</a> <small class="muted">${esc(e.edifici)}</small>`).join(', ') || '—'}</strong></div>
+      <div><span class="lbl">Alumnes</span><strong>${n}${g.places ? ` de ${g.places} places` : ''}</strong></div>
+    </div>
+    <h3 style="margin:14px 0 6px;font-size:.95rem">Horari del grup</h3>
+    <div class="table-wrap"><table data-sessions-grup><thead><tr><th>Dia</th><th>Hora</th><th>Aula</th><th>Professor/a</th></tr></thead><tbody>
+    ${g.sessions.map(s => `<tr data-sessio="${esc(s.id.slice(1))}">
+      <td>${esc(DIES[s.dia])}</td><td>${hhmm(s.ini)}–${hhmm(s.fi)}</td>
+      <td>${edita ? `<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select>` : esc(M.espais[s.espaiId]?.nom || '—')}</td>
+      <td>${edita && !s.equipId ? `<select data-prof><option value="">—</option>${optsProf(s.profId)}</select>` : esc(M.profs[s.profId]?.complet || M.profs[s.profId]?.nom || M.equips[s.equipId]?.nom || '—')}<div class="avis-sessio" data-avis></div></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sense horari.</td></tr>'}
+    </tbody></table></div>
+    ${edita && g.sessions.length ? `<div class="actions" style="margin-top:10px"><button class="btn" data-desa-grup disabled>Desa els canvis</button>
+      <small class="muted" data-estat-grup>${canviat ? `Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.` : 'Canviau l\'aula o el professor d\'una sessió i desau.'}</small></div>` : ''}
+  </section>`;
+}
+function lligaFitxaGrup(main, M, g, refresca) {
+  const taula = $('[data-sessions-grup]', main), boto = $('[data-desa-grup]', main), estat = $('[data-estat-grup]', main);
+  if (!taula || !boto) return;
+  const perId = Object.fromEntries(g.sessions.map(s => [s.id.slice(1), s]));
+  const canvis = () => {
+    const c = {};
+    for (const tr of $$('tr[data-sessio]', taula)) {
+      const s = perId[tr.dataset.sessio], a = $('[data-aula]', tr)?.value, p = $('[data-prof]', tr)?.value;
+      const x = {};
+      if (a && a !== s.espaiId) x.espaiId = a;
+      if (p && p !== s.profId) x.profId = p;
+      $('[data-avis]', tr).innerHTML = avisos(M, s, a || s.espaiId, p || s.profId).filter(() => x.espaiId || x.profId).map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`).join('<br>');
+      if (Object.keys(x).length) c[tr.dataset.sessio] = x;
+    }
+    return c;
+  };
+  taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n; if (n) estat.textContent = `${n} sessi${n === 1 ? 'ó' : 'ons'} amb canvis per desar.`; };
+  boto.onclick = async () => {
+    const c = canvis();
+    if (!Object.keys(c).length) return;
+    boto.disabled = true;
+    try {
+      await canviaGrup(g.id, c, t => { estat.textContent = t; });
+      toast('Grup actualitzat. Recordau fer el mateix canvi al Gwido.');
+      refresca();
+    } catch (e) { estat.textContent = 'No s\'ha pogut desar: ' + e.message; boto.disabled = false; }
+  };
 }
 
 // Resum: llistats de professorat, aules, grups, alumnat i equips, i avisos
