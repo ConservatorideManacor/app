@@ -637,6 +637,18 @@ function lligaFitxaGrup(main, M, g, refresca) {
     }
     return c;
   };
+  // En canviar l'hora d'inici, l'hora d'acabar es mou igual (es manté la durada); l'hora d'acabar es pot tocar a part
+  for (const ini of $$('[data-ini]', taula)) {
+    ini.dataset.abans = ini.value;
+    ini.addEventListener('change', () => {
+      const fi = $('[data-fi]', ini.closest('tr'));
+      if (ini.value && ini.dataset.abans && fi.value) {
+        const dur = minuts(fi.value) - minuts(ini.dataset.abans);
+        if (dur > 0) fi.value = hhmm(Math.min(minuts(ini.value) + dur, 23 * 60 + 55));
+      }
+      ini.dataset.abans = ini.value;
+    }, true);
+  }
   taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n || mal; if (mal) { estat.textContent = 'Revisau les hores.'; return; } if (n) estat.textContent = `${n} sessi${n === 1 ? 'ó' : 'ons'} amb canvis per desar.`; };
   boto.onclick = async () => {
     const c = canvis();
