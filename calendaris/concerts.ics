@@ -70,7 +70,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231121T203000
 DTEND;TZID=Europe/Madrid:20231121T213000
 SUMMARY:Solistes de la Banda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -79,7 +79,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231123T203000
 DTEND;TZID=Europe/Madrid:20231123T213000
 SUMMARY:Ensembles de la Banda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -97,7 +97,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231215T190000
 DTEND;TZID=Europe/Madrid:20231215T193000
 SUMMARY:Concert de corals
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -254,7 +254,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240929T190000
 DTEND;TZID=Europe/Madrid:20240929T200000
 SUMMARY:CONCERT - SaxoVoce Project
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:“SaxoVoce”\n\nCynthia Knoch\nJoan Martí-Frasquier\nAlbena 
  Petrovic\nXavier Gelabert
 CATEGORIES:Concerts i actuacions
@@ -265,7 +265,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241013T120000
 DTEND;TZID=Europe/Madrid:20241013T123000
 SUMMARY:CONCERT FAMILIAR - La volta al mon en 8 cordes
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Un espectacle per a tota la família amb...\n\nAssumpta Pons\, 
  violí\nMiriam Olmedilla\, violoncel\n\nLa Volta al Món en Vuit Cordes é
  s un conte musical que\, sense grans\nartificis\, i contant únicament amb
@@ -446,7 +446,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241117T190000
 DTEND;TZID=Europe/Madrid:20241117T200000
 SUMMARY:CONCERT - “Música triada”
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:TRIO SOBREMUNT\n\nJohann Christian Bach\n(1735-1782)\n\nSonata 
  VI per a arpa\, violí i violoncel\nAllegretto – Andante – Allegro\nJe
  an Baptiste Bréval\n(1756-1825)\n\nDuet núm. 3 per a violí i violoncel\
@@ -514,7 +514,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250207T200000
 DTEND;TZID=Europe/Madrid:20250207T210000
 SUMMARY:Audició alumnat CMM
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -523,7 +523,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250208T190000
 DTEND;TZID=Europe/Madrid:20250208T200000
 SUMMARY:Concert - PADOUK
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -547,7 +547,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250316T190000
 DTEND;TZID=Europe/Madrid:20250316T200000
 SUMMARY:Concert - Barroco Jazz
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -556,7 +556,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250322T190000
 DTEND;TZID=Europe/Madrid:20250322T200000
 SUMMARY:Concert - Recital de Tomeu Moll
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -715,7 +715,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250618T173000
 DTEND;TZID=Europe/Madrid:20250618T181500
 SUMMARY:Concert - roda d'instruments
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -825,7 +825,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260315T190000
 DTEND;TZID=Europe/Madrid:20260315T200000
 SUMMARY:Concert - Haï Luli: Laments d’amor
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -843,7 +843,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260419T190000
 DTEND;TZID=Europe/Madrid:20260419T200000
 SUMMARY:Concert - STAND UP LYRIC. L'HUMOR A LA MÚSICA
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Té cabuda l'humor a la música? Hi ha centenars de cites cèle
  bres que expliquen el que és l'humor per a l'ésser humà\, probablement 
  una de les característiques que ens diferencien de la resta d'animals. Pe
@@ -880,7 +880,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260524T120000
 DTEND;TZID=Europe/Madrid:20260524T130000
 SUMMARY:Concert familiar - ensemble de percussió
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -964,7 +964,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260617T200000
 DTEND;TZID=Europe/Madrid:20260617T210000
 SUMMARY:Jam session - combo professorat
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1016,7 +1016,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20261115T190000
 DTEND;TZID=Europe/Madrid:20261115T200000
 SUMMARY:Concert - La caiguda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Suite “La caiguda”\, música de Gabriel Oliver Garau basada
   en la novela de l’escriptor Albert Camus i la versió teatral de Cather
  ine Camus\, traduïda i adaptada per Rodolf Sirera. \n La suite consta d

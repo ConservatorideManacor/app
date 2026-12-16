@@ -54,7 +54,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240518T090000
 DTEND;TZID=Europe/Madrid:20240518T150000
 SUMMARY:Recitals 6è EP
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:RECITALS DE FINAL DE GRAU\nDissabte\, 18 de maig\nAuditori del 
  Conservatori\n_____________________________\nAsier Sánchez – Percussió
   - 9:00\nProfessora: Maria Rosa Ballester\n\n1/ BUTTERFLY 5’\nN. Rohwer 
@@ -131,7 +131,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250510T090000
 DTEND;TZID=Europe/Madrid:20250510T140000
 SUMMARY:Recitals 6è EP
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:RECITALS DE FINAL DE GRAU - INSTRUMENT\nDissabte\, 10 de maig\n
  Auditori del Conservatori\n---\nFátima Bustamante Fernández – Piano - 
  9:00\nProfessor: Toni Sánchez\n\n1/ 3 MORCEAUX OP.2 NÚM.1 ETUDE 4'\nA. S
@@ -173,7 +173,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250517T100000
 DTEND;TZID=Europe/Madrid:20250517T120000
 SUMMARY:Recitals 6è EP - Cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:RECITALS DE FINAL DE GRAU – MÚSICA DE CAMBRA\nDissabte\, 17 
  de maig\nAuditori del Conservatori\n---\nMúsica de cambra 9  - 10:00\nTr
  ompa: Maria Ferriol Calafell\nViolí: Elionor Martí Orpí\nPiano: Àngela
@@ -223,7 +223,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260418T120000
 DTEND;TZID=Europe/Madrid:20260418T130000
 SUMMARY:Pre-recital piano i música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -274,7 +274,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260519T200000
 DTEND;TZID=Europe/Madrid:20260519T213000
 SUMMARY:Recitals 6è EP - música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Música de cambra 7\nViolí: Mariona Pedrals Sureda\nViolí: Va
  lentina Fabiola Queirolo Venegas\n\nProfessora: Francisca Maria Asensio\n\
  n1/ GULLIVER'S TRAVEL 10' \nG. Ph. Telemann (1681-1767)\nSpirtuoso\nLilli
@@ -341,7 +341,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20270508T090000
 DTEND;TZID=Europe/Madrid:20270508T140000
 SUMMARY:Recitals 6è EP - instrument
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -350,7 +350,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20270515T090000
 DTEND;TZID=Europe/Madrid:20270515T120000
 SUMMARY:Recitals 6è EP - música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT

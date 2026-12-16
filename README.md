@@ -10,7 +10,7 @@ Aplicació web pròpia per a l'**Escola Municipal de Música i Dansa i Conservat
 | **Ensenyaments** | Les 8 famílies (sensibilització, iniciació, EE, PEI, EP, música a mida, dansa, proves d'accés) amb el pla d'estudis de cada curs, alumnes per itinerari i preus. |
 | **Grups** | Els grups del curs amb ocupació de places; agrupacions destacades. |
 | **Professorat** | Especialitats actives per departament amb alumnes, equips i professorat d'instrument. |
-| **Centre** | Entitats, seus (Seu central i Capdepera) i espais, escales d'avaluació, mòduls del Gwido i categories d'alumnat. |
+| **Centre** | Entitats, seus (Manacor i Capdepera) i espais, escales d'avaluació, mòduls del Gwido i categories d'alumnat. |
 | **Drive** | Mapa de carpetes del centre amb accés directe des de cada secció. Amb un ID de client de Google: veure'n el contingut, crear l'estructura, crear la carpeta d'expedient de cada alumne i desar-hi còpies de seguretat. |
 
 ## Privadesa de l'alumnat

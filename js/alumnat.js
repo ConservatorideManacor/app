@@ -127,7 +127,7 @@ export function importaFiles(files) {
       id: nouId(), nom, llinatges: llin, dataNaixement: dataISO(g(f, 'dataNaixement')),
       familia: ip.familia, curs: g(f, 'curs').replace(/\D/g, '') || ip.curs, itinerari: itinerariReal(g(f, 'itinerari') || ip.itinerari, g(f, 'especialitat')), programa: prog,
       especialitat: g(f, 'especialitat'), especialitat2: g(f, 'especialitat2'), professor: g(f, 'professor'), grups: g(f, 'grups'),
-      seu: g(f, 'seu') || 'Seu central', tutorNom: g(f, 'tutorNom'), telefon: g(f, 'telefon'), email: g(f, 'email'),
+      seu: g(f, 'seu') || 'Manacor', tutorNom: g(f, 'tutorNom'), telefon: g(f, 'telefon'), email: g(f, 'email'),
       categories: g(f, 'categories'), carpetaDrive: g(f, 'carpetaDrive'), observacions: g(f, 'observacions'), estat: 'actiu',
       creat: new Date().toISOString(),
     };
@@ -552,7 +552,7 @@ export const matricules = a => (a.matricules?.length ? a.matricules
   .map(m => m.itinerari === 'PIANO/GUITARRA' ? { ...m, itinerari: itinerariReal(m.itinerari, m.especialitat) } : m);
 
 function fitxa(a, esp, centre, recarrega, ens) {
-  const v = a || { id: nouId(), estat: 'actiu', seu: 'Seu central', creat: new Date().toISOString() };
+  const v = a || { id: nouId(), estat: 'actiu', seu: 'Manacor', creat: new Date().toISOString() };
   const especs = esp.especialitats.map(e => e.nom);
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
   modal(`
@@ -560,7 +560,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
     <form class="form" data-f>
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
-      <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${v.seu === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+      <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
       <div class="full matricules" data-matricules></div>
       <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>＋ Afegeix una altra matrícula</button></div>
       ${inp('professor', 'Professor/a d\'instrument')}
