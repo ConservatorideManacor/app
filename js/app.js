@@ -215,7 +215,7 @@ async function vistaGrups() {
 // Llista del professorat: nom, correu del centre (si s'ha entrat) i enllaç al seu horari (admin i professorat)
 async function llistaProfessorat() {
   const P = ambServidor ? await perfil().catch(() => null) : null;
-  const veuHoraris = !ambServidor || ['admin', 'professor'].includes(P?.rol);
+  const veuHoraris = !ambServidor || P?.rol === 'admin';
   const [dir, M] = await Promise.all([
     P?.rol ? directoriProfessorat().catch(() => []) : [],
     veuHoraris ? carregaModel().catch(() => null) : null,
@@ -298,11 +298,17 @@ async function vistaCentre() {
 // ---------- Rutes ----------
 const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori };
 const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', directori: 'Directori', entra: 'Entra', contrasenya: 'Contrasenya' };
-// Amb servidor: pàgines que demanen entrar, i qui hi pot entrar
+// Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
+// tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
+const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
 const PRIVADES = {
-  meu: ['admin', 'professor', 'alumne'], llista: ['admin', 'professor'], horaris: ['admin', 'professor'],
-  assistencia: ['admin'], alumnat: ['admin'], usuaris: ['admin'], directori: ['admin', 'professor', 'alumne'],
+  '': TOTS, calendari: TOTS, meu: TOTS, ensenyaments: TOTS, professorat: TOTS, directori: TOTS,
+  llista: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
+  // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
+  // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
+  horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN,
 };
+const MENU = { ...PRIVADES, horaris: ADMIN };
 
 // ---------- Sessió ----------
 async function pintaSessio() {
@@ -310,20 +316,22 @@ async function pintaSessio() {
   let P = null;
   try { P = await perfil(); } catch (e) { console.error(e); }
   document.body.classList.toggle('amb-sessio', !!P);
+  document.body.classList.toggle('tancat', !P);
   for (const r of Object.keys(ROLS)) document.body.classList.toggle('rol-' + r, P?.rol === r);
-  $$('[data-rols]').forEach(a => { a.hidden = !P?.rol || !a.dataset.rols.split(' ').includes(P.rol); });
+  $$('[data-nav]').forEach(a => { a.hidden = !P?.rol || !(MENU[a.dataset.nav === 'inici' ? '' : a.dataset.nav] || []).includes(P.rol); });
   const u = $('[data-usuari]');
   u.hidden = false;
   u.innerHTML = P
     ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
-    : '<a class="btn btn-sm" href="#/entra">Entra</a>';
+    : '';
   const b = $('[data-surt]', u);
-  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); location.hash = '#/'; pintaSessio(); };
+  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
   return P;
 }
 
 async function encamina() {
-  const ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
+  let ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
+  if (!RUTES[ruta] && ruta !== 'entra' && ruta !== 'contrasenya') ruta = '';
   const vista = RUTES[ruta] || vistaInici;
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'meu' })[ruta] || ruta || 'inici')));
   document.body.classList.remove('menu-obert');
@@ -332,17 +340,17 @@ async function encamina() {
   main.innerHTML = '<p class="muted">Carregant…</p>';
   scrollTo(0, 0);
   try {
-    if (ambServidor && (PRIVADES[ruta] || ruta === 'entra' || ruta === 'contrasenya' || (await perfil().catch(() => null))?.canvia)) {
+    if (ambServidor) {
       const P = await pintaSessio();
       const entra = () => {
         oblidaModel(); oblidaAssistencia(); pintaSessio();
-        if (ruta === 'entra') location.hash = '#/meu'; else encamina();
+        if (ruta === 'entra') location.hash = '#/'; else encamina();
       };
       if (!P) return vistaEntra(main, entra);
       // Contrasenya provisional: primer n'ha de posar una de seva
-      if (P.canvia || ruta === 'contrasenya') return vistaContrasenya(main, P, () => { pintaSessio(); if (ruta === 'contrasenya' || ruta === 'entra') location.hash = '#/meu'; else encamina(); }, P.canvia);
-      if (ruta === 'entra') { location.hash = '#/meu'; return; }
-      if (!P.rol || !PRIVADES[ruta].includes(P.rol)) return vistaSenseAcces(main, P);
+      if (P.canvia || ruta === 'contrasenya') return vistaContrasenya(main, P, () => { pintaSessio(); if (ruta === 'contrasenya' || ruta === 'entra') location.hash = '#/'; else encamina(); }, P.canvia);
+      if (ruta === 'entra') { location.hash = '#/'; return; }
+      if (!P.rol || !PRIVADES[ruta]?.includes(P.rol)) return vistaSenseAcces(main, P);
     }
     await vista(main);
   }
@@ -354,8 +362,10 @@ async function encamina() {
 }
 addEventListener('hashchange', encamina);
 if (ambServidor) {
-  $$('[data-rols]').forEach(a => { a.hidden = true; });
-  pintaSessio();
-} else $$('[data-servidor]').forEach(a => { a.hidden = true; });
+  $$('[data-nav]').forEach(a => { a.hidden = true; });
+} else {
+  document.body.classList.remove('tancat');
+  $$('[data-servidor]').forEach(a => { a.hidden = true; });
+}
 encamina();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});
