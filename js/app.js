@@ -4,7 +4,7 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris, carregaModel } from './horaris.js';
-import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes } from './assistencia.js';
+import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
@@ -28,6 +28,14 @@ menuBtn.onclick = () => { const o = document.body.classList.toggle('menu-obert')
 
 // ---------- Vistes ----------
 async function vistaInici() {
+  // Professorat i famílies: una pàgina amb el que han de fer o saber avui
+  const P = ambServidor ? await perfil() : null;
+  if (P?.rol === 'professor' || P?.rol === 'alumne') {
+    const cal = await carregaEsdeveniments();
+    await iniciPersonal(main, P, properes(cal, 6));
+    main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
+    return;
+  }
   const [centre, ens, grups, esp, cal] = await Promise.all([dades('centre'), dades('ensenyaments'), dades('grups'), dades('especialitats'), carregaEsdeveniments()]);
   let nAlumnesLocals = 0;
   try { nAlumnesLocals = (await alumnes.tots()).filter(a => a.estat !== 'baixa').length; } catch { /* sense IndexedDB */ }
@@ -304,18 +312,27 @@ async function vistaCentre() {
 
 // ---------- Rutes ----------
 const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, alumnes: vistaMeusAlumnes, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', directori: 'Directori', entra: 'Entra', contrasenya: 'Contrasenya' };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
 // tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
 const PRIVADES = {
-  '': TOTS, calendari: TOTS, meu: TOTS, ensenyaments: TOTS, professorat: TOTS, directori: TOTS,
+  '': TOTS, calendari: TOTS, meu: TOTS, ensenyaments: TOTS, professorat: TOTS, directori: TOTS, // directori: per a no admins, porta a Professorat
   alumnes: DOCENTS, llista: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
   // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
   horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN,
 };
-const MENU = { ...PRIVADES, horaris: ADMIN };
+const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
+
+// Títols de secció del menú sense cap enllaç visible
+function amagaSeccionsBuides() {
+  for (const t of $$('.sidebar .nav-sec')) {
+    let n = t.nextElementSibling, alguna = false;
+    while (n && !n.classList.contains('nav-sec')) { if (n.matches('a') && !n.hidden) alguna = true; n = n.nextElementSibling; }
+    t.hidden = !alguna;
+  }
+}
 
 // ---------- Sessió ----------
 async function pintaSessio() {
@@ -326,6 +343,7 @@ async function pintaSessio() {
   document.body.classList.toggle('tancat', !P);
   for (const r of Object.keys(ROLS)) document.body.classList.toggle('rol-' + r, P?.rol === r);
   $$('[data-nav]').forEach(a => { a.hidden = !P?.rol || !(MENU[a.dataset.nav === 'inici' ? '' : a.dataset.nav] || []).includes(P.rol); });
+  amagaSeccionsBuides();
   const u = $('[data-usuari]');
   u.hidden = false;
   u.innerHTML = P

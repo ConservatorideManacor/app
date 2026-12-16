@@ -16,6 +16,8 @@ const TIPUS = { professor: 'Professorat', alumne: 'Alumnat', tutor: 'Famílies' 
 export async function vistaDirectori(main) {
   const P = await perfil();
   if (P?.rol === 'admin') return vistaAdmin(main);
+  // Els correus del professorat ja són a Professorat
+  if (P) { location.replace('#/professorat'); return; }
   const llista = await directoriProfessorat();
   main.innerHTML = `<div class="page-head"><div><h1>Directori</h1><p>Correus del centre del professorat.</p></div></div>
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca un professor" data-cerca style="flex:1"></div>

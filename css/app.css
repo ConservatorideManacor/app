@@ -497,3 +497,15 @@ tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align:
 .sel-et-llista button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; cursor: pointer; font: inherit; color: inherit; }
 .sel-et-llista button:hover, .sel-et-llista button.actiu { background: var(--surface-2, rgba(0,0,0,.05)); }
 .etiquetes-ev { margin: 8px 0; }
+
+/* Menú per seccions */
+.sidebar .nav-sec { margin: 14px 12px 4px; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.sidebar .nav-sec:first-child { margin-top: 4px; }
+
+/* Inici personal */
+.card-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card-cap a { font-size: .85rem; }
+h3.sub { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin: 14px 0 6px; }
+.list.avui li { align-items: center; }
+.hora-box { flex: none; width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.hora-box small { display: block; font-weight: 400; color: var(--ink-3); font-size: .75rem; }

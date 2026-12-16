@@ -627,6 +627,6 @@ function finestraSubscripcio(d, base) {
 
 export function properes(d, n = 6) {
   const avui = isoDia(new Date());
-  return d.tots.filter(e => e.fi.slice(0, 10) >= avui && (e.cal === '2' || e.cal === '3' || e.propi) && !/reuni[oó] horaris|atenci[oó] a les fam/i.test(e.titol)).slice(0, n);
+  return d.tots.filter(e => e.fi.slice(0, 10) >= avui && (e.cal === '2' || e.cal === '3' || e.propi || e.font === 'app') && !/reuni[oó] horaris|atenci[oó] a les fam/i.test(e.titol)).slice(0, n);
 }
 export { de };
