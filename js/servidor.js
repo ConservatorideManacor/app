@@ -3,12 +3,19 @@ import { normalitza, urlBase } from './util.js';
 
 /* Connexió amb el servidor (Supabase)
  * ---------------------------------------------------------------
- * Entrada amb el correu (codi o enllaç per correu, sense contrasenyes), qui és cadascú
+ * Entrada amb nom d'usuari i contrasenya (o amb un codi per correu), qui és cadascú
  * (taula «acces») i lectura/escriptura dels horaris i de l'assistència. Els permisos els
  * aplica el servidor (supabase/esquema.sql): aquí només es demana i es desa.
  * Sense configurar (js/config.js buit) no es carrega res i l'app funciona en local.
  */
 export const ambServidor = !!(SERVIDOR.url && SERVIDOR.clau);
+
+/* Noms d'usuari: el servidor només coneix correus, així que «mallull» es desa com a
+ * «mallull@usuaris.conservatoridemanacor.es» (una adreça que no rep correu). */
+export const DOMINI_USUARIS = 'usuaris.conservatoridemanacor.es';
+export const aCorreu = u => { u = String(u || '').trim().toLowerCase(); return !u || u.includes('@') ? u : `${u}@${DOMINI_USUARIS}`; };
+export const mostraUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS) ? e.slice(0, -DOMINI_USUARIS.length - 1) : e;
+export const esNomUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS);
 
 let clientP = null;
 function sb() {
@@ -34,7 +41,8 @@ async function perTrossos(llista, n, fn) { for (let i = 0; i < llista.length; i 
 
 // ---------- Entrada ----------
 let perfilP = null;
-/* Perfil de qui ha entrat: null (no ha entrat) o { email, nom, rol, profId, alumneIds }.
+/* Perfil de qui ha entrat: null (no ha entrat) o { email, usuari, nom, rol, profId, alumneIds, canvia }.
+ * canvia: ha entrat amb una contrasenya provisional i n'ha de posar una de seva.
  * rol és null si el correu no és a la taula d'accés. */
 export function perfil() {
   if (!ambServidor) return Promise.resolve(null);
@@ -50,8 +58,8 @@ export function perfil() {
     if (!session) return null;
     const [f] = comprova(await c.rpc('qui_som'));
     return {
-      email: session.user.email, nom: f?.nom || session.user.email, rol: f?.rol || null,
-      profId: f?.prof_id || '', alumneIds: f?.alumne_ids || [],
+      email: session.user.email, usuari: mostraUsuari(session.user.email), nom: f?.nom || mostraUsuari(session.user.email), rol: f?.rol || null,
+      profId: f?.prof_id || '', alumneIds: f?.alumne_ids || [], canvia: !!session.user.user_metadata?.canvia,
     };
   })().catch(e => { perfilP = null; throw e; });
 }
@@ -62,6 +70,16 @@ export async function demanaCodi(email) {
 export async function verificaCodi(email, codi) {
   const c = await sb();
   comprova(await c.auth.verifyOtp({ email: email.trim().toLowerCase(), token: codi.trim(), type: 'email' }));
+  perfilP = null;
+}
+export async function entraAmbContrasenya(usuari, contrasenya) {
+  const c = await sb();
+  comprova(await c.auth.signInWithPassword({ email: aCorreu(usuari), password: contrasenya }));
+  perfilP = null;
+}
+export async function canviaContrasenya(nova) {
+  const c = await sb();
+  comprova(await c.auth.updateUser({ password: nova, data: { canvia: false } }));
   perfilP = null;
 }
 export async function surt() {
@@ -78,6 +96,22 @@ export const acces = {
     comprova(await c.from('acces').upsert({ ...f, email: f.email.trim().toLowerCase(), actualitzat: new Date().toISOString() }));
   },
   async esborra(email) { const c = await sb(); comprova(await c.from('acces').delete().eq('email', email)); },
+};
+/* Comptes d'entrada (funció «usuaris» del servidor, només equip directiu).
+ * alta: crea el compte o hi posa una contrasenya provisional nova. baixa: l'esborra. */
+async function funcio(cos) {
+  const c = await sb();
+  const { data, error } = await c.functions.invoke('usuaris', { body: cos });
+  if (error) {
+    let m = error.message;
+    try { m = (await error.context.json()).error || m; } catch { /* sense cos */ }
+    throw new Error(m);
+  }
+  return data;
+}
+export const comptes = {
+  alta: (email, contrasenya) => funcio({ accio: 'alta', email: aCorreu(email), contrasenya: contrasenya || undefined }),
+  baixa: email => funcio({ accio: 'baixa', email: aCorreu(email) }),
 };
 
 // ---------- Horaris ----------

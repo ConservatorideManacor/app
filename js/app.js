@@ -6,7 +6,7 @@ import { vistaHoraris } from './horaris.js';
 import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt } from './servidor.js';
-import { vistaEntra, vistaSenseAcces, vistaUsuaris, ROLS } from './usuaris.js';
+import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 
 const main = $('#main');
 
@@ -260,7 +260,7 @@ async function vistaCentre() {
 
 // ---------- Rutes ----------
 const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', entra: 'Entra' };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor: pàgines que demanen entrar, i qui hi pot entrar
 const PRIVADES = {
   meu: ['admin', 'professor', 'alumne'], llista: ['admin', 'professor'], horaris: ['admin', 'professor'],
@@ -278,7 +278,7 @@ async function pintaSessio() {
   const u = $('[data-usuari]');
   u.hidden = false;
   u.innerHTML = P
-    ? `<span class="usuari-nom" title="${esc(P.email)}">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</span><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
+    ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
     : '<a class="btn btn-sm" href="#/entra">Entra</a>';
   const b = $('[data-surt]', u);
   if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); location.hash = '#/'; pintaSessio(); };
@@ -295,13 +295,15 @@ async function encamina() {
   main.innerHTML = '<p class="muted">Carregant…</p>';
   scrollTo(0, 0);
   try {
-    if (ambServidor && (PRIVADES[ruta] || ruta === 'entra')) {
+    if (ambServidor && (PRIVADES[ruta] || ruta === 'entra' || ruta === 'contrasenya' || (await perfil().catch(() => null))?.canvia)) {
       const P = await pintaSessio();
       const entra = () => {
         oblidaModel(); oblidaAssistencia(); pintaSessio();
         if (ruta === 'entra') location.hash = '#/meu'; else encamina();
       };
       if (!P) return vistaEntra(main, entra);
+      // Contrasenya provisional: primer n'ha de posar una de seva
+      if (P.canvia || ruta === 'contrasenya') return vistaContrasenya(main, P, () => { pintaSessio(); if (ruta === 'contrasenya' || ruta === 'entra') location.hash = '#/meu'; else encamina(); }, P.canvia);
       if (ruta === 'entra') { location.hash = '#/meu'; return; }
       if (!P.rol || !PRIVADES[ruta].includes(P.rol)) return vistaSenseAcces(main, P);
     }
