@@ -90,7 +90,7 @@ export function vistaContrasenya(main, P, enFet, obligat = false) {
 export function vistaSenseAcces(main, P, motiu = '') {
   main.innerHTML = `<div class="card empty"><h2>${P.rol ? 'Aquesta pàgina no és per al vostre perfil' : 'Encara no teniu accés'}</h2>
     <p>${P.rol ? esc(motiu || 'No hi teniu accés.') : `Heu entrat com a <strong>${esc(P.usuari)}</strong>, però l'equip directiu encara no us ha donat accés. Demanau-ho a secretaria.`}</p>
-    ${P.rol ? '<a class="btn" href="#/meu">Anau al vostre horari</a>' : ''}</div>`;
+    ${P.rol ? '<a class="btn" href="#/">Anau a l\'inici</a>' : ''}</div>`;
 }
 
 // ---------- Gestió d'usuaris ----------
