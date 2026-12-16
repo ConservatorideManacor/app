@@ -63,6 +63,9 @@ Per crear els comptes cal la funció [`functions/usuaris/index.ts`](functions/us
 2. A la configuració de la funció, desactivau **Verify JWT with legacy secret** (la mateixa funció comprova qui la crida).
 3. **Authentication → Sign In / Providers**: desactivau **Allow new users to sign up**. Així només hi ha els comptes que crea l'equip directiu.
 
+### 4 ter. Directori
+Executau al SQL Editor el bloc «Fitxes amb dades personals» d'[`esquema.sql`](esquema.sql). Després, a l'aplicació, **Directori → Actualitza del Gwido**. L'equip directiu hi veu les fitxes; el professorat, l'alumnat i les famílies només hi veuen el correu del centre del professorat.
+
 ### 5. Primeres passes dins l'aplicació
 1. Entrau amb el vostre usuari i contrasenya (o amb el codi per correu).
 2. **Horaris → Actualitza del Gwido**: importau `gwido-horaris.json` com sempre. Ara es puja al servidor i es reparteix: cada professor rep només els seus grups i cada alumne només el seu horari.
@@ -80,6 +83,7 @@ Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes,
 | `assignacions`, `matricules` | Quins grups té cada professor i a quins grups és cada alumne (per als permisos). |
 | `controls` | Cada llista passada: data, grup, marca de cada alumne (A, RJ, SJ, FJ, RI, SI, FI), motiu i observacions. |
 | `previstes` | Absències avisades. |
+| `fitxes` | Dades personals del professorat, l'alumnat i els tutors copiades del Gwido (telèfons, correus, NIF, data de naixement, adreça del professorat). **Només les pot llegir l'equip directiu.** No s'hi copien ni comptes bancaris, ni targeta sanitària, ni Seguretat Social. |
 
 Les dades personals de la base d'alumnat (telèfons, correus de les famílies…) **no** es pugen: continuen només al navegador de qui les gestiona.
 

@@ -447,3 +447,10 @@ a.usuari-nom:hover { text-decoration: underline; }
 .contra input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
 .fitxa-entrada p { margin: 4px 0; }
 .fitxa-entrada strong { font-family: ui-monospace, monospace; }
+/* Directori */
+.chip.actiu { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip small { opacity: .7; }
+tr.clicable { cursor: pointer; }
+tr.clicable:hover td { background: var(--surface-2, rgba(0,0,0,.03)); }
+table.fitxa th { text-align: left; width: 34%; color: var(--ink-2); font-weight: 500; }
+.drop { cursor: pointer; display: block; }

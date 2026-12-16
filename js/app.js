@@ -7,6 +7,7 @@ import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia } from './as
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
+import { vistaDirectori } from './directori.js';
 
 const main = $('#main');
 
@@ -259,12 +260,12 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', entra: 'Entra', contrasenya: 'Contrasenya' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, llista: vistaLlista, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Centre', drive: 'Drive', horaris: 'Horaris', meu: 'El meu horari', llista: 'Passa llista', assistencia: 'Assistència', usuaris: 'Usuaris', directori: 'Directori', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor: pàgines que demanen entrar, i qui hi pot entrar
 const PRIVADES = {
   meu: ['admin', 'professor', 'alumne'], llista: ['admin', 'professor'], horaris: ['admin', 'professor'],
-  assistencia: ['admin'], alumnat: ['admin'], usuaris: ['admin'],
+  assistencia: ['admin'], alumnat: ['admin'], usuaris: ['admin'], directori: ['admin', 'professor', 'alumne'],
 };
 
 // ---------- Sessió ----------
