@@ -234,6 +234,41 @@ export const calendarisServidor = {
   },
 };
 
+// ---------- Esdeveniments del calendari ----------
+const filaEv = e => ({ id: String(e.id), cal: String(e.cal), titol: e.titol || '', inici: e.inici, fi: e.fi || e.inici, tot_el_dia: !!e.totElDia,
+  lloc: e.lloc || '', descripcio: e.descripcio || '', etiquetes: e.etiquetes || [], noms: e.noms || {}, font: e.font || 'app',
+  editat: !!e.editat, creador: e.creador || '' });
+const deFilaEv = f => ({ id: f.id, cal: f.cal, titol: f.titol, inici: f.inici, fi: f.fi, totElDia: f.tot_el_dia, lloc: f.lloc, descripcio: f.descripcio,
+  etiquetes: f.etiquetes || [], noms: f.noms || {}, font: f.font, editat: f.editat, creador: f.creador });
+export const esdevenimentsServidor = {
+  // Només els que pot veure qui ha entrat (ho decideix el servidor)
+  async llegeix() {
+    if (!(await perfil())?.rol) return [];
+    const c = await sb();
+    return (await totes(() => c.from('esdeveniments').select('*').order('id'))).map(deFilaEv);
+  },
+  async desa(e) {
+    const c = await sb();
+    comprova(await c.from('esdeveniments').upsert({ ...filaEv(e), actualitzat: new Date().toISOString() }));
+  },
+  async esborra(id) {
+    const c = await sb();
+    comprova(await c.from('esdeveniments').delete().eq('id', id));
+  },
+  // Només admins: copia del Gwido. No toca els que s'han editat a l'app.
+  async pujaGwido(evs, progres = () => {}) {
+    const c = await sb();
+    const editats = new Set((await totes(() => c.from('esdeveniments').select('id, editat').eq('editat', true).order('id'))).map(f => f.id));
+    const nous = evs.filter(e => !editats.has(String(e.id)));
+    const ara = new Date().toISOString();
+    await perTrossos(nous, 500, async t => {
+      progres(`${Math.min(nous.length, nous.indexOf(t[0]) + t.length)}/${nous.length}`);
+      comprova(await c.from('esdeveniments').upsert(t.map(e => ({ ...filaEv(e), actualitzat: ara }))));
+    });
+    return { copiats: nous.length, respectats: editats.size };
+  },
+};
+
 export const assistenciaServidor = {
   async carrega() {
     const p = await perfil();

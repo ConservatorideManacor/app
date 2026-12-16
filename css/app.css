@@ -481,3 +481,19 @@ tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align:
 .fitxa-grup .hores-sessio { white-space: nowrap; }
 .fitxa-grup input[type=time] { font-size: .85rem; padding: 4px 6px; width: auto; }
 .fitxa-grup select[data-dia] { min-width: 110px; }
+
+/* Etiquetes dels esdeveniments */
+.xip-et { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .8rem; background: var(--surface-2, rgba(0,0,0,.05)); border: 1px solid var(--line, rgba(0,0,0,.1)); margin: 2px 2px 2px 0; }
+.xip-et.xip-grup { background: rgba(48,164,108,.12); }
+.xip-et.xip-prof, .xip-et.xip-professorat { background: rgba(91,91,214,.12); }
+.xip-et.xip-alumne, .xip-et.xip-alumnat { background: rgba(240,140,58,.14); }
+.xip-et.xip-tothom { background: rgba(229,72,77,.12); }
+.xip-treu { border: 0; background: none; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 0 0 2px; color: inherit; opacity: .6; }
+.xip-treu:hover { opacity: 1; }
+.sel-et { position: relative; border: 1px solid var(--line, rgba(0,0,0,.15)); border-radius: 10px; padding: 6px; }
+.sel-et-xips { margin-bottom: 4px; }
+.sel-et input { border: 0; width: 100%; padding: 4px 2px; outline: none; background: transparent; }
+.sel-et-llista { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: var(--surface, #fff); border: 1px solid var(--line, rgba(0,0,0,.15)); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 260px; overflow: auto; }
+.sel-et-llista button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; cursor: pointer; font: inherit; color: inherit; }
+.sel-et-llista button:hover, .sel-et-llista button.actiu { background: var(--surface-2, rgba(0,0,0,.05)); }
+.etiquetes-ev { margin: 8px 0; }

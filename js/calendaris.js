@@ -1,6 +1,6 @@
 import { store, dades, normalitza } from './util.js';
 import { api, configurat, connectat } from './google.js';
-import { ambServidor, calendarisServidor, perfil } from './servidor.js';
+import { ambServidor, calendarisServidor, esdevenimentsServidor, perfil } from './servidor.js';
 
 /* Calendaris del centre
  * ---------------------------------------------------------------
@@ -23,6 +23,9 @@ export const CALENDARIS = {
   8: { nom: 'PEI', color: '#8b8d98', rols: ['admin', 'professor', 'alumne'] },
 };
 export const PREFIX_GOOGLE = 'Conservatori · ';
+// Etiquetes amb què arriben els esdeveniments del Gwido, segons el calendari
+export const etiquetesDe = id => { const r = CALENDARIS[id]?.rols || ['admin']; return r.includes('alumne') ? ['tothom'] : r.includes('professor') ? ['professorat'] : []; };
+export const NOMS_ETIQUETES_BASE = { tothom: 'Tothom', professorat: 'Tot el professorat', alumnat: "Tot l'alumnat i famílies" };
 
 // --- Classificació per tipus (la mateixa que tools/sincronitza-gwido.py) ---
 const CATEGORIES = [
@@ -78,7 +81,13 @@ export async function importaCopia(text) {
   if (d.font !== 'Gwido' || !Array.isArray(d.calendaris)) throw new Error('Aquest fitxer no és una còpia de calendaris del Gwido.');
   if (ambServidor) {
     if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els calendaris.');
-    await calendarisServidor.puja(d, id => CALENDARIS[id]?.rols || ['admin']);
+    // Dies no lectius a la taula calendaris; cada esdeveniment a la taula esdeveniments, amb les seves etiquetes
+    await calendarisServidor.puja({ ...d, calendaris: [] }, () => []);
+    const evs = d.calendaris.flatMap(c => c.esdeveniments.map(e => {
+      const et = etiquetesDe(String(c.id));
+      return { ...e, id: `${c.id}-${e.id}`, cal: String(c.id), font: 'gwido', etiquetes: et, noms: Object.fromEntries(et.map(x => [x, NOMS_ETIQUETES_BASE[x]])) };
+    }));
+    d.resultat = await esdevenimentsServidor.pujaGwido(evs);
     await escriu(null); // la còpia ara és al servidor
   } else await escriu(d);
   return d;
@@ -163,7 +172,18 @@ export async function carregaTot({ ambGoogle = false } = {}) {
   const evs = [];
   const vist = new Set();
 
-  if (copia) {
+  if (ambServidor) {
+    // Esdeveniments del servidor: cadascú rep els que li toquen per les etiquetes
+    const ll = await esdevenimentsServidor.llegeix().catch(e => { console.warn('Esdeveniments:', e); return []; });
+    const per = {};
+    for (const e of ll) (per[e.cal] ||= []).push({ ...e, curs: cursDe(e.inici), ...(e.cal === '2' || e.cal === '3' ? categoritza(e.titol) : { categoria: 'cal' + e.cal, categoriaNom: CALENDARIS[e.cal]?.nom || 'Calendari' }) });
+    for (const [id, l] of Object.entries(per)) {
+      const meta = CALENDARIS[id] || { nom: 'Calendari', color: '#8b8d98' };
+      evs.push(...l);
+      cals.push({ clau: id, nom: meta.nom, color: meta.color, origen: 'servidor', n: l.length, sensible: meta.sensible });
+      vist.add(id);
+    }
+  } else if (copia) {
     for (const c of copia.calendaris) {
       const meta = CALENDARIS[c.id] || { nom: c.nom, color: '#8b8d98' };
       const l = c.esdeveniments.map(e => normalitzaEv(e, String(c.id)));
@@ -172,7 +192,7 @@ export async function carregaTot({ ambGoogle = false } = {}) {
       vist.add(String(c.id));
     }
   }
-  if (!vist.has('2')) {
+  if (!vist.has('2') && !(ambServidor && copia)) {
     const l = pub.esdeveniments.map(e => ({ ...e, id: `2-${e.id}`, cal: '2' }));
     evs.push(...l);
     cals.unshift({ clau: '2', nom: CALENDARIS[2].nom, color: CALENDARIS[2].color, origen: 'públic', n: l.length });

@@ -217,6 +217,61 @@ create policy "calendaris: admins" on public.calendaris for all to authenticated
 grant select, insert, update, delete on public.calendaris to authenticated;
 revoke all on public.calendaris from anon;
 
+-- ---------- Esdeveniments del calendari (editables, amb etiquetes) ----------
+-- Cada esdeveniment el veu qui tingui alguna de les seves etiquetes:
+--   'tothom', 'professorat', 'alumnat', 'prof:<id>', 'grup:<id>', 'alumne:<id>'
+-- Un grup inclou el seu professorat i el seu alumnat (amb les famílies). L'equip directiu ho veu tot.
+create table if not exists public.esdeveniments (
+  id text primary key,                          -- '<calendari>-<id Gwido>' o 'a<data>' (creat a l'app)
+  cal text not null default '2',                -- calendari (2 Activitats, 3 Reunions…)
+  titol text not null default '',
+  inici text not null,                          -- 'AAAA-MM-DDTHH:MM:SS'
+  fi text not null,
+  tot_el_dia boolean not null default false,
+  lloc text not null default '',
+  descripcio text not null default '',
+  etiquetes text[] not null default '{}',
+  noms jsonb not null default '{}'::jsonb,      -- nom de cada etiqueta, per mostrar-la
+  font text not null default 'app',             -- 'gwido' o 'app'
+  editat boolean not null default false,        -- editat a l'app: no el sobreescriu la còpia del Gwido
+  creador text not null default '',
+  actualitzat timestamptz not null default now()
+);
+create index if not exists esdeveniments_inici on public.esdeveniments (inici);
+
+create or replace function public.rol_actual() returns text
+  language sql stable security definer set search_path = public
+  as $$ select rol from acces where email = correu_actual() $$;
+
+-- Etiquetes que toquen a qui ha entrat
+create or replace function public.etiquetes_meves() returns text[]
+  language sql stable security definer set search_path = public as $$
+  select array['tothom']
+    || case rol_actual() when 'alumne' then array['alumnat'] when 'professor' then array['professorat'] when 'admin' then array['professorat'] else '{}'::text[] end
+    || coalesce(array(select 'prof:' || prof_actual() where prof_actual() is not null), '{}')
+    || array(select 'grup:' || g from unnest(grups_meus()) g)
+    || array(select 'alumne:' || a from unnest(alumnes_actuals()) a)
+    || array(select distinct 'grup:' || m.grup_id from matricules m where m.alumne_id = any (alumnes_actuals()))
+  $$;
+revoke execute on function public.rol_actual(), public.etiquetes_meves() from anon, public;
+grant execute on function public.rol_actual(), public.etiquetes_meves() to authenticated;
+
+alter table public.esdeveniments enable row level security;
+drop policy if exists "esdeveniments: lectura" on public.esdeveniments;
+drop policy if exists "esdeveniments: crear" on public.esdeveniments;
+drop policy if exists "esdeveniments: canviar" on public.esdeveniments;
+drop policy if exists "esdeveniments: esborrar" on public.esdeveniments;
+create policy "esdeveniments: lectura" on public.esdeveniments for select to authenticated
+  using (es_admin() or creador = correu_actual() or etiquetes && etiquetes_meves());
+create policy "esdeveniments: crear" on public.esdeveniments for insert to authenticated
+  with check (es_admin() or (rol_actual() = 'professor' and creador = correu_actual()));
+create policy "esdeveniments: canviar" on public.esdeveniments for update to authenticated
+  using (es_admin() or creador = correu_actual()) with check (es_admin() or creador = correu_actual());
+create policy "esdeveniments: esborrar" on public.esdeveniments for delete to authenticated
+  using (es_admin() or creador = correu_actual());
+grant select, insert, update, delete on public.esdeveniments to authenticated;
+revoke all on public.esdeveniments from anon;
+
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
 -- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');
