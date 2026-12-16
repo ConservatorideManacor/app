@@ -1,7 +1,7 @@
 /* Servidor (Supabase)
  * ---------------------------------------------------------------
  * Si «url» i «clau» estan buits, l'aplicació funciona com fins ara: tot es guarda
- * només al navegador. Quan hi siguin, cada persona entra amb el seu correu i veu
+ * només al navegador. Quan hi siguin, cada persona entra amb el seu usuari i veu
  * només el que li toca (vegeu supabase/LLEGIU.md).
  *
  * La «clau» és la clau PÚBLICA del projecte (anon / publishable): es pot publicar.

@@ -441,3 +441,9 @@ body.rol-alumne a[href^="#/horaris/"] { pointer-events: none; color: inherit; te
 .page-head > div { min-width: 0; }
 #main { min-width: 0; }
 .pendents li > a { flex: 1; min-width: 0; }
+a.usuari-nom { color: inherit; text-decoration: none; }
+a.usuari-nom:hover { text-decoration: underline; }
+.contra { display: flex; gap: 6px; }
+.contra input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+.fitxa-entrada p { margin: 4px 0; }
+.fitxa-entrada strong { font-family: ui-monospace, monospace; }

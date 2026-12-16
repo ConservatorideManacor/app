@@ -55,10 +55,18 @@ Les pàgines públiques (calendari, ensenyaments, grups, professorat, centre) co
 2. Posau-les a [`js/config.js`](../js/config.js) (o passau-les a qui mantengui l'app). Aquesta clau és pública per disseny: es pot publicar. **Mai** hi poseu la clau `service_role` ni la contrasenya de la base de dades.
 3. Publicau el canvi. A partir d'aquí l'app demana entrar a les pàgines privades.
 
+### 4 bis. Usuaris amb nom d'usuari i contrasenya
+Cada persona entra amb un **nom d'usuari** (per exemple `mallull`) i una contrasenya. La primera la posa l'equip directiu (provisional) i en entrar cadascú en tria una de seva. Per dins, el servidor desa l'usuari com a `mallull@usuaris.conservatoridemanacor.es`, una adreça que no rep correu.
+
+Per crear els comptes cal la funció [`functions/usuaris/index.ts`](functions/usuaris/index.ts) al servidor (només l'equip directiu la pot fer servir; la clau secreta la hi posa Supabase i no surt mai cap a la web):
+1. **Edge Functions → Deploy a new function → Via Editor**. Nom: `usuaris`. Enganxau-hi el contingut del fitxer i **Deploy**.
+2. A la configuració de la funció, desactivau **Verify JWT with legacy secret** (la mateixa funció comprova qui la crida).
+3. **Authentication → Sign In / Providers**: desactivau **Allow new users to sign up**. Així només hi ha els comptes que crea l'equip directiu.
+
 ### 5. Primeres passes dins l'aplicació
-1. Entrau amb el vostre correu (us arribarà el codi).
+1. Entrau amb el vostre usuari i contrasenya (o amb el codi per correu).
 2. **Horaris → Actualitza del Gwido**: importau `gwido-horaris.json` com sempre. Ara es puja al servidor i es reparteix: cada professor rep només els seus grups i cada alumne només el seu horari.
-3. **Usuaris → Importa una llista…**: enganxau des d'un full de càlcul una línia per persona amb `correu; nom; rol`. Els noms es cerquen als horaris per lligar cada persona al seu horari; els que no es trobin, els lligau a mà amb **Edita**.
+3. **Usuaris → Importa una llista…**: enganxau des d'un full de càlcul una línia per persona amb `nom; rol; usuari` (l'usuari és opcional: se'n proposa un a partir del nom). Es creen els comptes amb una contrasenya provisional cadascun, que podeu copiar en un full per repartir-les. Els noms es cerquen als horaris per lligar cada persona al seu horari; els que no es trobin, els lligau a mà amb **Edita**.
 4. Si teníeu llistes passades en aquest navegador d'abans del servidor: **Assistència → Còpia de seguretat → Puja-les al servidor**.
 
 Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes, baixes), el repartiment es refà sol. Les llistes passades no es perden.
@@ -67,7 +75,7 @@ Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes,
 
 | Taula | Contingut |
 |---|---|
-| `acces` | Correu, nom, rol i a qui està lligat cada usuari. |
+| `acces` | Usuari (o correu), nom, rol i a qui està lligat cada usuari. Les contrasenyes les guarda el sistema d'entrada de Supabase, xifrades. |
 | `horaris` | La còpia dels horaris del Gwido (sencera, només per a l'equip directiu) i la part de cada professor i alumne. |
 | `assignacions`, `matricules` | Quins grups té cada professor i a quins grups és cada alumne (per als permisos). |
 | `controls` | Cada llista passada: data, grup, marca de cada alumne (A, RJ, SJ, FJ, RI, SI, FI), motiu i observacions. |

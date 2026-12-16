@@ -1,10 +1,11 @@
-import { $, $$, esc, modal, toast, llegeixCSV, normalitza } from './util.js';
-import { perfil, demanaCodi, verificaCodi, acces } from './servidor.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase } from './util.js';
+import { perfil, demanaCodi, verificaCodi, entraAmbContrasenya, canviaContrasenya, acces, comptes, aCorreu, mostraUsuari, esNomUsuari } from './servidor.js';
 import { carregaModel } from './horaris.js';
 
 /* Entrada i gestió d'usuaris (només amb servidor)
  * ---------------------------------------------------------------
- * Entrada sense contrasenya: el servidor envia un codi (i un enllaç) al correu.
+ * Entrada amb nom d'usuari i contrasenya (la primera, provisional, la posa l'equip directiu)
+ * o amb un codi enviat al correu.
  * L'equip directiu dona accés a cada correu amb un rol i el lliga a un professor
  * o a un o més alumnes dels horaris.
  */
@@ -15,42 +16,80 @@ export const ROLS = {
 };
 
 // ---------- Entrada ----------
+const missatgeError = m => /rate|seconds/i.test(m) ? 'Massa intents seguits. Esperau un minut i tornau-ho a provar.'
+  : /invalid login|credentials/i.test(m) ? 'L\'usuari o la contrasenya no són correctes.'
+  : /expired|invalid/i.test(m) ? 'El codi no és correcte o ha caducat. Tornau-lo a demanar.'
+  : /not allowed|signups/i.test(m) ? 'Aquest correu no té accés. Demanau-ho a secretaria.' : m;
+
 export function vistaEntra(main, enEntrar) {
-  let email = '';
-  const pinta = (pas = 1, error = '') => {
+  let email = '', usuari = '';
+  // mode: 'contrasenya' (usuari i contrasenya), 'codi' (correu) o 'verifica' (escriure el codi rebut)
+  const pinta = (mode = 'contrasenya', error = '') => {
     main.innerHTML = `<div class="entra card">
       <h1>Entrau</h1>
-      ${pas === 1 ? `<p>Escriviu el vostre correu electrònic. Us enviarem un codi per entrar, sense contrasenya.</p>
+      ${mode === 'contrasenya' ? `<form class="form" data-f>
+          <label class="full">Nom d'usuari<input name="usuari" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(usuari)}" autofocus></label>
+          <label class="full">Contrasenya<input type="password" name="contrasenya" autocomplete="current-password" required></label>
+          <div class="actions full"><button class="btn">Entra</button></div></form>
+        <p class="muted" style="font-size:.85rem">Heu oblidat la contrasenya? Demanau-ne una de nova a l'equip directiu.<br>
+          <button type="button" class="link" data-mode="codi">Entra amb un codi al correu</button></p>`
+      : mode === 'codi' ? `<p>Escriviu el vostre correu electrònic. Us enviarem un codi per entrar.</p>
         <form class="form" data-f><label class="full">Correu electrònic<input type="email" name="email" autocomplete="email" required value="${esc(email)}" autofocus></label>
-          <div class="actions full"><button class="btn">Envia'm el codi</button></div></form>`
+          <div class="actions full"><button type="button" class="btn btn-ghost" data-mode="contrasenya">Entra amb usuari i contrasenya</button><button class="btn">Envia'm el codi</button></div></form>`
       : `<p>Us hem enviat un correu a <strong>${esc(email)}</strong>. Escriviu el codi que hi trobareu, o clicau l'enllaç del correu des d'aquest mateix navegador.</p>
         <form class="form" data-f><label class="full">Codi<input name="codi" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,10}" autofocus></label>
-          <div class="actions full"><button type="button" class="btn btn-ghost" data-torna>Canvia el correu</button><button class="btn">Entra</button></div></form>`}
+          <div class="actions full"><button type="button" class="btn btn-ghost" data-mode="codi">Canvia el correu</button><button class="btn">Entra</button></div></form>`}
       ${error ? `<p class="note warn">${esc(error)}</p>` : ''}
       <p class="muted" style="font-size:.82rem">Només hi poden entrar el professorat, l'alumnat i les famílies del centre. Si no hi podeu entrar, demanau-ho a secretaria.</p>
     </div>`;
     const f = $('[data-f]', main);
-    const t = $('[data-torna]', main);
-    if (t) t.onclick = () => pinta(1);
+    $$('[data-mode]', main).forEach(b => b.onclick = () => pinta(b.dataset.mode));
     f.onsubmit = async e => {
       e.preventDefault();
       const b = $('button:not([type])', f);
       b.disabled = true;
       try {
-        if (pas === 1) { email = f.email.value.trim(); await demanaCodi(email); pinta(2); }
+        if (mode === 'contrasenya') { usuari = f.usuari.value.trim(); await entraAmbContrasenya(usuari, f.contrasenya.value); enEntrar(); }
+        else if (mode === 'codi') { email = f.email.value.trim(); await demanaCodi(email); pinta('verifica'); }
         else { await verificaCodi(email, f.codi.value); toast('Benvinguts'); enEntrar(); }
-      } catch (err) {
-        pinta(pas, /rate|seconds/i.test(err.message) ? 'Heu demanat massa codis seguits. Esperau un minut i tornau-ho a provar.'
-          : /expired|invalid/i.test(err.message) ? 'El codi no és correcte o ha caducat. Tornau-lo a demanar.' : err.message);
-      }
+      } catch (err) { pinta(mode, missatgeError(err.message)); }
     };
   };
   pinta();
 }
 
+/* Posar una contrasenya pròpia: obligat després d'entrar amb una de provisional, o quan es vulgui. */
+export function vistaContrasenya(main, P, enFet, obligat = false) {
+  main.innerHTML = `<div class="entra card">
+    <h1>${obligat ? 'Posau la vostra contrasenya' : 'Canvia la contrasenya'}</h1>
+    ${obligat ? `<p>Hola, ${esc(P.nom)}. Heu entrat amb una contrasenya provisional: abans de continuar, triau-ne una de vostra que només sapigueu vosaltres.</p>` : ''}
+    <p class="muted" style="font-size:.85rem">El vostre nom d'usuari és <strong>${esc(P.usuari)}</strong>. La contrasenya ha de tenir almenys 8 caràcters.</p>
+    <form class="form" data-f>
+      <input type="text" name="usuari" autocomplete="username" value="${esc(P.usuari)}" hidden>
+      <label class="full">Contrasenya nova<input type="password" name="nova" autocomplete="new-password" minlength="8" required autofocus></label>
+      <label class="full">Repetiu-la<input type="password" name="repeteix" autocomplete="new-password" minlength="8" required></label>
+      <div class="actions full">${obligat ? '' : '<a class="btn btn-ghost" href="#/meu">Cancel·la</a>'}<button class="btn">Desa la contrasenya</button></div>
+    </form><p class="note warn" data-err hidden></p></div>`;
+  const f = $('[data-f]', main);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = $('[data-err]', main);
+    if (f.nova.value !== f.repeteix.value) { err.textContent = 'Les dues contrasenyes no coincideixen.'; err.hidden = false; return; }
+    const b = $('button:not([type])', f);
+    b.disabled = true;
+    try { await canviaContrasenya(f.nova.value); toast('Contrasenya desada'); enFet(); }
+    catch (x) {
+      b.disabled = false;
+      err.textContent = /different from the old|same/i.test(x.message) ? 'La contrasenya nova ha de ser diferent de la provisional.'
+        : /weak|short|characters/i.test(x.message) ? 'La contrasenya és massa feble: posau-ne una de més llarga.' : x.message;
+      err.hidden = false;
+    }
+  };
+}
+
 export function vistaSenseAcces(main, P, motiu = '') {
-  main.innerHTML = `<div class="card empty"><h2>${P.rol ? 'Aquesta pàgina no és per al vostre perfil' : 'El vostre correu encara no té accés'}</h2>
-    <p>${P.rol ? esc(motiu || 'No hi teniu accés.') : `Heu entrat com a <strong>${esc(P.email)}</strong>, però l'equip directiu encara no us ha donat accés. Demanau-ho a secretaria.`}</p>
+  main.innerHTML = `<div class="card empty"><h2>${P.rol ? 'Aquesta pàgina no és per al vostre perfil' : 'Encara no teniu accés'}</h2>
+    <p>${P.rol ? esc(motiu || 'No hi teniu accés.') : `Heu entrat com a <strong>${esc(P.usuari)}</strong>, però l'equip directiu encara no us ha donat accés. Demanau-ho a secretaria.`}</p>
     ${P.rol ? '<a class="btn" href="#/meu">Anau al vostre horari</a>' : ''}</div>`;
 }
 
@@ -67,7 +106,7 @@ export async function vistaUsuaris(main) {
   const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id === p.id));
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
-      <p>Qui pot entrar a l'aplicació i què hi veu. Cada persona entra amb el seu correu, sense contrasenya.</p></div>
+      <p>Qui pot entrar a l'aplicació i què hi veu. Cada persona entra amb el seu nom d'usuari i la seva contrasenya. La primera és provisional: la posau vosaltres i en entrar en triaran una de seva.</p></div>
       <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Importa una llista…</button><button class="btn btn-sm" data-nou>Afegeix una persona</button></div></div>
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${n('admin')}</b><span>equip directiu</span></div>
@@ -76,27 +115,63 @@ export async function vistaUsuaris(main) {
       <div class="card kpi"><b>${senseLligar}</b><span>sense lligar als horaris</span></div>
     </div>
     ${!M ? '<p class="note warn">Encara no hi ha horaris al servidor: podeu donar accés, però per lligar cada persona al seu horari cal copiar primer els horaris del Gwido.</p>' : ''}
-    <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o correu" data-cerca style="flex:1"></div>
-      <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
-      <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(f.email)}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
+    <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o usuari" data-cerca style="flex:1"></div>
+      <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
+      <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
         <td>${lligat(f) ? esc(lligat(f)) : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
         <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
     ${profsSenseCompte.length ? `<details class="card" style="margin-top:16px"><summary><strong>${profsSenseCompte.length} professors dels horaris encara sense accés</strong></summary>
       <p class="muted">${profsSenseCompte.map(p => esc(p.complet || p.nom)).join(' · ')}</p></details>` : ''}`;
 
   $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
-  $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P);
+  $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista);
   $$('[data-edita]', main).forEach(b => b.onclick = () => finestraUsuari(llista.find(f => f.email === b.dataset.edita), M, profs, refresca, P));
-  $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca);
+  $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca, llista);
 }
 
-function finestraUsuari(f, M, profs, refresca, P) {
+const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
+const senseAccents = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* Nom d'usuari proposat: inicials dels noms + primer llinatge («Miquel Àngel Llull Riera» → mallull).
+ * Es considera que els dos darrers mots són els llinatges (un sol mot si només n'hi ha dos). */
+export function nomUsuari(nom) {
+  const m = senseAccents(nom).replace(/[^a-z\s'-]/g, ' ').split(/\s+/).filter(x => x && !['de', 'del', 'la', 'i', 'y', "d'"].includes(x));
+  if (m.length < 2) return m.join('');
+  const nLl = m.length >= 4 ? 2 : 1;
+  return (m.slice(0, m.length - nLl).map(x => x[0]).join('') + m[m.length - nLl]).replace(/[^a-z0-9]/g, '').slice(0, 30);
+}
+// Contrasenya provisional fàcil de dictar: dues paraules i quatre xifres
+function generaContrasenya() {
+  const P = ['sol', 'mar', 'pi', 'nota', 'clau', 'do', 're', 'mi', 'fa', 'la', 'flauta', 'piano', 'viola', 'tambor', 'oboe', 'arpa', 'corda', 'veu', 'cor', 'ritme', 'tempo', 'lira', 'tecla', 'arc'];
+  const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  return `${P[r(P.length)]}-${P[r(P.length)]}-${String(r(10000)).padStart(4, '0')}`;
+}
+const missatgeAlta = m => /already|exists|registered/i.test(m) ? 'Aquest nom d\'usuari ja existeix.'
+  : /Failed to send|fetch|404|not found/i.test(m) ? 'El servidor encara no té la funció per crear usuaris. Avisau qui manté l\'aplicació.' : m;
+
+// Full per donar a la persona amb el seu usuari i la contrasenya provisional
+function fitxaEntrada(nom, usuari, contrasenya) {
+  modal(`<h2>Dades per entrar</h2>
+    <p>Donau aquestes dades a <strong>${esc(nom)}</strong>. En entrar per primera vegada haurà de triar una contrasenya seva.</p>
+    <div class="card fitxa-entrada"><p>Adreça: <strong>${esc(urlBase())}</strong></p><p>Usuari: <strong>${esc(usuari)}</strong></p><p>Contrasenya provisional: <strong>${esc(contrasenya)}</strong></p></div>
+    <p class="muted" style="font-size:.85rem">Quan tanqueu aquesta finestra ja no la podreu tornar a veure (només se'n pot posar una de nova).</p>
+    <div class="actions"><button class="btn btn-ghost" data-copia>Copia</button><button class="btn" data-close>Fet</button></div>`, dlg => {
+    $('[data-copia]', dlg).onclick = async () => {
+      await navigator.clipboard.writeText(`Conservatori de Manacor\nAdreça: ${urlBase()}\nUsuari: ${usuari}\nContrasenya provisional: ${contrasenya}`);
+      toast('Copiat');
+    };
+  });
+}
+
+function finestraUsuari(f, M, profs, refresca, P, llista = []) {
   const alumnes = M ? Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom)) : [];
   let ids = [...(f?.alumne_ids || [])];
   modal(`<h2>${f ? 'Edita l\'accés' : 'Afegeix una persona'}</h2>
     <form class="form" data-f>
-      <label>Correu electrònic<input type="email" name="email" required value="${esc(f?.email || '')}" ${f ? 'readonly' : ''}></label>
       <label>Nom<input name="nom" required value="${esc(f?.nom || '')}"></label>
+      <label>Nom d'usuari<input name="email" required autocapitalize="none" spellcheck="false" ${f ? 'readonly' : 'pattern="[A-Za-z0-9._\\-]{3,30}|[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Lletres sense accents, xifres, punt o guionet (3 a 30). També hi podeu posar un correu."'} value="${esc(f ? mostraUsuari(f.email) : '')}" placeholder="p. ex. mallull"></label>
+      <label class="full">${f ? 'Contrasenya provisional nova <span class="muted">(deixau-ho buit per no canviar-la)</span>' : 'Contrasenya provisional'}
+        <span class="contra"><input name="contrasenya" autocomplete="off" spellcheck="false" minlength="8" ${f ? '' : 'required'}><button type="button" class="btn btn-ghost btn-sm" data-genera>Genera'n una</button></span>
+        <small class="muted">Doneu-la a la persona: en entrar per primera vegada n'haurà de triar una de seva.</small></label>
       <label>Rol<select name="rol">${Object.entries(ROLS).map(([k, t]) => `<option value="${k}" ${(f?.rol || 'professor') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label data-per="admin professor">Professor als horaris<select name="prof_id"><option value="">—</option>${profs.map(p => `<option value="${esc(p.id)}" ${f?.prof_id === p.id ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>
       <div class="full" data-per="alumne"><span class="lbl">Alumnes (un tutor pot tenir més d'un fill)</span>
@@ -114,6 +189,16 @@ function finestraUsuari(f, M, profs, refresca, P) {
       $$('[data-treu-id]', form).forEach(b => b.onclick = () => { ids = ids.filter(x => x !== b.dataset.treuId); mostra(); });
     };
     form.rol.onchange = mostra;
+    // Proposa un nom d'usuari a partir del nom (Miquel Àngel Llull → mallull)
+    let tocat = !!f;
+    form.email.oninput = () => { tocat = true; };
+    const proposa = () => { if (!tocat) form.email.value = nomUsuari(form.nom.value); };
+    form.nom.oninput = proposa;
+    form.prof_id.onchange = () => {
+      const p = profs.find(x => x.id === form.prof_id.value);
+      if (p && !form.nom.value.trim()) { form.nom.value = natural(p.complet || p.nom); proposa(); }
+    };
+    $('[data-genera]', form).onclick = () => { form.contrasenya.value = generaContrasenya(); };
     const ca = $('[data-cerca-alumne]', form);
     ca.onchange = () => {
       const a = alumnes.find(x => x.nom === ca.value);
@@ -126,51 +211,80 @@ function finestraUsuari(f, M, profs, refresca, P) {
       e.preventDefault();
       const rol = form.rol.value;
       if (f?.email === P?.email && rol !== 'admin' && !confirm('Us llevareu a vosaltres mateixos el rol d\'equip directiu. Continuar?')) return;
+      const email = f?.email || aCorreu(form.email.value);
+      const contrasenya = form.contrasenya.value.trim();
+      if (!f && llista.some(x => x.email === email)) return alert(`El nom d'usuari «${mostraUsuari(email)}» ja és d'una altra persona. Triau-ne un altre (per exemple, ${mostraUsuari(email)}2).`);
+      const b = $('button:not([type])', form);
+      b.disabled = true;
       try {
-        await acces.desa({ email: form.email.value, nom: form.nom.value.trim(), rol, prof_id: rol === 'alumne' ? null : form.prof_id.value || null, alumne_ids: rol === 'alumne' ? ids : [] });
+        if (!f || contrasenya) await comptes.alta(email, contrasenya);
+        await acces.desa({ email, nom: form.nom.value.trim(), rol, prof_id: rol === 'alumne' ? null : form.prof_id.value || null, alumne_ids: rol === 'alumne' ? ids : [] });
         dlg.close();
-        toast('Desat');
         refresca();
-      } catch (err) { alert(err.message); }
+        if (contrasenya) fitxaEntrada(form.nom.value.trim(), mostraUsuari(email), contrasenya);
+        else toast('Desat');
+      } catch (err) { b.disabled = false; alert(missatgeAlta(err.message)); }
     };
     const t = $('[data-treu]', form);
     if (t) t.onclick = async () => {
-      if (!confirm(`Treure l'accés a ${f.email}? Ja no podrà entrar a l'aplicació.`)) return;
-      try { await acces.esborra(f.email); dlg.close(); refresca(); } catch (err) { alert(err.message); }
+      if (!confirm(`Treure l'accés a ${f.nom} (${mostraUsuari(f.email)})? Ja no podrà entrar a l'aplicació.`)) return;
+      try { await comptes.baixa(f.email); await acces.esborra(f.email); dlg.close(); refresca(); } catch (err) { alert(missatgeAlta(err.message)); }
     };
   });
 }
 
-// Llista enganxada o CSV: correu; nom; rol (opcional). El nom es busca als horaris per lligar-lo.
-function finestraImporta(M, profs, refresca) {
+// Llista enganxada o CSV: nom; rol (opcional); usuari (opcional). El nom es busca als horaris per lligar-lo.
+// Es crea el compte de cadascú amb una contrasenya provisional i després es poden copiar totes.
+function finestraImporta(M, profs, refresca, llista = []) {
   modal(`<h2>Importa una llista</h2>
-    <p>Enganxau una línia per persona amb el <strong>correu</strong>, el <strong>nom</strong> i, si voleu, el <strong>rol</strong> (equip directiu, professor o alumne), separats per punt i coma o tabulador. Es pot copiar directament d'un full de càlcul. Els noms es cerquen als horaris per lligar cada persona al seu horari.</p>
-    <textarea rows="10" data-text placeholder="correu@exemple.cat; Nom Llinatges; professor" style="width:100%"></textarea>
+    <p>Enganxau una línia per persona amb el <strong>nom</strong> i, si voleu, el <strong>rol</strong> (equip directiu, professor o alumne) i el <strong>nom d'usuari</strong>, separats per punt i coma o tabulador. Es pot copiar directament d'un full de càlcul. Si no hi posau usuari, se'n proposa un a partir del nom. Els noms es cerquen als horaris per lligar cada persona al seu horari.</p>
+    <textarea rows="10" data-text placeholder="Miquel Àngel Llull; professor" style="width:100%"></textarea>
     <div data-previ class="muted" style="margin-top:8px"></div>
-    <div class="actions"><button class="btn btn-ghost" data-close>Cancel·la</button><button class="btn" data-desa disabled>Importa</button></div>`, dlg => {
+    <div class="actions"><button class="btn btn-ghost" data-close>Cancel·la</button><button class="btn" data-desa disabled>Crea els usuaris</button></div>`, dlg => {
     const ta = $('[data-text]', dlg);
     let files = [];
-    const perNomProf = new Map(profs.map(p => [normalitza(p.complet || p.nom), p.id]));
-    const perNomAlumne = new Map(M ? Object.values(M.alumnes).map(a => [normalitza(a.nom), a.id]) : []);
+    const perNomProf = new Map(profs.flatMap(p => [[normalitza(p.complet || p.nom), p.id], [normalitza(natural(p.complet || p.nom)), p.id]]));
+    const perNomAlumne = new Map(M ? Object.values(M.alumnes).flatMap(a => [[normalitza(a.nom), a.id], [normalitza(natural(a.nom)), a.id]]) : []);
     const rolDe = t => /direc|admin|equip/i.test(t) ? 'admin' : /alumn|tutor|fam/i.test(t) ? 'alumne' : 'professor';
     ta.oninput = () => {
-      files = llegeixCSV(ta.value).map(c => c.map(x => x.trim())).filter(c => /@/.test(c[0] || ''))
-        .map(([email, nom = '', rol = '']) => {
+      const vists = new Set(llista.map(x => mostraUsuari(x.email)));
+      // Columnes separades per punt i coma o tabulador (la coma pot anar dins el nom: «Llull, Miquel Àngel»)
+      const sep = /[;\t]/.test(ta.value) ? /[;\t]/ : /$^/;
+      files = ta.value.split(/\r?\n/).map(l => l.split(sep).map(x => x.trim())).filter(c => c[0])
+        .map(([nom, rol = '', usuari = '']) => {
           const r = rolDe(rol);
           const id = r === 'alumne' ? perNomAlumne.get(normalitza(nom)) : perNomProf.get(normalitza(nom));
-          return { email: email.toLowerCase(), nom, rol: r, prof_id: r !== 'alumne' ? id || null : null, alumne_ids: r === 'alumne' && id ? [id] : [] };
+          let u = (usuari || nomUsuari(natural(nom))).toLowerCase(), k = 2;
+          while (vists.has(u)) u = (usuari || nomUsuari(natural(nom))) + k++;
+          vists.add(u);
+          return { email: aCorreu(u), nom: natural(nom), rol: r, prof_id: r !== 'alumne' ? id || null : null, alumne_ids: r === 'alumne' && id ? [id] : [] };
         });
       const lligats = files.filter(x => x.prof_id || x.alumne_ids.length).length;
-      $('[data-previ]', dlg).textContent = files.length ? `${files.length} persones · ${lligats} lligades als horaris pel nom${files.length - lligats ? ` · ${files.length - lligats} s'hauran de lligar a mà` : ''}` : '';
+      $('[data-previ]', dlg).innerHTML = files.length ? `${files.length} persones · ${lligats} lligades als horaris pel nom${files.length - lligats ? ` · ${files.length - lligats} s'hauran de lligar a mà` : ''}
+        <div class="table-wrap" style="max-height:220px;margin-top:6px"><table><tbody>${files.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(mostraUsuari(x.email))}</td><td>${esc(ROLS[x.rol])}</td></tr>`).join('')}</tbody></table></div>` : '';
       $('[data-desa]', dlg).disabled = !files.length;
     };
     $('[data-desa]', dlg).onclick = async () => {
-      try {
-        for (const x of files) await acces.desa(x);
-        dlg.close();
-        toast(`${files.length} persones importades`);
-        refresca();
-      } catch (err) { alert(err.message); }
+      const b = $('[data-desa]', dlg);
+      b.disabled = true;
+      const fets = [], errors = [];
+      for (const [i, x] of files.entries()) {
+        b.textContent = `Creant ${i + 1} de ${files.length}…`;
+        const contrasenya = generaContrasenya();
+        try { await comptes.alta(x.email, contrasenya); await acces.desa(x); fets.push({ ...x, contrasenya }); }
+        catch (err) { errors.push(`${x.nom}: ${missatgeAlta(err.message)}`); }
+      }
+      refresca();
+      const text = fets.map(x => `${x.nom}\t${mostraUsuari(x.email)}\t${x.contrasenya}`).join('\n');
+      modal(`<h2>${fets.length} usuaris creats</h2>
+        <p>Aquestes són les contrasenyes provisionals. <strong>Copiau-les ara</strong>: quan tanqueu la finestra ja no es podran tornar a veure. Cada persona n'haurà de triar una de seva en entrar.</p>
+        <p class="muted">Adreça per entrar: <strong>${esc(urlBase())}</strong></p>
+        <div class="table-wrap" style="max-height:320px"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Contrasenya provisional</th></tr></thead>
+          <tbody>${fets.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(mostraUsuari(x.email))}</td><td><code>${esc(x.contrasenya)}</code></td></tr>`).join('')}</tbody></table></div>
+        ${errors.length ? `<p class="note warn">No s'han pogut crear:<br>${errors.map(esc).join('<br>')}</p>` : ''}
+        <div class="actions"><button class="btn btn-ghost" data-copia>Copia-ho tot (per enganxar a un full de càlcul)</button><button class="btn" data-close>Fet</button></div>`, d2 => {
+        $('[data-copia]', d2).onclick = async () => { await navigator.clipboard.writeText(`Nom\tUsuari\tContrasenya provisional\n${text}`); toast('Copiat'); };
+      });
     };
   });
 }
