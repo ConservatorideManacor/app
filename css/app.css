@@ -478,3 +478,6 @@ tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align:
 .fitxa-grup-cap .lbl { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3, #888); }
 .fitxa-grup select { width: 100%; min-width: 140px; font-size: .85rem; }
 .warn-txt { color: var(--m-i, #b45309); }
+.fitxa-grup .hores-sessio { white-space: nowrap; }
+.fitxa-grup input[type=time] { font-size: .85rem; padding: 4px 6px; width: auto; }
+.fitxa-grup select[data-dia] { min-width: 110px; }
