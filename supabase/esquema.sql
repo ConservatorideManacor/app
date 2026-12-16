@@ -262,7 +262,7 @@ drop policy if exists "esdeveniments: crear" on public.esdeveniments;
 drop policy if exists "esdeveniments: canviar" on public.esdeveniments;
 drop policy if exists "esdeveniments: esborrar" on public.esdeveniments;
 create policy "esdeveniments: lectura" on public.esdeveniments for select to authenticated
-  using (es_admin() or creador = correu_actual() or etiquetes && etiquetes_meves());
+  using (es_admin() or creador = correu_actual() or etiquetes && (select etiquetes_meves()));
 create policy "esdeveniments: crear" on public.esdeveniments for insert to authenticated
   with check (es_admin() or (rol_actual() = 'professor' and creador = correu_actual()));
 create policy "esdeveniments: canviar" on public.esdeveniments for update to authenticated
