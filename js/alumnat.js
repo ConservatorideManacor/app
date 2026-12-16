@@ -171,12 +171,12 @@ export async function vistaAlumnat(main) {
     ${llista.length ? `<div class="grid g4" style="margin-bottom:16px" data-stats></div>` : ''}
     <div class="toolbar">
       <input class="grow" type="search" placeholder="Cerca per nom, llinatges, tutor, correu…" value="${esc(filtre.q)}" data-q>
-      <select data-f="familia" style="width:auto"><option value="">Tots els ensenyaments</option>${Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}" ${filtre.familia === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <select data-f="itinerari" style="width:auto" hidden></select>
-      <select data-f="curs" style="width:auto" hidden></select>
-      <select data-f="especialitat" style="width:auto"><option value="">Totes les especialitats</option>${especs.map(e => `<option ${filtre.especialitat === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-      ${profs.length ? `<select data-f="professor" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option ${filtre.professor === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
-      <select data-f="estat" style="width:auto"><option value="actiu" ${filtre.estat === 'actiu' ? 'selected' : ''}>Actius</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option><option value="" ${filtre.estat === '' ? 'selected' : ''}>Tots</option></select>
+      <select data-f="familia" aria-label="Filtra per ensenyament" style="width:auto"><option value="">Tots els ensenyaments</option>${Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}" ${filtre.familia === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <select data-f="itinerari" aria-label="Filtra per itinerari" style="width:auto" hidden></select>
+      <select data-f="curs" aria-label="Filtra per curs" style="width:auto" hidden></select>
+      <select data-f="especialitat" aria-label="Filtra per especialitat" style="width:auto"><option value="">Totes les especialitats</option>${especs.map(e => `<option ${filtre.especialitat === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+      ${profs.length ? `<select data-f="professor" aria-label="Filtra per professor/a" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option ${filtre.professor === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
+      <select data-f="estat" aria-label="Filtra per estat" style="width:auto"><option value="actiu" ${filtre.estat === 'actiu' ? 'selected' : ''}>Actius</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option><option value="" ${filtre.estat === '' ? 'selected' : ''}>Tots</option></select>
     </div>
     <div data-taula></div>
     <div class="toolbar" style="margin-top:16px">
@@ -603,7 +603,8 @@ function blocMatricula(ens, m, n) {
 }
 // Llegeix una matrícula del formulari (només els camps visibles)
 function llegeixBloc(bloc, ens) {
-  const val = s => { const el = $(s, bloc); return el && !el.disabled && !el.closest('[hidden]') ? el.value : ''; };
+  // Només compta si el camp és visible dins la matrícula (el pas del formulari pot estar amagat)
+  const val = s => { const el = $(s, bloc), h = el?.closest('[hidden]'); return el && !el.disabled && !(h && bloc.contains(h)) ? el.value : ''; };
   const [familia, programaNom] = $('[data-programa]', bloc).value.split('|');
   const m = { familia, programaNom, itinerari: val('[data-itinerari]'), curs: val('[data-curs]'), estil: val('[data-estil]'), especialitat: val('[data-especialitat]'), especialitat2: val('[data-especialitat2]'), agrupacio: val('[data-agrupacio]'), apartats: [...bloc.querySelectorAll('[data-tria] input:checked')].map(x => x.value) };
   // Reglats: el pla complet del curs (i el de la 2a especialitat, si n'hi ha) és obligatori
@@ -624,38 +625,49 @@ function fitxa(a, esp, centre, recarrega, ens) {
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
   const RELACIONS = ['Mare', 'Pare', 'Tutor/a legal', 'Avi/àvia', 'Altres'];
   const rel = k => `<label>Relació amb l'alumne<select name="${k}"><option value="">—</option>${RELACIONS.map(r => `<option ${v[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`;
-  const tutor = (n, kNom, kRel, kTel, kMail) => `<div class="form full pestanya" data-pestanya="t${n}" hidden>
+  const tutor = (n, kNom, kRel, kTel, kMail) => `<fieldset class="form full tutor-bloc"><legend>Tutor/a ${n}${n === 2 ? ' <small class="muted">(opcional)</small>' : ''}</legend>
       ${inp(kNom, 'Nom i llinatges')}${rel(kRel)}
       ${inp(kTel, 'Telèfon', 'tel')}${inp(kMail, 'Correu electrònic', 'email')}
-      ${n === 2 ? '<p class="muted full" style="font-size:.85rem;margin:0">Només si l\'alumne té un segon tutor o tutora (pare i mare separats, etc.).</p>' : ''}</div>`;
+      ${n === 2 ? '<p class="muted full" style="font-size:.85rem;margin:0">Només si l\'alumne té un segon tutor o tutora (pare i mare separats, etc.).</p>' : ''}</fieldset>`;
   const correus = () => [v.emailAlumne, v.email, v.tutor2Email].filter(Boolean);
   modal(`
     <h2>${a ? esc(`${v.nom} ${v.llinatges || ''}`) : 'Nou alumne/a'}</h2>
     <form class="form" data-f>
-      <div class="chips full pestanyes" role="tablist">
-        <button type="button" class="chip actiu" role="tab" data-tab="al">Alumne/a i matrícula</button>
-        <button type="button" class="chip" role="tab" data-tab="t1">Tutor/a 1${v.tutorNom ? ` <small>${esc(v.tutorNom.split(' ')[0])}</small>` : ''}</button>
-        <button type="button" class="chip" role="tab" data-tab="t2">Tutor/a 2${v.tutor2Nom ? ` <small>${esc(v.tutor2Nom.split(' ')[0])}</small>` : ''}</button>
-      </div>
+      <ol class="passos-mat full" role="tablist">
+        <li><button type="button" role="tab" data-tab="al"><b>1</b> Alumne/a</button></li>
+        <li><button type="button" role="tab" data-tab="tu"><b>2</b> Família</button></li>
+        <li><button type="button" role="tab" data-tab="ma"><b>3</b> Matrícula</button></li>
+        <li><button type="button" role="tab" data-tab="re"><b>4</b> Resum</button></li>
+      </ol>
       <div class="form full pestanya" data-pestanya="al">
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
       ${inp('emailAlumne', 'Correu de l\'alumne (si en té)', 'email')}
-      <label>Seu<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+      <label>Seu on farà classe<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+      <label>Estat<select name="estat"><option value="actiu" ${v.estat !== 'baixa' ? 'selected' : ''}>Actiu</option><option value="baixa" ${v.estat === 'baixa' ? 'selected' : ''}>Baixa</option></select></label>
+      </div>
+      <div class="form full pestanya" data-pestanya="tu" hidden>
+      ${tutor(1, 'tutorNom', 'tutorRelacio', 'telefon', 'email')}
+      ${tutor(2, 'tutor2Nom', 'tutor2Relacio', 'tutor2Telefon', 'tutor2Email')}
+      </div>
+      <div class="form full pestanya" data-pestanya="ma" hidden>
       <div class="full matricules" data-matricules></div>
       <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>＋ Afegeix una altra matrícula</button></div>
       ${inp('professor', 'Professor/a d\'instrument')}
       ${inp('grups', 'Grups / agrupacions')}
+      </div>
+      <div class="form full pestanya" data-pestanya="re" hidden>
+      <div class="full resum-mat" data-resum-mat></div>
       <label class="full">Categories<input name="categories" list="cat-l" value="${esc(v.categories || '')}" placeholder="p. ex. Família nombrosa, Alumnat PEI"></label>
       <datalist id="cat-l">${centre.categoriesAlumnat.map(c => `<option>${esc(c)}</option>`).join('')}</datalist>
       <label class="full">Carpeta del Drive (expedient)<input type="url" name="carpetaDrive" value="${esc(v.carpetaDrive || '')}" placeholder="https://drive.google.com/drive/folders/…"></label>
       <label class="full">Observacions<textarea name="observacions" rows="3">${esc(v.observacions || '')}</textarea></label>
-      <label>Estat<select name="estat"><option value="actiu" ${v.estat !== 'baixa' ? 'selected' : ''}>Actiu</option><option value="baixa" ${v.estat === 'baixa' ? 'selected' : ''}>Baixa</option></select></label>
       </div>
-      ${tutor(1, 'tutorNom', 'tutorRelacio', 'telefon', 'email')}
-      ${tutor(2, 'tutor2Nom', 'tutor2Relacio', 'tutor2Telefon', 'tutor2Email')}
       <div class="actions full">
-        <button class="btn">Desa</button>
+        <button type="button" class="btn btn-ghost" data-anterior>← Anterior</button>
+        <button type="button" class="btn" data-seguent>Següent →</button>
+        <button class="btn ${a ? '' : 'btn-ghost'}" data-desa>Desa</button>
+        <button type="button" class="btn btn-ghost" data-imprimeix-mat hidden>Imprimeix</button>
         ${drive.configurat() ? '<button type="button" class="btn btn-ghost" data-crea-carpeta>▲ Crea carpeta al Drive</button>' : ''}
         ${a && correus().length ? `<a class="btn btn-ghost" href="mailto:${esc(correus().join(','))}">Correu</a>` : ''}
         ${a ? '<button type="button" class="btn btn-danger" data-esborra>Esborra</button>' : ''}
@@ -664,14 +676,63 @@ function fitxa(a, esp, centre, recarrega, ens) {
     </form>`, dlg => {
     const form = $('[data-f]', dlg);
     const cont = $('[data-matricules]', form);
-    // Pestanyes: Alumne/a i matrícula · Tutor/a 1 · Tutor/a 2
+    // Passes: Alumne/a → Família → Matrícula → Resum (es pot anar a qualsevol pas clicant-lo)
+    const PASSOS = ['al', 'tu', 'ma', 're'];
+    let actual = 'al';
     const obre = t => {
-      $$('[data-tab]', form).forEach(b => { b.classList.toggle('actiu', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+      actual = t;
+      const i = PASSOS.indexOf(t);
+      $$('[data-tab]', form).forEach(b => { const j = PASSOS.indexOf(b.dataset.tab); b.classList.toggle('actiu', j === i); b.classList.toggle('fet', j < i); b.setAttribute('aria-selected', j === i); });
       $$('[data-pestanya]', form).forEach(p => { p.hidden = p.dataset.pestanya !== t; });
+      $('[data-anterior]', form).hidden = i === 0;
+      $('[data-seguent]', form).hidden = i === PASSOS.length - 1;
+      $('[data-desa]', form).classList.toggle('btn-ghost', !a && i < PASSOS.length - 1);
+      $('[data-imprimeix-mat]', form).hidden = t !== 're';
+      if (t === 're') pintaResum();
+      dlg.querySelector('.modal-body')?.scrollTo?.(0, 0);
     };
+    // El pas actual ha de ser vàlid per passar al següent
+    const valid = () => [...$(`[data-pestanya="${actual}"]`, form).querySelectorAll('input, select, textarea')].filter(x => !x.closest('[hidden]')).every(x => x.reportValidity());
+    // Enter en un camp passa al pas següent (no desa una fitxa a mitges)
+    form.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.matches('textarea, button') || actual === 're') return;
+      e.preventDefault();
+      if (valid()) obre(PASSOS[PASSOS.indexOf(actual) + 1]);
+    });
     $$('[data-tab]', form).forEach(b => b.onclick = () => obre(b.dataset.tab));
+    $('[data-seguent]', form).onclick = () => { if (valid()) obre(PASSOS[PASSOS.indexOf(actual) + 1]); };
+    $('[data-anterior]', form).onclick = () => obre(PASSOS[PASSOS.indexOf(actual) - 1]);
+    $('[data-imprimeix-mat]', form).onclick = () => {
+      const w = open('', '_blank');
+      if (!w) return;
+      w.document.write(`<!doctype html><meta charset="utf-8"><title>Matrícula</title><style>body{font:14px system-ui;margin:24px;max-width:780px}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border-bottom:1px solid #ddd;padding:5px;text-align:left}h2{margin:18px 0 4px}</style>${$('[data-resum-mat]', form).innerHTML}`);
+      w.document.close(); w.focus(); w.print();
+    };
+    // Resum de tot el que s'ha triat, per revisar-ho abans de desar (i imprimir-lo o donar-lo a la família)
+    const pintaResum = () => {
+      const f = Object.fromEntries(new FormData(form));
+      const tutors = [[f.tutorNom, f.tutorRelacio, f.telefon, f.email], [f.tutor2Nom, f.tutor2Relacio, f.tutor2Telefon, f.tutor2Email]].filter(t => t[0]);
+      const mats = $$('[data-mat]', cont).map(b => {
+        const sel = x => { const e = $(x, b), h = e?.closest('[hidden]'); return e && !(h && b.contains(h)) && e.value ? e.selectedOptions?.[0]?.text || e.value : ''; };
+        const pla = $('[data-pla]', b)?.cloneNode(true);
+        if (pla) {
+          pla.querySelectorAll('select').forEach(e => { const sp = document.createElement('span'); sp.textContent = e.value ? e.selectedOptions[0].text : '— sense triar —'; if (!e.value) sp.className = 'falta'; e.replaceWith(sp); });
+          pla.querySelectorAll('input[type=hidden]').forEach(e => e.remove());
+        }
+        return `<h3>${esc([sel('[data-programa]'), sel('[data-itinerari]'), sel('[data-curs]') && ordinal($('[data-curs]', b).value) + ' curs', sel('[data-especialitat]'), sel('[data-especialitat2]') && '2a: ' + sel('[data-especialitat2]'), sel('[data-agrupacio]'), sel('[data-estil]')].filter(Boolean).join(' · ') || 'Matrícula sense completar')}</h3>
+          ${pla && !pla.hidden ? pla.innerHTML : ''}`;
+      });
+      $('[data-resum-mat]', form).innerHTML = `
+        <h2>${esc(`${f.nom || ''} ${f.llinatges || ''}`.trim() || 'Alumne/a sense nom')}</h2>
+        <p>${[f.dataNaixement && 'Nascut/da el ' + f.dataNaixement.split('-').reverse().join('/'), 'Seu: ' + f.seu, f.emailAlumne].filter(Boolean).map(esc).join(' · ')}</p>
+        <h2>Família</h2>
+        ${tutors.length ? `<ul>${tutors.map(t => `<li><strong>${esc(t[0])}</strong>${t[1] ? ` (${esc(t[1])})` : ''}${t[2] ? ' · ' + esc(t[2]) : ''}${t[3] ? ' · ' + esc(t[3]) : ''}</li>`).join('')}</ul>` : '<p class="falta">Falta el tutor o tutora.</p>'}
+        <h2>Matrícula</h2>${mats.join('') || '<p class="falta">Sense matrícula.</p>'}
+        ${f.professor ? `<p><strong>Professor/a d'instrument:</strong> ${esc(f.professor)}</p>` : ''}`;
+    };
     // Si un camp obligatori és en una pestanya amagada, s'hi va
     form.addEventListener('invalid', e => { const p = e.target.closest('[data-pestanya]'); if (p?.hidden) obre(p.dataset.pestanya); }, true);
+    obre('al');
     const renumera = () => $$('[data-mat]', cont).forEach((b, i, t) => { $('legend', b).textContent = `Matrícula ${i + 1}`; $('[data-treu-mat]', b).hidden = t.length < 2; });
     const afegeix = m => {
       cont.insertAdjacentHTML('beforeend', blocMatricula(ens, m, 0));

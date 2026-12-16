@@ -81,7 +81,7 @@ export async function vistaCalendari(main) {
         </ul>
         <div class="cal-side-foot">
           ${d.copia
-            ? `<small>Còpia del Gwido: ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}</small>${potCopiar() ? '<button class="btn btn-ghost btn-sm" data-actualitza>Actualitza des del Gwido</button>' : ''}`
+            ? `<small>Actualitzat del Gwido: ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}</small>${potCopiar() ? '<button class="btn btn-ghost btn-sm" data-actualitza>Actualitza des del Gwido</button>' : ''}`
             : potCopiar() ? `<p class="note">Ara només es veu el calendari públic. Per veure'ls tots, copiau-los del Gwido.</p><button class="btn btn-sm" data-actualitza>Copia els calendaris del Gwido</button>`
             : `<p class="note">Ara només es veu el calendari públic. Els altres hi sortiran quan l'equip directiu els copiï del Gwido.</p>`}
           ${configurat() && !connectat() ? '<button class="btn btn-ghost btn-sm" data-google>Inicia sessió amb Google</button>' : ''}
@@ -89,12 +89,12 @@ export async function vistaCalendari(main) {
       </aside>
       <section class="cal-main">
         <div class="toolbar">
-          <input class="grow" type="search" placeholder="Cerca…" value="${esc(estat.cerca)}" data-cerca>
+          <input class="grow" type="search" placeholder="Cerca…" aria-label="Cerca activitats" value="${esc(estat.cerca)}" data-cerca>
           <select data-tipus style="width:auto" title="Tipus d'activitat (calendari Activitats)">
             <option value="">Tots els tipus</option>
             ${d.categories.map(c => `<option value="${c.clau}" ${estat.tipus === c.clau ? 'selected' : ''}>${c.nom}</option>`).join('')}
           </select>
-          <select data-curs style="width:auto">
+          <select data-curs aria-label="Curs" style="width:auto">
             <option value="tots">Tots els cursos</option>
             ${cursos.map(c => `<option ${c === estat.curs ? 'selected' : ''}>${c}</option>`).join('')}
           </select>
@@ -495,7 +495,7 @@ function selectorEtiquetes(cont, inicials, noms) {
   let opcions = Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => ({ id, nom, sub: 'general' }));
   cont.innerHTML = `<div class="sel-et">
       <div class="sel-et-xips" data-xips></div>
-      <input type="search" placeholder="Escriu un grup, un professor, un alumne… o «tot»" data-cerca-et autocomplete="off">
+      <input type="search" placeholder="Escriu un grup, un professor, un alumne… o «tot»" aria-label="Afegeix qui ho veu" data-cerca-et autocomplete="off">
       <div class="sel-et-llista" data-llista hidden></div>
     </div>
     <div class="chips" style="margin-top:6px">${Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => `<button type="button" class="chip" data-rapid="${id}">＋ ${esc(nom)}</button>`).join('')}</div>`;
