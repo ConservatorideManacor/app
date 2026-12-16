@@ -162,11 +162,17 @@
      "3": 9,
      "4": 7
     },
-    "PIANO/GUITARRA": {
-     "1": 10,
-     "2": 16,
-     "3": 3,
-     "4": 6
+    "PIANO": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
+    },
+    "GUITARRA": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null
     }
    },
    "segonaEspecialitat": "103,00 €",
@@ -407,9 +413,9 @@
       ]
      }
     },
-    "PIANO/GUITARRA": {
+    "PIANO": {
      "1": {
-      "alumnes": 10,
+      "alumnes": null,
       "preu": "208,00 €",
       "apartats": [
        {
@@ -418,7 +424,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -428,7 +433,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        },
@@ -447,7 +451,6 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -457,14 +460,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        }
       ]
      },
      "2": {
-      "alumnes": 16,
+      "alumnes": null,
       "preu": "208,00 €",
       "apartats": [
        {
@@ -473,7 +475,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -483,7 +484,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        },
@@ -502,7 +502,6 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -512,14 +511,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        }
       ]
      },
      "3": {
-      "alumnes": 3,
+      "alumnes": null,
       "preu": "208,00 €",
       "apartats": [
        {
@@ -528,7 +526,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -538,7 +535,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        },
@@ -565,7 +561,6 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -575,14 +570,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        }
       ]
      },
      "4": {
-      "alumnes": 6,
+      "alumnes": null,
       "preu": "208,00 €",
       "apartats": [
        {
@@ -591,7 +585,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -601,7 +594,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        },
@@ -628,7 +620,6 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra elemental reglat",
          "Piano elemental reglat"
         ]
        },
@@ -638,14 +629,236 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Col·lectiva guitarra elemental",
          "Col·lectiva  piano elemental"
         ]
        }
       ]
      }
+    },
+    "GUITARRA": {
+     "1": {
+      "alumnes": null,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       }
+      ]
+     },
+     "2": {
+      "alumnes": null,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       }
+      ]
+     },
+     "3": {
+      "alumnes": null,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       }
+      ]
+     },
+     "4": {
+      "alumnes": null,
+      "preu": "208,00 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical elemental reglat"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 60,
+        "gwido": [
+         "Cant coral elemental"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 103,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra elemental reglat"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Col·lectiva guitarra elemental"
+        ]
+       }
+      ]
+     }
     }
-   }
+   },
+   "alumnesTotal": 81
   },
   {
    "clau": "pei",
@@ -660,9 +873,13 @@
      "1": 11,
      "2": 2
     },
-    "PIANO/GUITARRA": {
-     "1": 4,
-     "2": 1
+    "PIANO": {
+     "1": null,
+     "2": null
+    },
+    "GUITARRA": {
+     "1": null,
+     "2": null
     }
    },
    "segonaEspecialitat": "104,59 €",
@@ -786,9 +1003,9 @@
       ]
      }
     },
-    "PIANO/GUITARRA": {
+    "PIANO": {
      "1": {
-      "alumnes": 4,
+      "alumnes": null,
       "preu": "336,99 €",
       "apartats": [
        {
@@ -797,7 +1014,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -824,14 +1040,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        }
       ]
      },
      "2": {
-      "alumnes": 1,
+      "alumnes": null,
       "preu": "336,99 €",
       "apartats": [
        {
@@ -840,7 +1055,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -867,7 +1081,6 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -882,8 +1095,102 @@
        }
       ]
      }
+    },
+    "GUITARRA": {
+     "1": {
+      "alumnes": null,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       }
+      ]
+     },
+     "2": {
+      "alumnes": null,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional doble especialitat"
+        ]
+       }
+      ]
+     }
     }
-   }
+   },
+   "alumnesTotal": 18
   },
   {
    "clau": "ep",
@@ -901,17 +1208,18 @@
      "5": 0,
      "6": 5
     },
-    "PIANO/GUITARRA": {
-     "1": 0,
-     "2": 2,
-     "3": 2
-    },
     "PIANO": {
+     "1": null,
+     "2": null,
+     "3": null,
      "4": 0,
      "5": 1,
      "6": 1
     },
     "GUITARRA": {
+     "1": null,
+     "2": null,
+     "3": null,
      "4": 0,
      "5": 0,
      "6": 1
@@ -1358,9 +1666,9 @@
       ]
      }
     },
-    "PIANO/GUITARRA": {
+    "PIANO": {
      "1": {
-      "alumnes": 0,
+      "alumnes": null,
       "preu": "336,99 €",
       "apartats": [
        {
@@ -1369,7 +1677,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -1396,14 +1703,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        }
       ]
      },
      "2": {
-      "alumnes": 2,
+      "alumnes": null,
       "preu": "336,99 €",
       "apartats": [
        {
@@ -1412,7 +1718,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -1439,14 +1744,13 @@
         "especialitat": 2,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        }
       ]
      },
      "3": {
-      "alumnes": 2,
+      "alumnes": null,
       "preu": "348,63 €",
       "apartats": [
        {
@@ -1455,7 +1759,6 @@
         "especialitat": 1,
         "minuts": 60,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -1491,7 +1794,6 @@
         "preu": 104.59,
         "especialitat": 2,
         "gwido": [
-         "Guitarra professional",
          "Piano professional"
         ]
        },
@@ -1512,9 +1814,7 @@
         ]
        }
       ]
-     }
-    },
-    "PIANO": {
+     },
      "4": {
       "alumnes": 0,
       "preu": "348,63 €",
@@ -1663,6 +1963,154 @@
      }
     },
     "GUITARRA": {
+     "1": {
+      "alumnes": null,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       }
+      ]
+     },
+     "2": {
+      "alumnes": null,
+      "preu": "336,99 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Llenguatge musical",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Llenguatge musical professional"
+        ]
+       },
+       {
+        "nom": "Cant coral",
+        "obligatori": true,
+        "minuts": 90,
+        "gwido": [
+         "Cant coral professional"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       }
+      ]
+     },
+     "3": {
+      "alumnes": null,
+      "preu": "348,63 €",
+      "apartats": [
+       {
+        "nom": "Instrument individual",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 90,
+        "gwido": [
+         "Conjunt professional"
+        ]
+       },
+       {
+        "nom": "Harmonia",
+        "obligatori": true,
+        "minuts": 120,
+        "gwido": [
+         "Harmonia"
+        ]
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": true,
+        "especialitat": 1,
+        "minuts": 60,
+        "gwido": [
+         "Música de cambra"
+        ]
+       },
+       {
+        "nom": "Instrument individual",
+        "obligatori": false,
+        "preu": 104.59,
+        "especialitat": 2,
+        "gwido": [
+         "Guitarra professional"
+        ]
+       },
+       {
+        "nom": "Instrument col·lectiu",
+        "obligatori": false,
+        "especialitat": 2,
+        "gwido": [
+         "Conjunt professional doble especialitat"
+        ]
+       },
+       {
+        "nom": "Música de cambra",
+        "obligatori": false,
+        "especialitat": 2,
+        "gwido": [
+         "Música de cambra doble especialitat"
+        ]
+       }
+      ]
+     },
      "4": {
       "alumnes": 0,
       "preu": "348,63 €",
@@ -1786,7 +2234,8 @@
       ]
      }
     }
-   }
+   },
+   "alumnesTotal": 39
   },
   {
    "clau": "mam",
@@ -2068,7 +2517,6 @@
    "ORQUESTRAL"
   ],
   "Guitarra": [
-   "PIANO/GUITARRA",
    "GUITARRA"
   ],
   "Oboè": [
@@ -2078,7 +2526,6 @@
    "ORQUESTRAL"
   ],
   "Piano": [
-   "PIANO/GUITARRA",
    "PIANO"
   ],
   "Saxòfon": [
@@ -2143,7 +2590,7 @@
    "assignaturaGwido": "Coral adults (Música a mida adults · Conjunt vocal)"
   }
  ],
- "doblaEspecialitat": "La segona especialitat (instrument 2) es pot fer a EE (103 €), PEI i EP (104,59 €), però no als itineraris Piano i Guitarra de 4t a 6è d'EP. A EE, PEI i EP 1r-2n afegeix instrument individual i col·lectiu (a Piano/guitarra 1r-2n d'EP i PEI 1r, només l'individual). A partir de 3r d'EP afegeix també Música de cambra: doble cambra (assignatura «Música de cambra doble especialitat», nivells 1-4 = 3r-6è).",
+ "doblaEspecialitat": "La segona especialitat (instrument 2) es pot fer a EE (103 €), PEI i EP (104,59 €), però no als itineraris Piano i Guitarra de 4t a 6è d'EP. A EE, PEI i EP 1r-2n afegeix instrument individual i col·lectiu (als itineraris Piano i Guitarra de 1r-2n d'EP i PEI 1r, només l'individual). A partir de 3r d'EP afegeix també Música de cambra: doble cambra (assignatura «Música de cambra doble especialitat», nivells 1-4 = 3r-6è).",
  "centre": {
   "edificis": [
    "Seu central (Manacor)",
@@ -2190,5 +2637,10 @@
    "Decimal": "0–10"
   },
   "font": "Gwido (estructura, sense dades personals), desembre 2026"
+ },
+ "nomsItineraris": {
+  "ORQUESTRAL": "Instruments orquestrals",
+  "PIANO": "Piano",
+  "GUITARRA": "Guitarra"
  }
 }

@@ -70,6 +70,11 @@ export async function copia(text) {
   catch { prompt('Copiau aquest enllaç:', text); }
 }
 
+// Itineraris reglats: el Gwido ajunta Piano i Guitarra de 1r a 3r («PIANO/GUITARRA»); aquí van separats
+export const NOMS_ITINERARIS = { ORQUESTRAL: 'Instruments orquestrals', PIANO: 'Piano', GUITARRA: 'Guitarra' };
+export const nomItinerari = i => NOMS_ITINERARIS[i] || (i ? i.charAt(0) + i.slice(1).toLowerCase() : '');
+export const itinerariReal = (i, especialitat) => i === 'PIANO/GUITARRA'
+  ? (/guitarra/i.test(especialitat || '') ? 'GUITARRA' : /piano/i.test(especialitat || '') ? 'PIANO' : i) : (i || '');
 export const normalitza = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export const store = {

@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal } from './util.js';
 import { drive } from './drive.js';
 
 /* Base de dades d'alumnat
@@ -124,7 +124,7 @@ export function importaFiles(files) {
     const ip = prog ? interpretaPrograma(prog) : { familia: '', curs: '', itinerari: '' };
     return {
       id: nouId(), nom, llinatges: llin, dataNaixement: dataISO(g(f, 'dataNaixement')),
-      familia: ip.familia, curs: g(f, 'curs').replace(/\D/g, '') || ip.curs, itinerari: g(f, 'itinerari') || ip.itinerari, programa: prog,
+      familia: ip.familia, curs: g(f, 'curs').replace(/\D/g, '') || ip.curs, itinerari: itinerariReal(g(f, 'itinerari') || ip.itinerari, g(f, 'especialitat')), programa: prog,
       especialitat: g(f, 'especialitat'), especialitat2: g(f, 'especialitat2'), professor: g(f, 'professor'), grups: g(f, 'grups'),
       seu: g(f, 'seu') || 'Seu central', tutorNom: g(f, 'tutorNom'), telefon: g(f, 'telefon'), email: g(f, 'email'),
       categories: g(f, 'categories'), carpetaDrive: g(f, 'carpetaDrive'), observacions: g(f, 'observacions'), estat: 'actiu',
@@ -204,7 +204,7 @@ export async function vistaAlumnat(main) {
       <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Programa · itinerari · curs</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
       ${v.map(a => `<tr data-id="${a.id}" style="cursor:pointer">
         <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
-        <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? m.itinerari.charAt(0) + m.itinerari.slice(1).toLowerCase() : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
+        <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? nomItinerari(m.itinerari) : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
         <td>${[...new Set(matricules(a).flatMap(m => [m.especialitat, m.especialitat2 && '+ ' + m.especialitat2]).filter(Boolean))].map(esc).join('<br>') || '—'}</td>
         <td>${esc(a.professor || '—')}</td>
         <td><small>${esc(a.tutorNom || '')}${a.telefon ? '<br>' + esc(a.telefon) : ''}</small></td>
@@ -227,7 +227,7 @@ export async function vistaAlumnat(main) {
       const cel = (llista, c, valid) => { if (valid && !valid.includes(c)) return '<td></td>'; const n = llista.filter(a => String(a.curs) === c).length; return `<td class="num">${n || '<span class="muted">·</span>'}</td>`; };
       const fila = (nom, llista, cls = '', valid) => `<tr class="${cls}"><td>${nom}</td><td class="num"><strong>${llista.length}</strong></td>${cursos.length ? cursos.map(c => cel(llista, c, valid)).join('') + '<td></td>'.repeat(6 - cursos.length) : '<td colspan="6"></td>'}</tr>`;
       return fila(`<button class="link" data-resum="${k}">${esc(FAMILIES[k])}</button>`, d, 'resum-fam')
-        + itins.map(i => { const l = d.filter(a => a.itinerari === i); return l.length ? fila(`<span class="resum-itin">${esc(i.charAt(0) + i.slice(1).toLowerCase())}</span>`, l, '', Object.keys(f.itineraris[i])) : ''; }).join('');
+        + itins.map(i => { const l = d.filter(a => a.itinerari === i); return l.length ? fila(`<span class="resum-itin">${esc(nomItinerari(i))}</span>`, l, '', Object.keys(f.itineraris[i])) : ''; }).join('');
     }).join('');
     const nReg = v.filter(a => matricules(a).some(m => reglats.includes(m.familia))).length;
     const nMulti = v.filter(a => matricules(a).length > 1).length;
@@ -249,7 +249,7 @@ export async function vistaAlumnat(main) {
     const sI = $('[data-f="itinerari"]', main), sC = $('[data-f="curs"]', main);
     if (!itins.includes(filtre.itinerari)) filtre.itinerari = '';
     sI.hidden = !itins.length;
-    sI.innerHTML = `<option value="">Tots els itineraris</option>${itins.map(i => `<option value="${esc(i)}" ${filtre.itinerari === i ? 'selected' : ''}>${esc(i.charAt(0) + i.slice(1).toLowerCase())}</option>`).join('')}`;
+    sI.innerHTML = `<option value="">Tots els itineraris</option>${itins.map(i => `<option value="${esc(i)}" ${filtre.itinerari === i ? 'selected' : ''}>${esc(nomItinerari(i))}</option>`).join('')}`;
     const cursos = filtre.itinerari ? Object.keys(f.itineraris[filtre.itinerari]) : (f?.cursos ? Array.from({ length: f.cursos }, (_, i) => String(i + 1)) : []);
     if (!cursos.includes(String(filtre.curs))) filtre.curs = '';
     sC.hidden = !cursos.length;
@@ -352,7 +352,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
   const selP = q('[data-programa]'), selI = q('[data-itinerari]'), selC = q('[data-curs]');
   const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
   const mostra = (camp, si) => { q(camp).hidden = !si; q(camp).querySelectorAll('select,input').forEach(x => { x.disabled = !si; }); };
-  const itinNom = i => i.charAt(0) + i.slice(1).toLowerCase();
+  const itinNom = nomItinerari;
   const estat = () => {
     const [fam, nomP] = selP.value.split('|');
     const f = familiaEns(ens, fam);
@@ -482,8 +482,9 @@ function llegeixBloc(bloc, ens) {
   return m;
 }
 // Matrícules d'un alumne (compatible amb les fitxes antigues, que en tenien una sola)
-export const matricules = a => a.matricules?.length ? a.matricules
-  : (a.familia ? [{ familia: a.familia, programaNom: a.programaNom || '', itinerari: a.itinerari || '', curs: a.curs || '', especialitat: a.especialitat || '', especialitat2: a.especialitat2 || '', agrupacio: a.agrupacio || '', estil: a.estil || '', apartats: a.apartats || [] }] : []);
+export const matricules = a => (a.matricules?.length ? a.matricules
+  : (a.familia ? [{ familia: a.familia, programaNom: a.programaNom || '', itinerari: a.itinerari || '', curs: a.curs || '', especialitat: a.especialitat || '', especialitat2: a.especialitat2 || '', agrupacio: a.agrupacio || '', estil: a.estil || '', apartats: a.apartats || [] }] : []))
+  .map(m => m.itinerari === 'PIANO/GUITARRA' ? { ...m, itinerari: itinerariReal(m.itinerari, m.especialitat) } : m);
 
 function fitxa(a, esp, centre, recarrega, ens) {
   const v = a || { id: nouId(), estat: 'actiu', seu: 'Seu central', creat: new Date().toISOString() };
