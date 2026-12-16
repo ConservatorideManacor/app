@@ -67,7 +67,9 @@ async function vistaInici() {
 
   const nomP = (P?.nom || '').split(' ')[0];
   const h = new Date().getHours();
-  const evsAvui = cal.tots.filter(e => e.inici.slice(0, 10) <= avui && (e.fi || e.inici).slice(0, 10) >= avui).slice(0, 5);
+  const evsAvuiTots = properes(cal, 400).filter(e => e.inici.slice(0, 10) <= avui);
+  const evsAvui = evsAvuiTots.slice(0, 6);
+  const despres = properes(cal, 40).filter(e => e.inici.slice(0, 10) > avui).slice(0, 8);
   const festaAvui = M?.noLectius.get(avui);
   const nAvui = M && !festaAvui ? M.sessions.filter(x => x.tipus === 'l' && x.dia === (new Date().getDay() + 6) % 7).length : null;
   const llistaEv = l => `<ul class="list">${l.map(e => {
@@ -85,13 +87,13 @@ async function vistaInici() {
       <div class="stack">
         <section class="card avui-card"><h2>Avui</h2>
           ${festaAvui ? `<p class="gran">No hi ha classe: <strong>${esc(festaAvui)}</strong></p>` : nAvui != null ? `<p class="gran"><strong>${nAvui}</strong> classes al centre</p>` : ''}
-          ${evsAvui.length ? llistaEv(evsAvui) : '<p class="muted">Cap activitat especial avui.</p>'}
+          ${evsAvui.length ? llistaEv(evsAvui) + (evsAvuiTots.length > evsAvui.length ? `<p style="margin:8px 0 0"><a href="#/calendari">i ${evsAvuiTots.length - evsAvui.length} més avui →</a></p>` : '') : '<p class="muted">Cap activitat especial avui.</p>'}
         </section>
         ${revisa}
       </div>
       <section class="card">
         <div class="card-cap"><h2>Properes activitats</h2><a href="#/calendari">Calendari →</a></div>
-        ${prop.filter(e => !evsAvui.includes(e)).length ? llistaEv(prop.filter(e => !evsAvui.includes(e))) : '<p class="muted">No hi ha activitats properes.</p>'}
+        ${despres.length ? llistaEv(despres) : '<p class="muted">No hi ha activitats properes.</p>'}
       </section>
     </div>
     <details class="xifres"><summary>Xifres del curs i accessos directes</summary>
