@@ -11,7 +11,7 @@ import { normalitza, urlBase } from './util.js';
 export const ambServidor = !!(SERVIDOR.url && SERVIDOR.clau);
 
 /* Noms d'usuari: el servidor només coneix correus. L'usuari és la part del davant del correu
- * del centre: «famengual» és famengual@conservatoridemanacor.es. Qui no en té pot entrar
+ * del centre: «jgarcia» és jgarcia@conservatoridemanacor.es. Qui no en té pot entrar
  * amb un correu sencer (p. ex. el d'una família). */
 export const DOMINI_USUARIS = 'conservatoridemanacor.es';
 export const aCorreu = u => { u = String(u || '').trim().toLowerCase(); return !u || u.includes('@') ? u : `${u}@${DOMINI_USUARIS}`; };
