@@ -454,3 +454,8 @@ tr.clicable { cursor: pointer; }
 tr.clicable:hover td { background: var(--surface-2, rgba(0,0,0,.03)); }
 table.fitxa th { text-align: left; width: 34%; color: var(--ink-2); font-weight: 500; }
 .drop { cursor: pointer; display: block; }
+
+/* Matrícula: assignatures amb el seu grup o professor */
+.assignatures-mat { margin: 8px 0; }
+.assignatures-mat td, .assignatures-mat th { padding: 4px 6px; vertical-align: middle; }
+.assignatures-mat select { width: 100%; min-width: 0; font-size: .85rem; }
