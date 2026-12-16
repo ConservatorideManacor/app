@@ -379,7 +379,7 @@ export function obreSessio(s, tipus, M, iso = '') {
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>
-      ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.nom : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
+      ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
       <tr><th>Assignatura</th><td>${esc(g.assignatura)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
       <tr><th>Aula</th><td>${aula ? enllac('espai', aula.id, `${aula.nom} (${aula.edifici})`) : 'A determinar'}</td></tr>
       <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
@@ -561,7 +561,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegenda(cats) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
-    ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.nom : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
+    ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
   if (g) lligaFitxaGrup(main, M, g, refresca);
   const ass = $('[data-assistencia]', main);
