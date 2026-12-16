@@ -702,3 +702,88 @@ export async function vistaMeusAlumnes(main) {
   $$('[data-g]', main).forEach(b => b.onclick = () => { filtreG = b.dataset.g; $$('[data-g]', main).forEach(x => x.classList.toggle('actiu', x === b)); filtra(); });
   if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
 }
+
+
+// ---------- Inici personal: què he de fer avui ----------
+const DIES_LLARGS = ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'];
+const salutacio = () => { const h = new Date().getHours(); return h < 14 ? 'Bon dia' : h < 21 ? 'Bon horabaixa' : 'Bona nit'; };
+const llistaEvs = evs => evs.length ? `<ul class="list">${evs.map(e => { const d = dataLocal(e.inici); return `<li data-ev="${esc(String(e.id))}" style="cursor:pointer">
+    <span class="date-box"><b>${d.getDate()}</b><small>${['gen', 'febr', 'març', 'abr', 'maig', 'juny', 'jul', 'ag', 'set', 'oct', 'nov', 'des'][d.getMonth()]}</small></span>
+    <span style="min-width:0"><strong>${esc(e.titol)}</strong><br><small>${e.totElDia ? 'Tot el dia' : e.inici.slice(11, 16)}${e.lloc ? ' · ' + esc(e.lloc) : ''}</small></span></li>`; }).join('')}</ul>`
+  : '<p class="muted">No hi ha res previst.</p>';
+
+export async function iniciPersonal(main, P, evs) {
+  const M = await carregaModel().catch(() => null);
+  const avui = isoDia(new Date());
+  const nom = (P.nom || '').split(' ')[0];
+  const cap = `<div class="page-head"><div><span class="eyebrow">${DIES_LLARGS[diaSet(avui)]}, ${dataLocal(avui).getDate()}/${dataLocal(avui).getMonth() + 1}</span><h1>${salutacio()}${nom ? ', ' + esc(nom) : ''}</h1></div></div>`;
+  const activitats = `<section class="card"><div class="card-cap"><h2>Properes activitats</h2><a href="#/calendari">Calendari →</a></div>${llistaEvs(evs)}</section>`;
+  if (!M) { main.innerHTML = cap + `<div class="grid g2" style="align-items:start"><section class="card"><h2>Avui</h2><p class="muted">Encara no hi ha horaris.</p></section>${activitats}</div>`; return; }
+  const festa = M.noLectius.get(avui);
+
+  if (P.rol === 'professor') {
+    const jo = P.profId;
+    const A = await carrega();
+    const blocs = jo ? blocsDia(M, jo, avui) : [];
+    const sess = jo ? sessionsDe(M, jo) : [];
+    const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
+    const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
+    const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 8);
+    main.innerHTML = cap + `
+      ${pendents.length ? `<div class="note warn" style="margin-bottom:14px">Teniu <strong>${pendents.length} llist${pendents.length === 1 ? 'a' : 'es'} sense passar</strong>. <a href="#/meu">Passau-les ara →</a></div>` : ''}
+      <div class="grid g2" style="align-items:start">
+        <section class="card"><div class="card-cap"><h2>Les meves classes d'avui</h2><a href="#/meu">Tot l'horari →</a></div>
+          ${!jo ? '<p class="muted">El vostre compte encara no està lligat a cap professor. Demanau-ho a l\'equip directiu.</p>'
+            : festa ? `<p>Avui no hi ha classe: <strong>${esc(festa)}</strong>.</p>`
+            : blocs.length ? `<ul class="list avui">${blocs.map(b => {
+                const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui);
+                return `<li><span class="hora-box">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
+                  <span style="min-width:0;flex:1"><strong>${esc(grupsBloc(b).map(g => g.permanent ? g.mostra : assigCurta(g.assignatura) + ' · ' + g.nom).join(' + '))}</strong><br>
+                  <small class="muted">${esc(M.espais[b.espaiId]?.nom || 'sense aula')} · ${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}</small></span>
+                  ${c ? '<span class="pill ok">✓ Passada</span>' : `<a class="btn btn-sm ${comencat ? '' : 'btn-ghost'}" href="#/llista/${encodeURIComponent(clauBloc(b))}/${avui}">Passa llista</a>`}</li>`;
+              }).join('')}</ul>` : '<p class="muted">Avui no teniu classes.</p>'}
+        </section>
+        <section class="stack">
+          <section class="card"><div class="card-cap"><h2>Avisos d'absència</h2><a href="#/alumnes">Els meus alumnes →</a></div>
+            ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${esc(M.alumnes[p.alumneId]?.nom || 'Alumne/a')}</strong><br>
+              <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}</small></span></li>`).join('')}</ul>`
+              : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}
+          </section>
+          ${activitats}
+        </section>
+      </div>`;
+    return;
+  }
+
+  // Alumne o família
+  const ids = (P.alumneIds || []).filter(id => M.alumnes[id]);
+  const A = await carrega().catch(() => ({ controls: [], previstes: [] }));
+  const ara = minAra();
+  const blocAlumne = id => {
+    const ss = M.sessions.filter(s => s.tipus === 'l' && s.alumnes.includes(id));
+    // Properes classes: avui (si encara no han acabat) i els dies següents de la setmana
+    const out = [];
+    for (let k = 0; k < 7 && out.length < 6; k++) {
+      const d = new Date(); d.setDate(d.getDate() + k); const iso = isoDia(d);
+      if (M.noLectius.has(iso)) continue;
+      for (const s of ss.filter(s => s.dia === diaSet(iso) && actiu(s, iso, M) && (k > 0 || s.fi > ara)).sort((a, b) => a.ini - b.ini)) out.push({ s, iso, k });
+    }
+    const faltes = A.controls.filter(c => c.alumnes?.[id] && esFalta(c.alumnes[id].t));
+    const sense = faltes.filter(c => !esJust(c.alumnes[id].t)).length;
+    const prof = s => M.profs[s.profId]?.complet || M.profs[s.profId]?.nom || '';
+    return `<section class="card"><div class="card-cap"><h2>${esc(M.alumnes[id].nom)}</h2><a href="#/meu">Horari i assistència →</a></div>
+      <h3 class="sub">Properes classes</h3>
+      ${out.length ? `<ul class="list avui">${out.map(({ s, iso, k }) => `<li><span class="hora-box">${k === 0 ? 'Avui' : k === 1 ? 'Demà' : ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'][diaSet(iso)]}<small>${hhmm(s.ini)}</small></span>
+        <span style="min-width:0"><strong>${esc(s.grup.permanent ? s.grup.mostra : assigCurta(s.grup.assignatura))}</strong><br><small class="muted">${esc([M.espais[s.espaiId]?.nom, prof(s)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>`
+        : '<p class="muted">No hi ha classes els propers dies.</p>'}
+      <h3 class="sub">Assistència</h3>
+      <p>${faltes.length ? `${faltes.length} falt${faltes.length === 1 ? 'a' : 'es'} aquest curs${sense ? ` · <strong>${sense} sense justificar</strong>` : ''}` : 'Cap falta aquest curs. 👏'}</p>
+      <a class="btn" href="#/meu">Avisa que no vindrà a classe</a>
+    </section>`;
+  };
+  main.innerHTML = cap + (festa ? `<div class="note" style="margin-bottom:14px">Avui no hi ha classe: <strong>${esc(festa)}</strong>.</div>` : '') + `
+    <div class="grid g2" style="align-items:start">
+      <div class="stack">${ids.length ? ids.map(blocAlumne).join('') : '<section class="card"><p class="muted">El vostre compte encara no està lligat a cap alumne. Demanau-ho a secretaria.</p></section>'}</div>
+      ${activitats}
+    </div>`;
+}

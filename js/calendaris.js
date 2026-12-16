@@ -93,9 +93,11 @@ export async function importaCopia(text) {
   return d;
 }
 
+// Al Gwido la seu de Manacor encara es diu «Seu central»
+const llocNet = l => String(l || '').replace(/Seu central/g, 'Manacor');
 const normalitzaEv = (e, cal) => {
   const c = cal === '2' || cal === '3' ? categoritza(e.titol) : { categoria: 'cal' + cal, categoriaNom: CALENDARIS[cal]?.nom || 'Calendari' };
-  return { ...e, id: `${cal}-${e.id}`, cal, lloc: e.lloc || '', descripcio: e.descripcio || '', fi: e.fi || e.inici, curs: cursDe(e.inici), ...c };
+  return { ...e, id: `${cal}-${e.id}`, cal, lloc: llocNet(e.lloc), descripcio: e.descripcio || '', fi: e.fi || e.inici, curs: cursDe(e.inici), ...c };
 };
 
 // --- Google Calendar ---
@@ -176,7 +178,7 @@ export async function carregaTot({ ambGoogle = false } = {}) {
     // Esdeveniments del servidor: cadascú rep els que li toquen per les etiquetes
     const ll = await esdevenimentsServidor.llegeix().catch(e => { console.warn('Esdeveniments:', e); return []; });
     const per = {};
-    for (const e of ll) (per[e.cal] ||= []).push({ ...e, curs: cursDe(e.inici), ...(e.cal === '2' || e.cal === '3' ? categoritza(e.titol) : { categoria: 'cal' + e.cal, categoriaNom: CALENDARIS[e.cal]?.nom || 'Calendari' }) });
+    for (const e of ll) (per[e.cal] ||= []).push({ ...e, lloc: llocNet(e.lloc), curs: cursDe(e.inici), ...(e.cal === '2' || e.cal === '3' ? categoritza(e.titol) : { categoria: 'cal' + e.cal, categoriaNom: CALENDARIS[e.cal]?.nom || 'Calendari' }) });
     for (const [id, l] of Object.entries(per)) {
       const meta = CALENDARIS[id] || { nom: 'Calendari', color: '#8b8d98' };
       evs.push(...l);
