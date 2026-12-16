@@ -471,3 +471,4 @@ body.tancat #main { max-width: 460px; margin: 6vh auto 0; width: 100%; }
 .form.pestanya { margin: 0; }
 .form.pestanya[hidden] { display: none; }
 .assignatures-mat td.durada { white-space: nowrap; width: 1%; font-size: .8rem; }
+tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align: left; font-size: .85rem; padding-top: 10px; }

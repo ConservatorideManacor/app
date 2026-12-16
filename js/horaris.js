@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil } from './servidor.js';
@@ -116,7 +116,8 @@ export async function carregaModel() {
   for (const g of d.grups) {
     const cat = categoria(g);
     const titularId = perNomComplet[normalitza(g.titular)] || '';
-    const grup = { ...g, cat, titularId, mostra: g.permanent ? g.nom : g.nom, sessions: [] };
+    const ng = nomGrup(g.nom);
+    const grup = { ...g, cat, titularId, mostra: ng.nom, programa: ng.programa, sessions: [] };
     grups[g.id] = grup;
     for (const m of g.membres || []) (alumnes[m.id] ||= { id: m.id, nom: natural(m.nom), grups: [] }).grups.push(g.id);
     for (const s of g.sessions) {
@@ -486,7 +487,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     resum = `${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} ocupades a la setmana · ${ajunta(sess).length} sessions`;
   } else if (tipus === 'grup') {
     const g = M.grups[id];
-    nom = g ? (g.permanent ? g.nom : `${g.nom} · ${assigCurta(g.assignatura)}`) : id;
+    nom = g ? (g.permanent ? g.mostra : `${g.nom} · ${assigCurta(g.assignatura)}`) : id;
     sub = g ? `${g.permanent ? 'grup' : 'classe individual'} · ${g.assignatura}` : 'grup';
     sess = g ? g.sessions : [];
     resum = g ? `${g.alumnes} alumnes de ${g.places} places · titular: ${esc(g.titular || '—')}` : '';
@@ -550,7 +551,7 @@ function vistaResum(main, M, refresca) {
       });
       return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === 'Manacor' ? 0 : 1) * 1e4 - durada(l) };
     }),
-    grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.nom, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
+    grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.mostra, sub: g.programa, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
     alumne: () => Object.values(M.alumnes).map(a => {
       const l = M.sessions.filter(s => s.alumnes.includes(a.id));
       return { id: a.id, nom: a.nom, cols: [a.grups.length, l.length, hores(durada(l)), dies(l)], ord: a.nom };
