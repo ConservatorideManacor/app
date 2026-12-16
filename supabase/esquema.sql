@@ -172,6 +172,33 @@ revoke execute on function public.correu_actual(), public.es_admin(), public.pro
 grant execute on function public.correu_actual(), public.es_admin(), public.prof_actual(), public.alumnes_actuals(),
   public.grups_meus(), public.alumnes_meus(), public.qui_som(), public.la_meva_assistencia() to authenticated;
 
+-- ---------- Fitxes amb dades personals (només equip directiu) ----------
+-- Professorat, alumnat i tutors copiats del Gwido: telèfons, correus, NIF, data de naixement…
+-- No hi ha cap altra política: ningú més no les pot llegir.
+create table if not exists public.fitxes (
+  clau text primary key,                       -- 'professor:<id>', 'alumne:<id>', 'tutor:<id>'
+  tipus text not null check (tipus in ('professor', 'alumne', 'tutor')),
+  nom text not null default '',
+  dades jsonb not null default '{}'::jsonb,
+  actualitzat timestamptz not null default now()
+);
+alter table public.fitxes enable row level security;
+drop policy if exists "fitxes: admins" on public.fitxes;
+create policy "fitxes: admins" on public.fitxes for all to authenticated using (es_admin()) with check (es_admin());
+grant select, insert, update, delete on public.fitxes to authenticated;
+revoke all on public.fitxes from anon;
+
+-- Directori: nom i correu del centre del professorat, per a tothom qui té accés (professorat, alumnat, famílies)
+create or replace function public.directori_professorat() returns table (id text, nom text, correu text)
+  language sql stable security definer set search_path = public as $$
+  select p->>'id', p->>'nom', p->>'correu'
+  from public.horaris h, jsonb_array_elements(h.dades->'professors') p
+  where h.clau = 'tot' and coalesce(p->>'correu', '') <> ''
+    and exists (select 1 from public.acces a where a.email = correu_actual() and a.rol is not null)
+  order by 2 $$;
+revoke execute on function public.directori_professorat() from anon, public;
+grant execute on function public.directori_professorat() to authenticated;
+
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
 -- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');

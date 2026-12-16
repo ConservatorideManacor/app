@@ -110,6 +110,24 @@ async function funcio(cos) {
   }
   return data;
 }
+// ---------- Directori ----------
+// Fitxes amb dades personals: només l'equip directiu (taula «fitxes»)
+export const fitxes = {
+  async totes() { const c = await sb(); return totes(() => c.from('fitxes').select('*').order('clau')); },
+  async substitueix(files, progres) {
+    const c = await sb();
+    comprova(await c.from('fitxes').delete().neq('clau', ''));
+    const ara = new Date().toISOString();
+    let n = 0;
+    await perTrossos(files, 200, async t => {
+      comprova(await c.from('fitxes').insert(t.map(f => ({ ...f, actualitzat: ara }))));
+      progres?.(n += t.length, files.length);
+    });
+  },
+};
+// Nom i correu del centre del professorat: per a tothom qui té accés
+export async function directoriProfessorat() { const c = await sb(); return comprova(await c.rpc('directori_professorat')) || []; }
+
 export const comptes = {
   alta: (email, contrasenya) => funcio({ accio: 'alta', email: aCorreu(email), contrasenya: contrasenya || undefined }),
   baixa: email => funcio({ accio: 'baixa', email: aCorreu(email) }),
