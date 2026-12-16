@@ -192,7 +192,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231121T203000
 DTEND;TZID=Europe/Madrid:20231121T213000
 SUMMARY:Solistes de la Banda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -201,7 +201,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231123T203000
 DTEND;TZID=Europe/Madrid:20231123T213000
 SUMMARY:Ensembles de la Banda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -227,7 +227,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231202T103000
 DTEND;TZID=Europe/Madrid:20231202T120000
 SUMMARY:Taller de dansa en família
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 DESCRIPTION:Benvolgudes famílies\,\n\nEns plau convidar-vos a un taller d
  e dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre d
  e 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\n
@@ -246,7 +246,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231215T190000
 DTEND;TZID=Europe/Madrid:20231215T193000
 SUMMARY:Concert de corals
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -264,7 +264,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240127T103000
 DTEND;TZID=Europe/Madrid:20240127T120000
 SUMMARY:Dansa en família
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Dansa
 END:VEVENT
 BEGIN:VEVENT
@@ -426,7 +426,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240518T090000
 DTEND;TZID=Europe/Madrid:20240518T150000
 SUMMARY:Recitals 6è EP
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -688,7 +688,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T160000
 DTEND;TZID=Europe/Madrid:20240918T163000
 SUMMARY:Trompa - M. Calafell
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -697,7 +697,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T160000
 DTEND;TZID=Europe/Madrid:20240918T163000
 SUMMARY:Percussió - R. Ballester
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -706,7 +706,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T163000
 DTEND;TZID=Europe/Madrid:20240918T170000
 SUMMARY:Trompeta - P. Siquier
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -715,7 +715,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T163000
 DTEND;TZID=Europe/Madrid:20240918T170000
 SUMMARY:Piano - L. Akaarir
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -724,7 +724,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T170000
 DTEND;TZID=Europe/Madrid:20240918T173000
 SUMMARY:Trombó - D. Riudavets
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -741,7 +741,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T173000
 DTEND;TZID=Europe/Madrid:20240918T180000
 SUMMARY:Clarinet - L. Queralt
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -750,7 +750,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T173000
 DTEND;TZID=Europe/Madrid:20240918T180000
 SUMMARY:Guitarra - D. Salom
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -759,7 +759,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T180000
 DTEND;TZID=Europe/Madrid:20240918T183000
 SUMMARY:Piano - T. Sánchez
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -768,7 +768,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T180000
 DTEND;TZID=Europe/Madrid:20240918T183000
 SUMMARY:Tuba - V. Ferragut
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -777,7 +777,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240918T190000
 DTEND;TZID=Europe/Madrid:20240918T193000
 SUMMARY:Dansa - L. Lloberas
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Dansa
 END:VEVENT
 BEGIN:VEVENT
@@ -786,7 +786,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T153000
 DTEND;TZID=Europe/Madrid:20240919T160000
 SUMMARY:Flauta travessera - L. Bibiloni
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -795,7 +795,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T153000
 DTEND;TZID=Europe/Madrid:20240919T160000
 SUMMARY:Violí\, viola - X. Amengual
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -804,7 +804,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T160000
 DTEND;TZID=Europe/Madrid:20240919T163000
 SUMMARY:Oboè - A. Oria
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -813,7 +813,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T160000
 DTEND;TZID=Europe/Madrid:20240919T163000
 SUMMARY:Fagot - M. Santandreu
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -822,7 +822,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T163000
 DTEND;TZID=Europe/Madrid:20240919T170000
 SUMMARY:Violí - X. Asensio
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -831,7 +831,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T163000
 DTEND;TZID=Europe/Madrid:20240919T170000
 SUMMARY:Cant - M.E. Lavochnik
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -840,7 +840,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T170000
 DTEND;TZID=Europe/Madrid:20240919T173000
 SUMMARY:Arpa - M. A. Janer
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -849,7 +849,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T170000
 DTEND;TZID=Europe/Madrid:20240919T173000
 SUMMARY:Contrabaix - X. Juan
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -858,7 +858,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T173000
 DTEND;TZID=Europe/Madrid:20240919T180000
 SUMMARY:Bateria - T. Vallespir
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -867,7 +867,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T173000
 DTEND;TZID=Europe/Madrid:20240919T180000
 SUMMARY:Flauta travessera - A. Bassa
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -876,7 +876,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T180000
 DTEND;TZID=Europe/Madrid:20240919T183000
 SUMMARY:Violoncel - E. Belinchón
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -885,7 +885,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T180000
 DTEND;TZID=Europe/Madrid:20240919T183000
 SUMMARY:Saxòfon - M.B. Serra
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -894,7 +894,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240919T183000
 DTEND;TZID=Europe/Madrid:20240919T190000
 SUMMARY:Piano complementari - P.L. Abraham
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -920,7 +920,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240928T110000
 DTEND;TZID=Europe/Madrid:20240928T120000
 SUMMARY:DISCOFÒRUM VOL.9
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:El discofòrum és un grup d’escolta col·lectiva obert a tot
  hom.\nUna trobada per escoltar música i fer comunitat. Al discofòrum\, c
  ada participant proposa una cançó i exposa el per què de la proposta\, 
@@ -943,7 +943,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240928T190000
 DTEND;TZID=Europe/Madrid:20240928T200000
 SUMMARY:Cinemaclub 39 escalons
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Cicle\nPATRICIA FERREIRA\nSentiment i memoria (1 de 3)\nDissabt
  e 28 de setembre\, 19.00 h\nConservatori de Manacor\n PARA QUE NO ME OLVID
  ES\nPatricia Ferreira\nEspanya\, 2005. 106 min\nIrene viu amb Mateo\, el s
@@ -965,7 +965,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20240929T190000
 DTEND;TZID=Europe/Madrid:20240929T200000
 SUMMARY:CONCERT - SaxoVoce Project
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -974,7 +974,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241013T120000
 DTEND;TZID=Europe/Madrid:20241013T123000
 SUMMARY:CONCERT FAMILIAR - La volta al mon en 8 cordes
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -983,7 +983,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241020T113000
 DTEND;TZID=Europe/Madrid:20241020T130000
 SUMMARY:Masterclass JAZZ (s'Escat)
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:MASTERCLASS DE JORGE PARDO I GUINGA
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
@@ -1011,7 +1011,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241027T113000
 DTEND;TZID=Europe/Madrid:20241027T133000
 SUMMARY:Masterclass JAZZ s'Escat
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:MASTERCLASS DE HUGO ASTUDILLO
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
@@ -1055,7 +1055,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241117T190000
 DTEND;TZID=Europe/Madrid:20241117T200000
 SUMMARY:CONCERT - “Música triada”
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1133,7 +1133,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250207T200000
 DTEND;TZID=Europe/Madrid:20250207T210000
 SUMMARY:Audició alumnat CMM
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1142,7 +1142,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250208T190000
 DTEND;TZID=Europe/Madrid:20250208T200000
 SUMMARY:Concert - PADOUK
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1151,7 +1151,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;VALUE=DATE:20250215
 DTEND;VALUE=DATE:20250216
 SUMMARY:Classe magistral de violí amb José Manuel Álvarez Losada
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1200,7 +1200,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250316T190000
 DTEND;TZID=Europe/Madrid:20250316T200000
 SUMMARY:Concert - Barroco Jazz
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1209,7 +1209,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250322T190000
 DTEND;TZID=Europe/Madrid:20250322T200000
 SUMMARY:Concert - Recital de Tomeu Moll
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1253,7 +1253,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250412T100000
 DTEND;TZID=Europe/Madrid:20250412T200000
 SUMMARY:Masterclass de Trompeta
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1271,7 +1271,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250412T153000
 DTEND;TZID=Europe/Madrid:20250412T170000
 SUMMARY:Xerrada i taller sobre la música i història dels viodeojocs
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1306,7 +1306,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250426T090000
 DTEND;TZID=Europe/Madrid:20250426T140000
 SUMMARY:Intercanvi dansa
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Dansa
 END:VEVENT
 BEGIN:VEVENT
@@ -1358,7 +1358,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250509T150000
 DTEND;TZID=Europe/Madrid:20250509T200000
 SUMMARY:Classe magistral de flauta amb Marta Córdoba
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1367,7 +1367,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250509T170000
 DTEND;TZID=Europe/Madrid:20250511T180000
 SUMMARY:Classes Magistrals de Música Antiga
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1376,7 +1376,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250510T090000
 DTEND;TZID=Europe/Madrid:20250510T140000
 SUMMARY:Recitals 6è EP
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1385,7 +1385,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250510T100000
 DTEND;TZID=Europe/Madrid:20250510T130000
 SUMMARY:Classe magistral de flauta amb Marta Córdoba
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1411,7 +1411,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250517T100000
 DTEND;TZID=Europe/Madrid:20250517T120000
 SUMMARY:Recitals 6è EP - Cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1481,7 +1481,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250531T090000
 DTEND;TZID=Europe/Madrid:20250531T130000
 SUMMARY:Masterclass d'improvisació
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1516,7 +1516,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250606T150000
 DTEND;TZID=Europe/Madrid:20250606T200000
 SUMMARY:Masterclass de clarinet
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1525,7 +1525,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250607T100000
 DTEND;TZID=Europe/Madrid:20250607T200000
 SUMMARY:Masterclass de clarinet
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -1552,7 +1552,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250618T173000
 DTEND;TZID=Europe/Madrid:20250618T181500
 SUMMARY:Concert - roda d'instruments
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -1661,7 +1661,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250914T180000
 DTEND;TZID=Europe/Madrid:20250914T190000
 SUMMARY:Taller conferència de Wilfried Praet
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Taller i conferència sobre els sistemes d'afinació. Tot el qu
  e sempre volies saber sobre paraules com temperament\, afinació mesotòni
  ca\, el clave ben temprat\, afinació igual... i explicat de manera que to
@@ -1677,7 +1677,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250916T160000
 DTEND;TZID=Europe/Madrid:20250916T163000
 SUMMARY:Reunió horaris de música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1686,7 +1686,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T153000
 DTEND;TZID=Europe/Madrid:20250917T160000
 SUMMARY:Trompeta - P. Siquier
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1695,7 +1695,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T153000
 DTEND;TZID=Europe/Madrid:20250917T160000
 SUMMARY:Saxòfon - M. Forteza
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1704,7 +1704,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T160000
 DTEND;TZID=Europe/Madrid:20250917T163000
 SUMMARY:Percussió - R. Ballester
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1713,7 +1713,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T163000
 DTEND;TZID=Europe/Madrid:20250917T170000
 SUMMARY:Saxòfon - Maria Bel Serra
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1722,7 +1722,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T163000
 DTEND;TZID=Europe/Madrid:20250917T170000
 SUMMARY:Piano - Edén Galán
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1731,7 +1731,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T170000
 DTEND;TZID=Europe/Madrid:20250917T173000
 SUMMARY:Trombó - Diego Riudavets
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1740,7 +1740,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T170000
 DTEND;TZID=Europe/Madrid:20250917T173000
 SUMMARY:Piano - Toni Sánchez
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1749,7 +1749,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T173000
 DTEND;TZID=Europe/Madrid:20250917T180000
 SUMMARY:Viola - Xavier Rotger
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1758,7 +1758,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T173000
 DTEND;TZID=Europe/Madrid:20250917T180000
 SUMMARY:Clarinet - Laia Queralt
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1767,7 +1767,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T180000
 DTEND;TZID=Europe/Madrid:20250917T183000
 SUMMARY:Tuba - Víctor Ferragut
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1776,7 +1776,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T180000
 DTEND;TZID=Europe/Madrid:20250917T183000
 SUMMARY:Piano Complementari - Pedro Abraham
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1785,7 +1785,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T190000
 DTEND;TZID=Europe/Madrid:20250917T193000
 SUMMARY:Reunió informativa de dansa - L. Lloberas
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1794,7 +1794,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T190000
 DTEND;TZID=Europe/Madrid:20250917T193000
 SUMMARY:Arpa - M. Assumpció Janer
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1803,7 +1803,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T194500
 DTEND;TZID=Europe/Madrid:20250917T203000
 SUMMARY:Reunió informativa - música- iniciació 1r nivell (roda)
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1812,7 +1812,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250917T203000
 DTEND;TZID=Europe/Madrid:20250917T211500
 SUMMARY:Reunió informativa - música - elemental 1r nivell
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -1831,7 +1831,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T153000
 DTEND;TZID=Europe/Madrid:20250918T160000
 SUMMARY:Flauta - Laura Bibiloni
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1842,7 +1842,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T153000
 DTEND;TZID=Europe/Madrid:20250918T160000
 SUMMARY:Violí - Xisco Amengual
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1853,7 +1853,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T160000
 DTEND;TZID=Europe/Madrid:20250918T163000
 SUMMARY:Oboè - Elena Calderón
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1864,7 +1864,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T160000
 DTEND;TZID=Europe/Madrid:20250918T163000
 SUMMARY:Fagot - Miquel Santandreu
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1875,7 +1875,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T163000
 DTEND;TZID=Europe/Madrid:20250918T170000
 SUMMARY:Cant - Maria Eugenia
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1886,7 +1886,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T163000
 DTEND;TZID=Europe/Madrid:20250918T170000
 SUMMARY:Violí - Xisca Asesnsio
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1897,7 +1897,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T170000
 DTEND;TZID=Europe/Madrid:20250918T173000
 SUMMARY:Trompa - Margalida Calafell
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1908,7 +1908,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T170000
 DTEND;TZID=Europe/Madrid:20250918T173000
 SUMMARY:Contrabaix - Xavi Juan
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1919,7 +1919,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T173000
 DTEND;TZID=Europe/Madrid:20250918T180000
 SUMMARY:Bateria - Toni Vallespir
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1930,7 +1930,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T173000
 DTEND;TZID=Europe/Madrid:20250918T180000
 SUMMARY:Flauta - Antònia Bassa
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1941,7 +1941,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T180000
 DTEND;TZID=Europe/Madrid:20250918T183000
 SUMMARY:Guitarra - Miquel Sampol
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -1952,7 +1952,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250918T180000
 DTEND;TZID=Europe/Madrid:20250918T183000
 SUMMARY:Violoncel - Esteban Belinchón
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 DESCRIPTION:Revisar el correu electrònic amb els horaris per a cada especi
  alitat.
 CATEGORIES:Reunions
@@ -2077,7 +2077,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260131T100000
 DTEND;TZID=Europe/Madrid:20260131T140000
 SUMMARY:Classe magistral - Trompeta amb Andreu Vidal
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -2087,7 +2087,7 @@ DTSTART;TZID=Europe/Madrid:20260131T100000
 DTEND;TZID=Europe/Madrid:20260131T200000
 SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
  Salinas Tello
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Estratègies per a millorar la motivació\, la creativitat i or
  ientar a l'alumnat en l'estudi.\nEnfocat a estudiants de piano de grau ele
  mental i professional\nDr. Rafael Salinas Tello
@@ -2108,7 +2108,7 @@ DTSTART;TZID=Europe/Madrid:20260213T160000
 DTEND;TZID=Europe/Madrid:20260213T190000
 SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
  Pau Chaves
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
  l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
  omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
@@ -2125,7 +2125,7 @@ DTSTART;TZID=Europe/Madrid:20260214T100000
 DTEND;TZID=Europe/Madrid:20260214T130000
 SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
  Pau Chaves
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
  l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
  omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
@@ -2158,7 +2158,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260224T160000
 DTEND;TZID=Europe/Madrid:20260224T190000
 SUMMARY:Classe magistral - Arpa amb Cristina Badia
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -2183,7 +2183,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260314T100000
 DTEND;TZID=Europe/Madrid:20260314T140000
 SUMMARY:Aprendre a escoltar - Amb Edén Galán
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -2192,7 +2192,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260315T190000
 DTEND;TZID=Europe/Madrid:20260315T200000
 SUMMARY:Concert - Haï Luli: Laments d’amor
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2201,7 +2201,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260321T100000
 DTEND;TZID=Europe/Madrid:20260321T130000
 SUMMARY:Classe magistral - Trompa amb Maria Servera
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -2226,7 +2226,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260418T120000
 DTEND;TZID=Europe/Madrid:20260418T130000
 SUMMARY:Pre-recital piano i música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2244,7 +2244,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260419T190000
 DTEND;TZID=Europe/Madrid:20260419T200000
 SUMMARY:Concert - STAND UP LYRIC. L'HUMOR A LA MÚSICA
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2271,7 +2271,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260501T110000
 DTEND;TZID=Europe/Madrid:20260504T113000
 SUMMARY:Curs Carlos Harmusch & Giuliana Retali
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -2313,7 +2313,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260519T200000
 DTEND;TZID=Europe/Madrid:20260519T213000
 SUMMARY:Recitals 6è EP - música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2322,7 +2322,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260524T120000
 DTEND;TZID=Europe/Madrid:20260524T130000
 SUMMARY:Concert familiar - ensemble de percussió
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2454,7 +2454,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260617T200000
 DTEND;TZID=Europe/Madrid:20260617T210000
 SUMMARY:Jam session - combo professorat
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2542,7 +2542,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260917T180000
 DTEND;TZID=Europe/Madrid:20260917T183000
 SUMMARY:Reunió horaris - música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2559,7 +2559,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T150000
 DTEND;TZID=Europe/Madrid:20260921T153000
 SUMMARY:Reunió horaris - Edén Galán - Piano PEI
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2568,7 +2568,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T150000
 DTEND;TZID=Europe/Madrid:20260921T153000
 SUMMARY:Reunió horaris - Toni Sánchez - Piano PEI
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2577,7 +2577,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T153000
 DTEND;TZID=Europe/Madrid:20260921T160000
 SUMMARY:Reunió horaris - Edén Galán - Piano
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2586,7 +2586,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T153000
 DTEND;TZID=Europe/Madrid:20260921T160000
 SUMMARY:Reunió horaris - Toni Sánchez - Piano
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2595,7 +2595,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T160000
 DTEND;TZID=Europe/Madrid:20260921T163000
 SUMMARY:Reunió horaris - Francisco Amengual - Violí PEI
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2604,7 +2604,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T161500
 DTEND;TZID=Europe/Madrid:20260921T164500
 SUMMARY:Reunió horaris - Francisco Amengual - Violí
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2613,7 +2613,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T164500
 DTEND;TZID=Europe/Madrid:20260921T170000
 SUMMARY:Reunió horaris - Laia Queralt - Clarinet PEI
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2622,7 +2622,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T164500
 DTEND;TZID=Europe/Madrid:20260921T170000
 SUMMARY:Reunió horaris - Xavier Rotger - Viola PEI
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2631,7 +2631,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T170000
 DTEND;TZID=Europe/Madrid:20260921T173000
 SUMMARY:Reunió horaris - Laia Queral - Clarinet
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2640,7 +2640,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T170000
 DTEND;TZID=Europe/Madrid:20260921T173000
 SUMMARY:Reunió horaris - Xavier Rotger - Viola
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2649,7 +2649,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T173000
 DTEND;TZID=Europe/Madrid:20260921T180000
 SUMMARY:Reunió horaris - Maria Assumpció Janer - Arpa
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2658,7 +2658,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T173000
 DTEND;TZID=Europe/Madrid:20260921T180000
 SUMMARY:Reunió horaris - Miquel Santandreu - Fagot
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2667,7 +2667,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T180000
 DTEND;TZID=Europe/Madrid:20260921T183000
 SUMMARY:Reunió horaris - Antònia Bassa - Flauta travessera
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2676,7 +2676,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T180000
 DTEND;TZID=Europe/Madrid:20260921T183000
 SUMMARY:Reunió horaris - Margalida Calafell - Trompa
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2685,7 +2685,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T183000
 DTEND;TZID=Europe/Madrid:20260921T190000
 SUMMARY:Reunió horaris - Josep Siquier - Trompeta
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2694,7 +2694,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T190000
 DTEND;TZID=Europe/Madrid:20260921T193000
 SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel PEI
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2703,7 +2703,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260921T193000
 DTEND;TZID=Europe/Madrid:20260921T200000
 SUMMARY:Reunió horaris - Esteban Belinchón - Violoncel
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2712,7 +2712,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T150000
 DTEND;TZID=Europe/Madrid:20260922T151500
 SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió PEI
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2721,7 +2721,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T151500
 DTEND;TZID=Europe/Madrid:20260922T154500
 SUMMARY:Reunió horaris - Maria Rosa Ballester - Percussió
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2730,7 +2730,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T153000
 DTEND;TZID=Europe/Madrid:20260922T160000
 SUMMARY:Reunió horaris - Laura Bibiloni - Flauta travessera
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2739,7 +2739,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T153000
 DTEND;TZID=Europe/Madrid:20260922T160000
 SUMMARY:Reunió horaris - Nicolau Puig - Trombó PEI
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2748,7 +2748,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T154500
 DTEND;TZID=Europe/Madrid:20260922T161500
 SUMMARY:Reunió horaris - Nicolau Puig - Trombó
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2757,7 +2757,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T154500
 DTEND;TZID=Europe/Madrid:20260922T161500
 SUMMARY:Reunió horaris - Miquel Flores - Saxòfon
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2766,7 +2766,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T160000
 DTEND;TZID=Europe/Madrid:20260922T161500
 SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí PEI
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2775,7 +2775,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T160000
 DTEND;TZID=Europe/Madrid:20260922T163000
 SUMMARY:Reunió horaris - Maria Eugenia Lavochnik - Cant
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2784,7 +2784,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T161500
 DTEND;TZID=Europe/Madrid:20260922T164500
 SUMMARY:Reunió horaris - Francisca Maria Asensio - Violí
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2793,7 +2793,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T163000
 DTEND;TZID=Europe/Madrid:20260922T170000
 SUMMARY:Reunió horaris - Víctor Xavier Ferragut - Bombardí/Tuba
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2802,7 +2802,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T170000
 DTEND;TZID=Europe/Madrid:20260922T173000
 SUMMARY:Reunió horaris - Elena Calderón - Oboè
-LOCATION:Aula 05\, Seu central
+LOCATION:Aula 05\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2811,7 +2811,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T170000
 DTEND;TZID=Europe/Madrid:20260922T173000
 SUMMARY:Reunió horaris - Miquel Sampol - Guitarra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2820,7 +2820,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T173000
 DTEND;TZID=Europe/Madrid:20260922T180000
 SUMMARY:Reunió horaris - Toni Vallespir - Bateria
-LOCATION:Aula 04\, Seu central
+LOCATION:Aula 04\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2829,7 +2829,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T183000
 DTEND;TZID=Europe/Madrid:20260922T190000
 SUMMARY:Reunió horaris - Alfredo Fuster - Contrabaix
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2838,7 +2838,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260922T190000
 DTEND;TZID=Europe/Madrid:20260922T193000
 SUMMARY:Reunió horaris - Marc Forteza - Saxòfon
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2847,7 +2847,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260923T153000
 DTEND;TZID=Europe/Madrid:20260923T154500
 SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari PEI
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2856,7 +2856,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260923T154500
 DTEND;TZID=Europe/Madrid:20260923T161500
 SUMMARY:Reunió horaris - Joana Maria Riera - Piano complementari
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2865,7 +2865,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260923T193000
 DTEND;TZID=Europe/Madrid:20260923T200000
 SUMMARY:Reunió iniciació a la música - roda d'instruments
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2874,7 +2874,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260923T200000
 DTEND;TZID=Europe/Madrid:20260923T203000
 SUMMARY:Reunió informativa - dansa
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2883,7 +2883,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260923T203000
 DTEND;TZID=Europe/Madrid:20260923T210000
 SUMMARY:Reunió llenguatge musical - 1r ensenyaments elementals
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Reunions
 END:VEVENT
 BEGIN:VEVENT
@@ -2934,7 +2934,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20261115T190000
 DTEND;TZID=Europe/Madrid:20261115T200000
 SUMMARY:Concert - La caiguda
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Concerts i actuacions
 END:VEVENT
 BEGIN:VEVENT
@@ -2997,7 +2997,7 @@ DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
 SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
  Salinas Tello
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -3039,7 +3039,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20270508T090000
 DTEND;TZID=Europe/Madrid:20270508T140000
 SUMMARY:Recitals 6è EP - instrument
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -3048,7 +3048,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20270515T090000
 DTEND;TZID=Europe/Madrid:20270515T120000
 SUMMARY:Recitals 6è EP - música de cambra
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Avaluacions
 END:VEVENT
 BEGIN:VEVENT
@@ -3082,7 +3082,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;VALUE=DATE:20270608
 DTEND;VALUE=DATE:20270609
 SUMMARY:Actuació de Dansa a l'Auditori
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Dansa
 END:VEVENT
 BEGIN:VEVENT

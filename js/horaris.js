@@ -102,7 +102,7 @@ export async function carregaModel() {
   const [centre, pub] = await Promise.all([dades('centre'), dades('esdeveniments')]);
   const curs = centre.curs;
 
-  const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, etiqueta: e.nom }]));
+  const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, edifici: e.edifici === 'Seu central' ? 'Manacor' : e.edifici, etiqueta: e.nom }])); // el Gwido en diu «Seu central»
   const profs = {};
   for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom), correu: p.correu || '' };
   const perNomComplet = Object.fromEntries(Object.values(profs).map(p => [normalitza(p.complet), p.id]));
@@ -546,7 +546,7 @@ function vistaResum(main, M, refresca) {
         if (!o) return null;
         return Math.round(100 * durada(l.filter(s => s.dia === d && s.tipus === 'l')) / (o[1] - o[0]));
       });
-      return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === 'Seu central' ? 0 : 1) * 1e4 - durada(l) };
+      return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === 'Manacor' ? 0 : 1) * 1e4 - durada(l) };
     }),
     grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.nom, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
     alumne: () => Object.values(M.alumnes).map(a => {
@@ -610,7 +610,7 @@ function vistaLliures(main, M, refresca) {
   const ara = new Date();
   const est = vistaLliures.estat ||= {
     data: isoDia(ara.getDay() === 0 || ara.getDay() === 6 ? diaDe(dilluns(ara), 7) : ara),
-    ini: Math.min(Math.max(Math.ceil((ara.getHours() * 60 + ara.getMinutes()) / 15) * 15, 15 * 60), 20 * 60), durada: 60, edifici: 'Seu central',
+    ini: Math.min(Math.max(Math.ceil((ara.getHours() * 60 + ara.getMinutes()) / 15) * 15, 15 * 60), 20 * 60), durada: 60, edifici: 'Manacor',
   };
   const opcionsHora = [];
   for (let m = 8 * 60; m <= 21 * 60 + 30; m += 15) opcionsHora.push(m);

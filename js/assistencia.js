@@ -631,3 +631,74 @@ function finestraCopiaSeguretat(refresca) {
     };
   });
 }
+
+// ---------- Els meus alumnes (professorat) ----------
+// Tots els alumnes que tenen classe amb el professor, amb les assignatures, l'horari i l'assistència a les seves classes.
+export async function vistaMeusAlumnes(main) {
+  const M = await carregaModel();
+  const refresca = () => vistaMeusAlumnes(main);
+  if (!M) return senseCopia(main, 'Els meus alumnes', refresca);
+  const P = await perfil();
+  let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
+  if (jo && !M.profs[jo]) jo = '';
+  const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const cap = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>Els meus alumnes</h1>
+    <p>L'alumnat que teniu a classe: assignatures, horari amb vós i assistència. Clicau un nom per veure'n l'horari complet i la fitxa d'assistència.</p>
+    ${selector ? `<p class="muted" style="font-size:.85rem">${selector}</p>` : ''}</div></div>`;
+  if (!jo) {
+    main.innerHTML = cap + (P?.rol === 'professor'
+      ? `<div class="card empty"><h2>No trobam les vostres classes</h2><p>El vostre compte encara no està lligat a cap professor dels horaris. Demanau-ho a l'equip directiu.</p></div>`
+      : '<div class="card empty"><h2>Triau un professor</h2></div>');
+    if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+    return;
+  }
+  const A = await carrega();
+  const lect = sessionsDe(M, jo).filter(s => s.tipus === 'l');
+  const grups = [...new Map(lect.map(s => [s.grup.id, s.grup])).values()].sort((a, b) => (b.permanent - a.permanent) || titolSessio({ grup: a }).localeCompare(titolSessio({ grup: b })));
+  const meusGrups = new Set(grups.map(g => g.id));
+  const perAlumne = new Map();
+  for (const s of lect) for (const id of s.alumnes) {
+    if (!M.alumnes[id]) continue;
+    const x = perAlumne.get(id) || { a: M.alumnes[id], grups: new Map(), hores: [] };
+    x.grups.set(s.grup.id, s.grup);
+    x.hores.push(`${DIES[s.dia].slice(0, 2)} ${hhmm(s.ini)}`);
+    perAlumne.set(id, x);
+  }
+  // Assistència a les classes d'aquest professor
+  for (const c of A.controls) {
+    if (!c.grups?.some(g => meusGrups.has(g))) continue;
+    for (const [id, v] of Object.entries(c.alumnes || {})) {
+      const x = perAlumne.get(id); if (!x) continue;
+      x.classes = (x.classes || 0) + 1;
+      if (esFalta(v.t)) x.faltes = (x.faltes || 0) + 1;
+    }
+  }
+  const llista = [...perAlumne.values()].sort((a, b) => a.a.nom.localeCompare(b.a.nom, 'ca'));
+  const nomGrup = g => g.permanent ? g.nom : assigCurta(g.assignatura) + ' (individual)';
+  main.innerHTML = `${cap}
+    <section class="card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">${llista.length} alumne${llista.length === 1 ? '' : 's'}</h2>
+        <input type="search" data-cerca placeholder="Cerca per nom" style="margin-left:auto;max-width:240px"></div>
+      ${grups.some(g => g.permanent) ? `<div class="chips" style="margin-bottom:10px"><button class="chip actiu" data-g="">Tots</button>${grups.filter(g => g.permanent).map(g => `<button class="chip" data-g="${esc(g.id)}">${esc(g.nom)} <small>${(g.membres || []).length}</small></button>`).join('')}<button class="chip" data-g="ind">Classes individuals</button></div>` : ''}
+      <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Amb vós</th><th>Horari</th><th class="num">Assistència</th></tr></thead><tbody>
+      ${llista.map(x => {
+        const gs = [...x.grups.values()];
+        const pct = x.classes ? Math.round(100 * (x.classes - (x.faltes || 0)) / x.classes) : null;
+        return `<tr data-fila="${esc(normalitza(x.a.nom))}" data-grups="${esc(gs.map(g => g.permanent ? g.id : 'ind').join(' '))}">
+          <td><a href="#/horaris/alumne/${encodeURIComponent(x.a.id)}">${esc(x.a.nom)}</a></td>
+          <td>${gs.map(g => `<a class="tag" href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g))}</a>`).join(' ')}</td>
+          <td><small>${esc([...new Set(x.hores)].join(', '))}</small></td>
+          <td class="num ${pct != null && pct < 80 ? 'baix' : ''}">${pct == null ? '<small class="muted">—</small>' : `${pct}% <small class="muted">${x.faltes || 0} falt${(x.faltes || 0) === 1 ? 'a' : 'es'} / ${x.classes}</small>`}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" class="muted">No teniu alumnes a cap grup.</td></tr>'}
+      </tbody></table></div></section>`;
+  let filtreG = '';
+  const filtra = () => {
+    const q = normalitza($('[data-cerca]', main).value.trim());
+    $$('tbody tr[data-fila]', main).forEach(tr => { tr.hidden = (q && !tr.dataset.fila.includes(q)) || (filtreG && !tr.dataset.grups.split(' ').includes(filtreG)); });
+  };
+  $('[data-cerca]', main).oninput = filtra;
+  $$('[data-g]', main).forEach(b => b.onclick = () => { filtreG = b.dataset.g; $$('[data-g]', main).forEach(x => x.classList.toggle('actiu', x === b)); filtra(); });
+  if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+}

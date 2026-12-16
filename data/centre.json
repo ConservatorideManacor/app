@@ -20,7 +20,7 @@
     {"curs": "2026-2027", "nom": "3r trimestre", "inici": "2027-04-05", "fi": "2027-06-06"}
   ],
   "edificis": [
-    {"nom": "Seu central", "lloc": "Manacor", "espais": [
+    {"nom": "Manacor", "lloc": "Manacor", "espais": [
       {"nom": "Auditori", "tipus": "Aula", "id": "13"}, {"nom": "Aula 01", "tipus": "Aula", "id": "1"}, {"nom": "Aula 02", "tipus": "Aula", "id": "2"},
       {"nom": "Aula 03", "tipus": "Aula", "id": "3"}, {"nom": "Aula 04", "tipus": "Aula", "id": "4"}, {"nom": "Aula 05", "tipus": "Aula", "id": "5"},
       {"nom": "Aula 06", "tipus": "Aula", "id": "6"}, {"nom": "Aula 07", "tipus": "Aula", "id": "7"}, {"nom": "Aula 08", "tipus": "Aula", "id": "25"},

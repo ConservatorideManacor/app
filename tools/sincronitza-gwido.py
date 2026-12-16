@@ -69,6 +69,7 @@ def normalitza_lloc(lloc):
         l = l.title().replace(" De ", " de ")
     fixos = {"Convent": "Convent de Manacor", "Fartàritx": "Església de Fartàritx",
              "Esglèsia de Fartàritx": "Església de Fartàritx", "Parròquia de Crist Rei": "Església de Crist Rei"}
+    l = l.replace("Seu central", "Manacor")  # al Gwido la seu de Manacor es diu «Seu central»
     return fixos.get(l, l)
 
 

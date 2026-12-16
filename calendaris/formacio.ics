@@ -46,7 +46,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20231202T103000
 DTEND;TZID=Europe/Madrid:20231202T120000
 SUMMARY:Taller de dansa en família
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 DESCRIPTION:Benvolgudes famílies\,\n\nEns plau convidar-vos a un taller d
  e dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre d
  e 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\n
@@ -176,7 +176,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241020T113000
 DTEND;TZID=Europe/Madrid:20241020T130000
 SUMMARY:Masterclass JAZZ (s'Escat)
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:MASTERCLASS DE JORGE PARDO I GUINGA
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
@@ -186,7 +186,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20241027T113000
 DTEND;TZID=Europe/Madrid:20241027T133000
 SUMMARY:Masterclass JAZZ s'Escat
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:MASTERCLASS DE HUGO ASTUDILLO
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
@@ -212,7 +212,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;VALUE=DATE:20250215
 DTEND;VALUE=DATE:20250216
 SUMMARY:Classe magistral de violí amb José Manuel Álvarez Losada
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -229,7 +229,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250412T100000
 DTEND;TZID=Europe/Madrid:20250412T200000
 SUMMARY:Masterclass de Trompeta
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -238,7 +238,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250412T153000
 DTEND;TZID=Europe/Madrid:20250412T170000
 SUMMARY:Xerrada i taller sobre la música i història dels viodeojocs
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -255,7 +255,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250509T150000
 DTEND;TZID=Europe/Madrid:20250509T200000
 SUMMARY:Classe magistral de flauta amb Marta Córdoba
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -264,7 +264,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250509T170000
 DTEND;TZID=Europe/Madrid:20250511T180000
 SUMMARY:Classes Magistrals de Música Antiga
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -273,7 +273,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250510T100000
 DTEND;TZID=Europe/Madrid:20250510T130000
 SUMMARY:Classe magistral de flauta amb Marta Córdoba
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -282,7 +282,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250531T090000
 DTEND;TZID=Europe/Madrid:20250531T130000
 SUMMARY:Masterclass d'improvisació
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -291,7 +291,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250606T150000
 DTEND;TZID=Europe/Madrid:20250606T200000
 SUMMARY:Masterclass de clarinet
-LOCATION:Aula 03\, Seu central
+LOCATION:Aula 03\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -300,7 +300,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250607T100000
 DTEND;TZID=Europe/Madrid:20250607T200000
 SUMMARY:Masterclass de clarinet
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -309,7 +309,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20250914T180000
 DTEND;TZID=Europe/Madrid:20250914T190000
 SUMMARY:Taller conferència de Wilfried Praet
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Taller i conferència sobre els sistemes d'afinació. Tot el qu
  e sempre volies saber sobre paraules com temperament\, afinació mesotòni
  ca\, el clave ben temprat\, afinació igual... i explicat de manera que to
@@ -341,7 +341,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260131T100000
 DTEND;TZID=Europe/Madrid:20260131T140000
 SUMMARY:Classe magistral - Trompeta amb Andreu Vidal
-LOCATION:Biblioteca\, Seu central
+LOCATION:Biblioteca\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -351,7 +351,7 @@ DTSTART;TZID=Europe/Madrid:20260131T100000
 DTEND;TZID=Europe/Madrid:20260131T200000
 SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
  Salinas Tello
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Estratègies per a millorar la motivació\, la creativitat i or
  ientar a l'alumnat en l'estudi.\nEnfocat a estudiants de piano de grau ele
  mental i professional\nDr. Rafael Salinas Tello
@@ -364,7 +364,7 @@ DTSTART;TZID=Europe/Madrid:20260213T160000
 DTEND;TZID=Europe/Madrid:20260213T190000
 SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
  Pau Chaves
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
  l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
  omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
@@ -381,7 +381,7 @@ DTSTART;TZID=Europe/Madrid:20260214T100000
 DTEND;TZID=Europe/Madrid:20260214T130000
 SUMMARY:Classe magistral - Introducció al Jazz i música moderna amb Joan 
  Pau Chaves
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 DESCRIPTION:Vols tenir el primer contacte amb aquest llenguatge? O bé ja e
  l coneixes i vols seguir explorant tècniques i recursos?\nT’agradaria c
  omençar o desenvolupar-te en la improvisació?\n\nT’oferim unes session
@@ -397,7 +397,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260224T160000
 DTEND;TZID=Europe/Madrid:20260224T190000
 SUMMARY:Classe magistral - Arpa amb Cristina Badia
-LOCATION:Sala de professors\, Seu central
+LOCATION:Sala de professors\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -406,7 +406,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260314T100000
 DTEND;TZID=Europe/Madrid:20260314T140000
 SUMMARY:Aprendre a escoltar - Amb Edén Galán
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -415,7 +415,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260321T100000
 DTEND;TZID=Europe/Madrid:20260321T130000
 SUMMARY:Classe magistral - Trompa amb Maria Servera
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -440,7 +440,7 @@ DTSTAMP:20261204T055831Z
 DTSTART;TZID=Europe/Madrid:20260501T110000
 DTEND;TZID=Europe/Madrid:20260504T113000
 SUMMARY:Curs Carlos Harmusch & Giuliana Retali
-LOCATION:Dansa\, Seu central
+LOCATION:Dansa\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
@@ -483,7 +483,7 @@ DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270221
 SUMMARY:Classe magistral - ¿Què aprenem quan aprenem música? amb Rafael 
  Salinas Tello
-LOCATION:Auditori\, Seu central
+LOCATION:Auditori\, Manacor
 CATEGORIES:Classes magistrals i cursos
 END:VEVENT
 BEGIN:VEVENT
