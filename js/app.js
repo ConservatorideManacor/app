@@ -3,7 +3,7 @@ import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, st
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
-import { vistaHoraris, carregaModel } from './horaris.js';
+import { vistaHoraris, carregaModel, conflictes } from './horaris.js';
 import { vistaMeu, vistaLlista, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
@@ -45,12 +45,32 @@ async function vistaInici() {
   const prop = properes(cal, 7);
   const ocupacio = grups.grups.reduce((s, g) => s + g.alumnes, 0) / grups.grups.reduce((s, g) => s + g.places, 0);
   const max = Math.max(...centre.evolucioAlumnes.map(e => e.alumnes));
+  // Equip directiu: el que cal revisar (amb els horaris)
+  let revisa = '';
+  const M = await carregaModel().catch(() => null);
+  if (M) {
+    const perm = Object.values(M.grups).filter(g => g.permanent);
+    const senseAula = perm.filter(g => g.sessions.some(x => !x.espaiId));
+    const senseHorari = perm.filter(g => !g.sessions.length);
+    const plens = perm.filter(g => g.places && g.alumnes >= g.places);
+    const confs = conflictes(M);
+    const dia = (new Date().getDay() + 6) % 7;
+    const avuiN = M.noLectius.has(avui) ? 0 : M.sessions.filter(x => x.tipus === 'l' && x.dia === dia).length;
+    const fila = (n, txt, href) => `<li><a href="${href}"><b class="${n ? 'n-avis' : 'n-ok'}">${n}</b> ${txt}</a></li>`;
+    revisa = `<section class="card revisa" style="margin-bottom:16px"><h2>Per revisar</h2><ul class="revisa-llista">
+      ${fila(confs.length, `solapament${confs.length === 1 ? '' : 's'} d'aula, professor o alumne`, '#/horaris')}
+      ${fila(senseAula.length, `grup${senseAula.length === 1 ? '' : 's'} amb alguna classe sense aula`, '#/grups')}
+      ${fila(senseHorari.length, `grup${senseHorari.length === 1 ? '' : 's'} sense horari`, '#/grups')}
+      ${fila(plens.length, `grup${plens.length === 1 ? '' : 's'} ple${plens.length === 1 ? '' : 's'}`, '#/grups')}
+      <li class="muted">${M.noLectius.get(avui) ? 'Avui no hi ha classe: ' + esc(M.noLectius.get(avui)) : `${avuiN} classes avui`}</li></ul></section>`;
+  }
 
   main.innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow">Curs ${esc(centre.curs.nom)}</span><h1>${esc(centre.nomCurt)}</h1>
       <p>${esc(centre.nom)} · ${esc(centre.titular)}. Dues entitats, ${centre.edificis.length} seus i ${ens.families.length - 1} famílies d'ensenyament.</p></div>
     </div>
+    ${revisa}
     <div class="grid g4" style="margin-bottom:16px">
       <a class="card kpi" href="#/alumnat" style="text-decoration:none;color:inherit"><b>${centre.curs.alumnesActuals}</b><span>alumnes matriculats (Gwido)${nAlumnesLocals ? ` · ${nAlumnesLocals} a la base local` : ''}</span></a>
       <a class="card kpi" href="#/ensenyaments" style="text-decoration:none;color:inherit"><b>53</b><span>programes · ${esp.especialitats.length} especialitats actives</span></a>
@@ -183,13 +203,22 @@ function cursosGrup(nom, ens) {
 }
 
 async function vistaGrups() {
-  const [{ grups, font }, ens] = await Promise.all([dades('grups'), dades('ensenyaments')]);
+  const [{ grups, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null)]);
   grups.forEach(g => { g.cursos = cursosGrup(g.nom, ens); });
+  // Amb els horaris: professor, dia i hora i aula de cada grup (i les dades al dia, si s'han canviat a l'app)
+  const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
+  const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const detall = g => {
+    const x = M?.grups[g.id];
+    if (!x) return { prof: '', quan: '' };
+    const t = M.profs[x.titularId];
+    return { prof: t ? (t.complet || t.nom) : (x.titular || ''), quan: x.sessions.map(s => `${DC[s.dia]} ${hm(s.ini)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') };
+  };
   const fams = [...new Set(grups.map(g => g.familia))];
   let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
-      <p>Tots els grups del curs amb la seva ocupació, per programa i curs. Les agrupacions (bandes, orquestres, corals, ensembles) són el cor de l'activitat de concerts.</p></div>
+      <p>Tots els grups del curs per programa: professor, horari, aula i places. Clicau un grup per veure'n l'alumnat${M ? ' i canviar-ne l\'horari, l\'aula o el professor' : ''}.</p></div>
       ${enllacosDrive(['agrupacions'])}</div>
     <div class="toolbar">
       <div class="chips">${['', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${f === ''}">${f || 'Tots'}</button>`).join('')}</div>
@@ -213,8 +242,8 @@ async function vistaGrups() {
     const v = grups.filter(g => (!fam || g.familia === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
     $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
-      <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th><th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
-      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="5">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}"><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g.nom).nom)}</a> ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td><td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
+      <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th>${M ? '<th>Professor/a</th><th>Horari i aula</th>' : ''}<th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
+      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="${M ? 7 : 5}">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}"><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g.nom).nom)}</a> ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td>${M ? (d => `<td>${esc(d.prof)}</td><td><small>${d.quan || '<span class="muted">—</span>'}</small></td>`)(detall(g)) : ''}<td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : ''}" title="${Math.round(p * 100)}%"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
       </tbody></table></div>`;
   };
   main.onclick = e => {
@@ -358,7 +387,7 @@ async function encamina() {
   let ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
   if (!RUTES[ruta] && ruta !== 'entra' && ruta !== 'contrasenya') ruta = '';
   const vista = RUTES[ruta] || vistaInici;
-  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'meu' })[ruta] || ruta || 'inici')));
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'meu', alumnes: 'meu' })[ruta] || ruta || 'inici')));
   document.body.classList.remove('menu-obert');
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
   main.onclick = null;
@@ -378,6 +407,11 @@ async function encamina() {
       if (!P.rol || !PRIVADES[ruta]?.includes(P.rol)) return vistaSenseAcces(main, P);
     }
     await vista(main);
+    // El meu horari i Els meus alumnes: dues pestanyes de la mateixa secció (professorat i equip directiu)
+    if ((ruta === 'meu' || ruta === 'alumnes') && !document.body.classList.contains('rol-alumne')) {
+      main.insertAdjacentHTML('afterbegin', `<nav class="pestanyes-seccio" aria-label="El meu dia a dia">
+        <a href="#/meu" ${ruta === 'meu' ? 'aria-current="page"' : ''}>El meu horari</a><a href="#/alumnes" ${ruta === 'alumnes' ? 'aria-current="page"' : ''}>Els meus alumnes</a></nav>`);
+    }
   }
   catch (e) {
     console.error(e);

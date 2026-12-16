@@ -236,7 +236,7 @@ export async function vistaMeu(main) {
     </div>
 
     <h2 style="margin:22px 0 8px">Horari setmanal</h2>
-    <p class="hg-resum">${hores(ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0))} lectives · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} no lectives · clicau una classe per passar-hi llista</p>
+    <p class="hg-resum">${hores(ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions · clicau una classe per passar-hi llista</p>
     ${navSetmana()}
     ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
     ${llegenda(new Set(sess.map(s => s.cat)))}
@@ -330,7 +330,7 @@ export async function vistaLlista(main) {
       ${fora ? `<div class="note warn">${esc(fora)}: aquest dia no hi ha classe.</div>` : ''}
       ${i < 0 && !fora ? '<div class="note warn">Aquest grup no té classe aquest dia segons l\'horari.</div>' : ''}
       ${iso > avui ? '<div class="note">Aquesta sessió encara no s\'ha fet.</div>' : ''}
-      ${!alumnes.length ? '<p class="muted">Aquest grup no té alumnat a la còpia del Gwido.</p>' : `
+      ${!alumnes.length ? '<p class="muted">Aquest grup encara no té alumnes.</p>' : `
       <form data-form>
         <div class="llista-eines"><button type="button" class="btn btn-ghost btn-sm" data-tots>Tothom present</button>
           <span class="muted llista-ajuda">${Object.entries(MARQUES).map(([k, v]) => `<abbr title="${esc(v.nom)}">${k}</abbr>`).join(' ')} · J justificada, I injustificada</span></div>

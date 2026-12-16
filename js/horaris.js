@@ -22,14 +22,14 @@ export const CATS = {
   teoria: 'Llenguatge i teoria',
   rep: 'Repertori amb pianista',
   dansa: 'Dansa',
-  nl: 'No lectiva (tutories, assajos, reunions)',
+  nl: 'Tutories, assajos i reunions',
 };
 const TIPUS = {
   professor: { nom: 'Professorat', un: 'professor/a' },
   espai: { nom: 'Aules', un: 'aula' },
   grup: { nom: 'Grups', un: 'grup' },
   alumne: { nom: 'Alumnat', un: 'alumne/a' },
-  equip: { nom: 'Equips', un: 'equip' },
+  equip: { nom: 'Equips docents', un: 'equip docent' },
 };
 
 // ---------- Còpia local (IndexedDB) ----------
@@ -236,7 +236,7 @@ export function ajunta(sess) {
   }
   return out;
 }
-function conflictes(M) {
+export function conflictes(M) {
   const out = [];
   const per = (clau, tipus, nomFn, filtre = () => true) => {
     const grups = {};
@@ -446,7 +446,7 @@ export function setmanaActual(M) {
   }
   return setmana;
 }
-let pestanya = 'professor';
+let pestanya = 'professor'; // els grups són a la pàgina Grups
 
 export async function vistaHoraris(main) {
   const [, tipus, idRaw] = location.hash.replace(/^#\/?/, '').split('/');
@@ -476,7 +476,7 @@ export const senseHorarisServidor = () => `<div class="card empty"><h2>Encara no
 function capcalera(M, titol, sub, extra = '') {
   const c = new Date(M.copiat);
   return `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a>${sub ? ` · ${esc(sub)}` : ''}</span><h1>${esc(titol)}</h1>
-    <p class="muted" style="font-size:.85rem">Còpia del Gwido del ${c.toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })} · curs ${esc(M.curs.nom)}</p></div>
+    <p class="muted" style="font-size:.85rem">Horaris actualitzats el ${c.toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })} · curs ${esc(M.curs.nom)}</p></div>
     <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia data-admin>Actualitza del Gwido</button></div></div>`;
 }
 
@@ -524,7 +524,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     sess = M.sessions.filter(s => s.profId === id);
     const lect = sess.filter(s => s.tipus === 'l');
     const al = new Set(lect.flatMap(s => s.alumnes));
-    resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} lectives · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} no lectives · ${new Set(lect.map(s => s.grup.id)).size} grups · ${al.size} alumnes`;
+    resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions · ${new Set(lect.map(s => s.grup.id)).size} grups · ${al.size} alumnes`;
   } else if (tipus === 'espai') {
     const e = M.espais[id];
     nom = e ? e.nom : id; sub = e ? `aula · ${e.edifici}${e.capacitat ? ` · capacitat ${e.capacitat}` : ''}` : 'aula';
@@ -700,7 +700,7 @@ function vistaResum(main, M, refresca) {
     equip: () => Object.values(M.equips).map(e => ({ id: e.id, nom: e.nom, cols: [e.tipus, M.sessions.filter(s => s.equipId === e.id).length], ord: e.nom })),
   };
   const capsals = {
-    professor: ['Professor/a', 'Lectives', 'No lectives', 'Grups', 'Alumnes', 'Dies'],
+    professor: ['Professor/a', 'Classe', 'Tutories i reunions', 'Grups', 'Alumnes', 'Dies'],
     espai: ['Aula', 'Tipus', 'Capacitat', 'Ocupació setmanal', 'dl', 'dt', 'dc', 'dj', 'dv'],
     grup: ['Grup', 'Assignatura', 'Alumnes', 'Titular', 'Horari'],
     alumne: ['Alumne/a', 'Grups', 'Sessions', 'Hores', 'Dies'],
@@ -720,15 +720,15 @@ function vistaResum(main, M, refresca) {
   main.innerHTML = `${capcalera(M, 'Horaris i espais', '', '<a class="btn btn-ghost btn-sm" href="#/horaris/lliures" data-admin>Aules lliures</a>')}
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${lect.length}</b><span>classes a la setmana · ${hores(sesHores)}</span></div>
-      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.sessions.length && !g.permanent).length}</b><span>classes individuals (grups no permanents)</span></div>
-      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.permanent).length}</b><span>grups permanents (col·lectives, agrupacions, llenguatge…)</span></div>
+      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.sessions.length && !g.permanent).length}</b><span>classes individuals</span></div>
+      <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.permanent).length}</b><span>grups (col·lectives, agrupacions, llenguatge…)</span></div>
       <div class="card kpi"><b>${new Set(lect.map(s => s.espaiId).filter(Boolean)).size}</b><span>aules en ús · ${Object.keys(M.alumnes).length} alumnes amb horari</span></div>
     </div>
     ${confs.length ? `<details class="card hg-avisos" style="margin-bottom:16px"><summary><strong>${confs.length} solapaments</strong> <small class="muted">— dues sessions a la mateixa hora a la mateixa aula, amb el mateix professor o amb el mateix alumne</small></summary>
       <ul class="list">${confs.map(c => `<li><span class="tag">${tipusConf[c.tipus]}</span><span><a href="#/horaris/${c.tipus}/${encodeURIComponent(c.clau)}">${esc(c.nom)}</a> · ${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))}–${hhmm(Math.min(c.a.fi, c.b.fi))}<br><small>${esc(titolSessio(c.a))} (${hhmm(c.a.ini)}–${hhmm(c.a.fi)}) i ${esc(titolSessio(c.b))} (${hhmm(c.b.ini)}–${hhmm(c.b.fi)})</small></span></li>`).join('')}</ul></details>` : ''}
     <div class="card">
       <div class="hg-filtres">
-        <div class="seg" role="tablist">${Object.entries(TIPUS).map(([k, v]) => `<button data-pest="${k}" aria-pressed="${k === pestanya}">${v.nom}</button>`).join('')}</div>
+        <div class="seg" role="tablist">${Object.entries(TIPUS).filter(([k]) => k !== 'grup').map(([k, v]) => `<button data-pest="${k}" aria-pressed="${k === pestanya}">${v.nom}</button>`).join('')}</div>
         <input type="search" placeholder="Cerca…" data-cerca-horaris style="max-width:260px">
       </div>
       <div data-llista>${taula(pestanya)}</div>

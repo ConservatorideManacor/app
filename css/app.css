@@ -509,3 +509,40 @@ h3.sub { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; col
 .list.avui li { align-items: center; }
 .hora-box { flex: none; width: 56px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .hora-box small { display: block; font-weight: 400; color: var(--ink-3); font-size: .75rem; }
+
+/* Pestanyes d'una secció (El meu horari / Els meus alumnes) */
+.pestanyes-seccio { display: flex; gap: 4px; border-bottom: 1px solid var(--line, rgba(0,0,0,.1)); margin-bottom: 14px; }
+.pestanyes-seccio a { padding: 8px 14px; text-decoration: none; color: var(--ink-2); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pestanyes-seccio a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent, #e5484d); }
+
+.revisa-llista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 16px; }
+.revisa-llista a { text-decoration: none; color: inherit; display: flex; gap: 8px; align-items: baseline; }
+.revisa-llista b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.revisa-llista .n-avis { color: var(--m-i, #c2410c); }
+.revisa-llista .n-ok { color: var(--ink-3); }
+
+/* Matrícula pas a pas */
+.passos-mat { list-style: none; display: flex; gap: 4px; padding: 0; margin: 0 0 6px; counter-reset: none; }
+.passos-mat li { flex: 1; }
+.passos-mat button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; border-bottom: 3px solid var(--line, rgba(0,0,0,.12)); background: none; padding: 8px 4px; font: inherit; font-weight: 500; color: var(--ink-3); cursor: pointer; text-align: left; }
+.passos-mat button b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2, rgba(0,0,0,.06)); font-size: .8rem; flex: none; }
+.passos-mat button.actiu { color: var(--ink); border-bottom-color: var(--accent, #e5484d); }
+.passos-mat button.actiu b { background: var(--accent, #e5484d); color: #fff; }
+.passos-mat button.fet { color: var(--ink-2); border-bottom-color: var(--ok, #30a46c); }
+.passos-mat button.fet b { background: var(--ok, #30a46c); color: #fff; }
+.tutor-bloc { border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 10px; padding: 10px 12px; }
+.tutor-bloc legend { font-weight: 600; padding: 0 4px; }
+.resum-mat h2 { font-size: 1rem; margin: 14px 0 4px; }
+.resum-mat h3 { font-size: .9rem; margin: 10px 0 4px; }
+.resum-mat .falta { color: var(--m-i, #c2410c); }
+@media (max-width: 560px) { .passos-mat button { flex-direction: column; gap: 2px; font-size: .75rem; text-align: center; } }
+
+/* Pantalles tàctils: botons i camps prou grossos per al dit (mínim ~40 px) */
+@media (pointer: coarse) {
+  .btn, .btn-sm, .chip, .seg button, select, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), .link-btn { min-height: 40px; }
+  .chips .chip, .seg button { padding-inline: 12px; }
+  .nav a { min-height: 44px; }
+  .icon-btn, .icon-sm { min-width: 40px; min-height: 40px; }
+}
+/* Focus visible a tot arreu (teclat) */
+:focus-visible { outline: 2px solid var(--accent, #e5484d); outline-offset: 2px; }
