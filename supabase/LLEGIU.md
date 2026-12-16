@@ -56,7 +56,7 @@ Les pàgines públiques (calendari, ensenyaments, grups, professorat, centre) co
 3. Publicau el canvi. A partir d'aquí l'app demana entrar a les pàgines privades.
 
 ### 4 bis. Usuaris amb nom d'usuari i contrasenya
-Cada persona entra amb un **nom d'usuari** (per exemple `mallull`) i una contrasenya. La primera la posa l'equip directiu (provisional) i en entrar cadascú en tria una de seva. Per dins, el servidor desa l'usuari com a `mallull@usuaris.conservatoridemanacor.es`, una adreça que no rep correu.
+Cada persona entra amb un **nom d'usuari** i una contrasenya. La primera la posa l'equip directiu (provisional) i en entrar cadascú en tria una de seva. El nom d'usuari és el correu del centre sense el domini: `jgarcia` és `jgarcia@conservatoridemanacor.es` (així, quan hi hagi el correu configurat, cadascú podrà recuperar la contrasenya). Qui no té correu del centre (per exemple, les famílies) pot entrar amb el seu correu sencer. Els correus del professorat es copien del Gwido amb el marcador «Copia horaris» i només els veu l'equip directiu.
 
 Per crear els comptes cal la funció [`functions/usuaris/index.ts`](functions/usuaris/index.ts) al servidor (només l'equip directiu la pot fer servir; la clau secreta la hi posa Supabase i no surt mai cap a la web):
 1. **Edge Functions → Deploy a new function → Via Editor**. Nom: `usuaris`. Enganxau-hi el contingut del fitxer i **Deploy**.
