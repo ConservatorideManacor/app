@@ -1,3 +1,4 @@
+import { nomItinerari } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -93,14 +94,14 @@ async function vistaInici() {
 async function vistaEnsenyaments() {
   const ens = await dades('ensenyaments');
   const euros = n => n.toLocaleString('ca', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-  const itinNom = i => i.charAt(0) + i.slice(1).toLowerCase();
+  const itinNom = nomItinerari;
   // Un curs d'un itinerari: assignatures obligatòries, opcionals i què afegeix la segona especialitat
   const curs = (fam, n, itin) => {
     const pl = fam.plans[itin][n];
     const e1 = pl.apartats.filter(a => a.especialitat !== 2);
     const e2 = pl.apartats.filter(a => a.especialitat === 2);
     const preu2 = e2.find(a => a.preu)?.preu;
-    return `<div class="curs"><h4>${ordinal(n)} curs <span class="tag">${pl.alumnes} al.</span></h4>
+    return `<div class="curs"><h4>${ordinal(n)} curs ${pl.alumnes != null ? `<span class="tag">${pl.alumnes} al.</span>` : ''}</h4>
       <ul>${e1.map(a => `<li>${esc(a.nom)}${a.gwido?.length > 1 && !/individual|Llenguatge|Harmonia|Història|Piano compl|Fonaments|Acompany/.test(a.nom) ? ` <small class="muted">(${a.gwido.map(esc).join(' / ')})</small>` : ''}${a.minuts ? ` <small class="muted">· ${a.minuts}'</small>` : ''}</li>`).join('')}</ul>
       ${(() => { const m = e1.reduce((t, a) => t + (a.minuts || 0), 0); return m ? `<small class="muted">≈ ${(m / 60).toLocaleString('ca', { maximumFractionDigits: 1 })} h/setmana</small><br>` : ''; })()}
       ${e2.length ? `<p class="esp2"><strong>2a especialitat</strong>${preu2 ? ` · +${euros(preu2)}` : ''}<br>${e2.map(a => esc(a.nom) + (/cambra/i.test(a.nom) ? ' <span class="tag">doble cambra</span>' : '')).join(' · ')}</p>` : '<p class="esp2 muted">Sense segona especialitat</p>'}
@@ -108,10 +109,10 @@ async function vistaEnsenyaments() {
   };
   const blocReglat = f => {
     const itins = Object.keys(f.itineraris || {});
-    return `<div class="chips" role="tablist" style="margin:6px 0 12px">${itins.map((i, k) => `<button class="chip" data-itin="${f.clau}|${esc(i)}" aria-pressed="${k === 0}">${esc(itinNom(i))} <small>${Object.values(f.itineraris[i]).reduce((x, y) => x + y, 0)}</small></button>`).join('')}</div>
+    return `<div class="chips" role="tablist" style="margin:6px 0 12px">${itins.map((i, k) => `<button class="chip" data-itin="${f.clau}|${esc(i)}" aria-pressed="${k === 0}">${esc(itinNom(i))}${Object.values(f.itineraris[i]).every(x => x != null) ? ` <small>${Object.values(f.itineraris[i]).reduce((x, y) => x + y, 0)}</small>` : ''}</button>`).join('')}</div>
       ${itins.map((i, k) => `<div class="cursos" data-itin-cos="${f.clau}|${esc(i)}" ${k ? 'hidden' : ''}>${Object.keys(f.itineraris[i]).map(n => curs(f, n, i)).join('')}</div>`).join('')}`;
   };
-  const total = f => f.programes ? f.programes.reduce((s, p) => s + (p.alumnes || 0), 0)
+  const total = f => f.programes ? f.programes.reduce((s, p) => s + (p.alumnes || 0), 0) : f.alumnesTotal != null ? f.alumnesTotal
     : Object.values(f.itineraris || {}).reduce((s, o) => s + Object.values(o).reduce((a, b) => a + b, 0), 0);
 
   main.innerHTML = `
