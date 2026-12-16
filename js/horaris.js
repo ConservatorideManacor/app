@@ -77,6 +77,9 @@ function aplicaCanvis(d, canvis) {
       if (!x) continue;
       if (x.profId && x.profId !== s.profId) { s.profId = x.profId; s.prof = natural(nomProf(x.profId) || x.profId); s.profTipus = 'professor'; }
       if (x.espaiId && x.espaiId !== s.espaiId) { s.espaiId = x.espaiId; s.espai = d.espais.find(e => e.id === x.espaiId)?.nom || ''; }
+      if (x.dia) s.dia = x.dia;
+      if (x.inici) s.inici = x.inici;
+      if (x.final) s.final = x.final;
     }
     // Titular: el professor que fa més sessions del grup
     const comptes = {};
@@ -84,7 +87,13 @@ function aplicaCanvis(d, canvis) {
     const tit = Object.entries(comptes).sort((a, b) => b[1] - a[1])[0]?.[0];
     if (tit && nomProf(tit)) g.titular = natural(nomProf(tit));
   }
-  d.canvisApp = { ...(d.canvisApp || {}), ...(canvis || {}) };
+  const tots = { ...(d.canvisApp || {}) };
+  for (const [gid, c] of Object.entries(canvis || {})) {
+    const ses = { ...(tots[gid]?.sessions || {}) };
+    for (const [k, v] of Object.entries(c.sessions || {})) ses[k] = { ...(ses[k] || {}), ...v };
+    tots[gid] = { ...c, sessions: ses };
+  }
+  d.canvisApp = tots;
   return d;
 }
 // Només equip directiu: canvia el professor o l'aula de sessions d'un grup i ho desa (també la part de cadascú)
@@ -562,8 +571,8 @@ function vistaUn(main, M, tipus, id, refresca) {
 // ---------- Fitxa del grup: programa, professor, aula, places i horari; l'equip directiu hi canvia professor i aula ----------
 const potEditar = () => !ambServidor || document.body.classList.contains('rol-admin');
 const solapa = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi;
-function avisos(M, s, espaiId, profId) {
-  const altres = M.sessions.filter(x => x.grup?.id !== s.grup.id && solapa(x, s));
+function avisos(M, s, espaiId, profId, nova = s) {
+  const altres = M.sessions.filter(x => x.grup?.id !== s.grup.id && solapa(x, nova));
   const av = [];
   const a = espaiId && altres.find(x => x.espaiId === espaiId);
   if (a) av.push(`aula ocupada per ${titolSessio(a)}`);
@@ -593,31 +602,42 @@ function fitxaGrup(M, g) {
     <h3 style="margin:14px 0 6px;font-size:.95rem">Horari del grup</h3>
     <div class="table-wrap"><table data-sessions-grup><thead><tr><th>Dia</th><th>Hora</th><th>Aula</th><th>Professor/a</th></tr></thead><tbody>
     ${g.sessions.map(s => `<tr data-sessio="${esc(s.id.slice(1))}">
-      <td>${esc(DIES[s.dia])}</td><td>${hhmm(s.ini)}–${hhmm(s.fi)}</td>
+      ${edita ? `<td><select data-dia>${DIES.slice(0, 6).map((d, i) => `<option value="${i}" ${i === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
+      <td class="hores-sessio"><input type="time" step="300" data-ini value="${hhmm(s.ini)}"> – <input type="time" step="300" data-fi value="${hhmm(s.fi)}"></td>`
+      : `<td>${esc(DIES[s.dia])}</td><td>${hhmm(s.ini)}–${hhmm(s.fi)}</td>`}
       <td>${edita ? `<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select>` : esc(M.espais[s.espaiId]?.nom || '—')}</td>
       <td>${edita && !s.equipId ? `<select data-prof><option value="">—</option>${optsProf(s.profId)}</select>` : esc(M.profs[s.profId]?.complet || M.profs[s.profId]?.nom || M.equips[s.equipId]?.nom || '—')}<div class="avis-sessio" data-avis></div></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sense horari.</td></tr>'}
     </tbody></table></div>
     ${edita && g.sessions.length ? `<div class="actions" style="margin-top:10px"><button class="btn" data-desa-grup disabled>Desa els canvis</button>
-      <small class="muted" data-estat-grup>${canviat ? `Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.` : 'Canviau l\'aula o el professor d\'una sessió i desau.'}</small></div>` : ''}
+      <small class="muted" data-estat-grup>${canviat ? `Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.` : 'Canviau el dia, l\'hora, l\'aula o el professor d\'una sessió i desau.'}</small></div>` : ''}
   </section>`;
 }
 function lligaFitxaGrup(main, M, g, refresca) {
   const taula = $('[data-sessions-grup]', main), boto = $('[data-desa-grup]', main), estat = $('[data-estat-grup]', main);
   if (!taula || !boto) return;
   const perId = Object.fromEntries(g.sessions.map(s => [s.id.slice(1), s]));
+  let mal = false;
   const canvis = () => {
     const c = {};
+    mal = false;
     for (const tr of $$('tr[data-sessio]', taula)) {
       const s = perId[tr.dataset.sessio], a = $('[data-aula]', tr)?.value, p = $('[data-prof]', tr)?.value;
+      const dia = +($('[data-dia]', tr)?.value ?? s.dia), ini = $('[data-ini]', tr)?.value || hhmm(s.ini), fi = $('[data-fi]', tr)?.value || hhmm(s.fi);
       const x = {};
       if (a && a !== s.espaiId) x.espaiId = a;
       if (p && p !== s.profId) x.profId = p;
-      $('[data-avis]', tr).innerHTML = avisos(M, s, a || s.espaiId, p || s.profId).filter(() => x.espaiId || x.profId).map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`).join('<br>');
+      if (dia !== s.dia) x.dia = DIES[dia];
+      if (ini !== hhmm(s.ini)) x.inici = ini;
+      if (fi !== hhmm(s.fi)) x.final = fi;
+      const nova = { ...s, dia, ini: minuts(ini), fi: minuts(fi) };
+      const errors = nova.fi <= nova.ini ? ['l\'hora d\'acabar ha de ser després de la de començar'] : [];
+      if (errors.length) mal = true;
+      $('[data-avis]', tr).innerHTML = [...errors, ...(Object.keys(x).length ? avisos(M, s, a || s.espaiId, p || s.profId, nova) : [])].map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`).join('<br>');
       if (Object.keys(x).length) c[tr.dataset.sessio] = x;
     }
     return c;
   };
-  taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n; if (n) estat.textContent = `${n} sessi${n === 1 ? 'ó' : 'ons'} amb canvis per desar.`; };
+  taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n || mal; if (mal) { estat.textContent = 'Revisau les hores.'; return; } if (n) estat.textContent = `${n} sessi${n === 1 ? 'ó' : 'ons'} amb canvis per desar.`; };
   boto.onclick = async () => {
     const c = canvis();
     if (!Object.keys(c).length) return;
