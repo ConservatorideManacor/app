@@ -167,6 +167,8 @@ def main():
     # Períodes no lectius / setmanes especials (es mostren com a franges de fons)
     franges = {}
     for h in festius:
+        if not h.get("title"):  # el Gwido marca els diumenges sense títol: no són festius
+            continue
         franges.setdefault(h["title"], []).append(h["start"][:10])
     periodes_fons = []
     for titol, dies in franges.items():

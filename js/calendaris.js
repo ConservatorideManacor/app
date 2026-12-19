@@ -214,10 +214,11 @@ export async function carregaTot({ ambGoogle = false } = {}) {
     } catch (e) { console.warn('Google Calendar:', e); }
   }
   // Dies no lectius: els de la còpia (més complets) o els públics
-  let franges = pub.franges;
+  // El Gwido marca els diumenges com a franja sense títol: no són festius (hi pot haver concerts)
+  let franges = pub.franges.filter(f => f.titol);
   if (copia?.franges?.length) {
     const per = {};
-    for (const f of copia.franges) (per[f.titol] ||= new Set()).add(f.dia);
+    for (const f of copia.franges) if (f.titol) (per[f.titol] ||= new Set()).add(f.dia);
     franges = [];
     for (const [titol, dies] of Object.entries(per)) {
       const ds = [...dies].sort();
