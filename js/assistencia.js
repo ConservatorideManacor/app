@@ -347,7 +347,7 @@ export async function vistaLlista(main) {
       ${iso > avui ? '<div class="note">Aquesta sessió encara no s\'ha fet.</div>' : ''}
       ${!alumnes.length ? '<p class="muted">Aquest grup encara no té alumnes.</p>' : `
       <form data-form>
-        <div class="llista-eines"><button type="button" class="btn btn-ghost btn-sm" data-tots>✓ Tothom present</button>
+        <div class="llista-eines"><button type="button" class="btn btn-ghost btn-sm" data-tots>${alumnes.length === 1 ? '✓ Present' : '✓ Tothom present'}</button>
           <span class="muted llista-ajuda">Marcau només qui no hi és o arriba tard. Si és una falta, digau si està justificada.</span></div>
         <ol class="llista-alumnes">${alumnes.map((a, n) => {
           const v = valor(a);
@@ -882,7 +882,7 @@ export async function vistaLlistes(main) {
         ${endarrerides.length ? `<p class="muted" style="font-size:.85rem;margin-top:-4px">Classes que ja s'han fet i encara no tenen llista. Si hi era tothom, podeu marcar «Tothom present» directament.</p>
           <ul class="list ass-llista">${endarrerides.slice(0, mostra).map((o, k) => `<li>
             <span class="ass-nom"><strong>${esc(nom(o.b))}</strong><br><small class="muted">${quan(o.iso)} · ${hhmm(o.b.ini)}–${hhmm(o.b.fi)}${M.espais[o.b.espaiId] ? ' · ' + esc(M.espais[o.b.espaiId].nom) : ''}</small></span>
-            <button type="button" class="btn btn-ghost btn-sm" data-tothom="${k}" title="Desa la llista amb tothom present">✓ Tothom present</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-tothom="${k}" title="Desa la llista amb tothom present">${alumnesBloc(o.b).length === 1 ? '✓ Hi era' : '✓ Tothom present'}</button>
             <a class="btn btn-sm" href="#/llista/${encodeURIComponent(clauBloc(o.b))}/${o.iso}">Passa llista</a></li>`).join('')}</ul>
           ${endarrerides.length > mostra ? `<button type="button" class="btn btn-ghost btn-sm" data-mes>Mostra'n més (${endarrerides.length - mostra})</button>` : ''}`
           : '<p>Ho teniu tot al dia. 👏</p>'}
@@ -897,7 +897,7 @@ export async function vistaLlistes(main) {
         <section class="card"><div class="card-cap"><h2>Darreres llistes passades</h2></div>
           ${passades.length ? `<ul class="list">${passades.map(c => `<li><a class="ass-passada" href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}">
             <span><strong>${esc(c.grups.map(g => M.grups[g]?.mostra || M.grups[g]?.nom || '').filter(Boolean).join(' + ') || 'Classe')}</strong><br><small class="muted">${quan(c.data)} · ${hhmm(c.ini)}</small></span>
-            <span class="pill ${nFaltes(c) ? '' : 'ok'}">${nFaltes(c) ? `${nFaltes(c)} absènci${nFaltes(c) > 1 ? 'es' : 'a'}` : 'Tothom'}</span></a></li>`).join('')}</ul>`
+            <span class="pill ${nFaltes(c) ? '' : 'ok'}">${nFaltes(c) ? `${nFaltes(c)} absènci${nFaltes(c) > 1 ? 'es' : 'a'}` : Object.keys(c.alumnes).length === 1 ? 'Present' : 'Tothom'}</span></a></li>`).join('')}</ul>`
             : '<p class="muted">Encara no heu passat cap llista.</p>'}
         </section>
       </div>
@@ -918,7 +918,7 @@ export async function vistaLlistes(main) {
 }
 
 // ---------- «Avui»: les classes del dia, per passar llista des del mòbil ----------
-// Cada classe és una targeta grossa: un toc obre la llista; si ja ha començat, «Tothom present» la desa d'un toc.
+// Cada classe és una targeta grossa: un toc obre la llista; si ja ha començat, «Hi són tots» («Hi és» si només hi ha un alumne) la desa d'un toc.
 export async function vistaAvui(main) {
   const M = await carregaModel();
   const refresca = () => vistaAvui(main);
@@ -954,7 +954,7 @@ export async function vistaAvui(main) {
 
   const progres = blocs.length ? `<div class="av-progres" role="progressbar" aria-valuemin="0" aria-valuemax="${blocs.length}" aria-valuenow="${fetes}" aria-label="Llistes passades">
       <span style="width:${Math.round(100 * fetes / blocs.length)}%"></span></div>
-    <p class="av-compte">${fetes === blocs.length ? '<strong>Totes les llistes d\'avui passades.</strong> 👏' : `<strong>${fetes} de ${blocs.length}</strong> llist${blocs.length === 1 ? 'a passada' : 'es passades'}`}</p>` : '';
+    <p class="av-compte">${fetes === blocs.length ? `<strong>${blocs.length === 1 ? 'La llista d\'avui ja està passada.' : 'Totes les llistes d\'avui passades.'}</strong> 👏` : `<strong>${fetes} de ${blocs.length}</strong> llist${blocs.length === 1 ? 'a passada' : 'es passades'}`}</p>` : '';
 
   const targeta = b => {
     const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui), acabat = b.fi <= ara;
@@ -972,7 +972,7 @@ export async function vistaAvui(main) {
           ${etiqueta}</span>
         <span class="av-accio">${c ? 'Revisa' : 'Passa llista'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
       </a>
-      ${!c && comencat && n ? `<button type="button" class="btn btn-ghost av-tothom" data-tothom="${esc(clauBloc(b))}">✓ Hi són tots</button>` : ''}
+      ${!c && comencat && n ? `<button type="button" class="btn btn-ghost av-tothom" data-tothom="${esc(clauBloc(b))}">${n === 1 ? '✓ Hi és' : '✓ Hi són tots'}</button>` : ''}
     </li>`;
   };
 
@@ -992,7 +992,7 @@ export async function vistaAvui(main) {
     bt.disabled = true;
     try { await desaTothomPresent(A, b, avui); }
     catch (err) { bt.disabled = false; alert(`No s'ha pogut desar: ${err.message}`); return; }
-    toast(`Desada amb tothom present: ${textos(b, 'professor', M).t}`);
+    toast(`Llista desada: ${textos(b, 'professor', M).t}`);
     refresca();
   });
   // Al mòbil, porta la classe d'ara a la vista
