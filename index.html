@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=0dcba76c">
+  <link rel="stylesheet" href="css/app.css?v=a17d3e92">
 </head>
 <body class="tancat">
   <a class="skip" href="#main">Vés al contingut</a>
@@ -37,6 +37,7 @@
       <a href="#/" data-nav="inici" title="Inici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inici</span></a>
       <a href="#/calendari" data-nav="calendari" title="Calendari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Calendari</span></a>
       <a href="#/meu" data-nav="meu" data-rols="admin professor alumne" title="El meu horari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg><span>El meu horari</span></a>
+      <a href="#/avui" data-nav="avui" title="Passa llista avui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3M16 3v3M4 7h16v13H4zM8.5 14l2.5 2.5 5-5"/></svg><span>Passa llista</span></a>
       <a href="#/llistes" data-nav="llistes" title="Assistència"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg><span>Assistència</span></a>
       <p class="nav-sec">Persones</p>
       <a href="#/alumnat" data-nav="alumnat" data-rols="admin" title="Alumnat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg><span>Alumnat</span></a>
@@ -62,13 +63,13 @@
   <nav class="tabbar" aria-label="Accés ràpid">
     <a href="#/" data-nav="inici"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inici</span></a>
     <a href="#/calendari" data-nav="calendari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Calendari</span></a>
-    <a href="#/llistes" data-nav="llistes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg><span>Llista</span></a>
+    <a href="#/avui" data-nav="avui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3M16 3v3M4 7h16v13H4zM8.5 14l2.5 2.5 5-5"/></svg><span>Avui</span></a>
     <a href="#/meu" data-nav="meu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></svg><span>Horari</span></a>
     <button type="button" data-menu-mes aria-label="Més seccions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Més</span></button>
   </nav>
   <dialog id="modal"><div class="modal-body"></div></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
-  <script type="importmap" data-versio>{"imports": {"./js/alumnat.js": "./js/alumnat.js?v=cf599222", "./js/app.js": "./js/app.js?v=40bff240", "./js/assistencia.js": "./js/assistencia.js?v=a684478b", "./js/calendari.js": "./js/calendari.js?v=23353e68", "./js/calendaris.js": "./js/calendaris.js?v=6986df0d", "./js/config.js": "./js/config.js?v=8f638fa6", "./js/configuracio.js": "./js/configuracio.js?v=6ee98948", "./js/directori.js": "./js/directori.js?v=ab3a1e07", "./js/drive.js": "./js/drive.js?v=28019daa", "./js/google.js": "./js/google.js?v=858808f2", "./js/horaris.js": "./js/horaris.js?v=1d9c30cc", "./js/ics.js": "./js/ics.js?v=04006e1d", "./js/revisio.js": "./js/revisio.js?v=a1b1e7c9", "./js/servidor.js": "./js/servidor.js?v=c15d3783", "./js/usuaris.js": "./js/usuaris.js?v=013f58c0", "./js/util.js": "./js/util.js?v=1f188514"}}</script>
-  <script type="module" src="js/app.js?v=40bff240"></script>
+  <script type="importmap" data-versio>{"imports": {"./js/alumnat.js": "./js/alumnat.js?v=cf599222", "./js/app.js": "./js/app.js?v=565b02a7", "./js/assistencia.js": "./js/assistencia.js?v=d0ed6d01", "./js/calendari.js": "./js/calendari.js?v=23353e68", "./js/calendaris.js": "./js/calendaris.js?v=6986df0d", "./js/config.js": "./js/config.js?v=8f638fa6", "./js/configuracio.js": "./js/configuracio.js?v=6ee98948", "./js/directori.js": "./js/directori.js?v=ab3a1e07", "./js/drive.js": "./js/drive.js?v=28019daa", "./js/google.js": "./js/google.js?v=858808f2", "./js/horaris.js": "./js/horaris.js?v=1d9c30cc", "./js/ics.js": "./js/ics.js?v=04006e1d", "./js/revisio.js": "./js/revisio.js?v=a1b1e7c9", "./js/servidor.js": "./js/servidor.js?v=c15d3783", "./js/usuaris.js": "./js/usuaris.js?v=013f58c0", "./js/util.js": "./js/util.js?v=1f188514"}}</script>
+  <script type="module" src="js/app.js?v=565b02a7"></script>
 </body>
 </html>

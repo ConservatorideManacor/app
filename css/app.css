@@ -717,3 +717,34 @@ details.cfg-sub > summary small, details.cfg-familia > summary small { margin-le
 }
 body.tancat .tabbar { display: none !important; }
 @media print { .tabbar { display: none !important; } }
+
+/* ---------- «Avui»: passar llista des del mòbil ---------- */
+.av-progres { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 10px 0 4px; max-width: 420px; }
+.av-progres span { display: block; height: 100%; background: var(--ok); border-radius: inherit; transition: width .3s; }
+.av-compte { margin: 0; font-size: .9rem; color: var(--ink-2); }
+.av-llista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
+.av-classe { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.av-classe.ara { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.av-classe.pendent { border-left: 4px solid var(--warn); }
+.av-classe.fet { border-left: 4px solid var(--ok); }
+.av-classe.fet .av-info strong { color: var(--ink-2); }
+.av-obre { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 76px; color: inherit; text-decoration: none; }
+.av-obre:hover { background: var(--surface-2); }
+.av-hora { flex: none; width: 52px; display: flex; flex-direction: column; font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.av-hora small { font-weight: 400; font-size: .78rem; color: var(--ink-3); }
+.av-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.av-info strong { font-size: 1rem; line-height: 1.3; }
+.av-info small { color: var(--ink-3); font-size: .82rem; }
+.av-info small b { color: var(--warn); font-weight: 600; }
+.av-accio { flex: none; display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: .9rem; color: var(--accent); }
+.av-accio svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.av-classe.fet .av-accio { color: var(--ink-3); font-weight: 500; }
+.av-classe.futur .av-accio { color: var(--ink-2); font-weight: 500; }
+.pill.av-ara { background: var(--accent); color: var(--accent-ink, #fff); }
+.av-tothom { display: block; width: calc(100% - 32px); margin: 0 16px 14px; padding: 10px; font-size: .92rem; }
+.av-nl { display: flex; align-items: center; gap: 14px; padding: 8px 16px; color: var(--ink-2); opacity: .8; }
+.av-peu { margin: 18px 0 0; font-size: .88rem; }
+@media (max-width: 860px) {
+  .av-accio { font-size: 0; }
+  .av-accio svg { width: 22px; height: 22px; }
+}
