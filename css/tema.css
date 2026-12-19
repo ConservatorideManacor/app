@@ -62,7 +62,7 @@ main { padding: 36px clamp(18px, 3.4vw, 48px) 72px; }
 .grid, .stack { gap: 24px; }
 
 /* ---------- Barra superior ---------- */
-.topbar { background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); backdrop-filter: none; }
 .brand strong { font-weight: 600; font-size: .98rem; letter-spacing: -.01em; }
 .icon-btn { border-radius: 9px; border-color: var(--line); background: var(--surface); }
 .cerca-btn { background: var(--surface-2); border-color: transparent; }
@@ -168,9 +168,45 @@ tbody tr:hover { background: var(--surface-2); }
 .ev-fila { border-top: 0; background: var(--surface-2); border-radius: 14px; margin-bottom: 6px; padding: 10px 10px; }
 .accions .btn, .accions a { border-radius: 14px; }
 
+/* ---------- Finestres pròpies (confirma / avisa) ---------- */
+dialog.avis { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 22px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(27, 31, 59, .25); }
+dialog.avis::backdrop { background: rgba(27, 31, 59, .45); }
+.avis-cos { padding: 26px 26px 8px; font-size: .97rem; }
+.avis-cos h2 { margin: 0 0 10px; }
+.avis-cos p { margin: 0 0 8px; color: var(--ink-2); }
+.avis-botons { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 20px; flex-wrap: wrap; }
+.btn-perill { background: #c42b1c; border-color: #c42b1c; color: #fff; }
+.btn-perill:hover { background: #a3220f; }
+dialog:not(.avis) { border: 0; border-radius: 22px; }
+
+/* ---------- Taules: capçalera fixa i ordenable ---------- */
+.table-wrap { max-height: 72vh; overflow: auto; }
+th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; white-space: nowrap; }
+th:hover { color: var(--ink); }
+th[aria-sort]::after { content: ' ↑'; color: var(--accent); }
+th[aria-sort="descending"]::after { content: ' ↓'; }
+table[data-no-ordena] th { cursor: default; }
+
+/* ---------- Càrrega i pantalles buides ---------- */
+.carregant { display: grid; gap: 16px; max-width: 980px; }
+.sk { display: block; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; }
+.sk-t { height: 34px; width: 320px; max-width: 70%; }
+.sk-l { height: 16px; width: 200px; }
+.sk-graella { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.sk-c { height: 110px; border-radius: 20px; }
+.sk-b { height: 260px; border-radius: 20px; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.empty { padding: 44px 24px; text-align: center; color: var(--ink-3); }
+.empty h2 { color: var(--ink); font-size: 1.15rem; margin-bottom: 8px; }
+.empty p { max-width: 52ch; margin-inline: auto; }
+.empty .btn { margin-top: 10px; }
+.card.empty { background: var(--surface); }
+
 /* ---------- Mòbil ---------- */
 @media (max-width: 860px) {
   .sidebar { background: var(--surface); margin: 0; border-radius: 0 22px 22px 0; height: calc(100vh - 59px - 64px); top: 59px; }
   .tabbar { background: color-mix(in srgb, var(--bg) 96%, transparent); }
   main { padding-top: 24px; }
 }
+@media print { .table-wrap { max-height: none; overflow: visible; } th { position: static; } }

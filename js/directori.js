@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa } from './util.js';
 import { perfil, fitxes, directoriProfessorat } from './servidor.js';
 
 /* Directori (només amb servidor)
@@ -127,7 +127,7 @@ function finestraActualitza(enFet) {
         toast(await importa(JSON.parse(await fitxer.text()), (n, t) => { zona.innerHTML = `<span>Pujant ${n} de ${t}…</span>`; }));
         dlg.close();
         enFet();
-      } catch (e) { alert(e.message); zona.innerHTML = '<span>Triau o deixau anar <code>gwido-dades-personals.json</code></span>'; zona.append(inp); }
+      } catch (e) { avisa(e.message); zona.innerHTML = '<span>Triau o deixau anar <code>gwido-dades-personals.json</code></span>'; zona.append(inp); }
     };
     inp.onchange = () => inp.files[0] && llegeix(inp.files[0]);
     zona.ondragover = e => { e.preventDefault(); zona.classList.add('over'); };

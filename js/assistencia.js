@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store } from './util.js';
+import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
@@ -413,7 +413,7 @@ export async function vistaLlista(main) {
       const obs = $('[data-obs]', li).value.trim();
       dades[li.dataset.alumne] = { t, ...(motiu ? { motiu } : {}), ...(obs ? { obs } : {}), grup: grupDe[li.dataset.alumne] };
     }
-    if (senseMotiu && !confirm(`Hi ha ${senseMotiu} absènci${senseMotiu > 1 ? 'es justificades' : 'a justificada'} sense motiu. Desar igualment?`)) return;
+    if (senseMotiu && !await confirma(`Hi ha ${senseMotiu} absènci${senseMotiu > 1 ? 'es justificades' : 'a justificada'} sense motiu. Desar igualment?`)) return;
     const boto = $('button:not([type])', form) || e.submitter;
     if (boto) boto.disabled = true;
     try {
@@ -424,7 +424,7 @@ export async function vistaLlista(main) {
       });
     } catch (err) {
       if (boto) boto.disabled = false;
-      alert(`No s'ha pogut desar la llista: ${err.message}\n\nNo tanqueu la pàgina i tornau-ho a provar (potser no hi ha connexió).`);
+      avisa(`No s'ha pogut desar la llista: ${err.message}\n\nNo tanqueu la pàgina i tornau-ho a provar (potser no hi ha connexió).`);
       return;
     }
     toast('Llista desada');
@@ -433,8 +433,8 @@ export async function vistaLlista(main) {
   };
   const es = $('[data-esborra]', form);
   if (es) es.onclick = async () => {
-    if (!confirm('Esborrar aquest control d\'assistència? La sessió tornarà a sortir com a pendent.')) return;
-    try { await esborraControl(control.clau); } catch (err) { alert(err.message); return; }
+    if (!await confirma('Esborrar aquest control d\'assistència? La sessió tornarà a sortir com a pendent.', { ok: 'Sí, continua', perill: true })) return;
+    try { await esborraControl(control.clau); } catch (err) { avisa(err.message); return; }
     toast('Control esborrat');
     refresca();
   };
@@ -498,8 +498,8 @@ export async function seccioAssistencia(el, M, tipus, id) {
   const refresca = () => seccioAssistencia(el, M, tipus, id);
   $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
   $$('[data-esborra-prevista]', el).forEach(b => b.onclick = async () => {
-    if (!confirm('Anul·lar aquesta absència avisada?')) return;
-    try { await esborraPrevista(Number(b.dataset.esborraPrevista)); } catch (err) { alert(err.message); return; }
+    if (!await confirma('Anul·lar aquesta absència avisada?', { ok: 'Sí, continua', perill: true })) return;
+    try { await esborraPrevista(Number(b.dataset.esborraPrevista)); } catch (err) { avisa(err.message); return; }
     refresca();
   });
 }
@@ -525,7 +525,7 @@ function finestraPrevista(a, refresca) {
         alumneId: a.id, des: f.des.value, fins: f.fins.value && f.fins.value >= f.des.value ? f.fins.value : f.des.value,
         ...(f.totDia.checked ? {} : { ini: m(f.ini.value), fi: m(f.fi.value) }),
         motiu: Number(f.motiu.value), descripcio: f.descripcio.value.trim(), creat: new Date().toISOString(), per: await qui(),
-      }); } catch (err) { alert(`No s'ha pogut desar: ${err.message}`); return; }
+      }); } catch (err) { avisa(`No s'ha pogut desar: ${err.message}`); return; }
       dlg.close();
       toast('Absència avisada desada');
       refresca();
@@ -637,7 +637,7 @@ function finestraCopiaSeguretat(refresca) {
     const f = $('[data-file]', dlg);
     $('[data-tria]', dlg).onclick = () => f.click();
     f.onchange = async () => {
-      try { await importa(JSON.parse(await f.files[0].text())); } catch (err) { alert(err.message); }
+      try { await importa(JSON.parse(await f.files[0].text())); } catch (err) { avisa(err.message); }
     };
     const importa = async d => {
       try {
@@ -652,7 +652,7 @@ function finestraCopiaSeguretat(refresca) {
         toast(`${n} llistes importades`);
         dlg.close();
         refresca();
-      } catch (err) { alert(err.message); }
+      } catch (err) { avisa(err.message); }
     };
   });
 }
@@ -909,7 +909,7 @@ export async function vistaLlistes(main) {
       const o = endarrerides[Number(bt.dataset.tothom)];
       bt.disabled = true;
       try { await desaTothomPresent(A, o.b, o.iso); }
-      catch (err) { bt.disabled = false; alert(`No s'ha pogut desar: ${err.message}`); return; }
+      catch (err) { bt.disabled = false; avisa(`No s'ha pogut desar: ${err.message}`); return; }
       toast(`Desada: ${nom(o.b)} (${quan(o.iso)})`);
       refresca();
     });
@@ -991,7 +991,7 @@ export async function vistaAvui(main) {
     const b = blocs.find(x => clauBloc(x) === bt.dataset.tothom);
     bt.disabled = true;
     try { await desaTothomPresent(A, b, avui); }
-    catch (err) { bt.disabled = false; alert(`No s'ha pogut desar: ${err.message}`); return; }
+    catch (err) { bt.disabled = false; avisa(`No s'ha pogut desar: ${err.message}`); return; }
     toast(`Llista desada: ${textos(b, 'professor', M).t}`);
     refresca();
   });

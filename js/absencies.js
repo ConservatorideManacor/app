@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, isoDia, dataLocal } from './util.js';
+import { $, $$, esc, modal, toast, isoDia, dataLocal, confirma, avisa } from './util.js';
 import { carregaModel, hhmm, assigCurta } from './horaris.js';
 import { perfil } from './servidor.js';
 import {
@@ -91,8 +91,8 @@ async function vistaFamilia(main, M, P) {
       finestraJustifica(M, M.alumnes[id], c, c.alumnes[id], refresca);
     });
     $$('[data-anula]', sec).forEach(b => b.onclick = async () => {
-      if (!confirm('Anul·lar aquest avís?')) return;
-      try { await esborraPrevista(Number(b.dataset.anula)); } catch (err) { alert(err.message); return; }
+      if (!await confirma('Anul·lar aquest avís?', { ok: 'Sí, continua', perill: true })) return;
+      try { await esborraPrevista(Number(b.dataset.anula)); } catch (err) { avisa(err.message); return; }
       toast('Anul·lat');
       refresca();
     });
@@ -118,7 +118,7 @@ function finestraJustifica(M, a, c, v, refresca) {
           tipus: 'justificacio', alumneId: a.id, control: c.clau, des: c.data, fins: c.data, ini: c.ini, fi: c.fi, marca: v.t,
           motiu: Number(f.motiu.value), descripcio: f.descripcio.value.trim(), creat: new Date().toISOString(), per: await qui(),
         });
-      } catch (err) { boto.disabled = false; alert(`No s'ha pogut enviar: ${err.message}`); return; }
+      } catch (err) { boto.disabled = false; avisa(`No s'ha pogut enviar: ${err.message}`); return; }
       dlg.close();
       toast('Justificació enviada');
       refresca();
@@ -162,7 +162,7 @@ async function vistaDocent(main, M, P) {
     const { rebuig, ...resta } = v;
     const nova = { ...resta, t: v.t[0] + 'J', motiu: String(p.motiu), ...(p.descripcio || v.obs ? { obs: [v.obs, p.descripcio && `Família: ${p.descripcio}`].filter(Boolean).join(' · ') } : {}) };
     try { await desaControl({ ...c, alumnes: { ...c.alumnes, [p.alumneId]: nova }, desat: new Date().toISOString() }); }
-    catch (err) { b.disabled = false; alert(`No s'ha pogut desar: ${err.message}`); return; }
+    catch (err) { b.disabled = false; avisa(`No s'ha pogut desar: ${err.message}`); return; }
     await esborraPrevista(p.id).catch(e => console.warn(e));
     toast(`Justificada: ${nomA(p.alumneId)}`);
     refresca();
@@ -178,7 +178,7 @@ async function vistaDocent(main, M, P) {
         e.preventDefault();
         const rebuig = { text: f.text.value.trim(), data: isoDia(new Date()), per: await qui() };
         try { await desaControl({ ...c, alumnes: { ...c.alumnes, [p.alumneId]: { ...v, rebuig } }, desat: new Date().toISOString() }); }
-        catch (err) { alert(`No s'ha pogut desar: ${err.message}`); return; }
+        catch (err) { avisa(`No s'ha pogut desar: ${err.message}`); return; }
         await esborraPrevista(p.id).catch(e => console.warn(e));
         dlg.close();
         toast('Desat');
