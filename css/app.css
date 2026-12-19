@@ -220,6 +220,30 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .tg-col.festiu, .tg-cell.festiu { background-color: color-mix(in srgb, var(--festiu) 9%, var(--surface)); }
 .tg-dh.festiu, .tg-dh.festiu b { color: var(--festiu); }
 .tg-dh.avui.festiu b { background: var(--festiu); color: #fff; }
+/* Vista Any */
+.any-llegenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--ink-2); margin-bottom: 12px; }
+.any-llegenda i, .any-punt { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; flex: none; }
+.any { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.any-mes { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px; }
+.any-mes h3 { margin: 0 0 6px; font-size: .9rem; text-transform: capitalize; }
+.any-mes h3 small { color: var(--ink-3); font-weight: 400; }
+.any-graella { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.any-dow { font-size: .62rem; text-transform: uppercase; color: var(--ink-3); text-align: center; padding-bottom: 2px; }
+.any-dia { aspect-ratio: 1; border: 0; border-radius: 5px; background: none; font: inherit; font-size: .74rem; font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; padding: 0; position: relative; }
+.any-dia:hover { outline: 1px solid var(--ink-3); }
+.any-dia.cap { color: var(--ink-3); }
+.any-dia.trim { box-shadow: inset 0 -3px 0 var(--tc); }
+.any-dia.avui { outline: 2px solid var(--ink); font-weight: 700; }
+.t0 { --tc: #4a90c9; } .t1 { --tc: #3fa37a; } .t2 { --tc: #d4a72c; }
+.any-llegenda i.trim, .any-punt.trim { background: var(--tc); height: 4px; vertical-align: 3px; }
+.any-dia.festiu, i.festiu { background: color-mix(in srgb, var(--festiu) 22%, var(--surface)); color: color-mix(in srgb, var(--festiu) 85%, var(--ink)); font-weight: 600; }
+.any-dia.avaluacio, i.avaluacio { background: color-mix(in srgb, var(--c-avaluacions) 25%, var(--surface)); }
+.any-dia.audicio, i.audicio { background: color-mix(in srgb, var(--c-concerts) 25%, var(--surface)); }
+.any-resum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
+.any-resum h3 { margin: 0 0 8px; font-size: 1rem; }
+.any-resum .list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; }
+.any-data { min-width: 110px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
 .tg-ev { position: absolute; overflow: hidden; text-align: left; border: 0; border-left: 3px solid var(--c); border-radius: 4px; padding: 2px 5px; font: inherit; font-size: .72rem; line-height: 1.25; cursor: pointer; background: color-mix(in srgb, var(--c) 16%, var(--surface)); color: var(--ink); }
 .tg-ev:hover { background: color-mix(in srgb, var(--c) 26%, var(--surface)); z-index: 2; }
 .tg-ev b { font-weight: 600; display: block; font-size: .68rem; color: var(--ink-2); }
