@@ -9,7 +9,7 @@ import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori } from './directori.js';
-import { vistaRevisio } from './revisio.js';
+import { vistaRevisio, comptaErrors, posaComptadorErrors } from './revisio.js';
 import { vistaConfiguracio, oblidaConfiguracio } from './configuracio.js';
 
 const main = $('#main');
@@ -27,6 +27,7 @@ $('[data-theme-toggle]').onclick = () => {
 // ---------- Menú mòbil ----------
 const menuBtn = $('[data-menu]');
 menuBtn.onclick = () => { const o = document.body.classList.toggle('menu-obert'); menuBtn.setAttribute('aria-expanded', o); };
+$('[data-menu-mes]').onclick = () => menuBtn.onclick();
 
 // ---------- Vistes ----------
 async function vistaInici() {
@@ -85,6 +86,7 @@ async function vistaInici() {
       <div><span class="eyebrow">${dataLlarga(avui)}</span><h1>${h < 14 ? 'Bon dia' : h < 21 ? 'Bon horabaixa' : 'Bona nit'}${nomP ? ', ' + esc(nomP) : ''}</h1>
       <p>Curs ${esc(centre.curs.nom)}${actual ? ` · ${esc(actual.nom)} fins al ${dataCurta(actual.fi)}` : ''}</p></div>
     </div>
+    ${!ambServidor || P?.rol === 'admin' ? '<a class="btn btn-passa" href="#/llistes">Passa llista</a>' : ''}
     <div class="grid g2 portada" style="align-items:start">
       <div class="stack">
         <section class="card avui-card"><h2>Avui</h2>
@@ -382,6 +384,13 @@ function amagaSeccionsBuides() {
 }
 
 // ---------- Sessió ----------
+// Comptador del menú «Errors de dades»: es calcula un cop i s'actualitza en obrir la pàgina
+let errorsComptats = null;
+async function pintaComptadorErrors() {
+  if (errorsComptats == null) errorsComptats = comptaErrors().catch(e => { console.error(e); return 0; });
+  posaComptadorErrors(await errorsComptats);
+}
+
 async function pintaSessio() {
   if (!ambServidor) return null;
   let P = null;
@@ -391,6 +400,7 @@ async function pintaSessio() {
   for (const r of Object.keys(ROLS)) document.body.classList.toggle('rol-' + r, P?.rol === r);
   $$('[data-nav]').forEach(a => { a.hidden = !P?.rol || !(MENU[a.dataset.nav === 'inici' ? '' : a.dataset.nav] || []).includes(P.rol); });
   amagaSeccionsBuides();
+  if (P?.rol === 'admin') pintaComptadorErrors(); else posaComptadorErrors(0);
   const u = $('[data-usuari]');
   u.hidden = false;
   u.innerHTML = P

@@ -747,7 +747,7 @@ export async function iniciPersonal(main, P, evs) {
     const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
     const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
     const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 8);
-    main.innerHTML = cap + `
+    main.innerHTML = cap + `<a class="btn btn-passa" href="#/llistes">Passa llista</a>
       ${pendents.length ? `<div class="note warn" style="margin-bottom:14px">Teniu <strong>${pendents.length} llist${pendents.length === 1 ? 'a' : 'es'} sense passar</strong>. <a href="#/llistes">Passau-les ara →</a></div>` : ''}
       <div class="grid g2" style="align-items:start">
         <section class="card"><div class="card-cap"><h2>Les meves classes d'avui</h2><a href="#/meu">Tot l'horari →</a></div>

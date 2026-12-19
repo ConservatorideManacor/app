@@ -143,6 +143,28 @@ function deLAssistencia(M, A) {
 
 // ---------- Vista ----------
 const obert = new Set();
+// Nombre total d'errors (per al comptador del menú)
+async function totesLesComprovacions(M) {
+  const admin = ambServidor && (await perfil())?.rol === 'admin';
+  const [F, A] = await Promise.all([
+    admin ? fitxes.totes().catch(e => { console.error(e); return null; }) : null,
+    carregaAssistencia().catch(e => { console.error(e); return { controls: [], previstes: [] }; }),
+  ]);
+  return { F, comps: [...delsGrups(M), ...delAlumnat(M, F), ...deLAssistencia(M, A)] };
+}
+const totalDe = comps => comps.filter(c => !c.noDisponible).reduce((t, c) => t + c.files.length, 0);
+export async function comptaErrors() {
+  const M = await carregaModel();
+  return M ? totalDe((await totesLesComprovacions(M)).comps) : 0;
+}
+export function posaComptadorErrors(n) {
+  const b = document.querySelector('[data-errors]');
+  if (!b) return;
+  b.textContent = n > 99 ? '99+' : n;
+  b.hidden = !n;
+  b.title = `${n} ${n === 1 ? 'cosa' : 'coses'} per revisar`;
+}
+
 export async function vistaRevisio(main) {
   const refresca = () => vistaRevisio(main);
   const M = await carregaModel();
@@ -153,15 +175,11 @@ export async function vistaRevisio(main) {
     const b = main.querySelector('[data-copia]'); if (b) b.onclick = () => finestraCopia(null, refresca);
     return;
   }
-  const admin = ambServidor && (await perfil())?.rol === 'admin';
-  const [F, A] = await Promise.all([
-    admin ? fitxes.totes().catch(e => { console.error(e); return null; }) : null,
-    carregaAssistencia().catch(e => { console.error(e); return { controls: [], previstes: [] }; }),
-  ]);
-  const comps = [...delsGrups(M), ...delAlumnat(M, F), ...deLAssistencia(M, A)];
+  const { F, comps } = await totesLesComprovacions(M);
   const fetes = comps.filter(c => !c.noDisponible);
   const amb = fetes.filter(c => c.files.length);
-  const total = amb.reduce((t, c) => t + c.files.length, 0);
+  const total = totalDe(comps);
+  posaComptadorErrors(total);
   const apartats = [...new Set(comps.map(c => c.apartat))];
   const MAX = 200;
 
