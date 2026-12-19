@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Tema visual (2026-12)
+   Es carrega després d'app.css i només en canvia l'aspecte: colors, lletra,
+   targetes, botons, menú i barra superior. El color principal (--accent) el
+   pot canviar cada centre a Configuració → Centre → Identitat.
+   ========================================================================== */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #f1eee7;
+  --ink: #1c232b;
+  --ink-2: #4b5560;
+  --ink-3: #6b7480;
+  --line: #e6e1d6;
+  --accent: var(--accent-centre, #1f4f8f);
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, #ffffff);
+  --ok: #23774d;
+  --warn: #9a5b06;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(28, 35, 43, .04);
+  --font-titol: Fraunces, Georgia, 'Times New Roman', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --surface: #181c21; --surface-2: #1f242a; --ink: #edeff1; --ink-2: #b6bcc3; --ink-3: #8a929b;
+    --line: #2a3037; --accent: color-mix(in srgb, var(--accent-centre, #1f4f8f) 45%, #ffffff); --accent-ink: #0d1520; --accent-soft: color-mix(in srgb, var(--accent) 16%, #181c21);
+    --ok: #6cc391; --warn: #e6a640; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111418; --surface: #181c21; --surface-2: #1f242a; --ink: #edeff1; --ink-2: #b6bcc3; --ink-3: #8a929b;
+  --line: #2a3037; --accent: color-mix(in srgb, var(--accent-centre, #1f4f8f) 45%, #ffffff); --accent-ink: #0d1520; --accent-soft: color-mix(in srgb, var(--accent) 16%, #181c21);
+  --ok: #6cc391; --warn: #e6a640; --shadow: none;
+}
+
+/* Lletra: Fraunces als títols grans, Inter a la resta */
+body { font-size: 14.5px; }
+h1 { font-family: var(--font-titol); font-weight: 600; letter-spacing: -.01em; font-size: clamp(1.6rem, 2.8vw, 2.05rem); font-variation-settings: 'opsz' 72; }
+.card h2, section > h2, .card-cap h2 { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
+.eyebrow { font-size: .8rem; color: var(--ink-3); letter-spacing: 0; }
+.kpi b, .gran strong { font-family: Inter, system-ui, sans-serif; }
+
+/* Barra superior */
+.topbar { background: color-mix(in srgb, var(--surface) 94%, transparent); border-bottom-color: var(--line); }
+.brand strong { font-family: var(--font-titol); font-weight: 600; font-size: 1.05rem; letter-spacing: 0; }
+.icon-btn { border-radius: 10px; }
+
+/* Menú lateral fosc amb el color del centre */
+:root { --menu-bg: color-mix(in srgb, var(--accent-centre, #1f4f8f) 78%, #0b1220); --menu-ink: rgba(255, 255, 255, .78); --menu-ink-3: rgba(255, 255, 255, .5); }
+.sidebar { background: var(--menu-bg); border-right: 0; color: var(--menu-ink); scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+.sidebar .nav-sec { color: var(--menu-ink-3); font-size: .68rem; letter-spacing: .08em; }
+.sidebar a { color: var(--menu-ink); border-radius: 8px; }
+.sidebar a svg { color: var(--menu-ink-3); }
+.sidebar a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.sidebar a.active { background: rgba(255, 255, 255, .15); color: #fff; }
+.sidebar a.active svg { color: #fff; }
+.sidebar .nav-n { background: #f6c2a8; color: #5a1d05; }
+.sidebar-foot { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: auto; padding-top: 12px; color: var(--menu-ink-3); }
+.sidebar-foot a { color: var(--menu-ink); }
+
+/* Targetes més planes: vora fina, sense ombra difusa, cantons de 14 px */
+.card { border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); }
+.avui-card { background: var(--surface); }
+.kpi { padding: 16px 18px; }
+.kpi b { font-size: 1.9rem; letter-spacing: -.02em; }
+a.card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+
+/* Botons */
+.btn { border-radius: 10px; padding: 9px 16px; font-weight: 600; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:hover { filter: none; background: color-mix(in srgb, var(--accent) 88%, #000); }
+.btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 500; }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-sm { padding: 6px 11px; border-radius: 8px; }
+.btn-danger { background: var(--surface); }
+
+/* Camps de formulari */
+input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], input[type=password], select, textarea {
+  border-radius: 10px; border-color: var(--line); background: var(--surface); }
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 0; border-color: var(--accent); }
+:focus-visible { outline-color: var(--accent); }
+
+/* Etiquetes i xips */
+.chip { border-color: var(--line); }
+.chip[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.tag.accent { background: var(--accent); color: var(--accent-ink); }
+.note { border-radius: 12px; }
+
+/* Taules */
+.table-wrap { border-color: var(--line); }
+th { background: var(--surface-2); color: var(--ink-3); font-size: .72rem; letter-spacing: .06em; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+
+/* Llistes d'activitats */
+.date-box { background: var(--accent-soft); color: var(--accent); border-radius: 10px; }
+.date-box small { color: inherit; opacity: .85; }
+.list li { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+
+/* Barres i progrés amb el color del centre */
+.bar i { background: var(--accent); }
+.barra.actual i { background: var(--accent); }
+
+/* Barra inferior del mòbil */
+@media (max-width: 860px) {
+  .tabbar { background: color-mix(in srgb, var(--surface) 96%, transparent); }
+}

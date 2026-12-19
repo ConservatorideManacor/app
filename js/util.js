@@ -20,12 +20,25 @@ export function dadesOriginals(nom) {
   });
 }
 export async function dades(nom) {
-  if (!cache[nom]) cache[nom] = (async () => {
-    const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
-    return desat ?? dadesOriginals(nom);
-  })();
+  if (!cache[nom]) {
+    cache[nom] = (async () => {
+      const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
+      return desat ?? dadesOriginals(nom);
+    })();
+    if (nom === 'centre') cache[nom].then(c => aplicaColorCentre(c?.color)).catch(() => {});
+  }
   return cache[nom];
 }
+
+// Color principal del centre (Configuració → Centre). Es recorda al navegador perquè no parpellegi en obrir l'app.
+export const COLOR_PER_DEFECTE = '#1f4f8f';
+export function aplicaColorCentre(color) {
+  const ok = /^#[0-9a-f]{6}$/i.test(color || '');
+  const st = document.documentElement.style;
+  if (ok && color.toLowerCase() !== COLOR_PER_DEFECTE) st.setProperty('--accent-centre', color); else st.removeProperty('--accent-centre');
+  try { ok ? localStorage.setItem('cm.colorCentre', color) : localStorage.removeItem('cm.colorCentre'); } catch { /* */ }
+}
+try { const c = localStorage.getItem('cm.colorCentre'); if (c) aplicaColorCentre(c); } catch { /* */ }
 
 export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
 export const MESOS_CURTS = ['gen', 'feb', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'des'];
