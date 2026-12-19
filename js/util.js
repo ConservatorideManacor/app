@@ -31,7 +31,7 @@ export async function dades(nom) {
 }
 
 // Color principal del centre (Configuració → Centre). Es recorda al navegador perquè no parpellegi en obrir l'app.
-export const COLOR_PER_DEFECTE = '#1f4f8f';
+export const COLOR_PER_DEFECTE = '#d2401f';
 export function aplicaColorCentre(color) {
   const ok = /^#[0-9a-f]{6}$/i.test(color || '');
   const st = document.documentElement.style;
