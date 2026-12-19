@@ -1,4 +1,4 @@
-import { $, $$, esc, MESOS, DIES, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase } from './util.js';
+import { $, $$, esc, MESOS, MESOS_CURTS, DIES, dades, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase } from './util.js';
 import { generaICS, enllacGoogle, subscripcioGoogle } from './ics.js';
 import { ambServidor, perfil, esdevenimentsServidor } from './servidor.js';
 // Amb servidor, només l'equip directiu copia els calendaris del Gwido
@@ -54,6 +54,8 @@ export async function vistaCalendari(main) {
   colors = Object.fromEntries(d.calendaris.map(c => [c.clau, c.color]));
   if (!estat.mes) { const a = new Date(); estat.mes = new Date(a.getFullYear(), a.getMonth(), 1); }
   if (!estat.ref) { const a = new Date(); estat.ref = new Date(a.getFullYear(), a.getMonth(), a.getDate()); }
+  if (estat.anyCurs == null) estat.anyCurs = Number(cursDe(isoDia(new Date())).slice(0, 4));
+  d.periodes = (await dades('centre').catch(() => null))?.periodesAvaluacio || [];
   const cursos = [...new Set(d.tots.map(e => e.curs))].sort().reverse();
   const base = urlBase();
   const refresca = () => vistaCalendari(main);
@@ -99,7 +101,7 @@ export async function vistaCalendari(main) {
             ${cursos.map(c => `<option ${c === estat.curs ? 'selected' : ''}>${c}</option>`).join('')}
           </select>
           <div class="seg" role="group" aria-label="Vista">
-            ${[['mes', 'Mes'], ['setmana', 'Setmana'], ['dia', 'Dia'], ['agenda', 'Agenda']].map(([k, n]) => `<button data-vista="${k}" aria-pressed="${estat.vista === k}">${n}</button>`).join('')}
+            ${[['any', 'Any'], ['mes', 'Mes'], ['setmana', 'Setmana'], ['dia', 'Dia'], ['agenda', 'Agenda']].map(([k, n]) => `<button data-vista="${k}" aria-pressed="${estat.vista === k}">${n}</button>`).join('')}
           </div>
           <button class="icon-btn" data-exporta title="Descarrega un .ics amb el que es veu ara" aria-label="Exporta .ics"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
         </div>
@@ -110,7 +112,8 @@ export async function vistaCalendari(main) {
   const pinta = () => {
     const llista = filtrats(d);
     const cos = $('[data-cos]', main);
-    if (estat.vista === 'mes') pintaMes(cos, llista, d);
+    if (estat.vista === 'any') pintaAny(cos, llista, d);
+    else if (estat.vista === 'mes') pintaMes(cos, llista, d);
     else if (estat.vista === 'setmana') pintaTemps(cos, llista, d, 7);
     else if (estat.vista === 'dia') pintaTemps(cos, llista, d, 1);
     else pintaAgenda(cos, llista);
@@ -156,11 +159,12 @@ export async function vistaCalendari(main) {
     const m = e.target.closest('[data-mou]');
     if (m) {
       const n = Number(m.dataset.mou);
-      if (estat.vista === 'mes') estat.mes = new Date(estat.mes.getFullYear(), estat.mes.getMonth() + n, 1);
+      if (estat.vista === 'any') estat.anyCurs += n;
+      else if (estat.vista === 'mes') estat.mes = new Date(estat.mes.getFullYear(), estat.mes.getMonth() + n, 1);
       else { estat.ref = new Date(estat.ref); estat.ref.setDate(estat.ref.getDate() + n * (estat.vista === 'setmana' ? 7 : 1)); }
       pinta();
     }
-    if (e.target.closest('[data-avui]')) { const a = new Date(); estat.mes = new Date(a.getFullYear(), a.getMonth(), 1); estat.ref = new Date(a.getFullYear(), a.getMonth(), a.getDate()); pinta(); }
+    if (e.target.closest('[data-avui]')) { const a = new Date(); estat.anyCurs = Number(cursDe(isoDia(a)).slice(0, 4)); estat.mes = new Date(a.getFullYear(), a.getMonth(), 1); estat.ref = new Date(a.getFullYear(), a.getMonth(), a.getDate()); pinta(); }
     const dia = e.target.closest('[data-dia-mes]');
     if (dia) { marcaVista('dia'); estat.ref = dataLocal(dia.dataset.diaMes); pinta(); }
   };
@@ -325,6 +329,72 @@ function pintaMes(cos, llista, d) {
 // Dies sense classe (festius, vacances, no lectius…): es pinten amb un to vermellós
 const esFestiu = f => /festiu|festa escolar|vacances|no lectiu|lliure disposici|suspensi[oó] de classes/i.test(f.titol || '');
 const festiuDia = (d, iso) => d.franges.some(f => f.inici <= iso && iso <= f.fi && esFestiu(f));
+
+// Vista Any: tot el curs (setembre–juny) d'un cop d'ull, amb festius, avaluacions, audicions i trimestres
+const esAudicio = f => /audici/i.test(f.titol || '');
+const esAvaluacio = e => e.categoria === 'avaluacions' && e.totElDia;
+const dataCurta = iso => { const x = dataLocal(iso); return `${x.getDate()} ${MESOS_CURTS[x.getMonth()]}`; };
+function pintaAny(cos, llista, d) {
+  const a = estat.anyCurs, curs = `${a}-${a + 1}`;
+  const avui = isoDia(new Date());
+  const avaluacions = llista.filter(esAvaluacio);
+  const trimestres = d.periodes.filter(p => p.curs === curs && /trimestre/i.test(p.nom) && p.inici && p.fi).sort((x, y) => x.inici.localeCompare(y.inici));
+  const tipusDia = iso => {
+    const fr = d.franges.filter(f => f.inici <= iso && iso <= f.fi);
+    if (fr.some(esFestiu)) return ['festiu', fr.find(esFestiu).titol];
+    const av = avaluacions.find(e => tocaDia(e, iso));
+    if (av) return ['avaluacio', av.titol];
+    const au = fr.find(esAudicio);
+    if (au) return ['audicio', au.titol];
+    return ['', ''];
+  };
+  const trimDe = iso => trimestres.findIndex(t => t.inici <= iso && iso <= t.fi);
+  let html = `<div class="cal-head">
+      <h2>Curs ${curs}</h2>
+      <button class="icon-btn" data-mou="-1" aria-label="Curs anterior">‹</button>
+      <button class="icon-btn" data-mou="1" aria-label="Curs següent">›</button>
+      <button class="btn btn-ghost btn-sm" data-avui>Avui</button>
+    </div>
+    <div class="any-llegenda">
+      <span><i class="festiu"></i>Festiu o no lectiu</span><span><i class="avaluacio"></i>Avaluacions</span><span><i class="audicio"></i>Audicions</span>
+      ${trimestres.map((t, i) => `<span><i class="trim t${i % 3}"></i>${esc(t.nom)}</span>`).join('')}
+    </div>
+    <div class="any">`;
+  for (let k = 0; k < 10; k++) {
+    const m = new Date(a, 8 + k, 1);
+    const buits = (m.getDay() + 6) % 7;
+    const dies = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    html += `<div class="any-mes"><h3>${MESOS[m.getMonth()]} <small>${m.getFullYear()}</small></h3><div class="any-graella">${DIES.map(x => `<span class="any-dow">${x[0]}</span>`).join('')}${'<span></span>'.repeat(buits)}`;
+    for (let n = 1; n <= dies; n++) {
+      const iso = isoDia(new Date(m.getFullYear(), m.getMonth(), n));
+      const [t, titol] = tipusDia(iso);
+      const ti = trimDe(iso);
+      const cap = (new Date(m.getFullYear(), m.getMonth(), n).getDay() + 6) % 7 >= 5 ? 'cap' : '';
+      html += `<button class="any-dia ${t} ${cap} ${ti >= 0 ? 'trim t' + (ti % 3) : ''} ${iso === avui ? 'avui' : ''}" data-dia-mes="${iso}" title="${esc(dataLlarga(iso) + (titol ? ' · ' + titol : '') + (ti >= 0 ? ' · ' + trimestres[ti].nom : ''))}">${n}</button>`;
+    }
+    html += '</div></div>';
+  }
+  html += '</div>';
+  // Resum: trimestres amb la seva durada i llista de períodes
+  const lectius = (ini, fi) => { let n = 0; for (let x = dataLocal(ini); isoDia(x) <= fi; x.setDate(x.getDate() + 1)) { const iso = isoDia(x); if (x.getDay() % 6 !== 0 && tipusDia(iso)[0] !== 'festiu') n++; } return n; };
+  const setmanes = (ini, fi) => Math.round((dataLocal(fi) - dataLocal(ini)) / 864e5 / 7 + 1 / 7);
+  html += `<div class="any-resum"><div class="card"><h3>Trimestres</h3>${trimestres.length ? `<ul class="list">${trimestres.map((t, i) => `<li><i class="any-punt trim t${i % 3}"></i><strong>${esc(t.nom)}</strong><span class="muted">${dataCurta(t.inici)} – ${dataCurta(t.fi)}</span><span class="tag" style="margin-left:auto">${setmanes(t.inici, t.fi)} setmanes · ${lectius(t.inici, t.fi)} dies lectius</span></li>`).join('')}</ul><p class="muted" style="font-size:.8rem">Dies lectius: de dilluns a divendres, sense festius ni vacances.</p>` : `<p class="muted">No hi ha trimestres per al curs ${curs}. Els podeu afegir a Configuració → Períodes d'avaluació.</p>`}</div>`;
+  const periodes = [];
+  const agrupa = (llistaDies, tipus) => { // ajunta franges seguides amb el mateix títol (p. ex. una setmana partida pel diumenge)
+    for (const p of llistaDies.sort((x, y) => x.inici.localeCompare(y.inici))) {
+      const ant = periodes.findLast(q => q.tipus === tipus && q.titol === p.titol);
+      if (ant && (dataLocal(p.inici) - dataLocal(ant.fi)) / 864e5 <= 3) ant.fi = p.fi > ant.fi ? p.fi : ant.fi;
+      else periodes.push({ ...p, tipus });
+    }
+  };
+  const dinsCurs = p => p.fi >= `${a}-09-01` && p.inici <= `${a + 1}-06-30`;
+  agrupa(d.franges.filter(f => esFestiu(f) && dinsCurs(f)).map(f => ({ titol: f.titol, inici: f.inici, fi: f.fi })), 'festiu');
+  agrupa(avaluacions.map(e => { const ini = e.inici.slice(0, 10); let fi = e.fi.slice(0, 10); if (fi > ini) fi = isoDia(new Date(dataLocal(fi) - 864e5)); return { titol: e.titol, inici: ini, fi }; }).filter(dinsCurs), 'avaluacio');
+  agrupa(d.franges.filter(f => esAudicio(f) && dinsCurs(f)).map(f => ({ titol: f.titol, inici: f.inici, fi: f.fi })), 'audicio');
+  periodes.sort((x, y) => x.inici.localeCompare(y.inici));
+  html += `<div class="card"><h3>Dates clau</h3>${periodes.length ? `<ul class="list">${periodes.map(p => `<li><i class="any-punt ${p.tipus}"></i><span class="any-data">${p.inici === p.fi ? dataCurta(p.inici) : dataCurta(p.inici) + ' – ' + dataCurta(p.fi)}</span><span>${esc(p.titol)}</span></li>`).join('')}</ul>` : '<p class="muted">Encara no hi ha dates per a aquest curs.</p>'}</div></div>`;
+  cos.innerHTML = html;
+}
 
 // Vistes Setmana i Dia: graella horària com la del Gwido
 const H_INI = 8, H_FI = 22, PX = 44; // franja visible i píxels per hora
