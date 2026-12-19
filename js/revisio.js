@@ -153,9 +153,20 @@ async function totesLesComprovacions(M) {
   return { F, comps: [...delsGrups(M), ...delAlumnat(M, F), ...deLAssistencia(M, A)] };
 }
 const totalDe = comps => comps.filter(c => !c.noDisponible).reduce((t, c) => t + c.files.length, 0);
+// Resum per comprovació (el comptador del menú i «Per revisar» de l'Inici fan servir els mateixos números que aquesta pàgina)
+// Es torna a calcular al cap d'un minut, per si s'han canviat horaris o llistes
+let resum = null, resumFet = 0;
+const fesResum = comps => ({ total: totalDe(comps), comps: comps.filter(c => !c.noDisponible).map(({ clau, apartat, titol, files }) => ({ clau, apartat, titol, n: files.length })) });
+export const oblidaResumErrors = () => { resum = null; };
+export function resumErrors() {
+  if (Date.now() - resumFet > 60e3) resum = null;
+  if (!resum) resumFet = Date.now();
+  resum ||= carregaModel().then(async M => M ? fesResum((await totesLesComprovacions(M)).comps) : null)
+    .catch(e => { resum = null; throw e; });
+  return resum;
+}
 export async function comptaErrors() {
-  const M = await carregaModel();
-  return M ? totalDe((await totesLesComprovacions(M)).comps) : 0;
+  return (await resumErrors())?.total || 0;
 }
 export function posaComptadorErrors(n) {
   const b = document.querySelector('[data-errors]');
@@ -179,6 +190,7 @@ export async function vistaRevisio(main) {
   const fetes = comps.filter(c => !c.noDisponible);
   const amb = fetes.filter(c => c.files.length);
   const total = totalDe(comps);
+  resum = Promise.resolve(fesResum(comps)); resumFet = Date.now();
   posaComptadorErrors(total);
   const apartats = [...new Set(comps.map(c => c.apartat))];
   const MAX = 200;

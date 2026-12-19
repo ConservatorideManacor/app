@@ -3,13 +3,14 @@ import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, st
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
-import { vistaHoraris, carregaModel, conflictes } from './horaris.js';
+import { vistaHoraris, carregaModel, actiu } from './horaris.js';
 import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori } from './directori.js';
-import { vistaRevisio, comptaErrors, posaComptadorErrors } from './revisio.js';
+import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaResumErrors } from './revisio.js';
+import { iniciaCerca } from './cerca.js';
 import { vistaConfiguracio, oblidaConfiguracio } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
@@ -41,66 +42,91 @@ async function vistaInici() {
     main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
     return;
   }
-  const [centre, ens, grups, esp, cal] = await Promise.all([dades('centre'), dades('ensenyaments'), dades('grups'), dades('especialitats'), carregaEsdeveniments()]);
+  const [centre, grups, esp, cal] = await Promise.all([dades('centre'), dades('grups'), dades('especialitats'), carregaEsdeveniments()]);
   let nAlumnesLocals = 0;
   try { nAlumnesLocals = (await alumnes.tots()).filter(a => a.estat !== 'baixa').length; } catch { /* sense IndexedDB */ }
   const avui = isoDia(new Date());
+  const dema = isoDia(new Date(Date.now() + 864e5));
   const periodes = centre.periodesAvaluacio.filter(p => p.curs === centre.curs.nom);
   const actual = periodes.find(p => p.inici <= avui && avui <= p.fi);
-  const prop = properes(cal, 10);
   const ocupacio = grups.grups.reduce((s, g) => s + g.alumnes, 0) / grups.grups.reduce((s, g) => s + g.places, 0);
   const max = Math.max(...centre.evolucioAlumnes.map(e => e.alumnes));
-  // Equip directiu: el que cal revisar (amb els horaris)
-  let revisa = '';
-  const M = await carregaModel().catch(() => null);
-  if (M) {
-    const perm = Object.values(M.grups).filter(g => g.permanent);
-    const senseAula = perm.filter(g => g.sessions.some(x => !x.espaiId));
-    const senseHorari = perm.filter(g => !g.sessions.length);
-    const plens = perm.filter(g => g.places && g.alumnes >= g.places);
-    const confs = conflictes(M);
-    const dia = (new Date().getDay() + 6) % 7;
-    const avuiN = M.noLectius.has(avui) ? 0 : M.sessions.filter(x => x.tipus === 'l' && x.dia === dia).length;
-    const fila = (n, txt, href) => `<li><a href="${href}"><b class="${n ? 'n-avis' : 'n-ok'}">${n}</b> ${txt}</a></li>`;
-    revisa = `<section class="card revisa"><h2>Per revisar</h2><ul class="revisa-llista">
-      ${fila(confs.length, `solapament${confs.length === 1 ? '' : 's'} d'aula, professor o alumne`, '#/horaris')}
-      ${fila(senseAula.length, `grup${senseAula.length === 1 ? '' : 's'} amb alguna classe sense aula`, '#/grups')}
-      ${fila(senseHorari.length, `grup${senseHorari.length === 1 ? '' : 's'} sense horari`, '#/grups')}
-      ${fila(plens.length, `grup${plens.length === 1 ? '' : 's'} ple${plens.length === 1 ? '' : 's'}`, '#/grups')}
-      </ul><p style="margin:10px 0 0"><a href="#/revisio">Tots els errors de dades →</a></p></section>`;
+  const admin = !ambServidor || P?.rol === 'admin';
+
+  // Horaris, errors de dades i justificacions: els mateixos números que les seves pàgines
+  const [M, R, A] = await Promise.all([
+    carregaModel().catch(() => null),
+    admin ? resumErrors().catch(e => { console.error(e); return null; }) : null,
+    carregaAssistencia().catch(() => null),
+  ]);
+  const nErr = clau => R?.comps.find(c => c.clau === clau)?.n ?? 0;
+  const festaAvui = M?.noLectius.get(avui);
+  const diaSetmana = (new Date().getDay() + 6) % 7;
+  const nAvui = M && !festaAvui ? M.sessions.filter(x => x.tipus === 'l' && x.dia === diaSetmana && actiu(x, avui, M)).length : null;
+  const plens = M ? Object.values(M.grups).filter(g => g.permanent && g.places && (g.membres || []).length >= g.places).length : null;
+  const nJustif = A ? justificacionsPendents(A).length : null;
+  const plural = (n, u, p) => n === 1 ? u : p;
+
+  const kpi = (href, to, etiqueta, valor, sub) => `<a class="card kpi kpi-t" href="${href}"><span class="kpi-l"><i class="dot" style="--c:var(--${to})"></i>${etiqueta}</span><b>${valor}</b><small>${sub}</small></a>`;
+  const kpis = [
+    kpi('#/avui', 'ink-3', 'Classes avui', nAvui ?? '—', festaAvui ? `No hi ha classe: ${esc(festaAvui)}` : nAvui == null ? 'Falten els horaris del Gwido' : nAvui ? 'Al centre, totes les aules' : 'Avui no hi ha classes'),
+    admin && R ? kpi('#/revisio', nErr('solapaments') ? 'k-avis' : 'ok', 'Solapaments', nErr('solapaments'), 'Aula, professor o alumne') : '',
+    M ? kpi('#/grups', plens ? 'k-mig' : 'ok', 'Grups plens', plens, 'Sense places lliures') : '',
+    nJustif != null ? kpi('#/absencies', nJustif ? 'accent' : 'ok', 'Faltes per justificar', nJustif, nJustif ? `${plural(nJustif, 'Justificació', 'Justificacions')} de les famílies per revisar` : 'Cap justificació pendent') : '',
+  ].filter(Boolean);
+
+  // Activitats d'avui i dels propers dies, agrupades per dia i amb el color del tipus
+  const evs = properes(cal, 60);
+  const perDia = [];
+  for (const e of evs) {
+    const d = e.inici.slice(0, 10) < avui ? avui : e.inici.slice(0, 10);
+    let g = perDia.find(x => x.d === d);
+    if (!g) { if (perDia.length >= 4 || perDia.reduce((n, x) => n + x.l.length, 0) >= 10) break; perDia.push(g = { d, l: [] }); }
+    g.l.push(e);
   }
+  const nomDia = d => d === avui ? 'Avui' : d === dema ? 'Demà' : dataLlarga(d).replace(/ de \d{4}$/, '');
+  const filaEv = e => `<li data-ev="${esc(e.id)}" tabindex="0" class="ev-fila cat-ev-${esc(e.categoria || 'altres')}">
+      ${e.totElDia || e.inici.slice(0, 10) < avui ? '<span class="ev-h tot">Tot el dia</span>' : `<span class="ev-h">${hora(e.inici)}</span>`}<i class="ev-barra"></i>
+      <span class="ev-t"><strong>${esc(e.titol)}</strong>${e.lloc ? `<small>${esc(e.lloc)}</small>` : ''}</span>
+      <span class="ev-cat">${esc(e.categoriaNom || 'Altres')}</span></li>`;
+
+  // Per revisar: les comprovacions de «Errors de dades» que tenen alguna cosa, de més a menys
+  const ambErr = R ? R.comps.filter(c => c.n).sort((a, b) => b.n - a.n) : [];
+  const revisa = !admin ? '' : `<section class="card"><div class="card-cap"><h2>Per revisar</h2>${R ? `<a href="#/revisio">Errors de dades →</a>` : ''}</div>
+    ${!R ? `<p class="muted">Copiau els horaris del Gwido per veure-hi solapaments, grups sense horari, classes sense aula…</p><a class="btn btn-ghost btn-sm" href="#/horaris">Horaris i aules</a>`
+      : ambErr.length ? `<ul class="revisa-files">${ambErr.slice(0, 6).map(c => `<li><a href="#/revisio"><b class="n-avis">${c.n}</b><span>${esc(c.titol)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>`).join('')}</ul>
+        ${ambErr.length > 6 ? `<p class="muted" style="margin:8px 0 0">i ${ambErr.length - 6} comprovacions més amb errors · <a href="#/revisio">${R.total} en total</a></p>` : ''}`
+      : '<p class="muted" style="margin:0">Tot correcte: cap error de dades.</p>'}</section>`;
+
+  const accio = (href, txt, ico, ext) => `<a class="accio" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ico}"/></svg><span>${txt}</span></a>`;
+  const accions = [
+    accio('#/avui', 'Passa llista', 'M8 3v3M16 3v3M4 7h16v13H4zM8.5 14l2.5 2.5 5-5'),
+    admin ? accio('#/alumnat', 'Alumnat', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6') : accio('#/meu', 'El meu horari', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'),
+    admin ? accio('#/assistencia', 'Informes', 'M4 20V10M10 20V4M16 20v-7M21 20H3') : accio('#/llistes', 'Assistència', 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11'),
+    accio('#/absencies', 'Justificacions', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 13l4 4M14 13l-4 4'),
+    admin ? accio('#/horaris/lliures', 'Aules lliures', 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6') : accio('#/grups', 'Grups', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),
+    accio('https://conservatoridemanacor.gwido.cat/', 'Obre el Gwido', 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', true),
+  ];
 
   const nomP = (P?.nom || '').split(' ')[0];
   const h = new Date().getHours();
-  const evsAvuiTots = properes(cal, 400).filter(e => e.inici.slice(0, 10) <= avui);
-  const evsAvui = evsAvuiTots.slice(0, 6);
-  const despres = properes(cal, 40).filter(e => e.inici.slice(0, 10) > avui).slice(0, 8);
-  const festaAvui = M?.noLectius.get(avui);
-  const nAvui = M && !festaAvui ? M.sessions.filter(x => x.tipus === 'l' && x.dia === (new Date().getDay() + 6) % 7).length : null;
-  const llistaEv = l => `<ul class="list">${l.map(e => {
-    const d = dataLocal(e.inici);
-    return `<li data-ev="${e.id}" style="cursor:pointer">
-      <span class="date-box"><b>${d.getDate()}</b><small>${MESOS_CURTS[d.getMonth()]}</small></span>
-      <span style="min-width:0"><strong>${esc(e.titol)}</strong><br><small>${e.totElDia ? 'Tot el dia' : hora(e.inici)}${e.lloc ? ' · ' + esc(e.lloc) : ''}</small></span></li>`;
-  }).join('')}</ul>`;
   main.innerHTML = `
-    <div class="page-head">
-      <div><span class="eyebrow">${dataLlarga(avui)}</span><h1>${h < 14 ? 'Bon dia' : h < 21 ? 'Bon horabaixa' : 'Bona nit'}${nomP ? ', ' + esc(nomP) : ''}</h1>
-      <p>Curs ${esc(centre.curs.nom)}${actual ? ` · ${esc(actual.nom)} fins al ${dataCurta(actual.fi)}` : ''}</p></div>
+    <div class="page-head tauler-cap">
+      <div><span class="eyebrow">${dataLlarga(avui)} · Curs ${esc(centre.curs.nom)}${actual ? ` · ${esc(actual.nom)} fins al ${dataCurta(actual.fi)}` : ''}</span>
+      <h1>${h < 14 ? 'Bon dia' : h < 21 ? 'Bon horabaixa' : 'Bona nit'}${nomP ? ', ' + esc(nomP) : ''}</h1></div>
+      <a class="btn hide-sm" href="#/avui">Passa llista</a>
     </div>
-    ${!ambServidor || P?.rol === 'admin' ? '<a class="btn btn-passa" href="#/avui">Passa llista</a>' : ''}
-    <div class="grid g2 portada" style="align-items:start">
-      <div class="stack">
-        <section class="card avui-card"><h2>Avui</h2>
-          ${festaAvui ? `<p class="gran">No hi ha classe: <strong>${esc(festaAvui)}</strong></p>` : nAvui != null ? `<p class="gran"><strong>${nAvui}</strong> classes al centre</p>` : ''}
-          ${evsAvui.length ? llistaEv(evsAvui) + (evsAvuiTots.length > evsAvui.length ? `<p style="margin:8px 0 0"><a href="#/calendari">i ${evsAvuiTots.length - evsAvui.length} més avui →</a></p>` : '') : '<p class="muted">Cap activitat especial avui.</p>'}
-        </section>
-        ${revisa}
-      </div>
+    <a class="btn btn-passa" href="#/avui">Passa llista</a>
+    ${kpis.length ? `<div class="kpis-tauler">${kpis.join('')}</div>` : ''}
+    <div class="tauler">
       <section class="card">
-        <div class="card-cap"><h2>Properes activitats</h2><a href="#/calendari">Calendari →</a></div>
-        ${despres.length ? llistaEv(despres) : '<p class="muted">No hi ha activitats properes.</p>'}
+        <div class="card-cap"><h2>Properes activitats</h2><a href="#/calendari">Obre el calendari →</a></div>
+        ${perDia.length ? perDia.map(g => `<h3 class="dia-cap">${nomDia(g.d)}</h3><ul class="ev-llista">${g.l.map(filaEv).join('')}</ul>`).join('') : '<p class="muted">No hi ha activitats properes.</p>'}
       </section>
+      <div class="stack">
+        ${revisa}
+        <section class="card"><h2>Accions ràpides</h2><div class="accions">${accions.join('')}</div></section>
+      </div>
     </div>
     <details class="xifres"><summary>Xifres del curs i accessos directes</summary>
     <div class="grid g4" style="margin:12px 0 16px">
@@ -130,15 +156,17 @@ async function vistaInici() {
             </div>`).join('')}
           </div>
         </div>
-        <div class="card"><h2>Accés directe</h2>
-          <div class="toolbar" style="margin:0">
-            <a class="btn btn-ghost btn-sm" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Gwido ↗</a>
-            <a class="btn btn-ghost btn-sm" href="https://www3.caib.es/xestibback" target="_blank" rel="noopener">GestIB ↗</a>
-            ${enllacosDrive(['arrel', 'centre', 'programacions', 'avaluacio'])}
-          </div></div>
       </section>
+      <div class="card"><h2>Accés directe</h2>
+        <div class="toolbar" style="margin:0">
+          <a class="btn btn-ghost btn-sm" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Gwido ↗</a>
+          <a class="btn btn-ghost btn-sm" href="https://www3.caib.es/xestibback" target="_blank" rel="noopener">GestIB ↗</a>
+          ${enllacosDrive(['arrel', 'centre', 'programacions', 'avaluacio'])}
+        </div></div>
     </div></details>`;
-  main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
+  const obre = li => obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici);
+  main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obre(li); };
+  main.onkeydown = e => { const li = e.target.closest('[data-ev]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); obre(li); } };
 }
 
 async function vistaEnsenyaments() {
@@ -389,10 +417,8 @@ function amagaSeccionsBuides() {
 
 // ---------- Sessió ----------
 // Comptador del menú «Errors de dades»: es calcula un cop i s'actualitza en obrir la pàgina
-let errorsComptats = null;
 async function pintaComptadorErrors() {
-  if (errorsComptats == null) errorsComptats = comptaErrors().catch(e => { console.error(e); return 0; });
-  posaComptadorErrors(await errorsComptats);
+  posaComptadorErrors(await comptaErrors().catch(e => { console.error(e); return 0; }));
 }
 
 // Comptador del menú «Absències»: justificacions de les famílies per revisar (professorat i equip directiu)
@@ -418,7 +444,7 @@ async function pintaSessio() {
     ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
     : '';
   const b = $('[data-surt]', u);
-  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
+  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
   return P;
 }
 
@@ -430,14 +456,14 @@ async function encamina() {
   document.body.classList.remove('menu-obert');
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
   dades('centre').then(c => { if (c.nomCurt) document.title = `${TITOLS[ruta] ?? 'Inici'} · ${c.nomCurt}`; }).catch(() => {});
-  main.onclick = null;
+  main.onclick = null; main.onkeydown = null;
   main.innerHTML = '<p class="muted">Carregant…</p>';
   scrollTo(0, 0);
   try {
     if (ambServidor) {
       const P = await pintaSessio();
       const entra = () => {
-        oblidaModel(); oblidaAssistencia(); oblidaConfiguracio(); pintaSessio();
+        oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); pintaSessio();
         if (ruta === 'entra') location.hash = '#/'; else encamina();
       };
       if (!P) return vistaEntra(main, entra);
@@ -467,4 +493,5 @@ if (ambServidor) {
   $$('[data-servidor]').forEach(a => { a.hidden = true; });
 }
 encamina();
+iniciaCerca();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});
