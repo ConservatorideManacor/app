@@ -6,12 +6,24 @@ export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+/* Dades del centre (programes, grups, especialitats…). Surten dels fitxers de data/,
+ * però el centre les pot canviar a Configuració: si hi ha una versió desada (al servidor o
+ * en aquest navegador) es fa servir aquella. La font la posa js/configuracio.js. */
 const cache = {};
-export async function dades(nom) {
-  if (!cache[nom]) cache[nom] = fetch(`data/${nom}.json`, { cache: 'no-cache' }).then(r => {
+let fontConfig = null;
+export const posaFontConfig = fn => { fontConfig = fn; };
+export const oblidaDades = nom => { if (nom) delete cache[nom]; else for (const k in cache) delete cache[k]; };
+export function dadesOriginals(nom) {
+  return fetch(`data/${nom}.json`, { cache: 'no-cache' }).then(r => {
     if (!r.ok) throw new Error(`No s'ha pogut carregar data/${nom}.json`);
     return r.json();
   });
+}
+export async function dades(nom) {
+  if (!cache[nom]) cache[nom] = (async () => {
+    const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
+    return desat ?? dadesOriginals(nom);
+  })();
   return cache[nom];
 }
 

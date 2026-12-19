@@ -293,3 +293,19 @@ export const assistenciaServidor = {
   },
   async esborraPrevista(id) { const c = await sb(); comprova(await c.from('previstes').delete().eq('id', id)); },
 };
+
+/* ---------- Configuració del centre ----------
+ * Taula «configuracio»: una fila per a cada bloc (centre, opcions, ensenyaments, grups, especialitats)
+ * amb el JSON sencer. Tothom qui ha entrat la llegeix; només l'equip directiu la canvia.
+ * totes() torna null si la taula encara no existeix (vegeu supabase/esquema.sql). */
+const taulaNoExisteix = e => /PGRST205|42P01/.test(e?.code || '') || /configuracio.*(schema cache|does not exist)|does not exist.*configuracio/i.test(e?.message || '');
+export const configServidor = {
+  async totes() {
+    const c = await sb();
+    const { data, error } = await c.from('configuracio').select('clau, dades, actualitzat, per');
+    if (error) { if (taulaNoExisteix(error)) return null; throw new Error(error.message); }
+    return data;
+  },
+  async desa(clau, dades) { const c = await sb(); comprova(await c.from('configuracio').upsert({ clau, dades, actualitzat: new Date().toISOString(), per: (await perfil())?.email || null })); },
+  async esborra(clau) { const c = await sb(); comprova(await c.from('configuracio').delete().eq('clau', clau)); },
+};
