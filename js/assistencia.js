@@ -93,7 +93,7 @@ const local = {
 };
 const magatzem = ambServidor ? assistenciaServidor : local;
 let cache = null;
-async function carrega() {
+export async function carrega() {
   if (cache) return cache;
   const { controls, previstes } = await magatzem.carrega();
   const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)

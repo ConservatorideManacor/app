@@ -9,6 +9,7 @@ import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori } from './directori.js';
+import { vistaRevisio } from './revisio.js';
 
 const main = $('#main');
 
@@ -62,7 +63,7 @@ async function vistaInici() {
       ${fila(senseAula.length, `grup${senseAula.length === 1 ? '' : 's'} amb alguna classe sense aula`, '#/grups')}
       ${fila(senseHorari.length, `grup${senseHorari.length === 1 ? '' : 's'} sense horari`, '#/grups')}
       ${fila(plens.length, `grup${plens.length === 1 ? '' : 's'} ple${plens.length === 1 ? '' : 's'}`, '#/grups')}
-      </ul></section>`;
+      </ul><p style="margin:10px 0 0"><a href="#/revisio">Tots els errors de dades →</a></p></section>`;
   }
 
   const nomP = (P?.nom || '').split(' ')[0];
@@ -356,8 +357,8 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, alumnes: vistaMeusAlumnes, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', entra: 'Entra', contrasenya: 'Contrasenya' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, alumnes: vistaMeusAlumnes, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
 // tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
@@ -366,7 +367,7 @@ const PRIVADES = {
   alumnes: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
   // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
-  horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN,
+  horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN,
 };
 const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
 
