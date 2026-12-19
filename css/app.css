@@ -68,11 +68,12 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* Estructura */
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 59px); }
 .sidebar { position: sticky; top: 59px; align-self: start; height: calc(100vh - 59px); overflow: auto; padding: 16px 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.sidebar a { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 9px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
-.sidebar a span { width: 18px; text-align: center; color: var(--ink-3); }
+.sidebar a { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 9px; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: .93rem; white-space: nowrap; }
+.sidebar a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sidebar a svg { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
 .sidebar a:hover { background: var(--surface-2); color: var(--ink); }
 .sidebar a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.sidebar a.active span { color: var(--accent); }
+.sidebar a.active svg { color: var(--accent); }
 .sidebar-foot { margin-top: auto; padding: 12px; font-size: .75rem; color: var(--ink-3); }
 main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1280px; width: 100%; outline: none; }
 
@@ -697,3 +698,22 @@ details.cfg-sub > summary small, details.cfg-familia > summary small { margin-le
 .cfg-barra { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .cfg-barra > span:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
 .cfg-accions-cap { display: flex; gap: 8px; }
+
+/* ---------- Icones, comptador d'errors i barra inferior al mòbil ---------- */
+.nav-n { flex: none; min-width: 20px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 700; text-align: center; background: color-mix(in srgb, #c2410c 14%, var(--surface)); color: #a3360a; }
+[data-theme="dark"] .nav-n { color: #f0a070; }
+.tabbar { display: none; }
+.btn-passa { display: none; }
+@media (max-width: 860px) {
+  .tabbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border: 0; background: none; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: .72rem; font-weight: 500; cursor: pointer; }
+  .tabbar a[hidden] { display: none; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar a.active { color: var(--accent); font-weight: 600; }
+  body.menu-obert .tabbar [data-menu-mes] { color: var(--accent); }
+  main { padding-bottom: 96px; }
+  .sidebar { height: calc(100vh - 59px - 64px); }
+  .btn-passa { display: flex; justify-content: center; width: 100%; padding: 14px; font-size: 1rem; border-radius: 12px; margin: -10px 0 20px; }
+}
+body.tancat .tabbar { display: none !important; }
+@media print { .tabbar { display: none !important; } }
