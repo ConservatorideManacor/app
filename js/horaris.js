@@ -140,16 +140,18 @@ function categoria(g) {
   return g.permanent ? 'col' : 'ind';
 }
 
+const hhmmAMinuts = t => /^\d{1,2}:\d{2}$/.test(t || '') ? +t.slice(0, -3) * 60 + +t.slice(-2) : null;
+
 let model = null;
 export async function carregaModel() {
   if (model) return model;
   errorModel = '';
   const d = await copiaHoraris.llegeix().catch(e => { console.error(e); errorModel = e.message || String(e); return null; });
   if (!d) return null;
-  const [centre, pub] = await Promise.all([dades('centre'), dades('esdeveniments')]);
+  const [centre, pub, opcions] = await Promise.all([dades('centre'), dades('esdeveniments'), dades('opcions').catch(() => ({}))]);
   const curs = centre.curs;
 
-  const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, edifici: e.edifici === 'Seu central' ? 'Manacor' : e.edifici, etiqueta: e.nom }])); // el Gwido en diu «Seu central»
+  const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, edifici: e.edifici === 'Seu central' ? (centre.edificis?.[0]?.nom || 'Manacor') : e.edifici, etiqueta: e.nom }])); // el Gwido en diu «Seu central»
   const profs = {};
   for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom), correu: p.correu || '' };
   const perNomComplet = Object.fromEntries(Object.values(profs).map(p => [normalitza(p.complet), p.id]));
@@ -212,7 +214,7 @@ export async function carregaModel() {
       else info.set(k, f.titol);
     }
   }
-  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat };
+  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor' };
   return model;
 }
 
@@ -277,9 +279,12 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   const mon = setmana;
   const avui = isoDia(new Date());
   const visibles = ajunta(sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M)));
-  const nDies = visibles.some(s => s.dia === 5) ? 6 : 5;
-  const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : 15 * 60;
-  const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : 21 * 60;
+  // Dissabte i diumenge surten si hi ha classes o si són lectius a Configuració → Opcions
+  const lectius = M.opcions?.diesLectius || [];
+  const nDies = visibles.some(s => s.dia === 6) || lectius.includes('dg') ? 7 : visibles.some(s => s.dia === 5) || lectius.includes('ds') ? 6 : 5;
+  // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
+  const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
+  const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
   const PX = 1.7;
   const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
   const hores = [];
@@ -690,7 +695,7 @@ function vistaResum(main, M, refresca) {
         if (!o) return null;
         return Math.round(100 * durada(l.filter(s => s.dia === d && s.tipus === 'l')) / (o[1] - o[0]));
       });
-      return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === 'Manacor' ? 0 : 1) * 1e4 - durada(l) };
+      return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === M.seuPrincipal ? 0 : 1) * 1e4 - durada(l) };
     }),
     grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.mostra, sub: g.programa, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
     alumne: () => Object.values(M.alumnes).map(a => {
@@ -754,7 +759,7 @@ function vistaLliures(main, M, refresca) {
   const ara = new Date();
   const est = vistaLliures.estat ||= {
     data: isoDia(ara.getDay() === 0 || ara.getDay() === 6 ? diaDe(dilluns(ara), 7) : ara),
-    ini: Math.min(Math.max(Math.ceil((ara.getHours() * 60 + ara.getMinutes()) / 15) * 15, 15 * 60), 20 * 60), durada: 60, edifici: 'Manacor',
+    ini: Math.min(Math.max(Math.ceil((ara.getHours() * 60 + ara.getMinutes()) / 15) * 15, hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60), (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60) - 60), durada: M.opcions?.horari?.durada || 60, edifici: M.seuPrincipal,
   };
   const opcionsHora = [];
   for (let m = 8 * 60; m <= 21 * 60 + 30; m += 15) opcionsHora.push(m);

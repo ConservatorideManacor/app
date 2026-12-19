@@ -272,6 +272,24 @@ create policy "esdeveniments: esborrar" on public.esdeveniments for delete to au
 grant select, insert, update, delete on public.esdeveniments to authenticated;
 revoke all on public.esdeveniments from anon;
 
+-- ---------- Configuració del centre ----------
+-- Programes, grups, especialitats, dades i opcions del centre que l'equip directiu canvia
+-- a Configuració. Una fila per bloc (clau = 'centre', 'opcions', 'ensenyaments', 'grups',
+-- 'especialitats') amb el JSON sencer. Si no hi ha fila, l'app fa servir el fitxer data/<clau>.json.
+create table if not exists public.configuracio (
+  clau        text primary key,
+  dades       jsonb not null,
+  actualitzat timestamptz not null default now(),
+  per         text
+);
+alter table public.configuracio enable row level security;
+drop policy if exists "configuracio: lectura" on public.configuracio;
+drop policy if exists "configuracio: admins" on public.configuracio;
+create policy "configuracio: lectura" on public.configuracio for select to authenticated using (true);
+create policy "configuracio: admins" on public.configuracio for all to authenticated using (es_admin()) with check (es_admin());
+grant select, insert, update, delete on public.configuracio to authenticated;
+revoke all on public.configuracio from anon;
+
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
 -- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');

@@ -10,6 +10,7 @@ import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori } from './directori.js';
 import { vistaRevisio } from './revisio.js';
+import { vistaConfiguracio, oblidaConfiguracio } from './configuracio.js';
 
 const main = $('#main');
 
@@ -357,8 +358,8 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, alumnes: vistaMeusAlumnes, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', entra: 'Entra', contrasenya: 'Contrasenya' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, alumnes: vistaMeusAlumnes, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio, configuracio: vistaConfiguracio };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', alumnes: 'Els meus alumnes', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', configuracio: 'Configuració', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
 // tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
@@ -367,7 +368,7 @@ const PRIVADES = {
   alumnes: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
   // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
-  horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN,
+  horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN, configuracio: ADMIN,
 };
 const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
 
@@ -396,7 +397,7 @@ async function pintaSessio() {
     ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
     : '';
   const b = $('[data-surt]', u);
-  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
+  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
   return P;
 }
 
@@ -407,6 +408,7 @@ async function encamina() {
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'llistes', alumnes: 'meu' })[ruta] || ruta || 'inici')));
   document.body.classList.remove('menu-obert');
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
+  dades('centre').then(c => { if (c.nomCurt) document.title = `${TITOLS[ruta] ?? 'Inici'} · ${c.nomCurt}`; }).catch(() => {});
   main.onclick = null;
   main.innerHTML = '<p class="muted">Carregant…</p>';
   scrollTo(0, 0);
@@ -414,7 +416,7 @@ async function encamina() {
     if (ambServidor) {
       const P = await pintaSessio();
       const entra = () => {
-        oblidaModel(); oblidaAssistencia(); pintaSessio();
+        oblidaModel(); oblidaAssistencia(); oblidaConfiguracio(); pintaSessio();
         if (ruta === 'entra') location.hash = '#/'; else encamina();
       };
       if (!P) return vistaEntra(main, entra);

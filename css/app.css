@@ -106,7 +106,7 @@ main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1280px; width: 100%
 .btn-danger { background: transparent; color: #b3261e; border-color: color-mix(in srgb, #b3261e 40%, transparent); }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .toolbar .grow { flex: 1 1 200px; }
-input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], select, textarea {
+input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], select, textarea {
   width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
 input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #4a90c9; outline-offset: 1px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -639,3 +639,29 @@ details.graella-plegada { margin-top: 10px; }
 .revisio-llista li { break-inside: avoid; margin-bottom: 4px; }
 .revisio-item .n-avis { color: var(--m-i, #c2410c); }
 .revisio-item .n-ok { color: var(--ink-3); }
+
+/* ---------- Configuració ---------- */
+.cfg { margin-bottom: 16px; }
+.cfg .form label.chk { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.cfg .form label.chk input, .cfg td input[type=checkbox] { width: 16px; height: 16px; flex: none; margin: 0; }
+.cfg .form small { font-weight: 400; }
+.cfg .checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.cfg-taula .taula-scroll { overflow-x: auto; margin-bottom: 8px; }
+.cfg-taula td { padding: 4px 6px; vertical-align: middle; }
+.cfg-taula td input[type=text], .cfg-taula td input[type=date], .cfg-taula td select, .cfg-taula td textarea { width: 100%; min-width: 8em; }
+.cfg-taula td input[readonly] { background: transparent; border-color: transparent; color: var(--ink-3); }
+.cfg-cerca { margin-bottom: 8px; max-width: 320px; }
+details.cfg-sub { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 10px 0; }
+details.cfg-sub > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 0; }
+details.cfg-sub > summary::after { content: "＋"; color: var(--ink-3); }
+details.cfg-sub[open] > summary::after { content: "－"; }
+details.cfg-sub[open] > summary { margin-bottom: 10px; }
+details.cfg-sub > summary small, details.cfg-familia > summary small { margin-left: auto; font-weight: 400; }
+.cfg-h3 { font-size: .9rem; margin: 14px 0 6px; }
+.cfg-on { color: var(--ink-2); margin: 0 0 14px; }
+.cfg-on.avis, .cfg-suposicio { background: color-mix(in srgb, #e5a50a 14%, transparent); border: 1px solid color-mix(in srgb, #e5a50a 40%, transparent); border-radius: 10px; padding: 10px 14px; color: var(--ink); }
+.cfg-suposicio { margin: 12px 0 0; font-size: .88rem; }
+.cfg-json textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .8rem; }
+.cfg-barra { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.cfg-barra > span:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.cfg-accions-cap { display: flex; gap: 8px; }
