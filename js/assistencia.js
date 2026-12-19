@@ -294,7 +294,8 @@ function senseCopia(main, titol, refresca) {
 
 // ---------- Passar llista ----------
 export async function vistaLlista(main) {
-  const [, idRaw, isoRaw] = location.hash.replace(/^#\/?/, '').split('/');
+  const [, idRaw, isoRaw, origen] = location.hash.replace(/^#\/?/, '').split('/');
+  const torna = origen === 'avui' ? '#/avui' : '#/llistes';
   const M = await carregaModel();
   const refresca = () => vistaLlista(main);
   if (!M) return senseCopia(main, 'Passa llista', refresca);
@@ -325,7 +326,7 @@ export async function vistaLlista(main) {
   const fora = M.noLectius.get(iso);
   const prof = M.profs[b.profId];
 
-  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/llistes">Assistència</a> · passa llista</span>
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="${torna}">${origen === 'avui' ? 'Avui' : 'Assistència'}</a> · passa llista</span>
       <h1>${esc(grups.length > 1 ? textos(b, 'professor', M).t : titolSessio(b))}</h1>
       <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(grups[0].assignatura) + ' · ' : ''}${esc(M.espais[b.espaiId]?.nom || '')}${prof ? ' · ' + esc(prof.nom) : ''}</p></div>
       <div class="hg-accions"><a class="btn btn-ghost btn-sm" href="#/horaris/grup/${encodeURIComponent(grups[0].id)}">Fitxa del grup</a></div></div>
@@ -422,8 +423,8 @@ export async function vistaLlista(main) {
       return;
     }
     toast('Llista desada');
-    // Torna a Assistència, on hi ha la següent sessió pendent
-    location.hash = '#/llistes';
+    // Torna a Avui o a Assistència, on hi ha la següent sessió pendent
+    location.hash = torna;
   };
   const es = $('[data-esborra]', form);
   if (es) es.onclick = async () => {
@@ -747,7 +748,7 @@ export async function iniciPersonal(main, P, evs) {
     const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
     const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
     const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 8);
-    main.innerHTML = cap + `<a class="btn btn-passa" href="#/llistes">Passa llista</a>
+    main.innerHTML = cap + `<a class="btn btn-passa" href="#/avui">Passa llista</a>
       ${pendents.length ? `<div class="note warn" style="margin-bottom:14px">Teniu <strong>${pendents.length} llist${pendents.length === 1 ? 'a' : 'es'} sense passar</strong>. <a href="#/llistes">Passau-les ara →</a></div>` : ''}
       <div class="grid g2" style="align-items:start">
         <section class="card"><div class="card-cap"><h2>Les meves classes d'avui</h2><a href="#/meu">Tot l'horari →</a></div>
@@ -909,4 +910,87 @@ export async function vistaLlistes(main) {
     });
   };
   pinta();
+}
+
+// ---------- «Avui»: les classes del dia, per passar llista des del mòbil ----------
+// Cada classe és una targeta grossa: un toc obre la llista; si ja ha començat, «Tothom present» la desa d'un toc.
+export async function vistaAvui(main) {
+  const M = await carregaModel();
+  const refresca = () => vistaAvui(main);
+  if (!M) return senseCopia(main, 'Avui', refresca);
+  const P = await perfil();
+  const A = await carrega();
+  let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
+  if (jo && !M.profs[jo]) jo = '';
+  const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const avui = isoDia(new Date());
+  const cap = (extra = '') => `<div class="page-head"><div><span class="eyebrow">${DIES_LLARGS[diaSet(avui)]}, ${dataLocal(avui).getDate()}/${dataLocal(avui).getMonth() + 1}</span>
+    <h1>Avui</h1>${extra}${selector ? `<p class="muted" style="font-size:.85rem;margin:.3em 0 0">${selector}</p>` : ''}</div></div>`;
+  const lligaSelector = () => { if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); }; };
+  if (!jo) {
+    main.innerHTML = cap() + `<div class="card empty"><h2>${P?.rol === 'professor' ? 'No trobam el vostre horari' : 'Qui sou?'}</h2>
+      <p>${P?.rol === 'professor' ? 'El vostre compte encara no està lligat a cap professor dels horaris. Demanau-ho a l\'equip directiu.' : 'Triau el vostre nom; aquest navegador el recordarà.'}</p></div>`;
+    return lligaSelector();
+  }
+
+  const sess = sessionsDe(M, jo);
+  const festa = M.noLectius.get(avui);
+  const blocs = blocsDia(M, jo, avui);
+  const nls = festa ? [] : sess.filter(s => s.tipus === 'nl' && s.dia === diaSet(avui) && actiu(s, avui, M)).sort((a, b) => a.ini - b.ini);
+  const endarrerides = ocurrencies(M, sess, M.curs.inici, avui).filter(o => o.iso < avui && !controlDe(A, o.b, o.iso)).length;
+  const ara = minAra();
+  const fetes = blocs.filter(b => controlDe(A, b, avui)).length;
+  // La classe que toca ara (o la següent que no està passada)
+  const actual = blocs.find(b => b.ini <= ara && ara < b.fi) || blocs.find(b => !controlDe(A, b, avui) && b.ini > ara);
+  const nFaltes = c => Object.values(c.alumnes).filter(x => esFalta(x.t)).length;
+  const avisats = b => alumnesBloc(b).filter(a => previstaDe(A, a, avui, b.ini, b.fi)).length;
+  const href = b => `#/llista/${encodeURIComponent(clauBloc(b))}/${avui}/avui`;
+
+  const progres = blocs.length ? `<div class="av-progres" role="progressbar" aria-valuemin="0" aria-valuemax="${blocs.length}" aria-valuenow="${fetes}" aria-label="Llistes passades">
+      <span style="width:${Math.round(100 * fetes / blocs.length)}%"></span></div>
+    <p class="av-compte">${fetes === blocs.length ? '<strong>Totes les llistes d\'avui passades.</strong> 👏' : `<strong>${fetes} de ${blocs.length}</strong> llist${blocs.length === 1 ? 'a passada' : 'es passades'}`}</p>` : '';
+
+  const targeta = b => {
+    const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui), acabat = b.fi <= ara;
+    const estat = c ? 'fet' : b === actual && comencat ? 'ara' : comencat ? 'pendent' : 'futur';
+    const n = alumnesBloc(b).length, av = avisats(b);
+    const etiqueta = c ? `<span class="pill ok">✓ Passada${nFaltes(c) ? ` · ${nFaltes(c)} absènci${nFaltes(c) > 1 ? 'es' : 'a'}` : ''}</span>`
+      : estat === 'ara' ? '<span class="pill av-ara">Ara</span>'
+      : comencat ? `<span class="pill pendent">${acabat ? 'Pendent' : 'En curs'}</span>`
+      : b === actual ? '<span class="pill">Següent</span>' : '';
+    return `<li class="av-classe ${estat}" ${b === actual ? 'data-actual' : ''}>
+      <a class="av-obre" href="${href(b)}">
+        <span class="av-hora">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
+        <span class="av-info"><strong>${esc(textos(b, 'professor', M).t)}</strong>
+          <small>${esc([M.espais[b.espaiId]?.nom || 'sense aula', `${n} alumne${n === 1 ? '' : 's'}`].join(' · '))}${av ? ` · <b>${av} absènci${av > 1 ? 'es avisades' : 'a avisada'}</b>` : ''}</small>
+          ${etiqueta}</span>
+        <span class="av-accio">${c ? 'Revisa' : 'Passa llista'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      </a>
+      ${!c && comencat && n ? `<button type="button" class="btn btn-ghost av-tothom" data-tothom="${esc(clauBloc(b))}">✓ Hi són tots</button>` : ''}
+    </li>`;
+  };
+
+  main.innerHTML = cap(progres) + `
+    ${endarrerides ? `<a class="note warn nota-enllac" href="#/llistes">Teniu <strong>${endarrerides} llist${endarrerides === 1 ? 'a' : 'es'} d'altres dies sense passar</strong> →</a>` : ''}
+    ${festa ? `<div class="card empty"><h2>Avui no hi ha classe</h2><p>${esc(festa)}.</p></div>`
+      : !blocs.length && !nls.length ? '<div class="card empty"><h2>Avui no teniu classes</h2><p><a href="#/meu">Mirau el vostre horari →</a></p></div>'
+      : `<ul class="av-llista">${[...blocs.map(b => ({ ini: b.ini, h: targeta(b) })),
+          ...nls.map(s => ({ ini: s.ini, h: `<li class="av-nl"><span class="av-hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span>
+            <span class="av-info"><span>${esc(s.titol)}</span><small>${esc([M.espais[s.espaiId]?.nom, M.equips[s.equipId]?.nom].filter(Boolean).join(' · ') || 'Tutoria o reunió')}</small></span></li>` }))]
+          .sort((x, y) => x.ini - y.ini).map(x => x.h).join('')}</ul>`}
+    <p class="av-peu"><a href="#/meu">El meu horari</a> · <a href="#/llistes">Totes les llistes</a></p>`;
+
+  lligaSelector();
+  $$('[data-tothom]', main).forEach(bt => bt.onclick = async () => {
+    const b = blocs.find(x => clauBloc(x) === bt.dataset.tothom);
+    bt.disabled = true;
+    try { await desaTothomPresent(A, b, avui); }
+    catch (err) { bt.disabled = false; alert(`No s'ha pogut desar: ${err.message}`); return; }
+    toast(`Desada amb tothom present: ${textos(b, 'professor', M).t}`);
+    refresca();
+  });
+  // Al mòbil, porta la classe d'ara a la vista
+  const act = $('[data-actual]', main);
+  if (act && matchMedia('(max-width: 860px)').matches) act.scrollIntoView({ block: 'center' });
 }
