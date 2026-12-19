@@ -64,6 +64,27 @@ export function dataCurta(iso) {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
+// Finestres pròpies en lloc de confirm() i alert() del navegador.
+// confirma(text, { ok: 'Esborra', perill: true }) → Promise<boolean>; avisa(text) → Promise<void>
+function finestra(text, { titol = '', ok = 'D\'acord', cancel = null, perill = false } = {}) {
+  return new Promise(resol => {
+    const d = document.createElement('dialog');
+    d.className = 'avis';
+    const linies = String(text).split('\n').map(l => l.trim() ? `<p>${esc(l)}</p>` : '').join('');
+    d.innerHTML = `<div class="avis-cos">${titol ? `<h2>${esc(titol)}</h2>` : ''}${linies}</div>
+      <div class="avis-botons">${cancel ? `<button type="button" class="btn btn-ghost" data-no>${esc(cancel)}</button>` : ''}<button type="button" class="btn${perill ? ' btn-perill' : ''}" data-si>${esc(ok)}</button></div>`;
+    const tanca = v => { d.close(); d.remove(); resol(v); };
+    d.querySelector('[data-si]').onclick = () => tanca(true);
+    const no = d.querySelector('[data-no]'); if (no) no.onclick = () => tanca(false);
+    d.addEventListener('cancel', e => { e.preventDefault(); tanca(false); });
+    document.body.append(d);
+    d.showModal();
+    (no || d.querySelector('[data-si]')).focus();
+  });
+}
+export const confirma = (text, o = {}) => finestra(text, { ok: 'Continua', cancel: 'Cancel·la', ...o });
+export const avisa = (text, o = {}) => finestra(text, o).then(() => {});
+
 export function toast(msg) {
   const t = $('.toast');
   t.textContent = msg;

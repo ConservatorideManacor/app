@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 
@@ -279,11 +279,11 @@ export async function vistaAlumnat(main) {
       const nous = importaFiles(llegeixCSV(await file.text()));
       if (!nous.length) throw new Error('El fitxer no té files d\'alumnes.');
       const ex = nous.slice(0, 3).map(a => `${a.llinatges}, ${a.nom} — ${FAMILIES[a.familia] || a.programa || '?'} ${a.curs || ''} ${a.especialitat || ''}`).join('\n');
-      if (!confirm(`S'importaran ${nous.length} alumnes. Exemple:\n\n${ex}\n\nVols continuar?`)) return;
+      if (!await confirma(`S'importaran ${nous.length} alumnes. Exemple:\n\n${ex}\n\nVols continuar?`)) return;
       await alumnes.desaMolts(nous);
       toast(`${nous.length} alumnes importats`);
       recarrega();
-    } catch (err) { alert(err.message); }
+    } catch (err) { avisa(err.message); }
   };
   const activaDrop = el => {
     if (!el) return;
@@ -304,11 +304,11 @@ export async function vistaAlumnat(main) {
     try {
       const d = JSON.parse(await fJson.files[0].text());
       if (d.tipus !== 'alumnat-conservatori-manacor' || !Array.isArray(d.alumnes)) throw new Error('No és una còpia d\'aquesta aplicació.');
-      if (!confirm(`Restaurar ${d.alumnes.length} alumnes de la còpia del ${dataCurta(d.data.slice(0, 10))}? Els que tenen el mateix identificador se sobreescriuran.`)) return;
+      if (!await confirma(`Restaurar ${d.alumnes.length} alumnes de la còpia del ${dataCurta(d.data.slice(0, 10))}? Els que tenen el mateix identificador se sobreescriuran.`)) return;
       await alumnes.desaMolts(d.alumnes);
       toast('Còpia restaurada');
       recarrega();
-    } catch (err) { alert(err.message); }
+    } catch (err) { avisa(err.message); }
   };
   const db = $('[data-drive-backup]', main);
   if (db) db.onclick = async () => {
@@ -316,7 +316,7 @@ export async function vistaAlumnat(main) {
       const f = await drive.pujaFitxer(`alumnat-copia-${new Date().toISOString().slice(0, 10)}.json`, json(), 'application/json', drive.carpeta('copies'));
       toast('Còpia desada al Drive');
       window.open(f.webViewLink, '_blank', 'noopener');
-    } catch (err) { alert('Drive: ' + err.message); }
+    } catch (err) { avisa('Drive: ' + err.message); }
   };
   $('[data-buida]', main).onclick = async () => {
     if (prompt(`Això esborrarà les ${llista.length} fitxes d'aquest navegador i no es pot desfer. Escriviu ESBORRA per confirmar.`) !== 'ESBORRA') return;
@@ -771,7 +771,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
     };
     const es = $('[data-esborra]', dlg);
     if (es) es.onclick = async () => {
-      if (!confirm('Esborrar definitivament aquesta fitxa? (Per a una baixa, canviau l\'estat a «Baixa».)')) return;
+      if (!await confirma('Esborrar definitivament aquesta fitxa? (Per a una baixa, canviau l\'estat a «Baixa».)', { ok: 'Sí, continua', perill: true })) return;
       await alumnes.esborra(v.id);
       dlg.close();
       recarrega();
@@ -785,7 +785,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
         const c = await drive.creaCarpeta(`${f.llinatges || ''}, ${f.nom}`.replace(/^, /, ''), drive.carpeta('alumnat'));
         form.carpetaDrive.value = c.webViewLink;
         toast('Carpeta creada: desau la fitxa');
-      } catch (err) { alert('Drive: ' + err.message); }
+      } catch (err) { avisa('Drive: ' + err.message); }
       finally { cc.disabled = false; }
     };
   });

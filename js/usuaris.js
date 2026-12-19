@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa } from './util.js';
 import { perfil, demanaCodi, verificaCodi, entraAmbContrasenya, canviaContrasenya, acces, comptes, aCorreu, mostraUsuari, esNomUsuari } from './servidor.js';
 import { carregaModel } from './horaris.js';
 
@@ -131,8 +131,8 @@ export async function vistaUsuaris(main) {
   $$('[data-edita]', main).forEach(b => b.onclick = () => finestraUsuari(llista.find(f => f.email === b.dataset.edita), M, profs, refresca, P));
   $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca, llista);
   const tots = $('[data-tots]', main);
-  if (tots) tots.onclick = () => {
-    if (!confirm(`Crear l'accés de ${profsSenseCompte.length} professors amb una contrasenya provisional cadascun?`)) return;
+  if (tots) tots.onclick = async () => {
+    if (!await confirma(`Crear l'accés de ${profsSenseCompte.length} professors amb una contrasenya provisional cadascun?`)) return;
     creaEnBloc(profsSenseCompte.map(p => ({ email: aCorreu(usuariProf(p)), nom: p.complet || p.nom, rol: 'professor', prof_id: p.id, alumne_ids: [] })), tots, refresca);
   };
 }
@@ -222,10 +222,10 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
     form.onsubmit = async e => {
       e.preventDefault();
       const rol = form.rol.value;
-      if (f?.email === P?.email && rol !== 'admin' && !confirm('Us llevareu a vosaltres mateixos el rol d\'equip directiu. Continuar?')) return;
+      if (f?.email === P?.email && rol !== 'admin' && !await confirma('Us llevareu a vosaltres mateixos el rol d\'equip directiu. Continuar?')) return;
       const email = f?.email || aCorreu(form.email.value);
       const contrasenya = form.contrasenya.value.trim();
-      if (!f && llista.some(x => x.email === email)) return alert(`El nom d'usuari «${mostraUsuari(email)}» ja és d'una altra persona. Triau-ne un altre (per exemple, ${mostraUsuari(email)}2).`);
+      if (!f && llista.some(x => x.email === email)) return avisa(`El nom d'usuari «${mostraUsuari(email)}» ja és d'una altra persona. Triau-ne un altre (per exemple, ${mostraUsuari(email)}2).`);
       const b = $('button:not([type])', form);
       b.disabled = true;
       try {
@@ -235,12 +235,12 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
         refresca();
         if (contrasenya) fitxaEntrada(form.nom.value.trim(), mostraUsuari(email), contrasenya);
         else toast('Desat');
-      } catch (err) { b.disabled = false; alert(missatgeAlta(err.message)); }
+      } catch (err) { b.disabled = false; avisa(missatgeAlta(err.message)); }
     };
     const t = $('[data-treu]', form);
     if (t) t.onclick = async () => {
-      if (!confirm(`Treure l'accés a ${f.nom} (${mostraUsuari(f.email)})? Ja no podrà entrar a l'aplicació.`)) return;
-      try { await comptes.baixa(f.email); await acces.esborra(f.email); dlg.close(); refresca(); } catch (err) { alert(missatgeAlta(err.message)); }
+      if (!await confirma(`Treure l'accés a ${f.nom} (${mostraUsuari(f.email)})? Ja no podrà entrar a l'aplicació.`, { ok: 'Sí, continua', perill: true })) return;
+      try { await comptes.baixa(f.email); await acces.esborra(f.email); dlg.close(); refresca(); } catch (err) { avisa(missatgeAlta(err.message)); }
     };
   });
 }

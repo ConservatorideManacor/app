@@ -1,4 +1,4 @@
-import { $, $$, esc, store, toast, descarrega, modal, copia } from './util.js';
+import { $, $$, esc, store, toast, descarrega, modal, copia, confirma, avisa } from './util.js';
 import { api as gapi, obteToken, configurat, connectat } from './google.js';
 
 /* Connexió amb Google Drive
@@ -132,24 +132,24 @@ export async function vistaDrive(main) {
       desaConf({ clientId: d.clientId || conf().clientId, carpetes: d.carpetes || {} });
       toast('Configuració importada');
       vistaDrive(main);
-    } catch (e) { alert(e.message); }
+    } catch (e) { avisa(e.message); }
   };
   const con = $('[data-connecta]', main);
-  if (con) con.onclick = async () => { try { await drive.connecta(); toast('Connectat a Google Drive'); vistaDrive(main); } catch (e) { alert(e.message); } };
+  if (con) con.onclick = async () => { try { await drive.connecta(); toast('Connectat a Google Drive'); vistaDrive(main); } catch (e) { avisa(e.message); } };
   const est = $('[data-estructura]', main);
   if (est) est.onclick = async () => {
     const arrel = conf().carpetes.arrel;
-    if (!arrel) { alert('Primer indicau la carpeta principal del conservatori.'); return; }
+    if (!arrel) { avisa('Primer indicau la carpeta principal del conservatori.'); return; }
     const falten = ROLS.filter(r => r.clau !== 'arrel' && !conf().carpetes[r.clau]);
     if (!falten.length) { toast('Totes les carpetes ja estan assignades'); return; }
-    if (!confirm(`Es crearan ${falten.length} carpetes dins la carpeta principal:\n\n${falten.map(r => '· ' + r.nom).join('\n')}`)) return;
+    if (!await confirma(`Es crearan ${falten.length} carpetes dins la carpeta principal:\n\n${falten.map(r => '· ' + r.nom).join('\n')}`)) return;
     try {
       const x = conf();
       for (const r of falten) x.carpetes[r.clau] = (await drive.creaCarpeta(r.nom, arrel)).id;
       desaConf(x);
       toast('Estructura creada');
       vistaDrive(main);
-    } catch (e) { alert('Drive: ' + e.message); }
+    } catch (e) { avisa('Drive: ' + e.message); }
   };
   main.onclick = async e => {
     const b = e.target.closest('[data-veure]');

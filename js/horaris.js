@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, confirma, avisa } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil } from './servidor.js';
@@ -426,7 +426,7 @@ export function finestraCopia(M, refresca) {
         toast(`Horaris copiats: ${c.grups.length} grups i ${c.grups.reduce((s, g) => s + g.sessions.length, 0)} sessions`);
         dlg.close();
         refresca();
-      } catch (err) { drop.innerHTML = html0; $('[data-tria]', dlg).onclick = () => f.click(); alert(err.message); }
+      } catch (err) { drop.innerHTML = html0; $('[data-tria]', dlg).onclick = () => f.click(); avisa(err.message); }
     };
     $('[data-tria]', dlg).onclick = () => f.click();
     f.onchange = () => f.files[0] && importa(f.files[0]);
@@ -434,7 +434,7 @@ export function finestraCopia(M, refresca) {
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && importa(e.dataTransfer.files[0]); };
     const es = $('[data-esborra]', dlg);
-    if (es) es.onclick = async () => { if (!confirm(ambServidor ? 'Esborrar els horaris del servidor? Ningú no podrà veure el seu horari fins que els torneu a copiar.' : 'Esborrar la còpia dels horaris d\'aquest navegador?')) return; await copiaHoraris.esborra(); model = null; dlg.close(); refresca(); };
+    if (es) es.onclick = async () => { if (!await confirma(ambServidor ? 'Esborrar els horaris del servidor? Ningú no podrà veure el seu horari fins que els torneu a copiar.' : 'Esborrar la còpia dels horaris d\'aquest navegador?')) return; await copiaHoraris.esborra(); model = null; dlg.close(); refresca(); };
   });
 }
 

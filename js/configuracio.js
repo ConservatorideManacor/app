@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE } from './util.js';
+import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa } from './util.js';
 import { ambServidor, perfil, configServidor } from './servidor.js';
 
 /* Configuració del centre (equip directiu)
@@ -259,11 +259,11 @@ export async function vistaConfiguracio(main) {
   });
   // Els selects de departament depenen de la llista de departaments: es tornen a pintar en sortir del camp
   form.addEventListener('change', ev => { if (ev.target.dataset.t === 'mapa') pinta(); });
-  form.addEventListener('click', ev => {
+  form.addEventListener('click', async ev => {
     const b = ev.target.closest('button');
     if (!b) return;
     if (b.dataset.treu) {
-      if (b.dataset.confirma && !confirm(b.dataset.confirma)) return;
+      if (b.dataset.confirma && !await confirma(b.dataset.confirma)) return;
       const ks = b.dataset.treu.split('.'), i = +ks.pop();
       get(d, ks.join('.')).splice(i, 1);
       marca(); pinta();
@@ -292,16 +292,16 @@ export async function vistaConfiguracio(main) {
   $('[data-desfes]', barra).onclick = () => { d = structuredClone(original); pendents = false; vistaConfiguracio(main); };
   $('[data-desa]', barra).onclick = async ev => {
     const e = errors(nom, d);
-    if (e.length) return alert('No s\'ha desat:\n\n· ' + e.join('\n· '));
+    if (e.length) return avisa('No s\'ha desat:\n\n· ' + e.join('\n· '));
     ev.target.disabled = true;
     try { await desa(nom, d); pendents = false; await vistaConfiguracio(main); $('[data-estat]', main).textContent = 'Desat ✓'; }
-    catch (err) { ev.target.disabled = false; alert('No s\'ha pogut desar: ' + err.message); }
+    catch (err) { ev.target.disabled = false; avisa('No s\'ha pogut desar: ' + err.message); }
   };
   const r = $('[data-restaura]', barra);
   if (r) r.onclick = async () => {
-    if (!confirm(`Es perdran tots els canvis fets a «${BLOCS[nom]}» i es tornarà als valors inicials. Continuar?`)) return;
+    if (!await confirma(`Es perdran tots els canvis fets a «${BLOCS[nom]}» i es tornarà als valors inicials. Continuar?`)) return;
     try { await restaura(nom); pendents = false; await vistaConfiguracio(main); }
-    catch (err) { alert('No s\'ha pogut restaurar: ' + err.message); }
+    catch (err) { avisa('No s\'ha pogut restaurar: ' + err.message); }
   };
 
   // Exportar / importar tota la configuració (per copiar-la a un altre centre o fer-ne còpia)
@@ -317,9 +317,9 @@ export async function vistaConfiguracio(main) {
       const j = JSON.parse(await f.text());
       const blocs = Object.entries(j.blocs || {}).filter(([k, v]) => k in BLOCS && v && typeof v === 'object');
       if (!blocs.length) throw new Error('no hi ha cap bloc de configuració');
-      if (!confirm(`S'importaran i es desaran aquests blocs, i substituiran els actuals:\n\n${blocs.map(([k]) => '· ' + BLOCS[k]).join('\n')}\n\nContinuar?`)) return;
+      if (!await confirma(`S'importaran i es desaran aquests blocs, i substituiran els actuals:\n\n${blocs.map(([k]) => '· ' + BLOCS[k]).join('\n')}\n\nContinuar?`)) return;
       for (const [k, v] of blocs) await desa(k, v);
       pendents = false; await vistaConfiguracio(main); $('[data-estat]', main).textContent = 'Importat ✓';
-    } catch (err) { alert('No s\'ha pogut importar: ' + err.message); }
+    } catch (err) { avisa('No s\'ha pogut importar: ' + err.message); }
   };
 }

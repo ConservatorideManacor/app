@@ -1,4 +1,4 @@
-import { $, $$, esc, MESOS, MESOS_CURTS, DIES, dades, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase } from './util.js';
+import { $, $$, esc, MESOS, MESOS_CURTS, DIES, dades, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase, confirma, avisa } from './util.js';
 import { generaICS, enllacGoogle, subscripcioGoogle } from './ics.js';
 import { ambServidor, perfil, esdevenimentsServidor } from './servidor.js';
 // Amb servidor, només l'equip directiu copia els calendaris del Gwido
@@ -150,7 +150,7 @@ export async function vistaCalendari(main) {
   const act = $('[data-actualitza]', main);
   if (act) act.onclick = () => finestraCopia(d, refresca);
   const g = $('[data-google]', main);
-  if (g) g.onclick = async () => { try { await obteToken(); refresca(); } catch (err) { alert(err.message); } };
+  if (g) g.onclick = async () => { try { await obteToken(); refresca(); } catch (err) { avisa(err.message); } };
   main.onclick = e => {
     const sh = e.target.closest('[data-comparteix]');
     if (sh) { finestraComparteix(d.calendaris.find(c => c.clau === sh.dataset.comparteix), d, refresca); return; }
@@ -196,7 +196,7 @@ function finestraCopia(d, refresca) {
         toast(`${c.calendaris.length} calendaris copiats (${c.calendaris.reduce((s, x) => s + x.esdeveniments.length, 0)} esdeveniments)`);
         dlg.close();
         refresca();
-      } catch (err) { alert(err.message); }
+      } catch (err) { avisa(err.message); }
     };
     $('[data-tria]', dlg).onclick = () => f.click();
     f.onchange = () => f.files[0] && importa(f.files[0]);
@@ -204,7 +204,7 @@ function finestraCopia(d, refresca) {
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && importa(e.dataTransfer.files[0]); };
     const es = $('[data-esborra]', dlg);
-    if (es) es.onclick = async () => { if (!confirm('Esborrar la còpia dels calendaris interns d\'aquest navegador?')) return; await copiaLocal.esborra(); dlg.close(); refresca(); };
+    if (es) es.onclick = async () => { if (!await confirma('Esborrar la còpia dels calendaris interns d\'aquest navegador?', { ok: 'Sí, continua', perill: true })) return; await copiaLocal.esborra(); dlg.close(); refresca(); };
   });
 }
 
@@ -264,11 +264,11 @@ function finestraComparteix(cal, d, refresca) {
         ev.preventDefault();
         const f = Object.fromEntries(new FormData(ev.target));
         try { await google.comparteix(cal.gcalId, f.email.trim(), f.role); toast(`Compartit amb ${f.email}`); pintaPermisos(); }
-        catch (err) { alert(err.message); }
+        catch (err) { avisa(err.message); }
       };
       $$('[data-treu]', cos).forEach(b => b.onclick = async () => {
-        if (!confirm('Treure l\'accés a aquesta persona?')) return;
-        try { await google.retira(cal.gcalId, b.dataset.treu); pintaPermisos(); } catch (err) { alert(err.message); }
+        if (!await confirma('Treure l\'accés a aquesta persona?', { ok: 'Sí, continua', perill: true })) return;
+        try { await google.retira(cal.gcalId, b.dataset.treu); pintaPermisos(); } catch (err) { avisa(err.message); }
       });
       $('[data-reenvia]', cos).onclick = () => envia();
     };
@@ -525,8 +525,8 @@ export function obreEsdeveniment(e, d, refresca) {
         $('[data-accions-servidor]', dlg).innerHTML = '<button class="btn btn-ghost" data-edita-s>Edita i etiqueta</button><button class="btn btn-danger" data-esborra-s>Esborra</button>';
         $('[data-edita-s]', dlg).onclick = () => { dlg.close(); editaEsdeveniment(d, e, refresca); };
         $('[data-esborra-s]', dlg).onclick = async () => {
-          if (!confirm(`Vols esborrar «${e.titol}»? Ningú no el veurà més.`)) return;
-          try { await esdevenimentsServidor.esborra(e.id); dlg.close(); toast('Esdeveniment esborrat'); refresca(); } catch (err) { alert(err.message); }
+          if (!await confirma(`Vols esborrar «${e.titol}»? Ningú no el veurà més.`)) return;
+          try { await esdevenimentsServidor.esborra(e.id); dlg.close(); toast('Esdeveniment esborrat'); refresca(); } catch (err) { avisa(err.message); }
         };
       }
     }
@@ -534,8 +534,8 @@ export function obreEsdeveniment(e, d, refresca) {
     const ed = $('[data-edita]', dlg);
     if (ed) ed.onclick = () => editaPropi(d, e, refresca);
     const es = $('[data-esborra]', dlg);
-    if (es) es.onclick = () => {
-      if (!confirm('Vols esborrar aquesta activitat pròpia?')) return;
+    if (es) es.onclick = async () => {
+      if (!await confirma('Vols esborrar aquesta activitat pròpia?')) return;
       store.set('cal.propis', propis().filter(x => x.id !== e.id));
       dlg.close();
       refresca();
@@ -647,7 +647,7 @@ async function editaEsdeveniment(d, e, refresca) {
       if (P?.rol !== 'admin') nou.creador = e?.creador || P?.email || '';
       const boto = $('button.btn:not(.btn-ghost)', f); boto.disabled = true;
       try { await esdevenimentsServidor.desa(nou); dlg.close(); toast('Esdeveniment desat'); refresca(); }
-      catch (err) { boto.disabled = false; alert('No s\'ha pogut desar: ' + err.message); }
+      catch (err) { boto.disabled = false; avisa('No s\'ha pogut desar: ' + err.message); }
     };
   });
 }

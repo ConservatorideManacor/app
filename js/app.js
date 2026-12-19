@@ -457,7 +457,7 @@ async function encamina() {
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
   dades('centre').then(c => { if (c.nomCurt) document.title = `${TITOLS[ruta] ?? 'Inici'} · ${c.nomCurt}`; }).catch(() => {});
   main.onclick = null; main.onkeydown = null;
-  main.innerHTML = '<p class="muted">Carregant…</p>';
+  main.innerHTML = '<div class="carregant" aria-busy="true" aria-label="Carregant"><i class="sk sk-t"></i><i class="sk sk-l"></i><div class="sk-graella"><i class="sk sk-c"></i><i class="sk sk-c"></i><i class="sk sk-c"></i></div><i class="sk sk-b"></i></div>';
   scrollTo(0, 0);
   try {
     if (ambServidor) {
@@ -495,3 +495,25 @@ if (ambServidor) {
 encamina();
 iniciaCerca();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});
+
+// Taules: clicau una capçalera per ordenar per aquella columna (una altra vegada, a l'inrevés)
+main.addEventListener('click', e => {
+  const th = e.target.closest('th');
+  if (!th || e.target.closest('a, button, input, select, label')) return;
+  const taula = th.closest('table');
+  if (!taula || taula.hasAttribute('data-no-ordena') || !taula.tBodies[0]) return;
+  const files = [...taula.tBodies[0].rows];
+  if (files.length < 2 || files.some(f => [...f.cells].some(c => c.rowSpan > 1))) return;
+  const col = [...th.parentElement.children].indexOf(th);
+  const asc = th.getAttribute('aria-sort') !== 'ascending';
+  taula.querySelectorAll('th[aria-sort]').forEach(x => x.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+  const val = f => (f.cells[col]?.innerText || '').trim();
+  const num = v => /^-?[\d.,]+\s*%?$/.test(v) ? parseFloat(v.replace(/\./g, '').replace(',', '.')) : NaN;
+  files.sort((x, y) => {
+    const a = val(x), b = val(y), na = num(a), nb = num(b);
+    const r = !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'ca', { numeric: true, sensitivity: 'base' });
+    return asc ? r : -r;
+  });
+  taula.tBodies[0].append(...files);
+});
