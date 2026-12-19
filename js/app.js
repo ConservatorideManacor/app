@@ -11,6 +11,8 @@ import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } fro
 import { vistaDirectori } from './directori.js';
 import { vistaRevisio, comptaErrors, posaComptadorErrors } from './revisio.js';
 import { vistaConfiguracio, oblidaConfiguracio } from './configuracio.js';
+import { vistaAbsencies, justificacionsPendents } from './absencies.js';
+import { carrega as carregaAssistencia } from './assistencia.js';
 
 const main = $('#main');
 
@@ -372,6 +374,8 @@ const PRIVADES = {
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
   horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN, configuracio: ADMIN,
 };
+// Absències: portal de les famílies (avisar i justificar) i justificacions per revisar (professorat)
+RUTES.absencies = vistaAbsencies; TITOLS.absencies = 'Absències'; PRIVADES.absencies = TOTS;
 const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
 
 // Títols de secció del menú sense cap enllaç visible
@@ -391,6 +395,12 @@ async function pintaComptadorErrors() {
   posaComptadorErrors(await errorsComptats);
 }
 
+// Comptador del menú «Absències»: justificacions de les famílies per revisar (professorat i equip directiu)
+async function pintaComptadorJustificacions(P) {
+  const n = P && P.rol !== 'alumne' ? await carregaAssistencia().then(A => justificacionsPendents(A).length).catch(() => 0) : 0;
+  $$('[data-justif]').forEach(b => { b.textContent = n; b.hidden = !n; });
+}
+
 async function pintaSessio() {
   if (!ambServidor) return null;
   let P = null;
@@ -401,6 +411,7 @@ async function pintaSessio() {
   $$('[data-nav]').forEach(a => { a.hidden = !P?.rol || !(MENU[a.dataset.nav === 'inici' ? '' : a.dataset.nav] || []).includes(P.rol); });
   amagaSeccionsBuides();
   if (P?.rol === 'admin') pintaComptadorErrors(); else posaComptadorErrors(0);
+  pintaComptadorJustificacions(P);
   const u = $('[data-usuari]');
   u.hidden = false;
   u.innerHTML = P

@@ -748,3 +748,14 @@ body.tancat .tabbar { display: none !important; }
   .av-accio { font-size: 0; }
   .av-accio svg { width: 22px; height: 22px; }
 }
+
+/* Absències (js/absencies.js): portal de famílies i justificacions */
+body:not(.rol-alumne) .tabbar .tab-familia { display: none; }
+.abs-alumne + .abs-alumne { margin-top: 16px; }
+.abs-alumne .card-cap .btn { margin-left: auto; }
+.abs-llista li { align-items: center; flex-wrap: wrap; }
+.abs-botons { display: flex; gap: 6px; margin-left: auto; }
+.abs-fetes { margin-top: 14px; }
+.abs-fetes summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; }
+a.pill { text-decoration: none; }
+@media (max-width: 860px) { .abs-botons { width: 100%; justify-content: flex-end; } }
