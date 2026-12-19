@@ -95,10 +95,12 @@ const magatzem = ambServidor ? assistenciaServidor : local;
 let cache = null;
 export async function carrega() {
   if (cache) return cache;
-  const { controls, previstes } = await magatzem.carrega();
+  const { controls, previstes: totes } = await magatzem.carrega();
+  // Les justificacions de faltes passades (js/absencies.js) van a la mateixa taula que les absències avisades
+  const previstes = totes.filter(p => p.tipus !== 'justificacio'), justificacions = totes.filter(p => p.tipus === 'justificacio');
   const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)
   for (const c of controls) for (const s of c.sessions) perSessio.set(`${s}|${c.data}`, c);
-  cache = { controls, previstes, perSessio };
+  cache = { controls, previstes, justificacions, perSessio };
   return cache;
 }
 const desaControl = async c => { cache = null; await magatzem.desaControl(c); };
@@ -108,6 +110,8 @@ const esborraPrevista = async id => { cache = null; await magatzem.esborraPrevis
 export const oblidaAssistencia = () => { cache = null; };
 // Qui signa les llistes: el nom de qui ha entrat o el professor triat en aquest navegador
 const qui = async () => (await perfil())?.nom || store.get('jo', '');
+// Per al portal d'absències (js/absencies.js)
+export { desaPrevista, esborraPrevista, desaControl, finestraPrevista, qui, esJust, esFalta, dc };
 
 // ---------- Sessions de cada professor ----------
 // Bloc = sessió (o classe conjunta) amb identificador estable
@@ -353,6 +357,7 @@ export async function vistaLlista(main) {
             <span class="llista-nom"><a href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>
               ${grups.length > 1 ? `<small class="muted">${esc(M.grups[grupDe[a.id]]?.nom || '')}</small>` : ''}
               ${v.prevista ? '<small class="pill">Absència avisada</small>' : ''}
+              ${control && A.justificacions.some(p => p.control === control.clau && p.alumneId === a.id) && !/J$/.test(v.t) ? '<a class="pill pendent" href="#/absencies">Justificació de la família</a>' : ''}
               ${r ? `<small class="muted" title="En altres sessions d'aquest grup">${[r.F && `${r.F} F`, r.R && `${r.R} R`, r.S && `${r.S} S`].filter(Boolean).join(' · ')}</small>` : ''}</span>
             <span class="marques" role="radiogroup" aria-label="Assistència de ${esc(a.nom)}">${TIPUS_M.map(([k, nom, cl]) => `<label class="m-${cl}"><input type="radio" name="t-${n}" value="${k}" ${tipus === k ? 'checked' : ''}><span>${nom}</span></label>`).join('')}</span>
             <span class="llista-extra">
@@ -797,7 +802,7 @@ export async function iniciPersonal(main, P, evs) {
         : '<p class="muted">No hi ha classes els propers dies.</p>'}
       <h3 class="sub">Assistència</h3>
       <p>${faltes.length ? `${faltes.length} falt${faltes.length === 1 ? 'a' : 'es'} aquest curs${sense ? ` · <strong>${sense} sense justificar</strong>` : ''}` : 'Cap falta aquest curs. 👏'}</p>
-      <a class="btn" href="#/meu">Avisa que no vindrà a classe</a>
+      <a class="btn" href="#/absencies">${sense ? 'Justifica les faltes o avisa d\'una absència' : 'Avisa que no vindrà a classe'}</a>
     </section>`;
   };
   main.innerHTML = cap + (festa ? `<div class="note" style="margin-bottom:14px">Avui no hi ha classe: <strong>${esc(festa)}</strong>.</div>` : '') + `
