@@ -879,10 +879,10 @@ export async function vistaLlistes(main) {
     <div class="grid g2" style="align-items:start;${!festa && !blocs.length ? '' : 'margin-top:20px'}">
       <section class="card">
         <div class="card-cap"><h2>Endarrerides <span class="tag ${endarrerides.length ? 'warn' : ''}">${endarrerides.length}</span></h2></div>
-        ${endarrerides.length ? `<p class="muted" style="font-size:.85rem;margin-top:-4px">Classes que ja s'han fet i encara no tenen llista. Si hi era tothom, podeu marcar «Tothom present» directament.</p>
+        ${endarrerides.length ? `<p class="muted" style="font-size:.85rem;margin-top:-4px">Classes que ja s'han fet i encara no tenen llista. Si hi era tothom, podeu marcar «Hi eren» directament.</p>
           <ul class="list ass-llista">${endarrerides.slice(0, mostra).map((o, k) => `<li>
             <span class="ass-nom"><strong>${esc(nom(o.b))}</strong><br><small class="muted">${quan(o.iso)} · ${hhmm(o.b.ini)}–${hhmm(o.b.fi)}${M.espais[o.b.espaiId] ? ' · ' + esc(M.espais[o.b.espaiId].nom) : ''}</small></span>
-            <button type="button" class="btn btn-ghost btn-sm" data-tothom="${k}" title="Desa la llista amb tothom present">${alumnesBloc(o.b).length === 1 ? '✓ Hi era' : '✓ Tothom present'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-tothom="${k}" title="Desa la llista amb tothom present">${alumnesBloc(o.b).length === 1 ? '✓ Hi era' : '✓ Hi eren'}</button>
             <a class="btn btn-sm" href="#/llista/${encodeURIComponent(clauBloc(o.b))}/${o.iso}">Passa llista</a></li>`).join('')}</ul>
           ${endarrerides.length > mostra ? `<button type="button" class="btn btn-ghost btn-sm" data-mes>Mostra'n més (${endarrerides.length - mostra})</button>` : ''}`
           : '<p>Ho teniu tot al dia. 👏</p>'}
@@ -918,7 +918,7 @@ export async function vistaLlistes(main) {
 }
 
 // ---------- «Avui»: les classes del dia, per passar llista des del mòbil ----------
-// Cada classe és una targeta grossa: un toc obre la llista; si ja ha començat, «Hi són tots» («Hi és» si només hi ha un alumne) la desa d'un toc.
+// Cada classe és una targeta grossa: un toc obre la llista; si ja ha començat, «Hi són» («Hi és» si només hi ha un alumne) la desa d'un toc.
 export async function vistaAvui(main) {
   const M = await carregaModel();
   const refresca = () => vistaAvui(main);
@@ -972,7 +972,7 @@ export async function vistaAvui(main) {
           ${etiqueta}</span>
         <span class="av-accio">${c ? 'Revisa' : 'Passa llista'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
       </a>
-      ${!c && comencat && n ? `<button type="button" class="btn btn-ghost av-tothom" data-tothom="${esc(clauBloc(b))}">${n === 1 ? '✓ Hi és' : '✓ Hi són tots'}</button>` : ''}
+      ${!c && comencat && n ? `<button type="button" class="btn btn-ghost av-tothom" data-tothom="${esc(clauBloc(b))}">${n === 1 ? '✓ Hi és' : '✓ Hi són'}</button>` : ''}
     </li>`;
   };
 
