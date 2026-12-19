@@ -5,7 +5,8 @@ arrel = pathlib.Path(__file__).resolve().parent.parent
 idx = arrel / 'index.html'
 html = idx.read_text()
 v = lambda p: hashlib.sha1((arrel / p).read_bytes()).hexdigest()[:8]
-html = re.sub(r'href="css/app\.css(\?v=\w+)?"', f'href="css/app.css?v={v("css/app.css")}"', html)
+for css in ('app', 'tema'):
+    html = re.sub(rf'href="css/{css}\.css(\?v=\w+)?"', f'href="css/{css}.css?v={v(f"css/{css}.css")}"', html)
 mapa = {f'./js/{f.name}': f'./js/{f.name}?v={v("js/" + f.name)}' for f in sorted((arrel / 'js').glob('*.js'))}
 bloc = '<script type="importmap" data-versio>' + json.dumps({'imports': mapa}) + '</script>'
 html = re.sub(r'\s*<script type="importmap" data-versio>.*?</script>', '', html, flags=re.S)

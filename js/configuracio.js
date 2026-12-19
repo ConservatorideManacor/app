@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, oblidaDades, posaFontConfig, store } from './util.js';
+import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE } from './util.js';
 import { ambServidor, perfil, configServidor } from './servidor.js';
 
 /* Configuració del centre (equip directiu)
@@ -35,12 +35,14 @@ async function desa(nom, d) {
   if (s.mode === 'servidor') await configServidor.desa(nom, d);
   else store.set(LOCAL(nom), d);
   estatP = null; oblidaDades(nom);
+  if (nom === 'centre') aplicaColorCentre(d.color);
 }
 async function restaura(nom) {
   const s = await estat();
   if (s.mode === 'servidor') await configServidor.esborra(nom);
   else try { localStorage.removeItem('cm.' + LOCAL(nom)); } catch { /* */ }
   estatP = null; oblidaDades(nom);
+  if (nom === 'centre') dades('centre').then(c => aplicaColorCentre(c.color)).catch(() => {});
 }
 
 // ---------- Camins dins l'objecte («edificis.0.espais.3.nom») ----------
@@ -62,6 +64,7 @@ function input(d, c, t = 'text', o = {}) {
     case 'check': return `<input type="checkbox" ${a} ${v ? 'checked' : ''}>`;
     case 'num': return `<input type="number" ${a} value="${esc(v ?? '')}" ${o.min != null ? `min="${o.min}"` : ''} step="${o.pas || 'any'}" style="max-width:${o.w || '9em'}">`;
     case 'date': case 'time': return `<input type="${t}" ${a} value="${esc(v ?? '')}">`;
+    case 'color': return `<input type="color" ${a} value="${esc(v || COLOR_PER_DEFECTE)}" style="width:64px;height:40px;padding:3px">`;
     case 'select': return `<select ${a}>${(o.op || []).map(([k, n]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     case 'linies': return `<textarea ${a} rows="${o.files || 6}">${esc((v || []).join('\n'))}</textarea>`;
     case 'mapa': return `<textarea ${a} rows="${o.files || 6}">${esc(Object.entries(v || {}).map(([k, n]) => `${k} = ${n}`).join('\n'))}</textarea>`;
@@ -100,7 +103,7 @@ const EDITORS = {
   centre(d) {
     const tipus = [...new Set((d.edificis || []).flatMap(e => (e.espais || []).map(s => s.tipus)).filter(Boolean))];
     return `<datalist id="cfg-tipus-espai">${tipus.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
-    ${targeta('Identitat', `<div class="form">${camp(d, 'nom', 'Nom oficial', 'text', { full: true })}${camp(d, 'nomCurt', 'Nom curt (surt a la pestanya del navegador i als calendaris)', 'text')}${camp(d, 'titular', 'Titular', 'text')}</div>`)}
+    ${targeta('Identitat', `<div class="form">${camp(d, 'nom', 'Nom oficial', 'text', { full: true })}${camp(d, 'nomCurt', 'Nom curt (surt a la pestanya del navegador i als calendaris)', 'text')}${camp(d, 'titular', 'Titular', 'text')}${camp(d, 'color', 'Color principal de l\'app', 'color', { ajuda: 'Botons, enllaços i menú. Millor un color fosc perquè el text blanc s\'hi llegeixi bé.' })}</div>`)}
     ${targeta('Curs actual', `<div class="form">${camp(d, 'curs.nom', 'Curs', 'text', { ph: '2026-2027' })}${camp(d, 'curs.inici', 'Comença', 'date')}${camp(d, 'curs.fi', 'Acaba', 'date')}</div>`)}
     ${targeta('Entitats', taula(d, 'entitats', [{ k: 'nom', e: 'Nom' }, { k: 'abast', e: 'Què inclou', t: 'area' }], { afegeix: 'Afegeix una entitat', nou: { nom: '', abast: '' } }),
       'Si el centre té més d\'una part (per exemple escola municipal i conservatori).')}
