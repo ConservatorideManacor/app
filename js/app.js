@@ -503,7 +503,7 @@ main.addEventListener('click', e => {
   const taula = th.closest('table');
   if (!taula || taula.hasAttribute('data-no-ordena') || !taula.tBodies[0]) return;
   const files = [...taula.tBodies[0].rows];
-  if (files.length < 2 || files.some(f => [...f.cells].some(c => c.rowSpan > 1))) return;
+  if (files.length < 2 || files.some(f => [...f.cells].some(c => c.rowSpan > 1 || c.colSpan > 1))) return;
   const col = [...th.parentElement.children].indexOf(th);
   const asc = th.getAttribute('aria-sort') !== 'ascending';
   taula.querySelectorAll('th[aria-sort]').forEach(x => x.removeAttribute('aria-sort'));
