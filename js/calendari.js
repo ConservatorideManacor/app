@@ -311,16 +311,20 @@ function pintaMes(cos, llista, d) {
     const iso = isoDia(dia);
     const evs = llista.filter(e => tocaDia(e, iso));
     const franges = d.franges.filter(f => f.inici <= iso && iso <= f.fi);
-    const festiu = franges.some(f => /festiu|vacances|no lectiu/i.test(f.titol));
+    const festiu = franges.some(esFestiu);
     html += `<div class="day ${dia.getMonth() !== m.getMonth() ? 'fora' : ''} ${iso === avui ? 'avui' : ''} ${festiu ? 'festiu' : ''}">
       <button class="dn" data-dia-mes="${iso}" aria-label="Veure el ${dia.getDate()}">${dia.getDate()}</button>
-      ${franges.map(f => `<span class="franja" title="${esc(f.titol)}">${esc(f.titol)}</span>`).join('')}
+      ${franges.map(f => `<span class="franja ${esFestiu(f) ? 'festiu' : ''}" title="${esc(f.titol)}">${esc(f.titol)}</span>`).join('')}
       ${evs.slice(0, 3).map(e => `<button class="ev" style="--c:${colorEv(e)}" data-ev="${e.id}" title="${esc(e.titol)}">${hora(e.inici) && e.inici.slice(0, 10) === iso ? `<b>${hora(e.inici)}</b> ` : ''}${esc(e.titol)}</button>`).join('')}
       ${evs.length > 3 ? `<button class="more" data-dia-mes="${iso}">+${evs.length - 3} més</button>` : ''}
     </div>`;
   }
   cos.innerHTML = html + '</div>';
 }
+
+// Dies sense classe (festius, vacances, no lectius…): es pinten amb un to vermellós
+const esFestiu = f => /festiu|festa escolar|vacances|no lectiu|lliure disposici|suspensi[oó] de classes/i.test(f.titol || '');
+const festiuDia = (d, iso) => d.franges.some(f => f.inici <= iso && iso <= f.fi && esFestiu(f));
 
 // Vistes Setmana i Dia: graella horària com la del Gwido
 const H_INI = 8, H_FI = 22, PX = 44; // franja visible i píxels per hora
@@ -345,18 +349,18 @@ function pintaTemps(cos, llista, d, n) {
       <button class="btn btn-ghost btn-sm" data-avui>Avui</button>
     </div>
     <div class="tg" style="--cols:${cols};--px:${PX}px">
-      <div class="tg-row tg-head"><div></div>${dies.map(x => { const iso = isoDia(x); return `<button class="tg-dh ${iso === avui ? 'avui' : ''}" data-dia-mes="${iso}"><small>${DIES[(x.getDay() + 6) % 7]}</small> <b>${x.getDate()}</b></button>`; }).join('')}</div>
+      <div class="tg-row tg-head"><div></div>${dies.map(x => { const iso = isoDia(x); return `<button class="tg-dh ${iso === avui ? 'avui' : ''} ${festiuDia(d, iso) ? 'festiu' : ''}" data-dia-mes="${iso}"><small>${DIES[(x.getDay() + 6) % 7]}</small> <b>${x.getDate()}</b></button>`; }).join('')}</div>
       <div class="tg-row tg-allday"><div class="tg-lab">tot el dia</div>${dies.map(x => {
         const iso = isoDia(x);
         const fr = d.franges.filter(f => f.inici <= iso && iso <= f.fi);
         const evs = llista.filter(e => tocaDia(e, iso) && (e.totElDia || e.inici.slice(0, 10) !== e.fi.slice(0, 10)));
-        return `<div class="tg-cell">${fr.map(f => `<span class="franja">${esc(f.titol)}</span>`).join('')}${evs.map(e => `<button class="ev" style="--c:${colorEv(e)}" data-ev="${e.id}" title="${esc(e.titol)}">${esc(e.titol)}</button>`).join('')}</div>`;
+        return `<div class="tg-cell ${festiuDia(d, iso) ? 'festiu' : ''}">${fr.map(f => `<span class="franja ${esFestiu(f) ? 'festiu' : ''}">${esc(f.titol)}</span>`).join('')}${evs.map(e => `<button class="ev" style="--c:${colorEv(e)}" data-ev="${e.id}" title="${esc(e.titol)}">${esc(e.titol)}</button>`).join('')}</div>`;
       }).join('')}</div>
       <div class="tg-row tg-body"><div class="tg-hores">${Array.from({ length: H_FI - H_INI }, (_, i) => `<span style="top:${i * PX}px">${H_INI + i}:00</span>`).join('')}</div>
       ${dies.map(x => {
         const iso = isoDia(x);
         const evs = llista.filter(e => !e.totElDia && e.inici.slice(0, 10) === iso && e.fi.slice(0, 10) === iso);
-        const festiu = d.franges.some(f => f.inici <= iso && iso <= f.fi && /festiu|vacances|no lectiu/i.test(f.titol));
+        const festiu = festiuDia(d, iso);
         return `<div class="tg-col ${iso === avui ? 'avui' : ''} ${festiu ? 'festiu' : ''}" style="height:${(H_FI - H_INI) * PX}px">${col(evs)}${iso === avui ? araLinia() : ''}</div>`;
       }).join('')}</div>
     </div>`;
