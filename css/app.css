@@ -880,3 +880,5 @@ dialog.cerca-dlg[open] { display: flex; }
 .cfg-ocup.passat i { background: #d2401f; width: 100% !important; }
 .cfg-ocup.buit { background: repeating-linear-gradient(45deg, var(--line), var(--line) 4px, transparent 4px, transparent 8px); }
 .cfg-massiu { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .88rem; color: var(--ink-2); }
+.cfg-grups td:first-child input[type=text] { min-width: 18em; }
+.cfg-grups td select { min-width: 13em; }

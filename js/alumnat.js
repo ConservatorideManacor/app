@@ -421,7 +421,7 @@ function opcionsAssignatura(M, a, fam, curs, esp, seu = '') {
   return { tipus: 'grup', opcions: gs.sort((x, y) => x.nom.localeCompare(y.nom, 'ca', { numeric: true })).map(g => {
     const n = (g.membres || []).length, ple = g.places && n >= g.places;
     const hora = g.sessions.map(x => `${DC[x.dia]} ${hm(x.ini)}`).join(', ');
-    return { valor: g.id, ple, minuts: g.sessions.reduce((t, x) => t + (x.fi - x.ini), 0), text: `${nomGrup(g.nom).nom} · ${ple ? 'PLE ' : ''}${n}/${g.places || '?'} places · ${prof(g)}${hora ? ' · ' + hora : ''}`, prof: prof(g) };
+    return { valor: g.id, ple, minuts: g.sessions.reduce((t, x) => t + (x.fi - x.ini), 0), text: `${nomGrup(g).nom} · ${ple ? 'PLE ' : ''}${n}/${g.places || '?'} places · ${prof(g)}${hora ? ' · ' + hora : ''}`, prof: prof(g) };
   }) };
 }
 

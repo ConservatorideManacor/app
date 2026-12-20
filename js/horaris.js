@@ -148,7 +148,7 @@ export async function carregaModel() {
   errorModel = '';
   const d = await copiaHoraris.llegeix().catch(e => { console.error(e); errorModel = e.message || String(e); return null; });
   if (!d) return null;
-  const [centre, pub, opcions] = await Promise.all([dades('centre'), dades('esdeveniments'), dades('opcions').catch(() => ({}))]);
+  const [centre, pub, opcions] = await Promise.all([dades('centre'), dades('esdeveniments'), dades('opcions').catch(() => ({})), dades('grups').catch(() => null)]);
   const curs = centre.curs;
 
   const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, edifici: e.edifici === 'Seu central' ? (centre.edificis?.[0]?.nom || 'Manacor') : e.edifici, etiqueta: e.nom }])); // el Gwido en diu «Seu central»
@@ -163,7 +163,7 @@ export async function carregaModel() {
   for (const g of d.grups) {
     const cat = categoria(g);
     const titularId = perNomComplet[normalitza(g.titular)] || '';
-    const ng = nomGrup(g.nom);
+    const ng = nomGrup(g);
     const grup = { ...g, cat, titularId, mostra: ng.nom, programa: ng.programa, sessions: [] };
     grups[g.id] = grup;
     for (const m of g.membres || []) (alumnes[m.id] ||= { id: m.id, nom: natural(m.nom), grups: [] }).grups.push(g.id);

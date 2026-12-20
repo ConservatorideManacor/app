@@ -1,4 +1,4 @@
-import { $, $$, esc, ORDRE_PROGRAMES, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
 import { ambServidor, perfil, configServidor } from './servidor.js';
 
 /* Configuració del centre (equip directiu)
@@ -250,7 +250,7 @@ async function accioEnsenyaments(b, d) {
   if (x.aplicaPlaces != null) {
     const v = b.parentElement.querySelector('[data-places-massiu]').value;
     if (v === '') return false;
-    const gs = (d.grups || []).filter(g => !grupsFiltre.f || (g.familia || 'Sense família') === grupsFiltre.f);
+    const gs = (d.grups || []).filter(g => !grupsFiltre.f || nomGrup(g).programa === grupsFiltre.f);
     if (!await confirma(`Es posaran ${v} places a ${gs.length} grups. Continuar?`)) return false;
     gs.forEach(g => { g.places = +v; });
     return true;
@@ -399,29 +399,35 @@ const EDITORS = {
       `${cat.length} assignatures diferents. Si canviau un nom aquí, canvia a tots els programes i cursos on surt. Per afegir-ne o treure'n, anau a la pestanya «Ensenyaments».`)}`;
   },
 
+  // Els grups no duen el prefix del Gwido («EE - », «DA - INI - »): el nom és el normal i es classifiquen pel programa
   grups(d) {
     const l = d.grups || [];
-    const fams = [...new Set([...ORDRE_PROGRAMES, ...l.map(g => g.familia).filter(Boolean)])];
-    const perFam = agrupa(l, g => g.familia || 'Sense família');
+    const prog = g => nomGrup(g).programa;
+    const progs = [...new Set([...ORDRE_PROGRAMES, ...l.map(prog)])];
+    const ordre = p => ORDRE_PROGRAMES.indexOf(p) + 1 || 99;
+    const perProg = agrupa(l.map((g, i) => [g, i]), ([g]) => prog(g));
     const places = l.reduce((t, g) => t + (+g.places || 0), 0), alumnes = l.reduce((t, g) => t + (+g.alumnes || 0), 0);
     const filtre = grupsFiltre.f;
-    const files = l.map((g, i) => [g, i]).filter(([g]) => !filtre || (g.familia || 'Sense família') === filtre);
     const ocup = g => { const p = +g.places || 0, a = +g.alumnes || 0, pc = p ? Math.min(100, Math.round(a / p * 100)) : 0;
       return `<span class="cfg-ocup ${!p ? 'buit' : a > p ? 'passat' : a === p ? 'ple' : ''}" title="${a} alumnes de ${p || '?'} places"><i style="width:${pc}%"></i></span><small>${p ? `${a}/${p}` : 'sense places'}</small>`; };
-    return `<datalist id="cfg-families">${fams.map(f => `<option value="${esc(f)}">`).join('')}</datalist>
-    ${targeta('Grups', `
-      <div class="chips cfg-filtre" role="tablist" aria-label="Filtra per família">
-        <button type="button" class="chip" aria-pressed="${!filtre}" data-filtre-grups="">Tots <small>${l.length}</small></button>
-        ${Object.entries(perFam).sort(([a], [b]) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99)).map(([f, gs]) => `<button type="button" class="chip" aria-pressed="${filtre === f}" data-filtre-grups="${esc(f)}">${esc(f)} <small>${gs.length}</small></button>`).join('')}</div>
-      <div class="cfg-taula"><input type="search" class="cfg-cerca" placeholder="Cerca un grup…" aria-label="Cerca un grup">
-      <div class="taula-scroll"><table><thead><tr><th>Nom del grup</th><th>Família</th><th>Places</th><th>Agrupació</th><th>Ocupació</th><th></th></tr></thead><tbody>
-      ${files.map(([g, i]) => `<tr><td>${input(d, `grups.${i}.nom`)}</td><td>${input(d, `grups.${i}.familia`, 'text', { llista: 'cfg-families' })}</td>
+    const fila = ([g, i]) => { const n = nomGrup(g);
+      return `<tr><td><input type="text" data-c="grups.${i}.nomVisible" data-t="text" value="${esc(n.nom)}" aria-label="Nom del grup" ${g.nom && g.nom !== n.nom ? `title="Al Gwido: ${esc(g.nom)}"` : ''}></td>
+        <td><select data-c="grups.${i}.programa" data-t="select" aria-label="Programa">${progs.map(p => `<option ${p === n.programa ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></td>
         <td>${input(d, `grups.${i}.places`, 'num', { min: 0, pas: 1, w: '6em' })}</td><td>${input(d, `grups.${i}.agrupacio`, 'check')}</td><td class="cfg-ocup-td">${ocup(g)}</td>
-        <td class="num cfg-fila-acc"><button type="button" class="btn btn-sm btn-ghost" data-duplica="grups.${i}" title="Duplica el grup">⧉</button><button type="button" class="btn btn-sm btn-ghost" data-treu="grups.${i}" data-confirma="${g.alumnes ? `El grup «${esc(g.nom)}» té ${g.alumnes} alumnes. Segur que el voleu treure?` : ''}" title="Treu el grup" aria-label="Treu">✕</button></td></tr>`).join('')}
+        <td class="num cfg-fila-acc"><button type="button" class="btn btn-sm btn-ghost" data-duplica="grups.${i}" title="Duplica el grup">⧉</button><button type="button" class="btn btn-sm btn-ghost" data-treu="grups.${i}" data-confirma="${g.alumnes ? `El grup «${esc(n.nom)}» té ${g.alumnes} alumnes. Segur que el voleu treure?` : ''}" title="Treu el grup" aria-label="Treu">✕</button></td></tr>`; };
+    const seccions = Object.entries(perProg).filter(([p]) => !filtre || p === filtre).sort(([a], [b]) => ordre(a) - ordre(b));
+    return `${targeta('Grups', `
+      <div class="chips cfg-filtre" role="tablist" aria-label="Filtra per programa">
+        <button type="button" class="chip" aria-pressed="${!filtre}" data-filtre-grups="">Tots <small>${l.length}</small></button>
+        ${Object.entries(perProg).sort(([a], [b]) => ordre(a) - ordre(b)).map(([p, gs]) => `<button type="button" class="chip" aria-pressed="${filtre === p}" data-filtre-grups="${esc(p)}">${esc(p)} <small>${gs.length}</small></button>`).join('')}</div>
+      <div class="cfg-taula cfg-grups"><input type="search" class="cfg-cerca" placeholder="Cerca un grup…" aria-label="Cerca un grup">
+      <div class="taula-scroll"><table><thead><tr><th>Grup</th><th>Programa</th><th>Places</th><th>Agrupació</th><th>Ocupació</th><th></th></tr></thead><tbody>
+      ${seccions.map(([p, gs]) => `<tr class="programa-fila"><th colspan="6">${esc(p)} <small class="muted">${gs.length} grup${gs.length === 1 ? '' : 's'}</small></th></tr>`
+        + gs.sort(([x], [y]) => nomGrup(x).nom.localeCompare(nomGrup(y).nom, 'ca', { numeric: true })).map(fila).join('')).join('')}
       </tbody></table></div>
-      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="grups" data-nou="${esc(JSON.stringify({ id: '@', nom: '', familia: filtre && filtre !== 'Sense família' ? filtre : '', alumnes: 0, places: 15, agrupacio: false }))}">＋ Afegeix un grup</button>
-        ${files.length ? `<span class="cfg-massiu">Places de tots els grups ${filtre ? 'filtrats' : ''}: <input type="number" min="0" step="1" style="width:6em" data-places-massiu aria-label="Places"> <button type="button" class="btn btn-sm btn-ghost" data-aplica-places>Aplica</button></span>` : ''}</p></div>`,
-      `${l.length} grups · ${places} places · ${alumnes} alumnes${places ? ` (${Math.round(alumnes / places * 100)}% d'ocupació)` : ''}. Els alumnes de cada grup es porten a Alumnat i les classes a Horaris.`)}`;
+      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="grups" data-nou="${esc(JSON.stringify({ id: '@', nom: '', nomVisible: '', programa: filtre || 'Agrupacions', familia: filtre || '', alumnes: 0, places: 15, agrupacio: false }))}">＋ Afegeix un grup${filtre ? ' a ' + esc(filtre) : ''}</button>
+        <span class="cfg-massiu">Places de tots els grups ${filtre ? 'de ' + esc(filtre) : ''}: <input type="number" min="0" step="1" style="width:6em" data-places-massiu aria-label="Places"> <button type="button" class="btn btn-sm btn-ghost" data-aplica-places>Aplica</button></span></p></div>`,
+      `${l.length} grups · ${places} places · ${alumnes} alumnes${places ? ` (${Math.round(alumnes / places * 100)}% d'ocupació)` : ''}. Cada grup va dins el seu programa, sense el prefix del Gwido («EE - », «DA - »…). Els alumnes es porten a Alumnat i les classes a Horaris.`)}`;
   },
 
   especialitats(d) {
@@ -431,6 +437,17 @@ const EDITORS = {
       { afegeix: 'Afegeix una especialitat', nou: { codi: '', nom: '', alumnes: 0, departament: '' }, cerca: true }))}`;
   },
 };
+
+// Grups: només es desa el nom o el programa quan són diferents del que es dedueix del nom del Gwido
+function netejaGrups(d) {
+  for (const g of d.grups || []) {
+    if (!g.nom) g.nom = g.nomVisible || '';
+    const b = nomGrup(g.nom);
+    if (!g.nomVisible || g.nomVisible === b.nom) delete g.nomVisible;
+    if (!g.programa || g.programa === b.programa) delete g.programa;
+    if (!g.familia && g.programa) g.familia = g.programa;
+  }
+}
 
 // ---------- Comprovacions abans de desar ----------
 function errors(nom, d) {
@@ -446,7 +463,11 @@ function errors(nom, d) {
     if (!(d.diesLectius || []).length) e.push('Marcau almenys un dia lectiu.');
     if (d.horari?.inici && d.horari?.fi && d.horari.inici >= d.horari.fi) e.push('La darrera hora ha de ser després de la primera.');
   }
-  if (nom === 'grups') { if ((d.grups || []).some(g => !String(g.nom || '').trim())) e.push('Hi ha grups sense nom.'); dup(d.grups, 'nom', 'Grup'); }
+  if (nom === 'grups') {
+    if ((d.grups || []).some(g => !String(g.nomVisible ?? g.nom ?? '').trim())) e.push('Hi ha grups sense nom.');
+    const vist = new Set();
+    for (const g of d.grups || []) { const n = nomGrup(g), k = normalitza(n.programa + '|' + n.nom); if (vist.has(k)) e.push(`Grup repetit a ${n.programa}: «${n.nom}»`); vist.add(k); }
+  }
   if (nom === 'especialitats') { if ((d.especialitats || []).some(x => !String(x.codi || '').trim() || !String(x.nom || '').trim())) e.push('Hi ha especialitats sense codi o sense nom.'); dup(d.especialitats, 'codi', 'Codi'); }
   if (nom === 'ensenyaments') {
     for (const f of d.families || []) {
@@ -619,7 +640,7 @@ export async function vistaConfiguracio(main) {
   // Els selects de departament depenen de la llista de departaments: es tornen a pintar en sortir del camp
   form.addEventListener('change', ev => {
     const el = ev.target;
-    if (el.dataset.t === 'mapa' || /\.(nom|preu|edat|inactiu|minuts|obligatori|especialitat)$|^nomsItineraris\./.test(el.dataset.c || '')) pinta(); // resums dels títols
+    if (el.dataset.t === 'mapa' || /\.(nom|nomVisible|programa|places|preu|edat|inactiu|minuts|obligatori|especialitat)$|^nomsItineraris\./.test(el.dataset.c || '')) pinta(); // resums dels títols
     if (el.dataset.reanomena != null) {
       const vell = el.dataset.reanomena, nou = el.value.trim();
       if (!nou || nou === vell) { el.value = vell; return; }
@@ -651,6 +672,7 @@ export async function vistaConfiguracio(main) {
       const m = /^families\.(\d+)\.programes$/.exec(b.dataset.afegeix);
       const k = m ? `f${m[1]}p${l.length - 1}` : b.dataset.afegeix === 'families' ? `f${l.length - 1}` : b.dataset.afegeix === 'edificis' ? `ed${l.length - 1}` : null;
       if (k && obre(k)) { /* obert */ }
+      else if ($(`[data-c^="${CSS.escape(b.dataset.afegeix)}.${l.length - 1}."]:not([readonly])`, form)) { const el = $(`[data-c^="${CSS.escape(b.dataset.afegeix)}.${l.length - 1}."]:not([readonly])`, form); el.closest('tr')?.removeAttribute('hidden'); el.scrollIntoView({ block: 'center' }); el.focus(); }
       else { const t = $(`[data-afegeix="${CSS.escape(b.dataset.afegeix)}"]`, form)?.closest('.cfg-taula'); const tr = t && $$('tbody tr', t).pop(); tr?.hidden && (tr.hidden = false); $('input:not([readonly])', tr)?.focus(); }
     }
   });
@@ -666,6 +688,7 @@ export async function vistaConfiguracio(main) {
     const e = errors(nom, d);
     if (e.length) return avisa('No s\'ha desat:\n\n· ' + e.join('\n· '));
     ev.target.disabled = true;
+    if (nom === 'grups') netejaGrups(d);
     try { await desa(nom, d); pendents = false; await vistaConfiguracio(main); $('[data-estat]', main).textContent = 'Desat ✓'; }
     catch (err) { ev.target.disabled = false; avisa('No s\'ha pogut desar: ' + err.message); }
   };

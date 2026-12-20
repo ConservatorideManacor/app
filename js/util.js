@@ -27,6 +27,8 @@ export async function dades(nom) {
     })();
     if (nom === 'centre') cache[nom].then(c => aplicaColorCentre(c?.color)).catch(() => {});
     // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments
+    // El nom i el programa de cada grup es poden canviar a Configuració → Grups
+    if (nom === 'grups') cache[nom].then(g => { for (const k in GRUPS_CONFIG) delete GRUPS_CONFIG[k]; for (const x of g?.grups || []) if (x.nomVisible || x.programa) GRUPS_CONFIG[x.id] = x; }).catch(() => {});
     if (nom === 'ensenyaments') cache[nom].then(e => Object.assign(NOMS_ITINERARIS, e?.nomsItineraris || {})).catch(() => {});
   }
   return cache[nom];
@@ -140,7 +142,14 @@ export async function copia(text) {
 const PROGRAMES_GRUP = { EE: 'Ensenyaments elementals', EP: 'Ensenyaments professionals', PEI: 'PEI', INI: 'Iniciació', SNS: 'Sensibilització', MMA: 'Música a mida adults', MM: 'Música a mida' };
 const PROGRAMES_DANSA = { 'A MIDA': 'Dansa a mida', ELEMENTAL: 'Dansa elemental', INI: 'Iniciació a la dansa', SNS: 'Sensibilització a la dansa' };
 export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa', 'Iniciació', 'Iniciació a la dansa', 'Ensenyaments elementals', 'PEI', 'Ensenyaments professionals', 'Música a mida', 'Música a mida adults', 'Dansa elemental', 'Dansa a mida', 'Agrupacions'];
-export function nomGrup(nomGwido) {
+// nomGrup(«EE - Piano 1A») o nomGrup(grup): amb un grup, mana el nom i el programa posats a Configuració → Grups
+const GRUPS_CONFIG = {};
+export function nomGrup(x) {
+  if (x && typeof x === 'object') {
+    const c = 'nomVisible' in x || 'programa' in x ? x : GRUPS_CONFIG[x.id] || x, b = nomGrup(x.nom);
+    return { programa: c.programa || b.programa, nom: c.nomVisible || b.nom };
+  }
+  const nomGwido = x;
   let n = String(nomGwido || '').trim(), programa = 'Agrupacions';
   let m = n.match(/^DA\s*-\s*(A MIDA|ELEMENTAL|INI|SNS)\s*-\s*(.*)$/i);
   if (m) {
