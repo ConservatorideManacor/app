@@ -843,6 +843,15 @@ export async function iniciPersonal(main, P, evs) {
     const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
     const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
     const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 8);
+    // Alerta primerenca: alumnes de les meves classes amb un 10% o més de faltes a les meves classes
+    const meusGrups = new Set(sess.filter(s => s.tipus === 'l').map(s => s.grup.id));
+    const perAl = {};
+    for (const c of A.controls) if (c.grups?.some(g => meusGrups.has(g))) for (const [id, v] of Object.entries(c.alumnes || {})) {
+      const r = perAl[id] ||= { n: 0, F: 0, m: [] }; r.n++; if (esFalta(v.t)) r.F++; r.m.push({ d: c.data, ini: c.ini, t: v.t });
+    }
+    const vigila = Object.entries(perAl).filter(([id, r]) => M.alumnes[id] && r.n >= MIN_SESSIONS && 100 * r.F / r.n >= 10)
+      .map(([id, r]) => ({ a: M.alumnes[id], pf: Math.round(100 * r.F / r.n), niv: nivellDe(100 * r.F / r.n), m: r.m.sort((x, y) => x.d.localeCompare(y.d) || x.ini - y.ini).slice(-8) }))
+      .sort((x, y) => y.pf - x.pf).slice(0, 6);
     main.innerHTML = cap + `<a class="btn btn-passa" href="#/avui">Passa llista</a>
       ${pendents.length ? `<div class="note warn" style="margin-bottom:14px">Teniu <strong>${pendents.length} llist${pendents.length === 1 ? 'a' : 'es'} sense passar</strong>. <a href="#/llistes">Passau-les ara →</a></div>` : ''}
       <div class="grid g2" style="align-items:start">
@@ -863,6 +872,8 @@ export async function iniciPersonal(main, P, evs) {
               <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}</small></span></li>`).join('')}</ul>`
               : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}
           </section>
+          ${vigila.length ? `<section class="card"><div class="card-cap"><h2>Alumnes a vigilar</h2><a href="#/alumnes">Tots →</a></div>
+            <ul class="list">${vigila.map(x => `<li><span style="min-width:0;flex:1"><a href="#/horaris/alumne/${encodeURIComponent(x.a.id)}"><strong>${esc(x.a.nom)}</strong></a><br>${tira(x.m)}</span><span class="niv-pct niv-${x.niv.k}" title="${esc(x.niv.desc)} a les vostres classes">${x.pf}%</span></li>`).join('')}</ul></section>` : ''}
           ${activitats}
         </section>
       </div>`;
@@ -891,6 +902,7 @@ export async function iniciPersonal(main, P, evs) {
         <span style="min-width:0"><strong>${esc(s.grup.permanent ? s.grup.mostra : assigCurta(s.grup.assignatura))}</strong><br><small class="muted">${esc([M.espais[s.espaiId]?.nom, prof(s)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>`
         : '<p class="muted">No hi ha classes els propers dies.</p>'}
       <h3 class="sub">Assistència</h3>
+      ${(() => { const cs = A.controls.filter(c => c.alumnes?.[id]).sort((x, y) => x.data.localeCompare(y.data) || x.ini - y.ini).slice(-14); return cs.length ? `<p class="tira-familia">${tira(cs.map(c => ({ d: c.data, t: c.alumnes[id].t })))} <small class="muted">darreres classes</small></p>` : ''; })()}
       <p>${faltes.length ? `${faltes.length} falt${faltes.length === 1 ? 'a' : 'es'} aquest curs${sense ? ` · <strong>${sense} sense justificar</strong>` : ''}` : 'Cap falta aquest curs. 👏'}</p>
       <a class="btn" href="#/absencies">${sense ? 'Justifica les faltes o avisa d\'una absència' : 'Avisa que no vindrà a classe'}</a>
     </section>`;
