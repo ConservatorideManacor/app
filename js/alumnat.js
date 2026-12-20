@@ -348,7 +348,7 @@ function opcionsPrograma(ens, v) {
       posats = true;
       return `<optgroup label="Ensenyaments reglats">${reglats.map(r => `<option value="${r.clau}|" ${sel(r.clau + '|')}>${esc(r.nom)}</option>`).join('')}</optgroup>`;
     }
-    return `<optgroup label="${esc(f.nom)}">${(f.programes || []).map(p => {
+    return `<optgroup label="${esc(f.nom)}">${(f.programes || []).filter(p => !p.inactiu || sel(`${familiaDe(f.clau, p.nom)}|${p.nom}`)).map(p => {
       const fam = familiaDe(f.clau, p.nom);
       return `<option value="${fam}|${esc(p.nom)}" ${sel(`${fam}|${p.nom}`)}>${esc(p.nom)}</option>`;
     }).join('')}</optgroup>`;

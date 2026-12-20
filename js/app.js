@@ -1,5 +1,5 @@
 import { nomItinerari, nomGrup, ORDRE_PROGRAMES } from './util.js';
-import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta } from './util.js';
+import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
@@ -11,7 +11,7 @@ import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } fro
 import { vistaDirectori } from './directori.js';
 import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaResumErrors } from './revisio.js';
 import { iniciaCerca } from './cerca.js';
-import { vistaConfiguracio, oblidaConfiguracio } from './configuracio.js';
+import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
 
@@ -42,7 +42,8 @@ async function vistaInici() {
     main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
     return;
   }
-  const [centre, grups, esp, cal] = await Promise.all([dades('centre'), dades('grups'), dades('especialitats'), carregaEsdeveniments()]);
+  const [centre, grups, esp, cal, ens] = await Promise.all([dades('centre'), dades('grups'), dades('especialitats'), carregaEsdeveniments(), dades('ensenyaments')]);
+  const nProgrames = ens.families.reduce((s, f) => s + (f.programes || []).filter(p => !p.inactiu).length + Object.values(f.plans || {}).reduce((t, cs) => t + Object.keys(cs).length, 0), 0);
   let nAlumnesLocals = 0;
   try { nAlumnesLocals = (await alumnes.tots()).filter(a => a.estat !== 'baixa').length; } catch { /* sense IndexedDB */ }
   const avui = isoDia(new Date());
@@ -131,7 +132,7 @@ async function vistaInici() {
     <details class="xifres"><summary>Xifres del curs i accessos directes</summary>
     <div class="grid g4" style="margin:12px 0 16px">
       <a class="card kpi" href="#/alumnat" style="text-decoration:none;color:inherit"><b>${centre.curs.alumnesActuals}</b><span>alumnes matriculats (Gwido)${nAlumnesLocals ? ` · ${nAlumnesLocals} a la base local` : ''}</span></a>
-      <a class="card kpi" href="#/ensenyaments" style="text-decoration:none;color:inherit"><b>53</b><span>programes · ${esp.especialitats.length} especialitats actives</span></a>
+      <a class="card kpi" href="#/ensenyaments" style="text-decoration:none;color:inherit"><b>${nProgrames}</b><span>programes i cursos · ${esp.especialitats.length} especialitats actives</span></a>
       <a class="card kpi" href="#/grups" style="text-decoration:none;color:inherit"><b>${grups.grups.length}</b><span>grups · ${Math.round(ocupacio * 100)}% de places ocupades</span></a>
       <a class="card kpi" href="#/calendari" style="text-decoration:none;color:inherit"><b>${cal.tots.filter(e => e.curs === centre.curs.nom).length}</b><span>activitats al calendari d'aquest curs</span></a>
     </div>
@@ -208,9 +209,9 @@ async function vistaEnsenyaments() {
           ${f.plans ? `${blocReglat(f)}
             ${f.segonaEspecialitat ? `<p class="muted" style="margin-top:10px;font-size:.85rem">Cada assignatura té també les variants «SAC» i «PENDENT» al Gwido (assignatures pendents de cursos anteriors).</p>` : ''}` : ''}
           ${f.programes ? f.programes.map(p => `
-            <h3 style="margin-top:14px">${esc(p.nom)} ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} <span class="tag">${p.alumnes} alumnes</span> ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</h3>
+            <h3 style="margin-top:14px">${esc(p.nom)} ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</h3>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
-            <div class="table-wrap"><table><tbody>${p.apartats.map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div>`).join('') : ''}
+            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div>`).join('') : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
         <div class="grid g3">${ens.sistemesClassificacio.map(s => `<div><h3>${esc(s.nom)}</h3><ul style="margin:0;padding-left:18px;color:var(--ink-2)">${s.tipus.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
@@ -485,7 +486,19 @@ async function encamina() {
   }
   main.focus({ preventScroll: true });
 }
-addEventListener('hashchange', encamina);
+// Si es surt de Configuració amb canvis sense desar, es demana abans
+let hashActual = location.hash;
+addEventListener('hashchange', async () => {
+  const nou = location.hash;
+  if (canvisPendents(nou) && hashActual.startsWith('#/configuracio') && nou !== hashActual) {
+    history.replaceState(null, '', hashActual);
+    if (!await confirma('Hi ha canvis a la configuració que encara no heu desat. Si sortiu ara, es perdran.', { ok: 'Surt sense desar', cancel: 'Continua editant', perill: true })) return;
+    descartaCanvis();
+    history.replaceState(null, '', nou);
+  }
+  hashActual = nou;
+  encamina();
+});
 if (ambServidor) {
   $$('[data-nav]').forEach(a => { a.hidden = true; });
 } else {

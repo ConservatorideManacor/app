@@ -137,8 +137,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 50%, transparen
 .date-box small { font-size: .68rem; text-transform: uppercase; }
 .empty { padding: 30px; text-align: center; color: var(--ink-3); }
 details.card summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
-details.card summary::after { content: "＋"; color: var(--ink-3); }
-details.card[open] summary::after { content: "－"; }
+details.card > summary::after { content: "＋"; color: var(--ink-3); }
+details.card[open] > summary::after { content: "－"; }
 details.card[open] summary { margin-bottom: 12px; }
 .cursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
 .curs { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
@@ -545,8 +545,8 @@ h3.sub { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; col
 .hora-box small { display: block; font-weight: 400; color: var(--ink-3); font-size: .75rem; }
 
 /* Pestanyes d'una secció (El meu horari / Els meus alumnes) */
-.pestanyes-seccio { display: flex; gap: 4px; border-bottom: 1px solid var(--line, rgba(0,0,0,.1)); margin-bottom: 14px; }
-.pestanyes-seccio a { padding: 8px 14px; text-decoration: none; color: var(--ink-2); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.pestanyes-seccio { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line, rgba(0,0,0,.1)); margin-bottom: 14px; }
+.pestanyes-seccio a { white-space: nowrap; padding: 8px 14px; text-decoration: none; color: var(--ink-2); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .pestanyes-seccio a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent, #e5484d); }
 
 .revisa-llista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 16px; }
@@ -837,3 +837,26 @@ dialog.cerca-dlg[open] { display: flex; }
 .accio svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 @media (max-width: 380px) { .accions { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .tauler-cap .hide-sm { display: none; } }
+/* Configuració: ensenyaments, plans d'estudis i catàleg d'assignatures */
+.cfg-botons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.cfg-botons > span { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-peu { justify-content: space-between; }
+.cfg-nota { font-size: .85rem; margin: 10px 0 0; }
+.cfg-fila-acc { white-space: nowrap; }
+.cfg-fila-acc .btn { padding-inline: 8px; }
+.cfg-fila-acc .btn[disabled] { opacity: .25; }
+.cfg-itins { margin: 4px 0 12px; }
+.cfg-itins .cfg-chip-nou { border-style: dashed; opacity: 1; }
+.cfg-itin { border-left: 3px solid var(--accent, #e5484d); padding-left: 14px; }
+.cfg-inactiu > summary { opacity: .6; }
+.cfg-inactiu > summary::before { content: "⏸ "; }
+.cfg-llocs { font-size: .85rem; color: var(--ink-2); }
+.cfg-llocs span { display: block; }
+.cfg-intro .chips { margin-top: 10px; }
+.cfg-intro .chip { text-decoration: none; color: inherit; }
+.cfg-suposicio ul { margin: 8px 0 0; padding-left: 18px; }
+.cfg-suposicio li { margin: 4px 0; }
+.cfg-h3 small { font-weight: 400; }
+.cfg-cataleg td:first-child input { min-width: 16em; }
+.cfg-taula td:first-child input[type=text] { min-width: 13em; }
+.cfg-taula td:has(> input[type=checkbox]) { text-align: center; }

@@ -26,6 +26,8 @@ export async function dades(nom) {
       return desat ?? dadesOriginals(nom);
     })();
     if (nom === 'centre') cache[nom].then(c => aplicaColorCentre(c?.color)).catch(() => {});
+    // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments
+    if (nom === 'ensenyaments') cache[nom].then(e => Object.assign(NOMS_ITINERARIS, e?.nomsItineraris || {})).catch(() => {});
   }
   return cache[nom];
 }
@@ -84,6 +86,23 @@ function finestra(text, { titol = '', ok = 'D\'acord', cancel = null, perill = f
 }
 export const confirma = (text, o = {}) => finestra(text, { ok: 'Continua', cancel: 'Cancel·la', ...o });
 export const avisa = (text, o = {}) => finestra(text, o).then(() => {});
+// demana('Nom del nou itinerari', { valor, ph, ok }) → Promise<string|null> (null si es cancel·la)
+export function demana(text, { valor = '', ph = '', ok = 'D\'acord', titol = '' } = {}) {
+  return new Promise(resol => {
+    const d = document.createElement('dialog');
+    d.className = 'avis';
+    d.innerHTML = `<form method="dialog"><div class="avis-cos">${titol ? `<h2>${esc(titol)}</h2>` : ''}<label class="avis-camp">${esc(text)}<input type="text" value="${esc(valor)}" placeholder="${esc(ph)}"></label></div>
+      <div class="avis-botons"><button type="button" class="btn btn-ghost" data-no>Cancel·la</button><button class="btn" data-si>${esc(ok)}</button></div></form>`;
+    const inp = d.querySelector('input');
+    const tanca = v => { d.close(); d.remove(); resol(v); };
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (v) tanca(v); else inp.focus(); };
+    d.querySelector('[data-no]').onclick = () => tanca(null);
+    d.addEventListener('cancel', e => { e.preventDefault(); tanca(null); });
+    document.body.append(d);
+    d.showModal();
+    inp.focus(); inp.select();
+  });
+}
 
 export function toast(msg) {
   const t = $('.toast');

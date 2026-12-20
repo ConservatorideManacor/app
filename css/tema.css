@@ -210,3 +210,5 @@ table[data-no-ordena] th { cursor: default; }
   main { padding-top: 24px; }
 }
 @media print { .table-wrap { max-height: none; overflow: visible; } th { position: static; } }
+.avis-camp { display: grid; gap: 8px; color: var(--ink-2); font-weight: 600; }
+.avis-camp input { width: 100%; }

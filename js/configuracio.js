@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa } from './util.js';
+import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
 import { ambServidor, perfil, configServidor } from './servidor.js';
 
 /* Configuració del centre (equip directiu)
@@ -10,6 +10,15 @@ import { ambServidor, perfil, configServidor } from './servidor.js';
  */
 
 export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats' };
+// Pestanyes de la pàgina: cadascuna edita un bloc (Assignatures és una altra manera de veure Ensenyaments)
+const PESTANYES = {
+  centre: { nom: 'Centre', bloc: 'centre' },
+  ensenyaments: { nom: 'Ensenyaments', bloc: 'ensenyaments' },
+  assignatures: { nom: 'Assignatures', bloc: 'ensenyaments' },
+  grups: { nom: 'Grups', bloc: 'grups' },
+  especialitats: { nom: 'Especialitats', bloc: 'especialitats' },
+  opcions: { nom: 'Opcions', bloc: 'opcions' },
+};
 const LOCAL = nom => 'config.' + nom;
 
 // ---------- On es desa ----------
@@ -65,7 +74,9 @@ function input(d, c, t = 'text', o = {}) {
     case 'num': return `<input type="number" ${a} value="${esc(v ?? '')}" ${o.min != null ? `min="${o.min}"` : ''} step="${o.pas || 'any'}" style="max-width:${o.w || '9em'}">`;
     case 'date': case 'time': return `<input type="${t}" ${a} value="${esc(v ?? '')}">`;
     case 'color': return `<input type="color" ${a} value="${esc(v || COLOR_PER_DEFECTE)}" style="width:64px;height:40px;padding:3px">`;
-    case 'select': return `<select ${a}>${(o.op || []).map(([k, n]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+    case 'llista': return `<input type="text" ${a} value="${esc((v || []).join(', '))}">`;
+    case 'selnum':
+    case 'select': return `<select ${a}${o.w ? ` style="min-width:0;width:${o.w}"` : ''}>${(o.op || []).map(([k, n]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     case 'linies': return `<textarea ${a} rows="${o.files || 6}">${esc((v || []).join('\n'))}</textarea>`;
     case 'mapa': return `<textarea ${a} rows="${o.files || 6}">${esc(Object.entries(v || {}).map(([k, n]) => `${k} = ${n}`).join('\n'))}</textarea>`;
     default: return `<input type="text" ${a} value="${esc(v ?? '')}">`;
@@ -78,7 +89,8 @@ const camp = (d, c, etiqueta, t, o = {}) => t === 'check'
 function llegeix(el) {
   const t = el.dataset.t, v = el.value;
   if (t === 'check') return el.checked;
-  if (t === 'num') return v === '' ? undefined : Number(v);
+  if (t === 'num' || t === 'selnum') return v === '' ? undefined : Number(v);
+  if (t === 'llista') { const l = v.split(',').map(x => x.trim()).filter(Boolean); return l.length ? l : undefined; }
   if (t === 'linies') return v.split('\n').map(s => s.trim()).filter(Boolean);
   if (t === 'mapa') return Object.fromEntries(v.split('\n').map(s => s.split('=')).filter(p => p.length > 1 && p[0].trim()).map(([k, ...n]) => [k.trim(), n.join('=').trim()]));
   return v;
@@ -86,17 +98,191 @@ function llegeix(el) {
 
 /* Taula editable d'una llista d'objectes. cols: [{k, e (etiqueta), t, ...opcions de input}]
  * nou: objecte per a cada fila nova («id: '@'» → se'n genera un) */
-function taula(d, c, cols, { afegeix = 'Afegeix', nou = {}, cerca = false } = {}) {
+function taula(d, c, cols, { afegeix = 'Afegeix', nou = {}, cerca = false, ordena = false } = {}) {
   const llista = get(d, c) || [];
   return `<div class="cfg-taula">${cerca ? `<input type="search" class="cfg-cerca" placeholder="Cerca…" aria-label="Cerca a la llista">` : ''}
     <div class="taula-scroll"><table><thead><tr>${cols.map(x => `<th>${x.e}</th>`).join('')}<th></th></tr></thead><tbody>
     ${llista.map((_, i) => `<tr>${cols.map(x => `<td>${input(d, `${c}.${i}.${x.k}`, x.t, x)}</td>`).join('')}
-      <td class="num"><button type="button" class="btn btn-sm btn-ghost" data-treu="${esc(c)}.${i}" title="Treu aquesta fila" aria-label="Treu">✕</button></td></tr>`).join('')}
+      <td class="num cfg-fila-acc">${ordena ? `<button type="button" class="btn btn-sm btn-ghost" data-mou="${esc(c)}.${i}" data-dir="-1" title="Puja" aria-label="Puja" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn btn-sm btn-ghost" data-mou="${esc(c)}.${i}" data-dir="1" title="Baixa" aria-label="Baixa" ${i < llista.length - 1 ? '' : 'disabled'}>↓</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" data-treu="${esc(c)}.${i}" title="Treu aquesta fila" aria-label="Treu">✕</button></td></tr>`).join('')}
     </tbody></table></div>
     <button type="button" class="btn btn-sm btn-ghost" data-afegeix="${esc(c)}" data-nou="${esc(JSON.stringify(nou))}">＋ ${afegeix}</button></div>`;
 }
 const targeta = (titol, cos, explica = '') => `<section class="card"><h2>${titol}</h2>${explica ? `<p class="muted" style="margin-top:-4px">${explica}</p>` : ''}${cos}</section>`;
 const suposicio = t => `<p class="cfg-suposicio"><b>Per confirmar:</b> ${t}</p>`;
+
+// ---------- Ensenyaments: programes, plans d'estudis i catàleg d'assignatures ----------
+const ordinal = n => n + ({ 1: 'r', 2: 'n', 3: 'r', 4: 't' }[n] || 'è');
+const nomCurs = n => /^\d+$/.test(n) ? ordinal(+n) + ' curs' : n;
+const perNum = (a, b) => (+a || 0) - (+b || 0) || String(a).localeCompare(String(b));
+const hores = l => {
+  const m = (l || []).reduce((s, a) => s + (a.obligatori && a.especialitat !== 2 ? +a.minuts || 0 : 0), 0);
+  return m ? `${Math.floor(m / 60) ? Math.floor(m / 60) + ' h' : ''}${m % 60 ? ' ' + (m % 60) + ' min' : ''}/setmana`.trim() : '';
+};
+const nomItin = (d, k) => d.nomsItineraris?.[k] || nomItinerari(k);
+const agrupa = (l, f) => l.reduce((o, x) => ((o[f(x)] ||= []).push(x), o), {});
+const COLS_PROGRAMA = [{ k: 'nom', e: 'Assignatura', llista: 'cfg-assignatures' }, { k: 'obligatori', e: 'Obligatòria', t: 'check' },
+  { k: 'minuts', e: 'Minuts/setmana', t: 'num', min: 0, pas: 5, w: '7em' }, { k: 'preu', e: 'Preu (€)', t: 'num', min: 0, w: '7em', ph: 'inclòs' }];
+const COLS_PLA = [{ k: 'nom', e: 'Assignatura', llista: 'cfg-assignatures' }, { k: 'obligatori', e: 'Obligatòria', t: 'check' },
+  { k: 'especialitat', e: 'Especialitat', t: 'selnum', op: [['', '—'], [1, '1a'], [2, '2a']], w: '5em' },
+  { k: 'minuts', e: 'Minuts/setm.', t: 'num', min: 0, pas: 5, w: '5.5em' }, { k: 'preu', e: 'Preu extra (€)', t: 'num', min: 0, w: '6em' },
+  { k: 'gwido', e: 'Nom al Gwido', t: 'llista', ph: 'separats per comes' }];
+
+function botoMou(cami, i, n, que) {
+  return `<button type="button" class="btn btn-sm btn-ghost" data-mou="${cami}" data-dir="-1" ${i ? '' : 'disabled'} title="Mou amunt ${que}">↑ Amunt</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-mou="${cami}" data-dir="1" ${i < n - 1 ? '' : 'disabled'} title="Mou avall ${que}">↓ Avall</button>`;
+}
+
+export function catalegAssignatures(d) {
+  const m = new Map();
+  const posa = (a, fam, lloc, curs) => {
+    const nom = String(a.nom || '').trim();
+    if (!nom) return;
+    if (!m.has(nom)) m.set(nom, { nom, n: 0, minuts: new Set(), llocs: {} });
+    const e = m.get(nom);
+    e.n++; if (a.minuts) e.minuts.add(a.minuts);
+    const l = (e.llocs[fam] ||= new Map());
+    if (!l.has(lloc)) l.set(lloc, new Set());
+    if (curs) l.get(lloc).add(curs);
+  };
+  for (const f of d.families || []) {
+    for (const p of f.programes || []) for (const a of p.apartats || []) posa(a, f.nom, p.nom);
+    for (const [I, cs] of Object.entries(f.plans || {})) for (const [n, pl] of Object.entries(cs)) for (const a of pl.apartats || []) posa(a, f.nom, nomItin(d, I), n);
+  }
+  return [...m.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+}
+const datalistAssignatures = d => `<datalist id="cfg-assignatures">${catalegAssignatures(d).map(a => `<option value="${esc(a.nom)}">`).join('')}</datalist>`;
+// Totes les llistes d'assignatures (per reanomenar)
+function totsApartats(d) {
+  return (d.families || []).flatMap(f => [...(f.programes || []).flatMap(p => p.apartats || []),
+    ...Object.values(f.plans || {}).flatMap(cs => Object.values(cs).flatMap(pl => pl.apartats || []))]);
+}
+
+function editorPrograma(d, i, j, p, n) {
+  const c = `families.${i}.programes.${j}`;
+  const info = [p.preu, p.edat, hores(p.apartats), p.inactiu ? 'no s\'oferta' : ''].filter(Boolean).map(esc).join(' · ');
+  return `<details class="cfg-sub ${p.inactiu ? 'cfg-inactiu' : ''}" data-k="f${i}p${j}"><summary>${esc(p.nom || 'Programa nou')} <small class="muted">${info}</small></summary>
+    <div class="form">${camp(d, `${c}.nom`, 'Programa', 'text', { ajuda: p.alumnes ? 'Té alumnes: si li canviau el nom, revisau les matrícules que ja el tenen.' : '' })}${camp(d, `${c}.preu`, 'Preu', 'text', { ph: 'p. ex. 102,10 €' })}${camp(d, `${c}.edat`, 'Edat', 'text', { ph: 'p. ex. 4-5 anys' })}
+      ${camp(d, `${c}.nivells`, 'Nivells o cursos (un per línia)', 'mapa', { files: 3, ajuda: 'Opcional. Escriviu «clau = Nom», p. ex. «1 = 1r d\'iniciació». Surten a la matrícula.' })}
+      ${camp(d, `${c}.estils`, 'Estils (un per línia)', 'linies', { files: 3, ajuda: 'Opcional, sobretot per a dansa.' })}
+      ${camp(d, `${c}.inactiu`, 'Aquest curs no s\'oferta (s\'amaga a les matrícules noves, però no es perd)', 'check', { full: true })}</div>
+    <h3 class="cfg-h3">Assignatures del programa <small class="muted">${hores(p.apartats) ? '· obligatòries: ' + hores(p.apartats) : ''}</small></h3>
+    ${taula(d, `${c}.apartats`, COLS_PROGRAMA, { afegeix: 'Afegeix una assignatura', nou: { nom: '', obligatori: true, minuts: 60 }, ordena: true })}
+    <p class="cfg-botons cfg-peu"><span>${botoMou(c, j, n, 'el programa')}
+      <button type="button" class="btn btn-sm btn-ghost" data-duplica="${c}">Duplica</button></span>
+      <button type="button" class="btn btn-sm btn-danger" data-treu="${c}" data-confirma="Segur que voleu treure el programa «${esc(p.nom)}»? Si només ha deixat d'oferir-se, millor marcar «Aquest curs no s'oferta».">Treu aquest programa</button></p></details>`;
+}
+
+// Itinerari triat a cada família reglada (es recorda mentre s'edita)
+const itinTriat = {};
+function editorPlans(d, i) {
+  const f = d.families[i], c = `families.${i}`;
+  const itins = Object.keys(f.plans || {});
+  const I = itins.includes(itinTriat[f.clau]) ? itinTriat[f.clau] : itins[0];
+  const chips = `<div class="chips cfg-itins" role="tablist" aria-label="Itineraris">${itins.map(k => `<button type="button" class="chip" role="tab" aria-pressed="${k === I}" data-itin="${esc(f.clau)}" data-v="${esc(k)}">${esc(nomItin(d, k))} <small>${Object.keys(f.plans[k]).length} cursos</small></button>`).join('')}
+    <button type="button" class="chip cfg-chip-nou" data-nou-itin="${i}">＋ Itinerari</button></div>`;
+  const cap = `<h3 class="cfg-h3">Pla d'estudis <small class="muted">· tria un itinerari i obre un curs per veure'n les assignatures</small></h3>${chips}`;
+  if (!I) return cap + '<p class="muted">Encara no hi ha cap itinerari. Afegiu-ne un per posar-hi els cursos i les assignatures.</p>';
+  const pI = `${c}.plans.${I}`, cursos = Object.keys(f.plans[I]).sort(perNum);
+  return `${cap}<div class="cfg-itin">
+    <div class="form">${camp(d, `nomsItineraris.${I}`, 'Nom de l\'itinerari', 'text', { ph: nomItinerari(I) })}</div>
+    ${cursos.map(n => {
+      const pl = f.plans[I][n], l = pl.apartats || [];
+      return `<details class="cfg-sub" data-k="f${i}-${esc(I)}-${esc(n)}"><summary>${esc(nomCurs(n))} <small class="muted">${[`${l.length} assignatures`, pl.preu, hores(l)].filter(Boolean).map(esc).join(' · ')}</small></summary>
+        <div class="form">${camp(d, `${pI}.${n}.preu`, 'Preu de la matrícula d\'aquest curs', 'text', { ph: f.preu || 'p. ex. 208,00 €' })}</div>
+        ${taula(d, `${pI}.${n}.apartats`, COLS_PLA, { afegeix: 'Afegeix una assignatura', nou: { nom: '', obligatori: true, minuts: 60 }, ordena: true })}
+        <p class="cfg-botons"><button type="button" class="btn btn-sm btn-danger" data-treu-curs="${i}|${esc(I)}|${esc(n)}">Treu el ${esc(nomCurs(n))}</button></p></details>`;
+    }).join('')}
+    <p class="cfg-botons cfg-peu"><span><button type="button" class="btn btn-sm btn-ghost" data-nou-curs="${i}|${esc(I)}">＋ Afegeix un curs</button>
+      <button type="button" class="btn btn-sm btn-ghost" data-duplica-itin="${i}|${esc(I)}">Duplica l'itinerari</button></span>
+      <button type="button" class="btn btn-sm btn-danger" data-treu-itin="${i}|${esc(I)}">Treu l'itinerari «${esc(nomItin(d, I))}»</button></p>
+    <p class="muted cfg-nota">Un curs nou copia les assignatures del darrer curs, per no haver-les d'escriure totes. «1a/2a especialitat» marca les assignatures que van lligades a l'instrument principal o al segon instrument.</p>
+  </div>`;
+}
+const clauItin = nom => normalitza(nom).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'ITINERARI';
+
+function reanomena(d, vells, nou) {
+  let n = 0;
+  for (const a of totsApartats(d)) if (vells.includes(a.nom)) { a.nom = nou; n++; }
+  return n;
+}
+const llistaDe = (d, cami) => { const ks = cami.split('.'), i = +ks.pop(); return [get(d, ks.join('.')), i]; };
+const copiaNeta = o => { const c = structuredClone(o); delete c.alumnes; return c; };
+
+/* Botons de l'editor d'ensenyaments (i altres llistes ordenables). Torna true si ha canviat alguna cosa.
+ * b._obre: apartat que s'ha d'obrir després de tornar a pintar */
+async function accioEnsenyaments(b, d) {
+  const x = b.dataset;
+  if (x.mou) {
+    const [l, i] = llistaDe(d, x.mou), j = i + +x.dir;
+    if (!l || j < 0 || j >= l.length) return false;
+    [l[i], l[j]] = [l[j], l[i]];
+    const m = /^families\.(\d+)(?:\.programes\.(\d+))?$/.exec(x.mou);
+    if (m) b._obre = m[2] != null ? `f${m[1]}p${j}` : `f${j}`;
+    return true;
+  }
+  if (x.duplica) {
+    const [l, i] = llistaDe(d, x.duplica), c = copiaNeta(l[i]);
+    c.nom = (c.nom || '') + ' (còpia)';
+    l.splice(i + 1, 0, c);
+    const m = /^families\.(\d+)\.programes$/.exec(x.duplica.split('.').slice(0, -1).join('.'));
+    if (m) b._obre = `f${m[1]}p${i + 1}`;
+    return true;
+  }
+  if (x.itin) { itinTriat[x.itin] = x.v; return true; }
+  if (x.creaPlans) {
+    const f = d.families[+x.creaPlans];
+    f.plans ||= {}; f.itineraris ||= {};
+    b._obre = `f${x.creaPlans}`;
+    return true;
+  }
+  if (x.nouItin || x.duplicaItin) {
+    const [fi, I0] = (x.nouItin || x.duplicaItin).split('|'), f = d.families[+fi];
+    const nom = await demana(x.duplicaItin ? `Nom del nou itinerari (es copiaran els cursos i les assignatures de «${nomItin(d, I0)}»)` : 'Nom del nou itinerari', { ph: 'p. ex. Cant', ok: 'Crea l\'itinerari' });
+    if (!nom) return false;
+    let k = clauItin(nom);
+    if (f.plans?.[k]) { await avisa(`Ja hi ha un itinerari «${nomItin(d, k)}» en aquest ensenyament.`); return false; }
+    const cursos = x.duplicaItin ? Object.fromEntries(Object.entries(f.plans[I0]).map(([n, pl]) => [n, copiaNeta(pl)]))
+      : Object.fromEntries(Array.from({ length: f.cursos || 1 }, (_, n) => [String(n + 1), { preu: f.preu || '', apartats: [] }]));
+    (f.plans ||= {})[k] = cursos;
+    (f.itineraris ||= {})[k] = Object.fromEntries(Object.keys(cursos).map(n => [n, null]));
+    (d.nomsItineraris ||= {})[k] = nom;
+    itinTriat[f.clau] = k;
+    b._obre = `f${fi}`;
+    return true;
+  }
+  if (x.nouCurs) {
+    const [fi, I] = x.nouCurs.split('|'), f = d.families[+fi], cs = f.plans[I];
+    const ns = Object.keys(cs).sort(perNum), darrer = ns.at(-1);
+    const n = String(ns.length ? Math.max(...ns.map(Number).filter(isFinite), 0) + 1 : 1);
+    cs[n] = darrer ? copiaNeta(cs[darrer]) : { preu: f.preu || '', apartats: [] };
+    if (f.itineraris) (f.itineraris[I] ||= {})[n] = null;
+    if (f.cursos && +n > f.cursos) f.cursos = +n;
+    b._obre = `f${fi}-${I}-${n}`;
+    return true;
+  }
+  if (x.treuCurs) {
+    const [fi, I, n] = x.treuCurs.split('|'), f = d.families[+fi];
+    if (!await confirma(`Segur que voleu treure el ${nomCurs(n)} de l'itinerari «${nomItin(d, I)}», amb totes les seves assignatures?`, { ok: 'Treu el curs', perill: true })) return false;
+    delete f.plans[I][n]; if (f.itineraris?.[I]) delete f.itineraris[I][n];
+    b._obre = `f${fi}`;
+    return true;
+  }
+  if (x.treuItin) {
+    const [fi, I] = x.treuItin.split('|'), f = d.families[+fi];
+    if (!await confirma(`Segur que voleu treure l'itinerari «${nomItin(d, I)}» de «${f.nom}», amb tots els seus cursos i assignatures?`, { ok: 'Treu l\'itinerari', perill: true })) return false;
+    delete f.plans[I]; if (f.itineraris) delete f.itineraris[I];
+    if (!d.families.some(g => g.plans?.[I]) && d.nomsItineraris) delete d.nomsItineraris[I];
+    b._obre = `f${fi}`;
+    return true;
+  }
+  if (x.unifica) {
+    const noms = JSON.parse(x.unifica);
+    reanomena(d, noms.slice(1), noms[0]);
+    toast(`Unificades com «${noms[0]}». Recordau desar.`);
+    return true;
+  }
+  return false;
+}
 
 // ---------- Editors de cada bloc ----------
 const EDITORS = {
@@ -136,25 +322,47 @@ const EDITORS = {
   },
 
   ensenyaments(d) {
-    return (d.families || []).map((f, i) => {
+    const fams = d.families || [];
+    const resum = f => [f.reglat ? 'reglat' : '', f.plans ? `${Object.keys(f.plans).length} itineraris` : '', f.programes ? `${f.programes.length} programes` : '',
+      (f.programes || []).some(p => p.inactiu) ? `${f.programes.filter(p => p.inactiu).length} no s'oferten` : ''].filter(Boolean).join(' · ');
+    return `${datalistAssignatures(d)}
+    <section class="card cfg-intro"><h2>Com s'organitza</h2>
+      <p class="muted">Cada <b>família</b> agrupa ensenyaments semblants (Sensibilització, Ensenyaments elementals, Dansa…). Dins una família hi ha <b>programes</b> amb les seves assignatures, o bé, als ensenyaments reglats, un <b>pla d'estudis</b> per itineraris i cursos. El que canvieu aquí és el que surt a la matrícula i a «Ensenyaments i preus».</p>
+      <div class="chips">${fams.map((f, i) => `<a class="chip" href="#" data-salta-k="f${i}">${esc(f.nom || 'Família nova')}</a>`).join('')}</div></section>
+    ${fams.map((f, i) => {
       const c = `families.${i}`;
-      return `<details class="card cfg-familia" data-k="f${i}"><summary>${esc(f.nom || 'Família nova')} <small class="muted">${f.reglat ? 'reglat' : ''}${f.programes ? ` · ${f.programes.length} programes` : ''}</small></summary>
-        <div class="form">${camp(d, `${c}.nom`, 'Nom', 'text')}${camp(d, `${c}.entitat`, 'Entitat', 'text')}${camp(d, `${c}.descripcio`, 'Descripció', 'area', { full: true })}
+      return `<details class="card cfg-familia" data-k="f${i}"><summary>${esc(f.nom || 'Família nova')} <small class="muted">${resum(f)}</small></summary>
+        <div class="form">${camp(d, `${c}.nom`, 'Nom', 'text')}${camp(d, `${c}.entitat`, 'Entitat', 'text', { llista: 'cfg-entitats' })}${camp(d, `${c}.descripcio`, 'Descripció', 'area', { full: true })}
           ${camp(d, `${c}.reglat`, 'És un ensenyament reglat', 'check')}
           ${f.reglat || f.preu != null ? camp(d, `${c}.preu`, 'Preu', 'text', { ph: 'p. ex. 208,00 €' }) : ''}
-          ${f.segonaEspecialitat != null ? camp(d, `${c}.segonaEspecialitat`, 'Preu segona especialitat', 'text') : ''}
-          ${f.cursos != null ? camp(d, `${c}.cursos`, 'Nombre de cursos', 'num', { min: 1, pas: 1 }) : ''}</div>
-        ${(f.programes || []).map((p, j) => `<details class="cfg-sub" data-k="f${i}p${j}"><summary>${esc(p.nom || 'Programa nou')} <small class="muted">${esc(p.preu || '')}${p.edat ? ' · ' + esc(p.edat) : ''}</small></summary>
-          <div class="form">${camp(d, `${c}.programes.${j}.nom`, 'Programa', 'text')}${camp(d, `${c}.programes.${j}.preu`, 'Preu', 'text', { ph: 'p. ex. 102,10 €' })}${camp(d, `${c}.programes.${j}.edat`, 'Edat', 'text', { ph: 'p. ex. 4-5 anys' })}</div>
-          <h3 class="cfg-h3">Assignatures del programa</h3>
-          ${taula(d, `${c}.programes.${j}.apartats`, [{ k: 'nom', e: 'Assignatura' }, { k: 'obligatori', e: 'Obligatòria', t: 'check' }, { k: 'minuts', e: 'Minuts/setmana', t: 'num', min: 0, pas: 5, w: '7em' }],
-            { afegeix: 'Afegeix una assignatura', nou: { nom: '', obligatori: true, minuts: 60 } })}
-          <p style="margin:10px 0 0"><button type="button" class="btn btn-sm btn-danger" data-treu="${c}.programes.${j}" data-confirma="Segur que voleu treure el programa «${esc(p.nom)}»?">Treu aquest programa</button></p></details>`).join('')}
-        ${f.programes ? `<p><button type="button" class="btn btn-sm btn-ghost" data-afegeix="${c}.programes" data-nou="${esc(JSON.stringify({ nom: 'Programa nou', preu: '', edat: '', apartats: [] }))}">＋ Afegeix un programa</button></p>` : ''}
-        ${f.plans ? '<p class="muted">Les assignatures de cada curs i itinerari d\'aquest ensenyament reglat es canvien, de moment, a l\'edició avançada de baix (apartat «plans»).</p>' : ''}
-        <p style="margin:10px 0 0"><button type="button" class="btn btn-sm btn-danger" data-treu="families.${i}" data-confirma="Segur que voleu treure tota la família «${esc(f.nom)}» i els seus programes?">Treu aquesta família</button></p>
+          ${f.reglat || f.segonaEspecialitat != null ? camp(d, `${c}.segonaEspecialitat`, 'Preu segona especialitat', 'text', { ph: 'p. ex. 103,00 €' }) : ''}
+          ${f.reglat || f.cursos != null ? camp(d, `${c}.cursos`, 'Nombre de cursos', 'num', { min: 1, pas: 1 }) : ''}</div>
+        ${f.plans ? editorPlans(d, i) : f.reglat && !f.programes?.length
+          ? `<p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-crea-plans="${i}">＋ Organitza'l per itineraris i cursos</button> <span class="muted">o afegiu-hi programes solts a sota.</span></p>` : ''}
+        ${f.plans ? '' : `<h3 class="cfg-h3">Programes</h3>${(f.programes || []).map((p, j) => editorPrograma(d, i, j, p, (f.programes || []).length)).join('') || '<p class="muted">Encara no té cap programa.</p>'}
+          <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="${c}.programes" data-nou="${esc(JSON.stringify({ nom: 'Programa nou', preu: '', edat: '', apartats: [] }))}">＋ Afegeix un programa</button></p>`}
+        <p class="cfg-botons cfg-peu"><span>${botoMou(`families.${i}`, i, fams.length, 'la família')}</span>
+          <button type="button" class="btn btn-sm btn-danger" data-treu="families.${i}" data-confirma="Segur que voleu treure tota la família «${esc(f.nom)}» i els seus programes?">Treu aquesta família</button></p>
       </details>`;
-    }).join('') + `<p><button type="button" class="btn btn-sm btn-ghost" data-afegeix="families" data-nou="${esc(JSON.stringify({ clau: '@', nom: 'Família nova', entitat: '', reglat: false, descripcio: '', programes: [] }))}">＋ Afegeix una família d'ensenyaments</button></p>`;
+    }).join('')}
+    <p><button type="button" class="btn btn-sm btn-ghost" data-afegeix="families" data-nou="${esc(JSON.stringify({ clau: '@', nom: 'Família nova', entitat: '', reglat: false, descripcio: '', programes: [] }))}">＋ Afegeix una família d'ensenyaments</button></p>
+    <datalist id="cfg-entitats">${[...new Set(fams.map(f => f.entitat).filter(Boolean))].map(e => `<option value="${esc(e)}">`).join('')}</datalist>`;
+  },
+
+  // Catàleg: totes les assignatures que surten als programes i als plans d'estudis, per reanomenar-les d'un cop
+  assignatures(d) {
+    const cat = catalegAssignatures(d);
+    const semblants = Object.values(agrupa(cat, a => normalitza(a.nom).replace(/\s+/g, ' '))).filter(g => g.length > 1);
+    return `${targeta('Assignatures del centre', `
+      ${semblants.length ? `<div class="cfg-suposicio"><b>Noms semblants:</b> potser són la mateixa assignatura escrita de maneres diferents.
+        <ul>${semblants.map(g => `<li>${g.map(a => `«${esc(a.nom)}»`).join(' i ')} <button type="button" class="btn btn-sm btn-ghost" data-unifica="${esc(JSON.stringify(g.map(a => a.nom)))}">Unifica com «${esc(g[0].nom)}»</button></li>`).join('')}</ul></div>` : ''}
+      <div class="cfg-taula cfg-cataleg"><input type="search" class="cfg-cerca" placeholder="Cerca una assignatura…" aria-label="Cerca una assignatura">
+      <div class="taula-scroll"><table><thead><tr><th>Assignatura</th><th class="num">Llocs</th><th>Minuts/setmana</th><th>On s'imparteix</th></tr></thead><tbody>
+      ${cat.map(a => `<tr><td><input type="text" value="${esc(a.nom)}" data-reanomena="${esc(a.nom)}" aria-label="Nom de l'assignatura"></td>
+        <td class="num">${a.n}</td><td>${[...a.minuts].sort((x, y) => x - y).join(', ') || '—'}</td>
+        <td class="cfg-llocs">${Object.entries(a.llocs).map(([fam, l]) => `<span><b>${esc(fam)}:</b> ${[...l].map(([que, cs]) => esc(que) + (cs.size ? ' ' + [...cs].sort(perNum).map(ordinal).join(', ') : '')).join(' · ')}</span>`).join('')}</td></tr>`).join('')}
+      </tbody></table></div></div>`,
+      `${cat.length} assignatures diferents. Si canviau un nom aquí, canvia a tots els programes i cursos on surt. Per afegir-ne o treure'n, anau a la pestanya «Ensenyaments».`)}`;
   },
 
   grups(d) {
@@ -167,7 +375,7 @@ const EDITORS = {
 
   especialitats(d) {
     const deps = Object.entries(d.departaments || {});
-    return `${targeta('Departaments', `<div class="form">${camp(d, 'departaments', 'Un per línia: <code>clau = Nom</code>', 'mapa', { full: true, files: Math.max(6, deps.length + 1) })}</div>`, 'La clau és un identificador curt sense espais (per exemple «corda»).')}
+    return `${targeta('Departaments', `<div class="form">${camp(d, 'departaments', 'Un per línia, «clau = Nom»', 'mapa', { full: true, files: Math.max(6, deps.length + 1) })}</div>`, 'La clau és un identificador curt sense espais (per exemple «corda»).')}
     ${targeta('Especialitats', taula(d, 'especialitats', [{ k: 'codi', e: 'Codi', w: '6em' }, { k: 'nom', e: 'Nom' }, { k: 'departament', e: 'Departament', t: 'select', op: [['', '—'], ...deps] }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
       { afegeix: 'Afegeix una especialitat', nou: { codi: '', nom: '', alumnes: 0, departament: '' }, cerca: true }))}`;
   },
@@ -189,20 +397,35 @@ function errors(nom, d) {
   }
   if (nom === 'grups') { if ((d.grups || []).some(g => !String(g.nom || '').trim())) e.push('Hi ha grups sense nom.'); dup(d.grups, 'nom', 'Grup'); }
   if (nom === 'especialitats') { if ((d.especialitats || []).some(x => !String(x.codi || '').trim() || !String(x.nom || '').trim())) e.push('Hi ha especialitats sense codi o sense nom.'); dup(d.especialitats, 'codi', 'Codi'); }
-  if (nom === 'ensenyaments') for (const f of d.families || []) if (!String(f.nom || '').trim()) e.push('Hi ha famílies sense nom.');
+  if (nom === 'ensenyaments') {
+    for (const f of d.families || []) {
+      if (!String(f.nom || '').trim()) e.push('Hi ha famílies sense nom.');
+      if ((f.programes || []).some(p => !String(p.nom || '').trim())) e.push(`«${f.nom}» té programes sense nom.`);
+      dup(f.programes, 'nom', `Programa de «${f.nom}»`);
+    }
+    if (totsApartats(d).some(a => !String(a.nom || '').trim())) e.push('Hi ha assignatures sense nom (deixau-les buides només si les voleu treure amb ✕).');
+  }
   return e;
 }
 
 // ---------- Vista ----------
-let pendents = false;
-addEventListener('hashchange', () => { pendents = false; });
+let pendents = false; // o bé { bloc, d }: l'esborrany sense desar (es manté entre pestanyes del mateix bloc)
 addEventListener('beforeunload', ev => { if (pendents) ev.preventDefault(); });
+// Per a l'encaminador: avisar abans de sortir de la pàgina amb canvis sense desar
+export const canvisPendents = (hashNou = '') => {
+  if (!pendents) return false;
+  const m = /^#\/configuracio\/?(\w*)/.exec(hashNou);
+  return !(m && PESTANYES[PESTANYES[m[1]] ? m[1] : 'centre'].bloc === pendents.bloc);
+};
+export const descartaCanvis = () => { pendents = false; };
 
 export async function vistaConfiguracio(main) {
-  const nom = BLOCS[location.hash.split('/')[2]] ? location.hash.split('/')[2] : 'centre';
+  const pestanya = PESTANYES[location.hash.split('/')[2]] ? location.hash.split('/')[2] : 'centre';
+  const nom = PESTANYES[pestanya].bloc;
   const [s, original] = await Promise.all([estat(), dades(nom)]);
-  let d = structuredClone(original);
-  pendents = false;
+  const esborrany = pendents && pendents.bloc === nom;
+  let d = esborrany ? pendents.d : structuredClone(original);
+  if (!esborrany) pendents = false;
   const fila = s.mode === 'servidor' ? s.files[nom] : null;
   const local = s.mode === 'local' && store.get(LOCAL(nom), null);
   const onEs = s.mode === 'servidor'
@@ -216,7 +439,7 @@ export async function vistaConfiguracio(main) {
       <p>Les dades pròpies del centre: com es diu, quins ensenyaments i programes fa, els grups, les especialitats i com funciona l'app. Així cada centre la pot adaptar sense tocar el programa.</p></div>
       <div class="cfg-accions-cap"><button type="button" class="btn btn-ghost btn-sm" data-exporta>Exporta-ho tot</button>
         <label class="btn btn-ghost btn-sm">Importa…<input type="file" accept=".json,application/json" data-importa hidden></label></div></div>
-    <nav class="pestanyes-seccio" aria-label="Blocs de configuració">${Object.entries(BLOCS).map(([k, n]) => `<a href="#/configuracio/${k}" ${k === nom ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+    <nav class="pestanyes-seccio" aria-label="Blocs de configuració">${Object.entries(PESTANYES).map(([k, x]) => `<a href="#/configuracio/${k}" ${k === pestanya ? 'aria-current="page"' : ''}>${x.nom}</a>`).join('')}</nav>
     <p class="cfg-on ${s.motiu === 'sense-taula' ? 'avis' : ''}">${onEs}</p>
     <form class="cfg grid" data-cfg novalidate></form>
     <details class="card cfg-json"><summary>Edició avançada (JSON)</summary>
@@ -229,21 +452,32 @@ export async function vistaConfiguracio(main) {
       <button type="button" class="btn" data-desa disabled>Desa</button></span></div>`;
 
   const form = $('[data-cfg]', main), txt = $('[data-json]', main), barra = $('.cfg-barra', main);
-  const marca = () => { pendents = true; $('[data-estat]', barra).textContent = 'Hi ha canvis sense desar'; $('[data-estat]', barra).classList.remove('muted'); $('[data-desa]', barra).disabled = false; $('[data-desfes]', barra).disabled = false; };
+  const marca = () => { pendents = { bloc: nom, d }; $('[data-estat]', barra).textContent = 'Hi ha canvis sense desar'; $('[data-estat]', barra).classList.remove('muted'); $('[data-desa]', barra).disabled = false; $('[data-desfes]', barra).disabled = false; };
   const pinta = () => {
     const oberts = new Set($$('details[data-k][open]', form).map(x => x.dataset.k));
     const tancats = new Set($$('details[data-k]:not([open])', form).map(x => x.dataset.k));
     const cerques = $$('.cfg-cerca', form).map(x => x.value);
-    form.innerHTML = EDITORS[nom](d);
+    const focus = document.activeElement?.closest?.('[data-cfg]') && document.activeElement.dataset.c;
+    form.innerHTML = EDITORS[pestanya](d);
     for (const x of $$('details[data-k]', form)) { if (oberts.has(x.dataset.k)) x.open = true; else if (tancats.has(x.dataset.k)) x.open = false; }
     $$('.cfg-cerca', form).forEach((x, i) => { x.value = cerques[i] || ''; filtra(x); });
     if ($('.cfg-json', main).open) txt.value = JSON.stringify(d, null, 1);
+    if (focus) $(`[data-c="${CSS.escape(focus)}"]`, form)?.focus({ preventScroll: true });
   };
   const filtra = el => {
     const q = el.value.trim().toLowerCase();
-    for (const tr of $$('tbody tr', el.closest('.cfg-taula'))) tr.hidden = !!q && !$$('input,select', tr).some(i => String(i.value).toLowerCase().includes(q));
+    for (const tr of $$('tbody tr', el.closest('.cfg-taula'))) tr.hidden = !!q && !normalitza(tr.textContent + ' ' + $$('input,select', tr).map(i => i.value).join(' ')).includes(normalitza(q));
   };
   pinta();
+  if (esborrany) marca();
+  // Obri un apartat (i els que el contenen), hi porta la vista i hi posa el cursor
+  const obre = k => {
+    const det = k && $(`details[data-k="${CSS.escape(k)}"]`, form);
+    if (!det) return false;
+    for (let x = det; x; x = x.parentElement?.closest('details')) x.open = true;
+    det.scrollIntoView({ block: 'center' }); $('input[type=text]', det)?.focus();
+    return true;
+  };
 
   form.addEventListener('input', ev => {
     const el = ev.target;
@@ -258,10 +492,22 @@ export async function vistaConfiguracio(main) {
     marca();
   });
   // Els selects de departament depenen de la llista de departaments: es tornen a pintar en sortir del camp
-  form.addEventListener('change', ev => { if (ev.target.dataset.t === 'mapa') pinta(); });
+  form.addEventListener('change', ev => {
+    const el = ev.target;
+    if (el.dataset.t === 'mapa' || /\.(nom|preu|edat|inactiu|minuts|obligatori|especialitat)$|^nomsItineraris\./.test(el.dataset.c || '')) pinta(); // resums dels títols
+    if (el.dataset.reanomena != null) {
+      const vell = el.dataset.reanomena, nou = el.value.trim();
+      if (!nou || nou === vell) { el.value = vell; return; }
+      const n = reanomena(d, [vell], nou);
+      marca(); pinta(); toast(`«${vell}» → «${nou}» a ${n} llocs. Recordau desar.`);
+    }
+  });
   form.addEventListener('click', async ev => {
+    const salta = ev.target.closest('[data-salta-k]');
+    if (salta) { ev.preventDefault(); const det = $(`details[data-k="${salta.dataset.saltaK}"]`, form); if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const b = ev.target.closest('button');
     if (!b) return;
+    if (await accioEnsenyaments(b, d)) { marca(); pinta(); obre(b._obre); return; }
     if (b.dataset.treu) {
       if (b.dataset.confirma && !await confirma(b.dataset.confirma)) return;
       const ks = b.dataset.treu.split('.'), i = +ks.pop();
@@ -277,8 +523,7 @@ export async function vistaConfiguracio(main) {
       // Obri el que s'acaba d'afegir i posa-hi el cursor
       const m = /^families\.(\d+)\.programes$/.exec(b.dataset.afegeix);
       const k = m ? `f${m[1]}p${l.length - 1}` : b.dataset.afegeix === 'families' ? `f${l.length - 1}` : b.dataset.afegeix === 'edificis' ? `ed${l.length - 1}` : null;
-      const det = k && $(`details[data-k="${k}"]`, form);
-      if (det) { det.open = true; det.scrollIntoView({ block: 'center' }); $('input[type=text]', det)?.focus(); }
+      if (k && obre(k)) { /* obert */ }
       else { const t = $(`[data-afegeix="${CSS.escape(b.dataset.afegeix)}"]`, form)?.closest('.cfg-taula'); const tr = t && $$('tbody tr', t).pop(); tr?.hidden && (tr.hidden = false); $('input:not([readonly])', tr)?.focus(); }
     }
   });
