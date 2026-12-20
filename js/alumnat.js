@@ -468,7 +468,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
   const carregaM = (intent = 1) => carregaModel().then(x => {
     M = x; estatM = x ? 'ok' : 'buit'; motiuM = errorModel;
     if (!x && errorModel && intent < 3) { estatM = 'carregant'; setTimeout(() => carregaM(intent + 1), 1500); }
-    resum();
+    pintaEspecialitats(); // amb el professorat, ja es pot filtrar l'oferta d'instruments
   }).catch(e => { console.error(e); estatM = 'error'; motiuM = e.message || String(e); resum(); });
   carregaM();
   const estat = () => {
@@ -479,6 +479,11 @@ function lligaPrograma(form, ens, v, especsTotes) {
     return { fam, f, prog, pla };
   };
 
+  /* Només s'ofereix el que tenim: els instruments que algun professor fa ara (segons els horaris del Gwido).
+   * El que ja tenia triat la matrícula es manté, perquè no es perdi en editar-la. */
+  const oferta = (llista, actual = '') => !M ? llista : llista.filter(e => e === actual || profsInstrument(M, e).length);
+  // I les assignatures que no estan marcades «No s'oferta» a Configuració
+  const ofertes = (aps, marcats) => aps.filter(a => !a.inactiu || marcats.has(a.nom));
   const pintaEspecialitats = () => {
     const { fam, f, pla } = estat();
     const reglat = !!f?.plans;
@@ -488,11 +493,11 @@ function lligaPrograma(form, ens, v, especsTotes) {
     if (reglat) llista = Object.entries(ens.especialitatsReglades).filter(([, its]) => !selI.value || its.includes(selI.value)).map(([e]) => e);
     else if (fam === 'ini') llista = especsTotes;
     mostra('[data-camp-esp]', llista.length > 0);
-    sE.innerHTML = `<option value="">—</option>${llista.map(e => opt(e, e, ant1)).join('')}`;
+    sE.innerHTML = `<option value="">—</option>${oferta(llista, ant1).map(e => opt(e, e, ant1)).join('')}`;
     // 2a especialitat: només si el pla d'aquest curs i itinerari en té
     const e2 = pla?.apartats.filter(a => a.especialitat === 2) || [];
     mostra('[data-camp-esp2]', e2.length > 0);
-    s2.innerHTML = `<option value="">No</option>${Object.keys(ens.especialitatsReglades).filter(e => e !== sE.value).map(e => opt(e, e, ant2)).join('')}`;
+    s2.innerHTML = `<option value="">No</option>${oferta(Object.keys(ens.especialitatsReglades), ant2).filter(e => e !== sE.value).map(e => opt(e, e, ant2)).join('')}`;
     resum();
   };
 
@@ -543,8 +548,8 @@ function lligaPrograma(form, ens, v, especsTotes) {
     } else if (prog?.apartats) {
       // No reglats: es trien assignatures (Música a mida) o sessions (Dansa)
       const tots = prog.apartats;
-      const triables = tots.filter(a => !a.obligatori);
-      const obl = tots.filter(a => a.obligatori);
+      const triables = ofertes(tots.filter(a => !a.obligatori), new Set(v.apartats || []));
+      const obl = tots.filter(a => a.obligatori && !a.inactiu);
       if (triables.length) {
         const marcats = new Set(v.apartats || []);
         tria.innerHTML = `<span class="lbl">${/sessió/.test(triables[0].nom) ? 'Sessions setmanals' : 'Assignatures'}</span>
@@ -582,11 +587,12 @@ function lligaPrograma(form, ens, v, especsTotes) {
     const tots = prog.apartats;
     const perN = {};
     for (const a of tots) { const m = INST_MIDA.exec(a.nom); if (m) (perN[m[1]] ||= []).push(a); }
-    const altres = tots.filter(a => !INST_MIDA.test(a.nom));
     const marcats = new Set(v.apartats || []);
+    for (const n in perN) perN[n] = ofertes(perN[n], marcats);
+    for (const n in perN) if (!perN[n].length) delete perN[n];
+    const altres = ofertes(tots.filter(a => !INST_MIDA.test(a.nom)), marcats);
     const grupsV = v.grups || {};
     // L'oferta: els instruments que algun professor fa ara (amb els horaris carregats)
-    const instruments = M ? especsTotes.filter(e => profsInstrument(M, e, fam).length) : especsTotes;
     const fila = n => {
       const ds = perN[n].sort((x, y) => (x.minuts || 0) - (y.minuts || 0));
       const triada = ds.find(a => marcats.has(a.nom))?.nom || '';
@@ -595,7 +601,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
       const actP = grupsV[triada] || (ps?.length === 1 ? ps[0].valor : '');
       return `<div class="mida-inst">
         <label>${n === '1' ? 'Instrument' : 'Segon instrument'}<select data-durada="${n}"><option value="">${n === '1' ? '— No —' : 'No'}</option>${ds.map(a => `<option value="${esc(a.nom)}" ${a.nom === triada ? 'selected' : ''}>${esc((INST_MIDA.exec(a.nom)[2] || '') + "' a la setmana")}${a.preu ? ' · ' + euros(a.preu) : ''}</option>`).join('')}</select></label>
-        ${triada ? `<label>Quin instrument<select data-inst="${n}"><option value="">— Triau l'instrument —</option>${instruments.filter(e => n === '1' || e !== v.especialitat).map(e => `<option ${e === inst ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></label>` : ''}
+        ${triada ? `<label>Quin instrument<select data-inst="${n}"><option value="">— Triau l'instrument —</option>${oferta(especsTotes, inst).filter(e => n === '1' || e !== v.especialitat).map(e => `<option ${e === inst ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></label>` : ''}
         ${triada && inst ? `<label>Professor/a${!M ? `<small class="muted">${estatM === 'carregant' ? 'Carregant el professorat…' : 'Cal la còpia dels horaris del Gwido per veure el professorat.'}</small>`
           : ps.length ? `<select data-grup-ap="${esc(triada)}" data-tipus="prof"><option value="">— Triau el professor —</option>${ps.map(x => `<option value="${esc(x.valor)}" ${x.valor === actP ? 'selected' : ''}>${esc(x.text)}</option>`).join('')}</select>`
           : `<small class="muted">Ara mateix cap professor fa classes de ${esc(inst.toLowerCase())}.</small>`}</label>` : ''}</div>`;

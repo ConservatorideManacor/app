@@ -125,7 +125,8 @@ const hores = l => {
 const nomItin = (d, k) => d.nomsItineraris?.[k] || nomItinerari(k);
 const agrupa = (l, f) => l.reduce((o, x) => ((o[f(x)] ||= []).push(x), o), {});
 const COLS_PROGRAMA = [{ k: 'nom', e: 'Assignatura', llista: 'cfg-assignatures' }, { k: 'obligatori', e: 'Obligatòria', t: 'check' },
-  { k: 'minuts', e: 'Minuts/setmana', t: 'num', min: 0, pas: 5, w: '7em' }, { k: 'preu', e: 'Preu (€)', t: 'num', min: 0, w: '7em', ph: 'inclòs' }];
+  { k: 'minuts', e: 'Minuts/setmana', t: 'num', min: 0, pas: 5, w: '7em' }, { k: 'preu', e: 'Preu (€)', t: 'num', min: 0, w: '7em', ph: 'inclòs' },
+  { k: 'inactiu', e: 'No s\'oferta', t: 'check' }];
 const COLS_PLA = [{ k: 'nom', e: 'Assignatura', llista: 'cfg-assignatures' }, { k: 'obligatori', e: 'Obligatòria', t: 'check' },
   { k: 'especialitat', e: 'Especialitat', t: 'selnum', op: [['', '—'], [1, '1a'], [2, '2a']], w: '5em' },
   { k: 'minuts', e: 'Minuts/setm.', t: 'num', min: 0, pas: 5, w: '5.5em' }, { k: 'preu', e: 'Preu extra (€)', t: 'num', min: 0, w: '6em' },
