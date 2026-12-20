@@ -106,7 +106,7 @@ export async function vistaUsuaris(main) {
   const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id === p.id));
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
-      <p>Qui pot entrar a l'aplicació i què hi veu. Cada persona entra amb el seu nom d'usuari i la seva contrasenya. La primera és provisional: la posau vosaltres i en entrar en triaran una de seva.</p></div>
+      <p>Qui hi pot entrar i què hi veu. La primera contrasenya és provisional.</p></div>
       <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Importa una llista…</button><button class="btn btn-sm" data-nou>Afegeix una persona</button></div></div>
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${n('admin')}</b><span>equip directiu</span></div>

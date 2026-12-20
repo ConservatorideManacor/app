@@ -44,7 +44,7 @@ async function vistaFamilia(main, M, P) {
   const refresca = () => vistaFamilia(main, M, P);
   const ids = (P.alumneIds || []).filter(id => M?.alumnes[id]);
   const cap = `<div class="page-head"><div><span class="eyebrow">Famílies</span><h1>Absències</h1>
-    <p>Avisau quan no podreu venir a classe i justificau les faltes. El professorat ho veu quan passa llista.</p></div></div>`;
+    <p>Avisau de les absències i justificau les faltes.</p></div></div>`;
   if (!ids.length) {
     main.innerHTML = cap + `<div class="card empty"><h2>No trobam l'alumne</h2><p>El vostre compte (${esc(P.email)}) encara no està lligat a cap alumne. Demanau-ho a secretaria.</p></div>`;
     return;
@@ -136,7 +136,7 @@ async function vistaDocent(main, M, P) {
   // Avisos d'absència propers: el servidor ja només dona els dels alumnes de cadascú
   const avisos = A.previstes.filter(p => (p.fins || p.des) >= avui).sort((x, y) => x.des.localeCompare(y.des)).slice(0, 30);
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Absències</h1>
-      <p>Les justificacions que envien les famílies i les absències que han avisat.</p></div></div>
+      <p>Justificacions i avisos de les famílies.</p></div></div>
     <div class="grid g2" style="align-items:start">
       <section class="card"><div class="card-cap"><h2>Justificacions per revisar ${pend.length ? `<span class="tag warn">${pend.length}</span>` : ''}</h2></div>
         ${pend.length ? `<ul class="list abs-llista">${pend.map(({ p, c, v }, k) => `<li>

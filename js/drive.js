@@ -63,7 +63,7 @@ export async function vistaDrive(main) {
   main.innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow">Google Drive</span><h1>Connexió amb el Drive del centre</h1>
-      <p>Un mapa de carpetes compartit per tot l'equip, amb accés directe des de cada secció, i (si ho activau) creació automàtica de carpetes i còpies de seguretat.</p></div>
+      <p>Carpetes compartides de l'equip.</p></div>
     </div>
 
     <div class="grid g2" style="align-items:start">

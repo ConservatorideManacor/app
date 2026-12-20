@@ -285,7 +285,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
   const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
   const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
-  const PX = 1.7;
+  const PX = 1.35;
   const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
   const hores = [];
   for (let m = ini; m <= fi; m += 60) hores.push(m);
@@ -463,7 +463,7 @@ export async function vistaHoraris(main) {
   if (!M) {
     main.innerHTML = `
       <div class="page-head"><div><span class="eyebrow">Horaris i espais</span><h1>Horaris</h1>
-        <p>Horaris lectius i no lectius de tot el centre per professor, aula, grup, alumne i equip, aules lliures i solapaments, tal com són al Gwido.</p></div></div>
+        <p>Per professor, aula, grup i alumne, tal com són al Gwido.</p></div></div>
       ${ambServidor ? senseHorarisServidor() : `<div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
         <p>Els horaris porten noms d'alumnes i professorat, i per això no es publiquen: es copien del Gwido i es guarden només aquí.</p>`}
         <button class="btn" data-copia data-admin>Copia els horaris del Gwido</button></div>`;

@@ -161,7 +161,7 @@ export async function vistaAlumnat(main) {
   main.innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow">Alumnat</span><h1>Base de dades d'alumnes</h1>
-      <p>Organitzada segons l'estructura real del centre: programa → itinerari → curs → especialitat. Importau-hi l'exportació del Gwido o d'un full de càlcul.</p></div>
+      <p>Per programa, itinerari, curs i especialitat.</p></div>
       <div class="toolbar" style="margin:0">
         <button class="btn btn-ghost" data-importa>⤒ Importa CSV</button>
         <button class="btn" data-nou>＋ Alumne/a</button>

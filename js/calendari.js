@@ -64,7 +64,7 @@ export async function vistaCalendari(main) {
   main.innerHTML = `
     <div class="page-head">
       <div><span class="eyebrow">Calendari</span><h1>Calendaris del centre</h1>
-      <p>Tots els calendaris del Gwido en un sol lloc. Marcau els que vulgueu veure i compartiu cada calendari amb les persones que vulgueu.</p></div>
+      </div>
       <div class="toolbar" style="margin:0">
         <button class="btn btn-ghost" data-nou>＋ Activitat</button>
         <button class="btn btn-ghost" data-subscriu>Subscripció</button>

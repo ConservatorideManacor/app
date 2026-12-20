@@ -82,14 +82,13 @@ async function vistaInici() {
   for (const e of evs) {
     const d = e.inici.slice(0, 10) < avui ? avui : e.inici.slice(0, 10);
     let g = perDia.find(x => x.d === d);
-    if (!g) { if (perDia.length >= 4 || perDia.reduce((n, x) => n + x.l.length, 0) >= 10) break; perDia.push(g = { d, l: [] }); }
+    if (!g) { if (perDia.length >= 3 || perDia.reduce((n, x) => n + x.l.length, 0) >= 9) break; perDia.push(g = { d, l: [] }); }
     g.l.push(e);
   }
   const nomDia = d => d === avui ? 'Avui' : d === dema ? 'Demà' : dataLlarga(d).replace(/ de \d{4}$/, '');
   const filaEv = e => `<li data-ev="${esc(e.id)}" tabindex="0" class="ev-fila cat-ev-${esc(e.categoria || 'altres')}">
       ${e.totElDia || e.inici.slice(0, 10) < avui ? '<span class="ev-h tot">Tot el dia</span>' : `<span class="ev-h">${hora(e.inici)}</span>`}<i class="ev-barra"></i>
-      <span class="ev-t"><strong>${esc(e.titol)}</strong>${e.lloc ? `<small>${esc(e.lloc)}</small>` : ''}</span>
-      <span class="ev-cat">${esc(e.categoriaNom || 'Altres')}</span></li>`;
+      <span class="ev-t" title="${esc(e.categoriaNom || 'Altres')}"><strong>${esc(e.titol)}</strong>${e.lloc ? `<small>${esc(e.lloc.replace(/, Manacor$/, ''))}</small>` : ''}</span></li>`;
 
   // Per revisar: les comprovacions de «Errors de dades» que tenen alguna cosa, de més a menys
   const ambErr = R ? R.comps.filter(c => c.n).sort((a, b) => b.n - a.n) : [];
@@ -196,7 +195,7 @@ async function vistaEnsenyaments() {
 
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Estudis</span><h1>Ensenyaments i programes</h1>
-      <p>Com està organitzat el centre per dins: cada programa, els seus itineraris, els cursos de cada itinerari i les assignatures de cada curs, amb el nombre d'alumnes i el preu. Extret de l'estructura de programes i apartats del Gwido.</p></div>
+      <p>Programes, itineraris, cursos i assignatures, amb alumnes i preu.</p></div>
       ${enllacosDrive(['programacions'])}</div>
     <div class="grid g4" style="margin-bottom:16px">
       ${ens.families.filter(f => f.clau !== 'acces').map(f => `<a class="card kpi" href="#/ensenyaments" data-salta="${f.clau}" style="text-decoration:none;color:inherit"><b>${total(f)}</b><span>${esc(f.nom)}</span></a>`).join('')}
@@ -269,7 +268,7 @@ async function vistaGrups() {
   let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
-      <p>Tots els grups del curs per programa: professor, horari, aula i places. Clicau un grup per veure'n l'alumnat${M ? ' i canviar-ne l\'horari, l\'aula o el professor' : ''}.</p></div>
+      <p>Professor, horari, aula i places de cada grup.</p></div>
       ${enllacosDrive(['agrupacions'])}</div>
     <div class="toolbar">
       <div class="chips">${['', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${f === ''}">${f || 'Tots'}</button>`).join('')}</div>
@@ -344,7 +343,7 @@ async function vistaProfessorat() {
   const normEsp = s => s.toLowerCase().replace('flauta', 'flauta travessera').replace('travessera travessera', 'travessera');
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Equip docent</span><h1>Professorat i especialitats</h1>
-      <p>Especialitats actives agrupades per departament, amb l'alumnat de cada una, i el professorat d'instrument detectat a les reunions d'horaris del curs ${esc(profs.curs || '')}.</p></div>
+      <p>Especialitats per departament i professorat d'instrument.</p></div>
       ${enllacosDrive(['professorat', 'programacions'])}</div>
     ${llista}
     <div class="grid g2" style="align-items:start">
@@ -374,7 +373,7 @@ async function vistaCentre() {
   const c = await dades('centre');
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Arquitectura del centre</span><h1>Centre i espais</h1>
-      <p>Les entitats, les seus i els espais, com s'avalua i quins mòduls del Gwido es fan servir per a cada cosa. L'ocupació de cada aula i les aules lliures són a <a href="#/horaris">Horaris i aules</a>.</p></div>
+      <p>Entitats, seus, espais i avaluació. L'ocupació de les aules és a <a href="#/horaris">Horaris i aules</a>.</p></div>
       ${enllacosDrive(['centre'])}</div>
     <div class="grid g2" style="margin-bottom:16px">${c.entitats.map(e => `<div class="card"><h2>${esc(e.nom)}</h2><p style="margin:0;color:var(--ink-2)">${esc(e.abast)}</p></div>`).join('')}</div>
     <div class="grid g2" style="align-items:start">

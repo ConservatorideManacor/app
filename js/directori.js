@@ -41,7 +41,7 @@ async function vistaAdmin(main, tipus = 'professor') {
   const pinta = () => {
     const ll = de(tipus);
     main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Directori</h1>
-        <p>Dades personals del professorat, l'alumnat i les famílies copiades del Gwido. <strong>Només les veu l'equip directiu.</strong> La resta només hi veu el correu del centre del professorat.</p></div>
+        <p>Dades del Gwido. <strong>Només les veu l'equip directiu.</strong></p></div>
         <div class="hg-accions"><button class="btn btn-sm" data-actualitza>Actualitza del Gwido</button></div></div>
       ${totes.length ? `<p class="muted" style="font-size:.85rem">Copiat el ${new Date(darrer).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.</p>` : '<p class="note warn">Encara no hi ha dades. Copiau-les del Gwido amb el botó «Actualitza del Gwido».</p>'}
       <div class="chips" style="margin:10px 0">${Object.entries(TIPUS).map(([k, t]) => `<button class="chip ${k === tipus ? 'actiu' : ''}" data-tipus="${k}">${t} <small>${de(k).length}</small></button>`).join('')}</div>

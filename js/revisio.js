@@ -208,7 +208,7 @@ export async function vistaRevisio(main) {
   };
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Errors de dades</h1>
-      <p>Dades que no lliguen als horaris, a l'alumnat i a l'assistència: grups plens o buits, classes sense professor o sense aula, solapaments, alumnes sense tutor, faltes sense motiu… Clicau cada línia per anar-hi i arreglar-ho (els canvis de matrícula i de fitxa es fan al Gwido).</p></div></div>
+      <p>Dades que no lliguen. Clicau una línia per arreglar-ho.</p></div></div>
     <div class="grid g3" style="margin-bottom:16px">
       <div class="card kpi"><b>${total}</b><span>${total === 1 ? 'cosa' : 'coses'} per revisar</span></div>
       <div class="card kpi"><b>${amb.length} <small class="muted" style="font-size:1rem">de ${fetes.length}</small></b><span>comprovacions amb algun error</span></div>

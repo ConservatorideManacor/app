@@ -189,7 +189,7 @@ export async function vistaMeu(main) {
   }
   if (!jo) {
     main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>El meu horari</h1>
-      <p>El vostre horari setmanal, les classes d'avui per passar llista i les sessions que encara no teniu passades.</p></div></div>
+      <p>Horari setmanal i llistes pendents.</p></div></div>
       <div class="card empty"><h2>Qui sou?</h2><p>Triau el vostre nom; aquest navegador el recordarà.</p>${selector}</div>`;
     $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
     return;
@@ -277,7 +277,7 @@ async function vistaMevaAlumne(main, M, P) {
     return;
   }
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Alumnat</span><h1>${esc(ids.map(id => M.alumnes[id].nom).join(' · '))}</h1>
-      <p>El vostre horari setmanal i el control d'assistència. Si no podeu venir a classe, avisau-ho aquí.</p></div></div>
+      <p>Horari i assistència.</p></div></div>
     ${navSetmana()}
     ${ids.map(id => {
       const sess = M.sessions.filter(s => s.alumnes.includes(id));
@@ -575,7 +575,7 @@ export async function vistaAssistencia(main) {
   const nRegs = cs.reduce((t, c) => t + Object.keys(c.alumnes).length, 0);
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Seguiment</span><h1>Assistència</h1>
-      <p>Controls d'assistència del professorat, sessions pendents de passar, absències i alumnat amb poca assistència.</p></div>
+      <p>Llistes passades, pendents i absències.</p></div>
       <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Absències (CSV)</button><button class="btn btn-ghost btn-sm" data-copia-seg>Còpia de seguretat</button></div></div>
     ${ambServidor ? '' : `<div class="note" style="margin-bottom:14px">Ara mateix les llistes es guarden <strong>només en aquest navegador</strong>. Quan l'aplicació tengui servidor i accés amb usuari, cada professor les passarà des del seu mòbil i aquí es veuran les de tothom.</div>`}
     <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
@@ -669,7 +669,7 @@ export async function vistaMeusAlumnes(main) {
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>Els meus alumnes</h1>
-    <p>L'alumnat que teniu a classe: assignatures, horari amb vós i assistència. Clicau un nom per veure'n l'horari complet i la fitxa d'assistència.</p>
+    <p>Alumnat que teniu a classe.</p>
     ${selector ? `<p class="muted" style="font-size:.85rem">${selector}</p>` : ''}</div></div>`;
   if (!jo) {
     main.innerHTML = cap + (P?.rol === 'professor'
@@ -838,7 +838,7 @@ export async function vistaLlistes(main) {
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Assistència</h1>
-    <p>Passau llista de les classes d'avui i de les que teniu endarrerides.${selector ? ' ' + selector : ''}</p></div></div>`;
+    <p>Classes d'avui i endarrerides.${selector ? ' ' + selector : ''}</p></div></div>`;
   if (!jo) {
     main.innerHTML = cap + `<div class="card empty"><h2>${P?.rol === 'professor' ? 'No trobam el vostre horari' : 'Triau un professor'}</h2>
       <p>${P?.rol === 'professor' ? 'El vostre compte encara no està lligat a cap professor dels horaris. Demanau-ho a l\'equip directiu.' : 'Triau de qui voleu veure les llistes.'}</p></div>`;
