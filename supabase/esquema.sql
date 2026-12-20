@@ -325,3 +325,17 @@ create or replace function public.contactes_tutorats() returns table (alumne_id 
     and (select c.dades->'tutors'->>substring(f.clau from 8) from configuracio c where c.clau = 'tutories') = prof_actual() $$;
 revoke execute on function public.contactes_tutorats() from anon, public;
 grant execute on function public.contactes_tutorats() to authenticated;
+
+-- ---------- Alumnat i matrícula ----------
+-- Una fila per alumne amb la fitxa sencera (dades personals, família i matrícules). Només l'equip directiu.
+create table if not exists public.alumnat (
+  id          text primary key,
+  dades       jsonb not null,
+  actualitzat timestamptz not null default now(),
+  per         text
+);
+alter table public.alumnat enable row level security;
+drop policy if exists "alumnat: admins" on public.alumnat;
+create policy "alumnat: admins" on public.alumnat for all to authenticated using (es_admin()) with check (es_admin());
+grant select, insert, update, delete on public.alumnat to authenticated;
+revoke all on public.alumnat from anon;

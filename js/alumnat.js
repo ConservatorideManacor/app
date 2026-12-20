@@ -1,12 +1,13 @@
 import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
+import { ambServidor, perfil, alumnatServidor } from './servidor.js';
 
 /* Base de dades d'alumnat
  * ---------------------------------------------------------------
- * Les dades personals es guarden NOMÉS en aquest navegador (IndexedDB).
- * No es pugen mai al repositori ni a cap servidor. Per passar-les a un
- * altre ordinador: Còpia de seguretat (JSON) → Restaura.
+ * Amb servidor i la taula «alumnat» creada, es desa al servidor (només l'equip directiu
+ * la pot llegir) i tots els admins veuen el mateix. Si no, en aquest navegador (IndexedDB).
+ * El primer cop que hi ha servidor, el que hi havia al navegador s'hi puja sol.
  */
 const DB = 'conservatori-manacor', STORE = 'alumnes';
 let _db;
@@ -29,12 +30,35 @@ async function tx(mode, fn) {
     t.onerror = () => rej(t.error);
   });
 }
-export const alumnes = {
+const local = {
   tots: () => tx('readonly', s => s.getAll()),
-  desa: a => tx('readwrite', s => s.put(a)),
   desaMolts: llista => tx('readwrite', s => llista.forEach(a => s.put(a))),
   esborra: id => tx('readwrite', s => s.delete(id)),
   buida: () => tx('readwrite', s => s.clear()),
+};
+// On es desa: 'servidor' o 'local' (es decideix una vegada per sessió)
+let _on = null;
+export const onEsDesaAlumnat = () => _on ||= (async () => {
+  if (!ambServidor || (await perfil().catch(() => null))?.rol !== 'admin') return 'local';
+  const srv = await alumnatServidor.tots().catch(e => { console.warn(e); return null; });
+  if (!srv) return 'local';
+  // Migració: el que hi havia en aquest navegador i no és al servidor s'hi puja; després es buida el navegador
+  const loc = await local.tots().catch(() => []);
+  if (loc.length) {
+    const hi = new Set(srv.map(a => a.id));
+    const nous = loc.filter(a => !hi.has(a.id));
+    try { await alumnatServidor.desaMolts(nous); await local.buida(); if (nous.length) toast(`${nous.length} alumnes d'aquest navegador s'han pujat al servidor.`); }
+    catch (e) { console.warn('No s\'ha pogut pujar l\'alumnat local', e); return 'local'; }
+  }
+  return 'servidor';
+})();
+const font = async () => (await onEsDesaAlumnat()) === 'servidor' ? alumnatServidor : local;
+export const alumnes = {
+  tots: async () => (await font()).tots(),
+  desa: async a => (await font()).desaMolts([a]),
+  desaMolts: async llista => (await font()).desaMolts(llista),
+  esborra: async id => (await font()).esborra(id),
+  buida: async () => (await font()).buida(),
 };
 
 export const FAMILIES = {
@@ -150,8 +174,10 @@ export async function vistaAlumnat(main) {
   const [esp, centre, ens] = await Promise.all([dades('especialitats'), dades('centre'), dades('ensenyaments')]);
   let llista = [];
   try { llista = await alumnes.tots(); }
-  catch {
-    main.innerHTML = '<div class="card empty">Aquest navegador no permet guardar dades locals (mode privat?). Obriu l\'aplicació en una finestra normal.</div>';
+  catch (e) {
+    main.innerHTML = await onEsDesaAlumnat() === 'servidor'
+      ? `<div class="card empty">No s'ha pogut llegir l'alumnat del servidor (${esc(e.message || String(e))}). Tornau a carregar la pàgina.</div>`
+      : '<div class="card empty">Aquest navegador no permet guardar dades locals (mode privat?). Obriu l\'aplicació en una finestra normal.</div>';
     return;
   }
   llista.sort((a, b) => (a.llinatges + a.nom).localeCompare(b.llinatges + b.nom, 'ca'));
@@ -176,7 +202,9 @@ export async function vistaAlumnat(main) {
         <button class="btn" data-nou>＋ Alumne/a</button>
       </div>
     </div>
-    <p class="note warn" style="margin-bottom:16px">🔒 Les dades de l'alumnat es guarden <strong>només en aquest navegador</strong>. No es pugen a GitHub ni a cap servidor. Feis còpies de seguretat periòdiques i guardau-les al Drive del centre.</p>
+    ${await onEsDesaAlumnat() === 'servidor'
+      ? `<p class="note" style="margin-bottom:16px">🔒 Les dades de l'alumnat es desen al servidor del centre i només les veu l'equip directiu. Tots els admins veuen el mateix.</p>`
+      : `<p class="note warn" style="margin-bottom:16px">🔒 Les dades de l'alumnat es guarden <strong>només en aquest navegador</strong>. No es pugen a GitHub ni a cap servidor. Feis còpies de seguretat periòdiques i guardau-les al Drive del centre.</p>`}
     ${llista.length ? `<div class="grid g4" style="margin-bottom:16px" data-stats></div>` : ''}
     <div class="toolbar">
       <input class="grow" type="search" placeholder="Cerca per nom, llinatges, tutor, correu…" value="${esc(filtre.q)}" data-q>
@@ -328,7 +356,7 @@ export async function vistaAlumnat(main) {
     } catch (err) { avisa('Drive: ' + err.message); }
   };
   $('[data-buida]', main).onclick = async () => {
-    if (prompt(`Això esborrarà les ${llista.length} fitxes d'aquest navegador i no es pot desfer. Escriviu ESBORRA per confirmar.`) !== 'ESBORRA') return;
+    if (prompt(`Això esborrarà les ${llista.length} fitxes ${await onEsDesaAlumnat() === 'servidor' ? 'del servidor (per a tots els admins)' : "d'aquest navegador"} i no es pot desfer. Escriviu ESBORRA per confirmar.`) !== 'ESBORRA') return;
     await alumnes.buida();
     toast('Base de dades buidada');
     recarrega();

@@ -335,3 +335,26 @@ export const configServidor = {
   async desa(clau, dades) { const c = await sb(); comprova(await c.from('configuracio').upsert({ clau, dades, actualitzat: new Date().toISOString(), per: (await perfil())?.email || null })); },
   async esborra(clau) { const c = await sb(); comprova(await c.from('configuracio').delete().eq('clau', clau)); },
 };
+
+/* ---------- Alumnat i matrícula ----------
+ * Taula «alumnat»: una fila per alumne (id) amb la fitxa sencera (dades). Només l'equip directiu.
+ * tots() torna null si la taula encara no existeix (vegeu supabase/esquema.sql). */
+export const alumnatServidor = {
+  async tots() {
+    const c = await sb(), out = [];
+    for (let i = 0; ; i += 1000) {
+      const { data, error } = await c.from('alumnat').select('dades').range(i, i + 999);
+      if (error) { if (/PGRST205|42P01/.test(error.code || '') || /alumnat.*(schema cache|does not exist)/i.test(error.message || '')) return null; throw new Error(error.message); }
+      out.push(...data.map(x => x.dades));
+      if (data.length < 1000) return out;
+    }
+  },
+  async desaMolts(llista) {
+    if (!llista.length) return;
+    const c = await sb(), per = (await perfil())?.email || null, ara = new Date().toISOString();
+    for (let i = 0; i < llista.length; i += 500)
+      comprova(await c.from('alumnat').upsert(llista.slice(i, i + 500).map(a => ({ id: a.id, dades: a, actualitzat: ara, per }))));
+  },
+  async esborra(id) { const c = await sb(); comprova(await c.from('alumnat').delete().eq('id', id)); },
+  async buida() { const c = await sb(); comprova(await c.from('alumnat').delete().neq('id', '')); },
+};
