@@ -486,8 +486,14 @@ export async function seccioAssistencia(el, M, tipus, id) {
   absencies.sort((x, y) => y.c.data.localeCompare(x.c.data));
   const previstes = A.previstes.filter(p => p.alumneId === id).sort((x, y) => y.des.localeCompare(x.des));
   const files = a.grups.map(gid => M.grups[gid]).filter(g => g && g.sessions.length).map(g => ({ g, e: estadistica(A, (c, al) => al === id && c.grups.includes(g.id)) }));
+  // Resum de tot el curs: nivell d'absentisme i darreres sessions
+  const totes = A.controls.filter(c => c.alumnes[id]).sort((x, y) => x.data.localeCompare(y.data) || x.ini - y.ini);
+  const nF = totes.filter(c => c.alumnes[id].t[0] === 'F').length;
+  const niv = totes.length >= MIN_SESSIONS ? nivellDe(100 * nF / totes.length) : null;
   el.innerHTML = `<section class="card" style="margin-top:16px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Assistència</h2>
+      ${niv ? `<span class="niv-pct niv-${niv.k}" title="${esc(niv.desc)} · ${nF} faltes en ${totes.length} sessions">${niv.nom} · ${Math.round(100 * nF / totes.length)}%</span>` : ''}
+      ${totes.length ? tira(totes.slice(-16).map(c => ({ d: c.data, t: c.alumnes[id].t }))) : ''}
       <button class="btn btn-ghost btn-sm" data-prevista style="margin-left:auto">Avisa d'una absència</button></div>
     <div class="table-wrap"><table><thead><tr><th>Grup</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Retards</th><th class="num">Sortides</th><th class="num">% assist.</th></tr></thead>
       <tbody>${files.map(({ g, e }) => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)')}</a></td><td class="num">${e.sessions}</td>
@@ -718,6 +724,7 @@ export async function vistaMeusAlumnes(main) {
       const x = perAlumne.get(id); if (!x) continue;
       x.classes = (x.classes || 0) + 1;
       if (esFalta(v.t)) x.faltes = (x.faltes || 0) + 1;
+      (x.m ||= []).push({ d: c.data, ini: c.ini, t: v.t });
     }
   }
   const llista = [...perAlumne.values()].sort((a, b) => a.a.nom.localeCompare(b.a.nom, 'ca'));
@@ -736,7 +743,11 @@ export async function vistaMeusAlumnes(main) {
           <td><a href="#/horaris/alumne/${encodeURIComponent(x.a.id)}">${esc(x.a.nom)}</a></td>
           <td>${gs.map(g => `<a class="tag" href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g))}</a>`).join(' ')}</td>
           <td><small>${esc([...new Set(x.hores)].join(', '))}</small></td>
-          <td class="num ${pct != null && pct < 80 ? 'baix' : ''}">${pct == null ? '<small class="muted">—</small>' : `${pct}% <small class="muted">${x.faltes || 0} falt${(x.faltes || 0) === 1 ? 'a' : 'es'} / ${x.classes}</small>`}</td></tr>`;
+          <td class="num">${pct == null ? '<small class="muted">—</small>' : (() => {
+            const niv = x.classes >= MIN_SESSIONS ? nivellDe(100 * (x.faltes || 0) / x.classes) : null;
+            const marques = x.m.sort((p, q) => p.d.localeCompare(q.d) || p.ini - q.ini).slice(-10);
+            return `<span class="ass-cel" title="${x.faltes || 0} falt${(x.faltes || 0) === 1 ? 'a' : 'es'} en ${x.classes} classes">${tira(marques)}${niv && niv.k !== 'be' ? `<span class="niv-pct niv-${niv.k}">${niv.nom}</span>` : `<small class="muted">${pct}%</small>`}</span>`;
+          })()}</td></tr>`;
       }).join('') || '<tr><td colspan="4" class="muted">No teniu alumnes a cap grup.</td></tr>'}
       </tbody></table></div></section>`;
   let filtreG = '';
