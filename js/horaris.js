@@ -1,6 +1,6 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, confirma, avisa } from './util.js';
 import { generaICS } from './ics.js';
-import { seccioAssistencia, botoLlista } from './assistencia.js';
+import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil } from './servidor.js';
 
 /* Horaris i espais
@@ -558,7 +558,7 @@ function vistaUn(main, M, tipus, id, refresca) {
   const membres = tipus === 'grup' && g ? (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean) : [];
   const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean) : [];
 
-  main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>`)}
+  main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`)}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
     ${g ? fitxaGrup(M, g) : ''}
     ${membres.length ? `<section class="card" style="margin-bottom:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
@@ -569,6 +569,12 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
   if (g) lligaFitxaGrup(main, M, g, refresca);
+  const fl = $('[data-full-llista]', main);
+  if (fl) fl.onclick = () => modal(`<h2>Full de llista en paper</h2><p class="muted">${esc(nom)} · una columna per sessió del mes; el que ja s'ha passat a l'app hi surt marcat.</p>
+    <form class="form" data-f><label>Mes<select name="mes">${mesosCurs(M).map(([v, t]) => `<option value="${v}" ${v === isoDia(new Date()).slice(0, 7) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div class="actions"><button type="button" class="btn btn-ghost" data-close>Cancel·la</button><button class="btn">Obre per imprimir</button></div></form>`, dlg => {
+    $('[data-f]', dlg).onsubmit = e => { e.preventDefault(); const mes = e.target.mes.value; dlg.close(); fullLlista(M, g, mes); };
+  });
   const ass = $('[data-assistencia]', main);
   if (ass) seccioAssistencia(ass, M, tipus, id);
 }
@@ -772,6 +778,13 @@ export function araAlCentre(M) {
   return `<details class="card ara-centre" style="margin-bottom:16px" ${enMarxa.length ? '' : 'data-buit'}><summary><i class="ara-punt${enMarxa.length ? ' viu' : ''}"></i>${resum}</summary>
     ${enMarxa.length ? `<ul class="ara-llista">${enMarxa.map(fila).join('')}</ul>` : ''}</details>`;
 }
+
+// Els mesos del curs, per triar-ne un (valor «2026-12», text «desembre 2026»)
+const mesosCurs = M => {
+  const out = [];
+  for (let d = dataLocal(M.curs.inici.slice(0, 7) + '-01'); isoDia(d) <= M.curs.fi; d.setMonth(d.getMonth() + 1)) out.push([isoDia(d).slice(0, 7), d.toLocaleDateString('ca', { month: 'short', year: 'numeric' })]);
+  return out;
+};
 
 // Aules lliures en un dia i una franja
 function vistaLliures(main, M, refresca) {

@@ -515,6 +515,38 @@ export async function seccioAssistencia(el, M, tipus, id) {
   });
 }
 
+// Full de llista en paper d'un grup per a un mes (per a substitucions o quan no hi ha mòbil):
+// files amb l'alumnat, una columna per sessió i, a les sessions ja passades, el que ja s'ha marcat a l'app.
+export async function fullLlista(M, g, mes = isoDia(new Date()).slice(0, 7)) {
+  const A = await carrega().catch(() => ({ controls: [], perSessio: new Map() }));
+  const [y, m] = mes.split('-').map(Number);
+  const des = `${mes}-01`, fins = isoDia(new Date(y, m, 0));
+  const oc = ocurrencies(M, g.sessions, des, fins);
+  const membres = (g.membres || []).map(x => M.alumnes[x.id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+  const nomMes = new Date(y, m - 1, 1).toLocaleDateString('ca', { month: 'long', year: 'numeric' });
+  const prof = M.profs[g.titularId]?.nom || g.titular || '';
+  const horari = g.sessions.filter(s => s.tipus === 'l').map(s => `${DC[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join(' · ');
+  const cel = (a, o) => { const c = controlDe(A, o.b, o.iso); const v = c?.alumnes?.[a.id]; return v ? (v.t === 'A' ? '·' : v.t) : ''; };
+  const w = open('', '_blank');
+  if (!w) return avisa('El navegador ha bloquejat la finestra nova. Permeteu les finestres emergents d\'aquesta pàgina.');
+  w.document.write(`<!doctype html><html lang="ca"><head><meta charset="utf-8"><title>Llista · ${esc(g.mostra || g.nom)} · ${esc(nomMes)}</title><style>
+    body { font: 12px/1.35 system-ui, sans-serif; margin: 18mm 12mm; color: #111; }
+    h1 { font-size: 17px; margin: 0 0 2px; } p { margin: 0 0 10px; color: #555; }
+    table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #999; padding: 5px 4px; text-align: center; }
+    th:first-child, td:first-child { text-align: left; width: 32%; } th { font-weight: 600; background: #f1f1f1; } th small { display: block; font-weight: 400; color: #666; }
+    td.n { width: 18px; color: #888; } tfoot td { border: 0; text-align: left; color: #666; padding-top: 10px; }
+    @page { size: A4 ${oc.length > 9 ? 'landscape' : 'portrait'}; margin: 0; } @media print { .no-print { display: none; } }
+  </style></head><body>
+  <button class="no-print" onclick="print()" style="float:right">Imprimeix</button>
+  <h1>${esc(g.mostra || g.nom)} · ${esc(nomMes)}</h1><p>${esc(prof)}${horari ? ' · ' + esc(horari) : ''}</p>
+  <table><thead><tr><th>Alumne/a</th>${oc.map(o => `<th>${Number(o.iso.slice(8))}<small>${DC[diaSet(o.iso)]}</small></th>`).join('')}<th>Observacions</th></tr></thead>
+  <tbody>${membres.map(a => `<tr><td>${esc(a.nom)}</td>${oc.map(o => `<td>${cel(a, o)}</td>`).join('')}<td style="width:22%"></td></tr>`).join('')}
+  ${Array.from({ length: 2 }, () => `<tr><td>&nbsp;</td>${oc.map(() => '<td></td>').join('')}<td></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="${oc.length + 2}">· assisteix · FJ / FI falta justificada / injustificada · RJ / RI retard · SJ / SI sortida abans · Signatura del professor/a: ______________________</td></tr></tfoot></table>
+  ${oc.length ? '' : '<p>Aquest mes no hi ha sessions d\'aquest grup.</p>'}</body></html>`);
+  w.document.close();
+}
+
 function finestraPrevista(a, refresca) {
   const avui = isoDia(new Date());
   modal(`<h2>Absència avisada</h2>
