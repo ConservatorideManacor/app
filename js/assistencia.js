@@ -534,7 +534,19 @@ function finestraPrevista(a, refresca) {
 }
 
 // ---------- Seguiment (equip directiu) ----------
-const filtreAss = { des: null, fins: null, llindar: 75 };
+const filtreAss = { des: null, fins: null, nivell: 'risc' };
+/* Nivells d'absentisme (com els sistemes d'alerta primerenca de les escoles): percentatge de sessions amb falta.
+ * Menys del 5%, bé; del 5 al 9%, atenció; del 10 al 14%, risc; 15% o més, greu. Amb menys de 4 sessions no es compta. */
+export const NIVELLS = [
+  { k: 'greu', nom: 'Greu', min: 15, desc: '15% o més de faltes' },
+  { k: 'risc', nom: 'Risc', min: 10, desc: 'del 10 al 14%' },
+  { k: 'atencio', nom: 'Atenció', min: 5, desc: 'del 5 al 9%' },
+  { k: 'be', nom: 'Bé', min: 0, desc: 'menys del 5%' },
+];
+export const nivellDe = pctFaltes => NIVELLS.find(n => pctFaltes >= n.min);
+const MIN_SESSIONS = 4;
+// Tira de punts amb les darreres sessions (verd assisteix, groc justificada, vermell injustificada)
+export const tira = marques => `<span class="tira" aria-hidden="true">${marques.map(m => `<i class="m-${MARQUES[m.t].classe}${m.t[0] === 'F' ? ' f' : ''}" title="${esc(dc(m.d) + ' · ' + MARQUES[m.t].nom)}"></i>`).join('')}</span>`;
 export async function vistaAssistencia(main) {
   const M = await carregaModel();
   const refresca = () => vistaAssistencia(main);
@@ -543,7 +555,7 @@ export async function vistaAssistencia(main) {
   const avui = isoDia(new Date());
   filtreAss.des ||= M.curs.inici;
   filtreAss.fins ||= avui < M.curs.fi ? avui : M.curs.fi;
-  const { des, fins, llindar } = filtreAss;
+  const { des, fins, nivell } = filtreAss;
   const dinsRang = c => c.data >= des && c.data <= fins;
   const cs = A.controls.filter(dinsRang);
 
@@ -561,14 +573,20 @@ export async function vistaAssistencia(main) {
   // Alumnat per sota del llindar
   const perAlumne = {};
   for (const c of cs) for (const [a, v] of Object.entries(c.alumnes)) {
-    const r = perAlumne[a] ||= { n: 0, F: 0, FI: 0, R: 0 };
+    const r = perAlumne[a] ||= { n: 0, F: 0, FI: 0, R: 0, m: [] };
     r.n++;
+    r.m.push({ d: c.data, ini: c.ini, t: v.t });
     if (v.t[0] === 'F') r.F++;
     if (v.t === 'FI') r.FI++;
     if (v.t[0] === 'R') r.R++;
   }
-  const baixos = Object.entries(perAlumne).map(([a, r]) => ({ a: M.alumnes[a], ...r, pct: pct(r.n - r.F, r.n) }))
-    .filter(r => r.a && r.pct < llindar).sort((x, y) => x.pct - y.pct);
+  const ambNivell = Object.entries(perAlumne).filter(([a, r]) => M.alumnes[a] && r.n >= MIN_SESSIONS).map(([a, r]) => {
+    const pf = 100 * r.F / r.n;
+    return { a: M.alumnes[a], ...r, pf: Math.round(pf), niv: nivellDe(pf).k, m: r.m.sort((x, y) => x.d.localeCompare(y.d) || x.ini - y.ini).slice(-12) };
+  });
+  const perNivell = Object.fromEntries(NIVELLS.map(n => [n.k, ambNivell.filter(r => r.niv === n.k)]));
+  const nRisc = perNivell.greu.length + perNivell.risc.length;
+  const mostrats = (nivell === 'tots' ? ambNivell.filter(r => r.niv !== 'be') : perNivell[nivell] || []).sort((x, y) => y.pf - x.pf || y.FI - x.FI);
   const absencies = cs.flatMap(c => Object.entries(c.alumnes).filter(([, v]) => v.t !== 'A').map(([a, v]) => ({ c, a, v })))
     .sort((x, y) => y.c.data.localeCompare(x.c.data) || y.c.ini - x.c.ini);
   const nAbs = absencies.length;
@@ -581,28 +599,31 @@ export async function vistaAssistencia(main) {
     <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
       <label>Des del <input type="date" data-f="des" value="${des}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
       <label>Fins al <input type="date" data-f="fins" value="${fins}" min="${M.curs.inici}" max="${M.curs.fi}"></label>
-      <label>Avisa per sota del <select data-f="llindar">${[50, 60, 70, 75, 80, 85, 90].map(n => `<option value="${n}" ${n === llindar ? 'selected' : ''}>${n}%</option>`).join('')}</select></label>
     </div></div>
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${pct(fets, total) ?? 0}%</b><span>sessions amb llista passada (${fets} de ${total})</span></div>
       <div class="card kpi"><b>${total - fets}</b><span>sessions pendents de passar</span></div>
       <div class="card kpi"><b>${pct(nRegs - absencies.filter(x => x.v.t[0] === 'F').length, nRegs) ?? '—'}${nRegs ? '%' : ''}</b><span>d'assistència de l'alumnat</span></div>
-      <div class="card kpi"><b>${baixos.length}</b><span>alumnes per sota del ${llindar}%</span></div>
+      <div class="card kpi"><b>${nRisc}</b><span>alumnes en risc o greu (10% o més de faltes)</span></div>
     </div>
     <div class="grid g2">
       <section class="card"><h2>Professorat</h2>
         <div class="table-wrap"><table><thead><tr><th>Professor/a</th><th class="num">Passades</th><th class="num">Pendents</th><th class="num">%</th></tr></thead>
         <tbody>${perProf.map(r => `<tr><td><a href="#/horaris/professor/${encodeURIComponent(r.p.id)}">${esc(r.p.nom)}</a></td><td class="num">${r.fets}</td><td class="num ${r.pend ? 'baix' : ''}">${r.pend}</td><td class="num">${pct(r.fets, r.total) ?? '—'}%</td></tr>`).join('')}</tbody></table></div></section>
-      <section class="card"><h2>Alumnat amb poca assistència</h2>
-        ${baixos.length ? `<div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Injust.</th><th class="num">%</th></tr></thead>
-        <tbody>${baixos.map(r => `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(r.a.id)}">${esc(r.a.nom)}</a></td><td class="num">${r.n}</td><td class="num">${r.F}</td><td class="num">${r.FI}</td><td class="num baix">${r.pct}%</td></tr>`).join('')}</tbody></table></div>`
-        : `<p class="muted">Cap alumne per sota del ${llindar}% en aquest període.</p>`}
+      <section class="card"><h2>Risc d'absentisme <small class="muted">${ambNivell.length} alumnes amb ${MIN_SESSIONS} sessions o més</small></h2>
+        ${ambNivell.length ? `<div class="niv-barra" role="img" aria-label="${NIVELLS.map(n => `${n.nom}: ${perNivell[n.k].length}`).join(', ')}">${NIVELLS.map(n => perNivell[n.k].length ? `<i class="niv-${n.k}" style="flex:${perNivell[n.k].length}"></i>` : '').join('')}</div>
+        <div class="chips niv-chips">${NIVELLS.filter(n => n.k !== 'be').map(n => `<button class="chip" data-nivell="${n.k}" aria-pressed="${nivell === n.k}" title="${n.desc}"><i class="dot niv-${n.k}"></i>${n.nom} <b>${perNivell[n.k].length}</b></button>`).join('')}
+          <button class="chip" data-nivell="tots" aria-pressed="${nivell === 'tots'}">Tots tres</button><span class="muted niv-be"><i class="dot niv-be"></i>Bé ${perNivell.be.length}</span></div>
+        ${mostrats.length ? `<div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Injust.</th><th class="num">% faltes</th><th>Darreres sessions</th></tr></thead>
+        <tbody>${mostrats.map(r => `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(r.a.id)}">${esc(r.a.nom)}</a></td><td class="num">${r.n}</td><td class="num">${r.F}</td><td class="num">${r.FI}</td><td class="num"><span class="niv-pct niv-${r.niv}">${r.pf}%</span></td><td>${tira(r.m)}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="muted">Cap alumne en aquest nivell.</p>`}` : '<p class="muted">Encara no hi ha prou llistes passades en aquest període.</p>'}
         <h2 style="margin-top:18px">Darreres absències <small class="muted">${nAbs}</small></h2>
         ${nAbs ? `<ul class="list">${absencies.slice(0, 25).map(({ c, a, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span><a href="#/horaris/alumne/${encodeURIComponent(a)}">${esc(M.alumnes[a]?.nom || a)}</a> · ${dc(c.data)} ${hhmm(c.ini)}<br><small class="muted">${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? ' · ' + esc(MOTIUS[v.motiu]) : ''}${v.obs ? ' · ' + esc(v.obs) : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">Cap absència en aquest període.</p>'}
       </section>
     </div>`;
 
-  $$('[data-f]', main).forEach(el => el.onchange = () => { filtreAss[el.dataset.f] = el.dataset.f === 'llindar' ? Number(el.value) : el.value; refresca(); });
+  $$('[data-f]', main).forEach(el => el.onchange = () => { filtreAss[el.dataset.f] = el.value; refresca(); });
+  $$('[data-nivell]', main).forEach(b => b.onclick = () => { filtreAss.nivell = b.dataset.nivell; refresca(); });
   $('[data-csv]', main).onclick = () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const files = [['Data', 'Dia', 'Hora', 'Alumne/a', 'Tipus', 'Motiu', 'Observacions', 'Grup', 'Professor/a'],

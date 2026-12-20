@@ -202,4 +202,6 @@ export function iniciaCerca() {
   });
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $$('[data-tecla-cerca]').forEach(k => { k.textContent = '⌘ K'; k.closest('[aria-label]')?.setAttribute('aria-label', 'Cerca (⌘ K)'); });
   document.addEventListener('click', e => { if (e.target.closest('[data-obre-cerca]')) obreCerca(); });
+  // Una finestra oberta no ha de quedar damunt la pàgina següent
+  addEventListener('hashchange', () => { const m = $('#modal'); if (m?.open) m.close(); });
 }

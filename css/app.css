@@ -894,3 +894,24 @@ dialog.cerca-dlg[open] { display: flex; }
 .drec li:last-child { border-bottom: 0; }
 .drec-k { display: flex; gap: 3px; }
 @media (max-width: 600px) { .drec-graella { grid-template-columns: 1fr; } }
+
+/* ---------- Risc d'absentisme (nivells) i tira de darreres sessions ---------- */
+:root { --niv-greu: #d0574f; --niv-risc: #e8853a; --niv-atencio: #e3b21f; --niv-be: #3fa37a; }
+.niv-barra { display: flex; gap: 2px; height: 8px; border-radius: 99px; overflow: hidden; margin: 4px 0 10px; }
+.niv-barra i, .dot.niv-greu, .dot.niv-risc, .dot.niv-atencio, .dot.niv-be { display: block; }
+.niv-greu { --c: var(--niv-greu); background: var(--niv-greu); }
+.niv-risc { --c: var(--niv-risc); background: var(--niv-risc); }
+.niv-atencio { --c: var(--niv-atencio); background: var(--niv-atencio); }
+.niv-be { --c: var(--niv-be); background: var(--niv-be); }
+.niv-chips { margin-bottom: 10px; align-items: center; }
+.niv-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.niv-chips .chip b { font-weight: 700; }
+span.niv-be { background: none; display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; margin-left: auto; }
+.niv-pct { display: inline-block; min-width: 3.2em; text-align: center; padding: 1px 7px; border-radius: 99px; font-weight: 700; font-size: .8rem; color: #fff; }
+.niv-pct.niv-atencio { color: #4a3a00; }
+.tira { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
+.tira i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--m-a) 30%, transparent); }
+.tira i.m-j { background: transparent; box-shadow: inset 0 0 0 2px var(--m-j); }
+.tira i.m-i { background: transparent; box-shadow: inset 0 0 0 2px var(--m-i); }
+.tira i.m-j.f { background: var(--m-j); }
+.tira i.m-i.f { background: var(--m-i); }
