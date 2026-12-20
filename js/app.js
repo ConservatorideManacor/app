@@ -355,7 +355,7 @@ async function vistaProfessorat() {
         <section class="card"><h2>${esc(esp.departaments[dep])}</h2>
           <div class="table-wrap"><table><tbody>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
             const qui = profs.professors.filter(p => p.especialitats.some(x => normEsp(x).includes(e.nom.toLowerCase()) || e.nom.toLowerCase().includes(normEsp(x).split('/')[0])));
-            return `<tr><td><strong>${esc(e.nom)}</strong> <small class="muted">${e.codi}</small>${qui.length ? `<br><small>${qui.map(p => esc(p.nom)).join(' · ')}</small>` : ''}</td><td class="num">${e.alumnes ? e.alumnes + ' al.' : '<small class="muted">sense alumnes</small>'}</td></tr>`;
+            return `<tr><td><strong>${esc(e.nom)}</strong>${qui.length ? `<br><small>${qui.map(p => esc(p.nom)).join(' · ')}</small>` : ''}</td><td class="num">${e.alumnes ? e.alumnes + ' al.' : '<small class="muted">sense alumnes</small>'}</td></tr>`;
           }).join('')}</tbody></table></div></section>`).join('')}</div>
       <div class="stack">
         <section class="card"><h2>Equips</h2>

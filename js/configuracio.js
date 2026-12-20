@@ -433,8 +433,8 @@ const EDITORS = {
   especialitats(d) {
     const deps = Object.entries(d.departaments || {});
     return `${targeta('Departaments', `<div class="form">${camp(d, 'departaments', 'Un per línia, «clau = Nom»', 'mapa', { full: true, files: Math.max(6, deps.length + 1) })}</div>`, 'La clau és un identificador curt sense espais (per exemple «corda»).')}
-    ${targeta('Especialitats', taula(d, 'especialitats', [{ k: 'codi', e: 'Codi', w: '6em' }, { k: 'nom', e: 'Nom' }, { k: 'departament', e: 'Departament', t: 'select', op: [['', '—'], ...deps] }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
-      { afegeix: 'Afegeix una especialitat', nou: { codi: '', nom: '', alumnes: 0, departament: '' }, cerca: true }))}`;
+    ${targeta('Especialitats', taula(d, 'especialitats', [{ k: 'nom', e: 'Nom' }, { k: 'departament', e: 'Departament', t: 'select', op: [['', '—'], ...deps] }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
+      { afegeix: 'Afegeix una especialitat', nou: { nom: '', alumnes: 0, departament: '' }, cerca: true }))}`;
   },
 };
 
@@ -468,7 +468,7 @@ function errors(nom, d) {
     const vist = new Set();
     for (const g of d.grups || []) { const n = nomGrup(g), k = normalitza(n.programa + '|' + n.nom); if (vist.has(k)) e.push(`Grup repetit a ${n.programa}: «${n.nom}»`); vist.add(k); }
   }
-  if (nom === 'especialitats') { if ((d.especialitats || []).some(x => !String(x.codi || '').trim() || !String(x.nom || '').trim())) e.push('Hi ha especialitats sense codi o sense nom.'); dup(d.especialitats, 'codi', 'Codi'); }
+  if (nom === 'especialitats') { if ((d.especialitats || []).some(x => !String(x.nom || '').trim())) e.push('Hi ha especialitats sense nom.'); dup(d.especialitats, 'nom', 'Especialitat'); }
   if (nom === 'ensenyaments') {
     for (const f of d.families || []) {
       if (!String(f.nom || '').trim()) e.push('Hi ha famílies sense nom.');
