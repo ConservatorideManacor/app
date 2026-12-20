@@ -212,3 +212,11 @@ table[data-no-ordena] th { cursor: default; }
 @media print { .table-wrap { max-height: none; overflow: visible; } th { position: static; } }
 .avis-camp { display: grid; gap: 8px; color: var(--ink-2); font-weight: 600; }
 .avis-camp input { width: 100%; }
+/* Configuració → Resum: rajoles de colors com al tauler */
+.cfg-resum > .cfg-rajola { border: 0; }
+.cfg-resum > :nth-child(4n+1) { background: var(--t1); color: var(--t1i); }
+.cfg-resum > :nth-child(4n+2) { background: var(--t2); color: var(--t2i); }
+.cfg-resum > :nth-child(4n+3) { background: var(--t3); color: var(--t3i); }
+.cfg-resum > :nth-child(4n+4) { background: var(--t4); color: var(--t4i); }
+.cfg-resum .muted, .cfg-resum .cfg-rajola-que { color: inherit; opacity: .75; }
+.cfg-resum .cfg-rajola-xifres span { background: color-mix(in srgb, currentColor 12%, transparent); }

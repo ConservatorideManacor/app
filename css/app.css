@@ -858,5 +858,25 @@ dialog.cerca-dlg[open] { display: flex; }
 .cfg-suposicio li { margin: 4px 0; }
 .cfg-h3 small { font-weight: 400; }
 .cfg-cataleg td:first-child input { min-width: 16em; }
-.cfg-taula td:first-child input[type=text] { min-width: 13em; }
+.cfg-taula td:first-child input[type=text] { min-width: 11em; }
+.cfg-taula td input[type=number] { min-width: 4.5em; }
 .cfg-taula td:has(> input[type=checkbox]) { text-align: center; }
+/* Configuració → Resum */
+.cfg-resum { margin-bottom: 16px; }
+.cfg-rajola { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+.cfg-rajola:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.cfg-rajola-cap { display: flex; flex-direction: column; gap: 2px; }
+.cfg-rajola-cap b { font-size: 1.05rem; }
+.cfg-rajola-xifres { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-rajola-xifres span { background: color-mix(in srgb, var(--accent, #e5484d) 10%, transparent); border-radius: 999px; padding: 2px 10px; font-size: .82rem; font-weight: 600; }
+.cfg-rajola-que { color: var(--ink-3); }
+.cfg-revisa { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.cfg-passos { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; }
+.cfg-filtre { margin-bottom: 10px; }
+.cfg-ocup-td { white-space: nowrap; }
+.cfg-ocup { display: inline-block; vertical-align: middle; width: 70px; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-right: 6px; }
+.cfg-ocup i { display: block; height: 100%; background: var(--ok, #2f9e6b); border-radius: inherit; }
+.cfg-ocup.ple i { background: #e5a50a; }
+.cfg-ocup.passat i { background: #d2401f; width: 100% !important; }
+.cfg-ocup.buit { background: repeating-linear-gradient(45deg, var(--line), var(--line) 4px, transparent 4px, transparent 8px); }
+.cfg-massiu { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .88rem; color: var(--ink-2); }

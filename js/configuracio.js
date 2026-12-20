@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
 import { ambServidor, perfil, configServidor } from './servidor.js';
 
 /* Configuració del centre (equip directiu)
@@ -12,12 +12,13 @@ import { ambServidor, perfil, configServidor } from './servidor.js';
 export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats' };
 // Pestanyes de la pàgina: cadascuna edita un bloc (Assignatures és una altra manera de veure Ensenyaments)
 const PESTANYES = {
-  centre: { nom: 'Centre', bloc: 'centre' },
-  ensenyaments: { nom: 'Ensenyaments', bloc: 'ensenyaments' },
-  assignatures: { nom: 'Assignatures', bloc: 'ensenyaments' },
-  grups: { nom: 'Grups', bloc: 'grups' },
-  especialitats: { nom: 'Especialitats', bloc: 'especialitats' },
-  opcions: { nom: 'Opcions', bloc: 'opcions' },
+  resum: { nom: 'Resum', bloc: null },
+  centre: { nom: 'Centre', bloc: 'centre', que: 'Nom, color, curs, avaluacions, seus i aules' },
+  ensenyaments: { nom: 'Ensenyaments', bloc: 'ensenyaments', que: 'Famílies, programes, itineraris, cursos i preus' },
+  assignatures: { nom: 'Assignatures', bloc: 'ensenyaments', que: 'Totes les assignatures i on s\'imparteixen' },
+  grups: { nom: 'Grups', bloc: 'grups', que: 'Grups, família i places' },
+  especialitats: { nom: 'Especialitats', bloc: 'especialitats', que: 'Instruments i departaments' },
+  opcions: { nom: 'Opcions', bloc: 'opcions', que: 'Dies lectius, horari i permisos' },
 };
 const LOCAL = nom => 'config.' + nom;
 
@@ -174,6 +175,7 @@ function editorPrograma(d, i, j, p, n) {
 
 // Itinerari triat a cada família reglada (es recorda mentre s'edita)
 const itinTriat = {};
+const grupsFiltre = { f: '' };
 function editorPlans(d, i) {
   const f = d.families[i], c = `families.${i}`;
   const itins = Object.keys(f.plans || {});
@@ -223,12 +225,24 @@ async function accioEnsenyaments(b, d) {
   if (x.duplica) {
     const [l, i] = llistaDe(d, x.duplica), c = copiaNeta(l[i]);
     c.nom = (c.nom || '') + ' (còpia)';
+    if (c.id) c.id = nouId('nou');
+    if (c.clau) c.clau = nouId('f');
+    if ('alumnes' in l[i]) c.alumnes = 0;
     l.splice(i + 1, 0, c);
     const m = /^families\.(\d+)\.programes$/.exec(x.duplica.split('.').slice(0, -1).join('.'));
     if (m) b._obre = `f${m[1]}p${i + 1}`;
     return true;
   }
   if (x.itin) { itinTriat[x.itin] = x.v; return true; }
+  if (x.filtreGrups != null) { grupsFiltre.f = x.filtreGrups; b._cap = true; return 'pinta'; }
+  if (x.aplicaPlaces != null) {
+    const v = b.parentElement.querySelector('[data-places-massiu]').value;
+    if (v === '') return false;
+    const gs = (d.grups || []).filter(g => !grupsFiltre.f || (g.familia || 'Sense família') === grupsFiltre.f);
+    if (!await confirma(`Es posaran ${v} places a ${gs.length} grups. Continuar?`)) return false;
+    gs.forEach(g => { g.places = +v; });
+    return true;
+  }
   if (x.creaPlans) {
     const f = d.families[+x.creaPlans];
     f.plans ||= {}; f.itineraris ||= {};
@@ -366,11 +380,28 @@ const EDITORS = {
   },
 
   grups(d) {
-    const fams = [...new Set((d.grups || []).map(g => g.familia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ca'));
+    const l = d.grups || [];
+    const fams = [...new Set([...ORDRE_PROGRAMES, ...l.map(g => g.familia).filter(Boolean)])];
+    const perFam = agrupa(l, g => g.familia || 'Sense família');
+    const places = l.reduce((t, g) => t + (+g.places || 0), 0), alumnes = l.reduce((t, g) => t + (+g.alumnes || 0), 0);
+    const filtre = grupsFiltre.f;
+    const files = l.map((g, i) => [g, i]).filter(([g]) => !filtre || (g.familia || 'Sense família') === filtre);
+    const ocup = g => { const p = +g.places || 0, a = +g.alumnes || 0, pc = p ? Math.min(100, Math.round(a / p * 100)) : 0;
+      return `<span class="cfg-ocup ${!p ? 'buit' : a > p ? 'passat' : a === p ? 'ple' : ''}" title="${a} alumnes de ${p || '?'} places"><i style="width:${pc}%"></i></span><small>${p ? `${a}/${p}` : 'sense places'}</small>`; };
     return `<datalist id="cfg-families">${fams.map(f => `<option value="${esc(f)}">`).join('')}</datalist>
-    ${targeta('Grups', taula(d, 'grups', [{ k: 'nom', e: 'Nom del grup' }, { k: 'familia', e: 'Família', llista: 'cfg-families' }, { k: 'places', e: 'Places', t: 'num', min: 0, pas: 1, w: '6em' }, { k: 'agrupacio', e: 'Agrupació', t: 'check' }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
-      { afegeix: 'Afegeix un grup', nou: { id: '@', nom: '', familia: '', alumnes: 0, places: 15, agrupacio: false }, cerca: true }),
-      'El nom, la família i les places de cada grup. Els alumnes matriculats i les classes de cada grup es porten a Alumnat i a Horaris.')}`;
+    ${targeta('Grups', `
+      <div class="chips cfg-filtre" role="tablist" aria-label="Filtra per família">
+        <button type="button" class="chip" aria-pressed="${!filtre}" data-filtre-grups="">Tots <small>${l.length}</small></button>
+        ${Object.entries(perFam).sort(([a], [b]) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99)).map(([f, gs]) => `<button type="button" class="chip" aria-pressed="${filtre === f}" data-filtre-grups="${esc(f)}">${esc(f)} <small>${gs.length}</small></button>`).join('')}</div>
+      <div class="cfg-taula"><input type="search" class="cfg-cerca" placeholder="Cerca un grup…" aria-label="Cerca un grup">
+      <div class="taula-scroll"><table><thead><tr><th>Nom del grup</th><th>Família</th><th>Places</th><th>Agrupació</th><th>Ocupació</th><th></th></tr></thead><tbody>
+      ${files.map(([g, i]) => `<tr><td>${input(d, `grups.${i}.nom`)}</td><td>${input(d, `grups.${i}.familia`, 'text', { llista: 'cfg-families' })}</td>
+        <td>${input(d, `grups.${i}.places`, 'num', { min: 0, pas: 1, w: '6em' })}</td><td>${input(d, `grups.${i}.agrupacio`, 'check')}</td><td class="cfg-ocup-td">${ocup(g)}</td>
+        <td class="num cfg-fila-acc"><button type="button" class="btn btn-sm btn-ghost" data-duplica="grups.${i}" title="Duplica el grup">⧉</button><button type="button" class="btn btn-sm btn-ghost" data-treu="grups.${i}" data-confirma="${g.alumnes ? `El grup «${esc(g.nom)}» té ${g.alumnes} alumnes. Segur que el voleu treure?` : ''}" title="Treu el grup" aria-label="Treu">✕</button></td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="grups" data-nou="${esc(JSON.stringify({ id: '@', nom: '', familia: filtre && filtre !== 'Sense família' ? filtre : '', alumnes: 0, places: 15, agrupacio: false }))}">＋ Afegeix un grup</button>
+        ${files.length ? `<span class="cfg-massiu">Places de tots els grups ${filtre ? 'filtrats' : ''}: <input type="number" min="0" step="1" style="width:6em" data-places-massiu aria-label="Places"> <button type="button" class="btn btn-sm btn-ghost" data-aplica-places>Aplica</button></span>` : ''}</p></div>`,
+      `${l.length} grups · ${places} places · ${alumnes} alumnes${places ? ` (${Math.round(alumnes / places * 100)}% d'ocupació)` : ''}. Els alumnes de cada grup es porten a Alumnat i les classes a Horaris.`)}`;
   },
 
   especialitats(d) {
@@ -408,6 +439,75 @@ function errors(nom, d) {
   return e;
 }
 
+// ---------- Resum: com està la configuració i què convé revisar ----------
+function revisions({ centre: c, opcions: o, ensenyaments: e, grups: g, especialitats: es }) {
+  const r = [];
+  const posa = (pest, k, text) => r.push({ pest, k, text });
+  if (c.curs?.fi && c.curs.fi < new Date().toISOString().slice(0, 10)) posa('centre', '', `El curs «${c.curs.nom}» ja ha acabat: és hora de posar el curs nou.`);
+  if (!(c.periodesAvaluacio || []).some(p => p.curs === c.curs?.nom)) posa('centre', '', `No hi ha períodes d'avaluació per al curs ${c.curs?.nom || 'actual'}.`);
+  (e.families || []).forEach((f, i) => {
+    (f.programes || []).forEach((p, j) => {
+      if (p.inactiu) return;
+      if (!(p.apartats || []).length) posa('ensenyaments', `f${i}p${j}`, `El programa «${p.nom}» no té cap assignatura.`);
+      else if (p.apartats.some(a => a.obligatori && !a.minuts)) posa('ensenyaments', `f${i}p${j}`, `«${p.nom}»: hi ha assignatures obligatòries sense minuts per setmana.`);
+      if (!p.preu && !(p.apartats || []).some(a => a.preu)) posa('ensenyaments', `f${i}p${j}`, `El programa «${p.nom}» no té preu.`);
+    });
+    for (const [I, cs] of Object.entries(f.plans || {})) for (const [n, pl] of Object.entries(cs)) {
+      const k = `f${i}-${I}-${n}`, que = `${f.nom}, ${nomItin(e, I)} ${ordinal(n)}`;
+      if (!(pl.apartats || []).length) posa('ensenyaments', k, `${que}: el curs no té cap assignatura.`);
+      if (!pl.preu && !f.preu) posa('ensenyaments', k, `${que}: el curs no té preu.`);
+    }
+  });
+  const cat = catalegAssignatures(e);
+  const sembl = Object.values(agrupa(cat, a => normalitza(a.nom).replace(/\s+/g, ' '))).filter(x => x.length > 1);
+  for (const x of sembl) posa('assignatures', '', `Assignatures amb noms semblants: ${x.map(a => `«${a.nom}»`).join(' i ')}.`);
+  const sensePlaces = (g.grups || []).filter(x => !x.places);
+  if (sensePlaces.length) posa('grups', '', `${sensePlaces.length} grups no tenen places: ${sensePlaces.slice(0, 4).map(x => x.nom).join(', ')}${sensePlaces.length > 4 ? '…' : ''}.`);
+  const plens = (g.grups || []).filter(x => x.places && x.alumnes > x.places);
+  if (plens.length) posa('grups', '', `${plens.length} grups tenen més alumnes que places: ${plens.slice(0, 4).map(x => x.nom).join(', ')}${plens.length > 4 ? '…' : ''}.`);
+  const senseDep = (es.especialitats || []).filter(x => !x.departament);
+  if (senseDep.length) posa('especialitats', '', `${senseDep.length} especialitats no tenen departament: ${senseDep.slice(0, 5).map(x => x.nom).join(', ')}${senseDep.length > 5 ? '…' : ''}.`);
+  if (!(o.diesLectius || []).length) posa('opcions', '', 'No hi ha cap dia lectiu marcat.');
+  return r;
+}
+
+async function vistaResum(main, s, cap) {
+  const B = Object.fromEntries(await Promise.all(Object.keys(BLOCS).map(async k => [k, await dades(k)])));
+  const { centre: c, ensenyaments: e, grups: g, especialitats: es } = B;
+  const plans = (e.families || []).flatMap(f => Object.values(f.plans || {}).flatMap(cs => Object.values(cs)));
+  const progs = (e.families || []).flatMap(f => f.programes || []);
+  const places = (g.grups || []).reduce((t, x) => t + (+x.places || 0), 0), ocup = (g.grups || []).reduce((t, x) => t + (+x.alumnes || 0), 0);
+  const aules = (c.edificis || []).flatMap(x => x.espais || []);
+  const xifres = {
+    centre: [`${(c.edificis || []).length} seus`, `${aules.length} espais`, `curs ${c.curs?.nom || '—'}`],
+    ensenyaments: [`${(e.families || []).length} famílies`, `${progs.filter(p => !p.inactiu).length} programes`, `${plans.length} cursos reglats`],
+    assignatures: [`${catalegAssignatures(e).length} assignatures diferents`],
+    grups: [`${(g.grups || []).length} grups`, `${places} places`, places ? `${Math.round(ocup / places * 100)}% ocupades` : ''],
+    especialitats: [`${(es.especialitats || []).length} especialitats`, `${Object.keys(es.departaments || {}).length} departaments`],
+    opcions: [`${(B.opcions.diesLectius || []).length} dies lectius`, `${B.opcions.horari?.inici || '?'}–${B.opcions.horari?.fi || '?'}`],
+  };
+  const estatBloc = bloc => {
+    const f = s.mode === 'servidor' ? s.files[bloc] : null, l = s.mode === 'local' && store.get(LOCAL(bloc), null);
+    return f ? `Personalitzat · ${new Date(f.actualitzat).toLocaleDateString('ca')}${f.per ? ' · ' + esc(f.per) : ''}` : l ? 'Personalitzat en aquest navegador' : 'Valors inicials';
+  };
+  const rev = revisions(B);
+  main.innerHTML = `${cap}
+    <div class="grid g3 cfg-resum">${Object.entries(PESTANYES).filter(([k]) => k !== 'resum').map(([k, x]) => `<a class="card cfg-rajola" href="#/configuracio/${k}">
+      <span class="cfg-rajola-cap"><b>${x.nom}</b><small class="muted">${estatBloc(x.bloc)}</small></span>
+      <span class="cfg-rajola-xifres">${xifres[k].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</span>
+      <small class="cfg-rajola-que">${x.que}</small></a>`).join('')}</div>
+    <section class="card"><div class="card-cap"><h2>Coses a revisar ${rev.length ? `<span class="tag">${rev.length}</span>` : ''}</h2></div>
+      ${rev.length ? `<ul class="cfg-revisa">${rev.map(x => `<li><a href="#/configuracio/${x.pest}${x.k ? '/' + encodeURIComponent(x.k) : ''}">${esc(x.text)}</a> <small class="muted">${PESTANYES[x.pest].nom}</small></li>`).join('')}</ul>`
+        : '<p class="muted">Tot en ordre: no hi ha res a revisar.</p>'}</section>
+    <section class="card"><h2>Per començar un centre nou</h2>
+      <ol class="cfg-passos"><li><a href="#/configuracio/centre">Centre</a>: nom, color, curs actual, períodes d'avaluació i aules.</li>
+        <li><a href="#/configuracio/ensenyaments">Ensenyaments</a>: famílies, programes i plans d'estudis amb les assignatures i els preus.</li>
+        <li><a href="#/configuracio/especialitats">Especialitats</a> i departaments.</li>
+        <li><a href="#/configuracio/grups">Grups</a> amb les places de cadascun.</li>
+        <li><a href="#/configuracio/opcions">Opcions</a>: dies lectius, franja horària i qui pot editar horaris.</li></ol>
+      <p class="muted">Podeu copiar tota la configuració d'un altre centre amb «Importa…» i després només canviar el que sigui diferent.</p></section>`;
+}
+
 // ---------- Vista ----------
 let pendents = false; // o bé { bloc, d }: l'esborrany sense desar (es manté entre pestanyes del mateix bloc)
 addEventListener('beforeunload', ev => { if (pendents) ev.preventDefault(); });
@@ -415,13 +515,20 @@ addEventListener('beforeunload', ev => { if (pendents) ev.preventDefault(); });
 export const canvisPendents = (hashNou = '') => {
   if (!pendents) return false;
   const m = /^#\/configuracio\/?(\w*)/.exec(hashNou);
-  return !(m && PESTANYES[PESTANYES[m[1]] ? m[1] : 'centre'].bloc === pendents.bloc);
+  return !(m && PESTANYES[PESTANYES[m[1]] ? m[1] : 'resum'].bloc === pendents.bloc);
 };
 export const descartaCanvis = () => { pendents = false; };
 
 export async function vistaConfiguracio(main) {
-  const pestanya = PESTANYES[location.hash.split('/')[2]] ? location.hash.split('/')[2] : 'centre';
+  const [, , p2, p3] = location.hash.split('/');
+  const pestanya = PESTANYES[p2] ? p2 : 'resum';
   const nom = PESTANYES[pestanya].bloc;
+  const cap = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Configuració</h1>
+      <p>Les dades pròpies del centre: com es diu, quins ensenyaments i programes fa, els grups, les especialitats i com funciona l'app. Així cada centre la pot adaptar sense tocar el programa.</p></div>
+      <div class="cfg-accions-cap"><button type="button" class="btn btn-ghost btn-sm" data-exporta>Exporta-ho tot</button>
+        <label class="btn btn-ghost btn-sm">Importa…<input type="file" accept=".json,application/json" data-importa hidden></label></div></div>
+    <nav class="pestanyes-seccio" aria-label="Blocs de configuració">${Object.entries(PESTANYES).map(([k, x]) => `<a href="#/configuracio/${k}" ${k === pestanya ? 'aria-current="page"' : ''}>${x.nom}</a>`).join('')}</nav>`;
+  if (!nom) { await vistaResum(main, await estat(), cap); return exportaImporta(main); }
   const [s, original] = await Promise.all([estat(), dades(nom)]);
   const esborrany = pendents && pendents.bloc === nom;
   let d = esborrany ? pendents.d : structuredClone(original);
@@ -434,12 +541,7 @@ export async function vistaConfiguracio(main) {
       ? `<b>Encara no s'ha creat la taula de configuració al servidor.</b> De moment els canvis es desen només en aquest navegador i només els veis vosaltres. ${local ? 'Aquest bloc té canvis desats aquí.' : ''}`
       : `Els canvis es desen en aquest navegador. ${local ? 'Aquest bloc té canvis desats aquí.' : ''}`;
 
-  main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Configuració</h1>
-      <p>Les dades pròpies del centre: com es diu, quins ensenyaments i programes fa, els grups, les especialitats i com funciona l'app. Així cada centre la pot adaptar sense tocar el programa.</p></div>
-      <div class="cfg-accions-cap"><button type="button" class="btn btn-ghost btn-sm" data-exporta>Exporta-ho tot</button>
-        <label class="btn btn-ghost btn-sm">Importa…<input type="file" accept=".json,application/json" data-importa hidden></label></div></div>
-    <nav class="pestanyes-seccio" aria-label="Blocs de configuració">${Object.entries(PESTANYES).map(([k, x]) => `<a href="#/configuracio/${k}" ${k === pestanya ? 'aria-current="page"' : ''}>${x.nom}</a>`).join('')}</nav>
+  main.innerHTML = `${cap}
     <p class="cfg-on ${s.motiu === 'sense-taula' ? 'avis' : ''}">${onEs}</p>
     <form class="cfg grid" data-cfg novalidate></form>
     <details class="card cfg-json"><summary>Edició avançada (JSON)</summary>
@@ -468,8 +570,11 @@ export async function vistaConfiguracio(main) {
     const q = el.value.trim().toLowerCase();
     for (const tr of $$('tbody tr', el.closest('.cfg-taula'))) tr.hidden = !!q && !normalitza(tr.textContent + ' ' + $$('input,select', tr).map(i => i.value).join(' ')).includes(normalitza(q));
   };
+  const mk = p3 && /^f(\d+)-(.+)-([^-]+)$/.exec(decodeURIComponent(p3));
+  if (mk && d.families?.[+mk[1]]) itinTriat[d.families[+mk[1]].clau] = mk[2];
   pinta();
   if (esborrany) marca();
+  if (p3) setTimeout(() => obre(decodeURIComponent(p3)));
   // Obri un apartat (i els que el contenen), hi porta la vista i hi posa el cursor
   const obre = k => {
     const det = k && $(`details[data-k="${CSS.escape(k)}"]`, form);
@@ -507,7 +612,9 @@ export async function vistaConfiguracio(main) {
     if (salta) { ev.preventDefault(); const det = $(`details[data-k="${salta.dataset.saltaK}"]`, form); if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const b = ev.target.closest('button');
     if (!b) return;
-    if (await accioEnsenyaments(b, d)) { marca(); pinta(); obre(b._obre); return; }
+    const fet = await accioEnsenyaments(b, d);
+    if (fet === 'pinta') return pinta(); // només canvia la vista (filtres), no les dades
+    if (fet) { marca(); pinta(); obre(b._obre); return; }
     if (b.dataset.treu) {
       if (b.dataset.confirma && !await confirma(b.dataset.confirma)) return;
       const ks = b.dataset.treu.split('.'), i = +ks.pop();
@@ -549,7 +656,11 @@ export async function vistaConfiguracio(main) {
     catch (err) { avisa('No s\'ha pogut restaurar: ' + err.message); }
   };
 
-  // Exportar / importar tota la configuració (per copiar-la a un altre centre o fer-ne còpia)
+  exportaImporta(main);
+}
+
+// Exportar / importar tota la configuració (per copiar-la a un altre centre o fer-ne còpia)
+function exportaImporta(main) {
   $('[data-exporta]', main).onclick = async () => {
     const blocs = Object.fromEntries(await Promise.all(Object.keys(BLOCS).map(async k => [k, await dades(k)])));
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify({ tipus: 'configuracio', exportat: new Date().toISOString(), blocs }, null, 1)], { type: 'application/json' })), download: `configuracio-${new Date().toISOString().slice(0, 10)}.json` });
@@ -564,7 +675,7 @@ export async function vistaConfiguracio(main) {
       if (!blocs.length) throw new Error('no hi ha cap bloc de configuració');
       if (!await confirma(`S'importaran i es desaran aquests blocs, i substituiran els actuals:\n\n${blocs.map(([k]) => '· ' + BLOCS[k]).join('\n')}\n\nContinuar?`)) return;
       for (const [k, v] of blocs) await desa(k, v);
-      pendents = false; await vistaConfiguracio(main); $('[data-estat]', main).textContent = 'Importat ✓';
+      pendents = false; await vistaConfiguracio(main); toast('Importat ✓');
     } catch (err) { avisa('No s\'ha pogut importar: ' + err.message); }
   };
 }
