@@ -496,7 +496,7 @@ const EDITORS = {
   especialitats(d) {
     const deps = Object.entries(d.departaments || {});
     return `${targeta('Departaments', `<div class="form">${camp(d, 'departaments', 'Un per línia, «clau = Nom»', 'mapa', { full: true, files: Math.max(6, deps.length + 1) })}</div>`, 'La clau és un identificador curt sense espais (per exemple «corda»).')}
-    ${targeta('Especialitats', taula(d, 'especialitats', [{ k: 'nom', e: 'Nom' }, { k: 'departament', e: 'Departament', t: 'select', op: [['', '—'], ...deps] }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
+    ${targeta('Especialitats', taula(d, 'especialitats', [{ k: 'nom', e: 'Nom' }, { k: 'departament', e: 'Departament', t: 'select', op: [['', '—'], ...deps] }, { k: 'ofertaSempre', e: 'S\'oferta sense professor', t: 'check' }, { k: 'alumnes', e: 'Alumnes', t: 'num', ro: true, w: '5em' }],
       { afegeix: 'Afegeix una especialitat', nou: { nom: '', alumnes: 0, departament: '' }, cerca: true }))}`;
   },
 };

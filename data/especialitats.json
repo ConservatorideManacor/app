@@ -46,6 +46,7 @@
   {
    "codi": "BTR",
    "nom": "Bateria",
+   "ofertaSempre": true,
    "alumnes": 0,
    "departament": "moderna"
   },

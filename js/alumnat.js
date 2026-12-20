@@ -453,7 +453,7 @@ function opcionsAssignatura(M, a, fam, curs, esp, seu = '') {
 /* Fitxa de matrícula: programa → itinerari → curs, i a partir d'aquí el que el pla d'estudis permet:
  * especialitat (filtrada per itinerari), 2a especialitat (amb doble cambra des de 3r d'EP),
  * assignatures o sessions dels programes no reglats, o una agrupació sola. */
-function lligaPrograma(form, ens, v, especsTotes) {
+function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
   const q = s => $(s, form);
   const selP = q('[data-programa]'), selI = q('[data-itinerari]'), selC = q('[data-curs]');
   const opt = (val, txt, actual) => `<option value="${esc(val)}" ${String(actual) === String(val) ? 'selected' : ''}>${esc(txt)}</option>`;
@@ -481,7 +481,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
 
   /* Només s'ofereix el que tenim: els instruments que algun professor fa ara (segons els horaris del Gwido).
    * El que ja tenia triat la matrícula es manté, perquè no es perdi en editar-la. */
-  const oferta = (llista, actual = '') => !M ? llista : llista.filter(e => e === actual || profsInstrument(M, e).length);
+  const oferta = (llista, actual = '') => !M ? llista : llista.filter(e => e === actual || sempre.has(e) || profsInstrument(M, e).length);
   // I les assignatures que no estan marcades «No s'oferta» a Configuració
   const ofertes = (aps, marcats) => aps.filter(a => !a.inactiu || marcats.has(a.nom));
   const pintaEspecialitats = () => {
@@ -522,7 +522,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
         const k = clauApartat(a), o = opcionsAssignatura(M, a, fam, isFinite(inici) ? +selC.value - inici + 1 : selC.value, a.especialitat === 2 ? esp2 : esp1, seuAlumne());
         let cel;
         if (!o) cel = `<small class="muted">${estatM === 'carregant' ? '…' : '—'}</small>`;
-        else if (!o.opcions.length) cel = `<small class="muted">${/individual/i.test(a.nom) && !(a.especialitat === 2 ? esp2 : esp1) ? 'Triau l\'especialitat' : `Cap grup${seu ? ' a ' + esc(seu) : ''} al Gwido`}</small>`;
+        else if (!o.opcions.length) cel = `<small class="muted">${/individual/i.test(a.nom) && !(a.especialitat === 2 ? esp2 : esp1) ? 'Triau l\'especialitat' : /individual/i.test(a.nom) ? 'Professor per assignar' : `Cap grup${seu ? ' a ' + esc(seu) : ''} al Gwido`}</small>`;
         else {
           const act = triats[k] ?? (o.opcions.length === 1 && !o.opcions[0].ple ? o.opcions[0].valor : '');
           if (o.opcions.length === 1) {
@@ -604,7 +604,7 @@ function lligaPrograma(form, ens, v, especsTotes) {
         ${triada ? `<label>Quin instrument<select data-inst="${n}"><option value="">— Triau l'instrument —</option>${oferta(especsTotes, inst).filter(e => n === '1' || e !== v.especialitat).map(e => `<option ${e === inst ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></label>` : ''}
         ${triada && inst ? `<label>Professor/a${!M ? `<small class="muted">${estatM === 'carregant' ? 'Carregant el professorat…' : 'Cal la còpia dels horaris del Gwido per veure el professorat.'}</small>`
           : ps.length ? `<select data-grup-ap="${esc(triada)}" data-tipus="prof"><option value="">— Triau el professor —</option>${ps.map(x => `<option value="${esc(x.valor)}" ${x.valor === actP ? 'selected' : ''}>${esc(x.text)}</option>`).join('')}</select>`
-          : `<small class="muted">Ara mateix cap professor fa classes de ${esc(inst.toLowerCase())}.</small>`}</label>` : ''}</div>`;
+          : `<small class="muted">Per assignar: ara mateix cap professor fa ${esc(inst.toLowerCase())}. Es queda a l'espera fins que hi hagi professor.</small>`}</label>` : ''}</div>`;
     };
     const ns = Object.keys(perN).sort();
     const amb1 = (perN['1'] || []).some(a => marcats.has(a.nom));
@@ -714,6 +714,8 @@ function fitxa(a, esp, centre, recarrega, ens) {
   const v = a || { id: nouId(), estat: 'actiu', seu: 'Manacor', creat: new Date().toISOString() };
   // Instruments (i cant): les especialitats dels departaments que no són teòrics, d'agrupacions ni de dansa
   const especs = esp.especialitats.filter(e => !['teorica', 'conjunt', 'dansa'].includes(e.departament)).map(e => e.nom);
+  // Especialitats que s'ofereixen encara que ara no hi hagi professor (si hi ha demanda, es farien)
+  const ofertaSempre = new Set(esp.especialitats.filter(e => e.ofertaSempre).map(e => e.nom));
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k] || '')}" ${extra}></label>`;
   const RELACIONS = ['Mare', 'Pare', 'Tutor/a legal', 'Avi/àvia', 'Altres'];
   const rel = k => `<label>Relació amb l'alumne<select name="${k}"><option value="">—</option>${RELACIONS.map(r => `<option ${v[k] === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`;
@@ -847,7 +849,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
     const afegeix = m => {
       cont.insertAdjacentHTML('beforeend', blocMatricula(ens, m, 0));
       const bloc = cont.lastElementChild;
-      lligaPrograma(bloc, ens, m, especs);
+      lligaPrograma(bloc, ens, m, especs, ofertaSempre);
       $('[data-treu-mat]', bloc).onclick = () => { cont.removeChild(bloc); renumera(); };
       renumera();
     };
