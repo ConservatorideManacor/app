@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, isoDia, dataLocal, confirma, avisa } from './util.js';
+import { $, $$, esc, modal, toast, isoDia, dataLocal, avisa } from './util.js';
 import { carregaModel, hhmm, assigCurta } from './horaris.js';
 import { perfil } from './servidor.js';
 import {
@@ -91,9 +91,14 @@ async function vistaFamilia(main, M, P) {
       finestraJustifica(M, M.alumnes[id], c, c.alumnes[id], refresca);
     });
     $$('[data-anula]', sec).forEach(b => b.onclick = async () => {
-      if (!await confirma('Anul·lar aquest avís?', { ok: 'Sí, continua', perill: true })) return;
+      // Sense «Segur?»: s'anul·la de seguida i es pot desfer
+      const p = A.previstes.find(x => x.id === Number(b.dataset.anula));
       try { await esborraPrevista(Number(b.dataset.anula)); } catch (err) { avisa(err.message); return; }
-      toast('Anul·lat');
+      toast('Avís anul·lat', { accio: 'Desfés', fn: async () => {
+        const { id: _, ...x } = p || {};
+        try { if (p) await desaPrevista(x); } catch (err) { avisa(err.message); return; }
+        refresca();
+      } });
       refresca();
     });
   }

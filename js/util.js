@@ -106,12 +106,21 @@ export function demana(text, { valor = '', ph = '', ok = 'D\'acord', titol = '' 
   });
 }
 
-export function toast(msg) {
+// Avís breu a baix. Amb { accio, fn } hi surt un botó (p. ex. «Desfés», com a Gmail o Linear) i dura més.
+export function toast(msg, { accio, fn, ms } = {}) {
   const t = $('.toast');
   t.textContent = msg;
+  t.classList.toggle('amb-accio', !!accio);
+  if (accio) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = accio;
+    b.onclick = () => { t.classList.remove('show'); fn?.(); };
+    t.append(b);
+  }
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms || (accio ? 6000 : 2600));
 }
 
 export function modal(html, onReady) {

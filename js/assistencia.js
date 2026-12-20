@@ -504,8 +504,13 @@ export async function seccioAssistencia(el, M, tipus, id) {
   const refresca = () => seccioAssistencia(el, M, tipus, id);
   $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
   $$('[data-esborra-prevista]', el).forEach(b => b.onclick = async () => {
-    if (!await confirma('Anul·lar aquesta absència avisada?', { ok: 'Sí, continua', perill: true })) return;
+    const p = previstes.find(x => x.id === Number(b.dataset.esborraPrevista));
     try { await esborraPrevista(Number(b.dataset.esborraPrevista)); } catch (err) { avisa(err.message); return; }
+    toast('Absència avisada anul·lada', { accio: 'Desfés', fn: async () => {
+      const { id: _, ...x } = p || {};
+      try { if (p) await desaPrevista(x); } catch (err) { avisa(err.message); return; }
+      refresca();
+    } });
     refresca();
   });
 }

@@ -917,3 +917,8 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .tira i.m-i.f { background: var(--m-i); }
 .ass-cel { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
 .ass-cel .niv-pct { min-width: 0; }
+
+/* ---------- Avís amb acció (Desfés) ---------- */
+.toast.amb-accio { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
+.toast button { border: 0; background: none; color: var(--accent-soft, #ffd9cc); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.toast button:hover { text-decoration: underline; }
