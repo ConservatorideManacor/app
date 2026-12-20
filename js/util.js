@@ -25,7 +25,7 @@ export async function dades(nom) {
       const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
       return desat ?? dadesOriginals(nom);
     })();
-    if (nom === 'centre') cache[nom].then(c => aplicaColorCentre(c?.color)).catch(() => {});
+    if (nom === 'centre') cache[nom].then(c => { aplicaColorCentre(c?.color); recordaCentre(c); }).catch(() => {});
     // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments
     // El nom i el programa de cada grup es poden canviar a Configuració → Grups
     if (nom === 'grups') cache[nom].then(g => { for (const k in GRUPS_CONFIG) delete GRUPS_CONFIG[k]; for (const x of g?.grups || []) if (x.nomVisible || x.programa) GRUPS_CONFIG[x.id] = x; }).catch(() => {});
@@ -43,6 +43,16 @@ export function aplicaColorCentre(color) {
   try { ok ? localStorage.setItem('cm.colorCentre', color) : localStorage.removeItem('cm.colorCentre'); } catch { /* */ }
 }
 try { const c = localStorage.getItem('cm.colorCentre'); if (c) aplicaColorCentre(c); } catch { /* */ }
+
+// Logo i nom del centre (Configuració → Centre), recordats al navegador per a la pantalla d'entrada
+export const LOGO_PER_DEFECTE = 'img/logo.png';
+function recordaCentre(c) {
+  if (!c) return;
+  try { localStorage.setItem('cm.centreEntrada', JSON.stringify({ nom: c.nom || '', nomCurt: c.nomCurt || '', logo: c.logo || '' })); } catch { /* */ }
+}
+export function centreRecordat() {
+  try { return JSON.parse(localStorage.getItem('cm.centreEntrada')) || {}; } catch { return {}; }
+}
 
 export const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
 export const MESOS_CURTS = ['gen', 'feb', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'des'];

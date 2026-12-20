@@ -122,7 +122,7 @@ main { padding: 28px clamp(16px, 3vw, 40px) 60px; max-width: 1280px; width: 100%
 .btn-danger { background: transparent; color: #b3261e; border-color: color-mix(in srgb, #b3261e 40%, transparent); }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .toolbar .grow { flex: 1 1 200px; }
-input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], select, textarea {
+input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], input[type=password], select, textarea {
   width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
 input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #4a90c9; outline-offset: 1px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -477,9 +477,26 @@ td.baix { color: var(--m-i); font-weight: 600; }
 .usuari { display: flex; align-items: center; gap: 8px; }
 .usuari-nom { font-size: .85rem; font-weight: 500; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
 .usuari-nom small { display: block; font-weight: 400; color: var(--ink-2); font-size: .72rem; }
-.entra { max-width: 440px; margin: 6vh auto 0; }
-.entra h1 { margin-top: 0; }
-.entra .note { margin-top: 12px; }
+/* Pantalla d'entrada */
+.entra { max-width: 420px; margin: 7vh auto 0; padding: 32px 32px 26px; }
+.entra-cap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin-bottom: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.entra-logo { height: 76px; width: auto; max-width: 70%; object-fit: contain; margin-bottom: 10px; }
+[data-theme="dark"] .entra-logo { background: #fff; border-radius: 10px; padding: 6px 8px; }
+.entra-cap .eyebrow { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.entra-centre { margin: 0; color: var(--ink-3); font-size: .9rem; }
+.entra h1 { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+.entra > p { margin: 0 0 14px; }
+.entra .form { gap: 14px; }
+.entra .form label { gap: 6px; font-size: .85rem; }
+.entra .form input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 1rem; box-shadow: none; appearance: none; -webkit-appearance: none; }
+.entra .form input:focus { border-color: var(--accent); }
+.entra .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.entra .actions .btn:not(.btn-ghost) { flex: 1; justify-content: center; min-height: 44px; }
+.entra-alt { margin-top: 18px; text-align: center; display: grid; gap: 6px; font-size: .85rem; }
+.entra-alt p { margin: 0; }
+.entra .note { margin-top: 14px; }
+.entra-peu { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: .8rem; text-align: center; line-height: 1.5; }
+@media (max-width: 520px) { .entra { margin-top: 3vh; padding: 24px 20px 20px; } }
 body.rol-professor [data-admin], body.rol-alumne [data-admin] { display: none !important; }
 @media (max-width: 760px) { .usuari-nom { max-width: 110px; } .usuari-nom small { display: none; } }
 body.rol-alumne .nomes-prof { display: none !important; }

@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa, dades, centreRecordat, LOGO_PER_DEFECTE } from './util.js';
 import { perfil, demanaCodi, verificaCodi, entraAmbContrasenya, canviaContrasenya, acces, comptes, aCorreu, mostraUsuari, esNomUsuari } from './servidor.js';
 import { carregaModel } from './horaris.js';
 
@@ -23,16 +23,30 @@ const missatgeError = m => /rate|seconds/i.test(m) ? 'Massa intents seguits. Esp
 
 export function vistaEntra(main, enEntrar) {
   let email = '', usuari = '';
+  // Logo i nom del centre: el darrer conegut al navegador, i després el de Configuració → Centre
+  let centre = centreRecordat();
+  dades('centre').then(c => {
+    if (!c || (c.logo || '') === (centre.logo || '') && (c.nomCurt || c.nom) === (centre.nomCurt || centre.nom)) return;
+    centre = c;
+    const cap = $('[data-cap]', main);
+    if (cap) cap.outerHTML = capcalera();
+  }).catch(() => {});
+  const capcalera = () => `<div class="entra-cap" data-cap>
+      <img class="entra-logo" src="${esc(centre.logo || LOGO_PER_DEFECTE)}" alt="" onerror="this.src='${LOGO_PER_DEFECTE}'">
+      <span class="eyebrow">Benvinguts</span>
+      ${centre.nomCurt || centre.nom ? `<p class="entra-centre">${esc(centre.nomCurt || centre.nom)}</p>` : ''}
+    </div>`;
   // mode: 'contrasenya' (usuari i contrasenya), 'codi' (correu) o 'verifica' (escriure el codi rebut)
   const pinta = (mode = 'contrasenya', error = '') => {
     main.innerHTML = `<div class="entra card">
-      <h1>Entrau</h1>
+      ${capcalera()}
+      <h1>${mode === 'contrasenya' ? 'Entrau amb el vostre usuari' : mode === 'codi' ? 'Entrau amb un codi' : 'Escriviu el codi'}</h1>
       ${mode === 'contrasenya' ? `<form class="form" data-f>
-          <label class="full">Nom d'usuari<input name="usuari" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(usuari)}" autofocus></label>
+          <label class="full">Nom d'usuari<input type="text" name="usuari" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(usuari)}" autofocus></label>
           <label class="full">Contrasenya<input type="password" name="contrasenya" autocomplete="current-password" required></label>
           <div class="actions full"><button class="btn">Entra</button></div></form>
-        <p class="muted" style="font-size:.85rem">Heu oblidat la contrasenya? Demanau-ne una de nova a l'equip directiu.<br>
-          <button type="button" class="link" data-mode="codi">Entra amb un codi al correu</button></p>`
+        <div class="entra-alt"><button type="button" class="link" data-mode="codi">Entra amb un codi al correu</button>
+          <p class="muted">Heu oblidat la contrasenya? Demanau-ne una de nova a l'equip directiu.</p></div>`
       : mode === 'codi' ? `<p>Escriviu el vostre correu electrònic. Us enviarem un codi per entrar.</p>
         <form class="form" data-f><label class="full">Correu electrònic<input type="email" name="email" autocomplete="email" required value="${esc(email)}" autofocus></label>
           <div class="actions full"><button type="button" class="btn btn-ghost" data-mode="contrasenya">Entra amb usuari i contrasenya</button><button class="btn">Envia'm el codi</button></div></form>`
@@ -40,7 +54,7 @@ export function vistaEntra(main, enEntrar) {
         <form class="form" data-f><label class="full">Codi<input name="codi" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,10}" autofocus></label>
           <div class="actions full"><button type="button" class="btn btn-ghost" data-mode="codi">Canvia el correu</button><button class="btn">Entra</button></div></form>`}
       ${error ? `<p class="note warn">${esc(error)}</p>` : ''}
-      <p class="muted" style="font-size:.82rem">Només hi poden entrar el professorat, l'alumnat i les famílies del centre. Si no hi podeu entrar, demanau-ho a secretaria.</p>
+      <p class="entra-peu muted">Només hi poden entrar el professorat, l'alumnat i les famílies del centre. Si no hi podeu entrar, demanau-ho a secretaria.</p>
     </div>`;
     const f = $('[data-f]', main);
     $$('[data-mode]', main).forEach(b => b.onclick = () => pinta(b.dataset.mode));
