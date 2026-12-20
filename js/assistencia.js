@@ -588,6 +588,14 @@ export const NIVELLS = [
 ];
 export const nivellDe = pctFaltes => NIVELLS.find(n => pctFaltes >= n.min);
 const MIN_SESSIONS = 4;
+// Quants alumnes hi ha a cada nivell en tot el curs (per a l'Inici)
+export function nivellsCurs(A) {
+  const per = {};
+  for (const c of A.controls) for (const [a, v] of Object.entries(c.alumnes)) { const r = per[a] ||= { n: 0, F: 0 }; r.n++; if (v.t[0] === 'F') r.F++; }
+  const out = Object.fromEntries(NIVELLS.map(n => [n.k, 0]));
+  for (const r of Object.values(per)) if (r.n >= MIN_SESSIONS) out[nivellDe(100 * r.F / r.n).k]++;
+  return out;
+}
 // Tira de punts amb les darreres sessions (verd assisteix, groc justificada, vermell injustificada)
 export const tira = marques => `<span class="tira" aria-hidden="true">${marques.map(m => `<i class="m-${MARQUES[m.t].classe}${m.t[0] === 'F' ? ' f' : ''}" title="${esc(dc(m.d) + ' · ' + MARQUES[m.t].nom)}"></i>`).join('')}</span>`;
 export async function vistaAssistencia(main) {

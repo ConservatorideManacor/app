@@ -4,7 +4,7 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris, carregaModel, actiu } from './horaris.js';
-import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal } from './assistencia.js';
+import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal, nivellsCurs } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
@@ -92,9 +92,13 @@ async function vistaInici() {
 
   // Per revisar: les comprovacions de «Errors de dades» que tenen alguna cosa, de més a menys
   const ambErr = R ? R.comps.filter(c => c.n).sort((a, b) => b.n - a.n) : [];
+  // Alerta primerenca: alumnat amb un 10% o més de faltes (detall a Informes)
+  const niv = admin && A?.controls?.length ? nivellsCurs(A) : null;
+  const nRisc = niv ? niv.greu + niv.risc : 0;
+  const filaRisc = nRisc ? `<li><a href="#/assistencia"><b class="n-avis">${nRisc}</b><span>Alumnes en risc d'absentisme${niv.greu ? ` <small class="muted">· ${niv.greu} greu${niv.greu === 1 ? '' : 's'}</small>` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>` : '';
   const revisa = !admin ? '' : `<section class="card"><div class="card-cap"><h2>Per revisar</h2>${R ? `<a href="#/revisio">Errors de dades →</a>` : ''}</div>
     ${!R ? `<p class="muted">Copiau els horaris del Gwido per veure-hi solapaments, grups sense horari, classes sense aula…</p><a class="btn btn-ghost btn-sm" href="#/horaris">Horaris i aules</a>`
-      : ambErr.length ? `<ul class="revisa-files">${ambErr.slice(0, 6).map(c => `<li><a href="#/revisio"><b class="n-avis">${c.n}</b><span>${esc(c.titol)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>`).join('')}</ul>
+      : ambErr.length || filaRisc ? `<ul class="revisa-files">${filaRisc}${ambErr.slice(0, filaRisc ? 5 : 6).map(c => `<li><a href="#/revisio"><b class="n-avis">${c.n}</b><span>${esc(c.titol)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>`).join('')}</ul>
         ${ambErr.length > 6 ? `<p class="muted" style="margin:8px 0 0">i ${ambErr.length - 6} comprovacions més amb errors · <a href="#/revisio">${R.total} en total</a></p>` : ''}`
       : '<p class="muted" style="margin:0">Tot correcte: cap error de dades.</p>'}</section>`;
 
