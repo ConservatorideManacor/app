@@ -175,6 +175,8 @@ function editorPrograma(d, i, j, p, n) {
 
 // Itinerari triat a cada família reglada (es recorda mentre s'edita)
 const itinTriat = {};
+const cursSeguent = nom => { const m = /^(\d{4})-(\d{4})$/.exec(nom || ''); return m ? `${+m[1] + 1}-${+m[2] + 1}` : ''; };
+const unAnyMes = iso => iso ? `${+iso.slice(0, 4) + 1}${iso.slice(4)}` : iso;
 const grupsFiltre = { f: '' };
 function editorPlans(d, i) {
   const f = d.families[i], c = `families.${i}`;
@@ -234,6 +236,16 @@ async function accioEnsenyaments(b, d) {
     return true;
   }
   if (x.itin) { itinTriat[x.itin] = x.v; return true; }
+  if (x.cursSeguent != null) {
+    const vell = d.curs?.nom, nou = cursSeguent(vell);
+    if (!nou) { await avisa('Escriviu el curs actual com «2026-2027» per poder preparar el següent.'); return false; }
+    if (!await confirma(`Es prepararà el curs ${nou}: dates un any endavant i còpia dels períodes d'avaluació de ${vell}. No es desa fins que premeu «Desa».`)) return false;
+    d.curs = { ...d.curs, nom: nou, inici: unAnyMes(d.curs.inici), fi: unAnyMes(d.curs.fi) };
+    if (!(d.periodesAvaluacio || []).some(p => p.curs === nou))
+      d.periodesAvaluacio = [...(d.periodesAvaluacio || []), ...(d.periodesAvaluacio || []).filter(p => p.curs === vell).map(p => ({ ...p, curs: nou, inici: unAnyMes(p.inici), fi: unAnyMes(p.fi) }))];
+    toast(`Curs ${nou} preparat. Revisau les dates i desau.`);
+    return true;
+  }
   if (x.filtreGrups != null) { grupsFiltre.f = x.filtreGrups; b._cap = true; return 'pinta'; }
   if (x.aplicaPlaces != null) {
     const v = b.parentElement.querySelector('[data-places-massiu]').value;
@@ -304,7 +316,9 @@ const EDITORS = {
     const tipus = [...new Set((d.edificis || []).flatMap(e => (e.espais || []).map(s => s.tipus)).filter(Boolean))];
     return `<datalist id="cfg-tipus-espai">${tipus.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     ${targeta('Identitat', `<div class="form">${camp(d, 'nom', 'Nom oficial', 'text', { full: true })}${camp(d, 'nomCurt', 'Nom curt (surt a la pestanya del navegador i als calendaris)', 'text')}${camp(d, 'titular', 'Titular', 'text')}${camp(d, 'color', 'Color principal de l\'app', 'color', { ajuda: 'Botons, enllaços i menú. Millor un color fosc perquè el text blanc s\'hi llegeixi bé.' })}</div>`)}
-    ${targeta('Curs actual', `<div class="form">${camp(d, 'curs.nom', 'Curs', 'text', { ph: '2026-2027' })}${camp(d, 'curs.inici', 'Comença', 'date')}${camp(d, 'curs.fi', 'Acaba', 'date')}</div>`)}
+    ${targeta('Curs actual', `<div class="form">${camp(d, 'curs.nom', 'Curs', 'text', { ph: '2026-2027' })}${camp(d, 'curs.inici', 'Comença', 'date')}${camp(d, 'curs.fi', 'Acaba', 'date')}</div>
+      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-curs-seguent>Prepara el curs ${esc(cursSeguent(d.curs?.nom) || 'següent')} →</button>
+      <span class="muted">Canvia el curs i les dates un any endavant i copia els períodes d'avaluació. Després revisau-ho i desau.</span></p>`)}
     ${targeta('Entitats', taula(d, 'entitats', [{ k: 'nom', e: 'Nom' }, { k: 'abast', e: 'Què inclou', t: 'area' }], { afegeix: 'Afegeix una entitat', nou: { nom: '', abast: '' } }),
       'Si el centre té més d\'una part (per exemple escola municipal i conservatori).')}
     ${targeta('Períodes d\'avaluació', taula(d, 'periodesAvaluacio', [{ k: 'curs', e: 'Curs', ph: '2026-2027' }, { k: 'nom', e: 'Nom' }, { k: 'inici', e: 'Comença', t: 'date' }, { k: 'fi', e: 'Acaba', t: 'date' }],
@@ -317,7 +331,13 @@ const EDITORS = {
       + `<p style="margin:12px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="edificis" data-nou="${esc(JSON.stringify({ nom: 'Seu nova', lloc: '', espais: [] }))}">＋ Afegeix una seu</button></p>`,
       'Les aules es fan servir als horaris. No canvieu el nom d\'una aula que ja té classes sense revisar després els horaris.')}
     ${targeta('Categories d\'alumnat', `<div class="form">${camp(d, 'categoriesAlumnat', 'Una per línia', 'linies', { full: true, files: 8 })}</div>`, 'Per a descomptes, seguiment i grups especials.')}
-    <p class="muted">Les escales d'avaluació, els equips i l'evolució d'alumnes es poden canviar, de moment, a l'edició avançada de baix.</p>`;
+    ${targeta('Escales d\'avaluació', taula(d, 'escalesAvaluacio', [{ k: 'nom', e: 'Escala' }, { k: 'graons', e: 'Graons (de més a menys)', ph: 'p. ex. Assolit / En progrés / No assolit' }],
+      { afegeix: 'Afegeix una escala', nou: { nom: '', graons: '' }, ordena: true }), 'Les qualificacions que es poden posar a cada tipus d\'avaluació.')}
+    ${targeta('Equips del professorat', `<datalist id="cfg-tipus-equip">${[...new Set(['docent', 'de coordinació', 'd\'avaluació', ...(d.equips || []).map(e => e.tipus).filter(Boolean)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>`
+      + taula(d, 'equips', [{ k: 'nom', e: 'Equip' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-equip' }, { k: 'membres', e: 'Membres', t: 'num', ro: true, w: '5em' }],
+        { afegeix: 'Afegeix un equip', nou: { nom: '', tipus: 'docent', membres: 0 }, cerca: true }), 'Claustre, coordinacions i equips d\'avaluació. Els membres es porten des del Gwido.')}
+    ${targeta('Alumnes per curs', taula(d, 'evolucioAlumnes', [{ k: 'curs', e: 'Curs', ph: '2026-2027' }, { k: 'alumnes', e: 'Alumnes', t: 'num', min: 0, pas: 1, w: '7em' }],
+      { afegeix: 'Afegeix un curs', nou: { curs: '', alumnes: 0 } }), 'És el gràfic d\'evolució de la pàgina d\'inici.')}`;
   },
 
   opcions(d) {
