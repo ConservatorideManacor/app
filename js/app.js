@@ -4,11 +4,11 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris, carregaModel, actiu } from './horaris.js';
-import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, vistaTutors, iniciPersonal, nivellsCurs } from './assistencia.js';
+import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal, nivellsCurs } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
-import { vistaDirectori } from './directori.js';
+import { vistaDirectori, vistaTutors } from './directori.js';
 import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaResumErrors } from './revisio.js';
 import { iniciaCerca } from './cerca.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
@@ -401,7 +401,7 @@ const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrí
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
 const PRIVADES = {
   '': TOTS, calendari: TOTS, meu: TOTS, ensenyaments: TOTS, professorat: TOTS, directori: TOTS, // directori: per a no admins, porta a Professorat
-  alumnes: DOCENTS, tutors: DOCENTS, avui: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
+  alumnes: DOCENTS, tutors: ADMIN, avui: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
   // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
   horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN, configuracio: ADMIN,

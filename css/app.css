@@ -977,3 +977,6 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .tut-familia div { margin-bottom: 2px; }
 .tut-ents li { align-items: flex-start; }
 .cfg-tutories td select { min-width: 14em; }
+.data-edat { display: flex; align-items: center; gap: 10px; }
+.data-edat input { flex: 1; min-width: 0; }
+.data-edat [data-edat] { white-space: nowrap; }

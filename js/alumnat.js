@@ -650,7 +650,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
       </ol>
       <div class="form full pestanya" data-pestanya="al">
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
-      ${inp('dataNaixement', 'Data de naixement', 'date')}
+      <label>Data de naixement<span class="data-edat"><input type="date" name="dataNaixement" value="${esc(v.dataNaixement || '')}"><span class="muted" data-edat></span></span></label>
       <p class="full major-edat" data-major hidden><strong>Major d'edat</strong> · no cal posar tutors</p>
       ${inp('emailAlumne', 'Correu de l\'alumne', 'email')}${inp('telefonAlumne', 'Telèfon de l\'alumne', 'tel')}
       <label>Seu on farà classe<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
@@ -698,6 +698,8 @@ function fitxa(a, esp, centre, recarrega, ens) {
     const actualitzaMajor = () => {
       $('[data-pas-tu]', form).hidden = major();
       $('[data-major]', form).hidden = !major();
+      const e = edat(form.dataNaixement.value);
+      $('[data-edat]', form).textContent = e != null && e >= 0 ? `(${e} ${e === 1 ? 'any' : 'anys'})` : '';
       passos().forEach((x, k) => { $(`[data-tab="${x}"] b`, form).textContent = k + 1; });
     };
     form.dataNaixement.addEventListener('change', actualitzaMajor);

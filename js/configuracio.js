@@ -19,7 +19,7 @@ const PESTANYES = {
   assignatures: { nom: 'Assignatures', bloc: 'ensenyaments', que: 'Totes les assignatures i on s\'imparteixen' },
   grups: { nom: 'Grups', bloc: 'grups', que: 'Grups, família i places' },
   especialitats: { nom: 'Especialitats', bloc: 'especialitats', que: 'Instruments i departaments' },
-  tutories: { nom: 'Tutories', bloc: 'tutories', que: 'Professor tutor de cada alumne' },
+  tutories: { nom: 'Professor tutor', bloc: 'tutories', que: 'El professor que fa el seguiment de cada alumne' },
   opcions: { nom: 'Opcions', bloc: 'opcions', que: 'Dies lectius, horari i permisos' },
 };
 const LOCAL = nom => 'config.' + nom;

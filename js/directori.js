@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa, descarrega, escriuCSV } from './util.js';
 import { carregaModel } from './horaris.js';
 import { perfil, fitxes, directoriProfessorat } from './servidor.js';
 
@@ -81,6 +81,64 @@ function fitxa(f, per, aHorari, M) {
     ${tutors.length ? `<h3>Tutors</h3>${tutors.map(t => `<p><strong>${esc(t.nom)}</strong><br>${[...(t.dades.telefons || []).map(tel), ...(t.dades.correus || []).map(mail)].join(' · ')}</p>`).join('')}` : ''}
     ${alumnes.length ? `<h3>Tutor/a de</h3><p>${alumnes.map(a => aHorari('alumne', a.clau.split(':')[1], a.nom, { tanca: true })).join('<br>')}</p>` : ''}
     <div class="actions">${teHorari(M, f.tipus, f.clau.split(':')[1]) ? `<a class="btn btn-ghost" href="#/horaris/${f.tipus}/${encodeURIComponent(f.clau.split(':')[1])}" data-close>Horari, grups i assistència</a>` : ''}<button class="btn" data-close>Tanca</button></div>`);
+}
+
+/* ---------- Tutors (menú, equip directiu) ----------
+ * Com l'apartat Tutors del Gwido: tots els tutors legals (pares, mares…) amb NIF, telèfons, correus
+ * i els alumnes dels quals són tutors. Dades de la taula «fitxes» (Telèfons i dades → Actualitza del Gwido). */
+const edatDmy = dmy => {
+  const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(dmy || '') || /(\d{4})-(\d{2})-(\d{2})/.exec(dmy || '');
+  if (!m) return null;
+  const [a, me, d] = m[1].length === 4 ? [+m[1], +m[2], +m[3]] : [+m[3], +m[2], +m[1]];
+  const avui = new Date();
+  return avui.getFullYear() - a - (avui < new Date(avui.getFullYear(), me - 1, d) ? 1 : 0);
+};
+const filtreTutors = { f: '', q: '' };
+export async function vistaTutors(main) {
+  const [totes, M] = await Promise.all([fitxes.totes(), carregaModel().catch(() => null)]);
+  const aHorari = (t, id, nom, o) => enllacFitxa(t, teHorari(M, t, id) ? id : '', nom, o);
+  const per = Object.fromEntries(totes.map(f => [f.clau, f]));
+  const tutors = totes.filter(f => f.tipus === 'tutor').sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+  const alumnes = totes.filter(f => f.tipus === 'alumne');
+  // Alumnes menors sense cap tutor a la fitxa
+  const orfes = alumnes.filter(a => !(a.dades.tutors || []).some(id => per['tutor:' + id]) && !(edatDmy(a.dades.naixement) >= 18)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+  const sense = { tel: tutors.filter(t => !(t.dades.telefons || []).length), mail: tutors.filter(t => !(t.dades.correus || []).length) };
+  const FILTRES = { '': ['Tots', tutors], tel: ['Sense telèfon', sense.tel], mail: ['Sense correu', sense.mail] };
+  const pinta = () => {
+    const ll = FILTRES[filtreTutors.f][1];
+    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Tutors</h1>
+        <p>Pares, mares i tutors legals de l'alumnat, amb el contacte i els fills que tenen al centre. Dades del Gwido: <strong>només les veu l'equip directiu.</strong></p></div>
+        <div class="hg-accions"><button class="btn btn-sm btn-ghost" data-csv>Descarrega (CSV)</button></div></div>
+      ${tutors.length ? '' : '<p class="note warn">Encara no hi ha dades dels tutors. Copiau-les del Gwido a <a href="#/directori">Telèfons i dades</a> → «Actualitza del Gwido».</p>'}
+      <div class="grid g3 kpis-tauler" style="margin-bottom:14px">
+        <div class="card kpi-t"><b>${tutors.length}</b><span>tutors</span></div>
+        <div class="card kpi-t"><b>${alumnes.length}</b><span>alumnes amb fitxa</span></div>
+        <div class="card kpi-t"><b>${orfes.length}</b><span>menors sense cap tutor</span></div></div>
+      <div class="card"><div class="chips" style="margin-bottom:10px">${Object.entries(FILTRES).map(([k, [n, l]]) => `<button class="chip" aria-pressed="${k === filtreTutors.f}" data-f="${k}">${n} <small>${l.length}</small></button>`).join('')}</div>
+      <div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom, NIF, telèfon, correu o alumne" data-cerca style="flex:1" value="${esc(filtreTutors.q)}"></div>
+      <div class="table-wrap"><table><thead><tr><th>Tutor/a</th><th>NIF</th><th>Telèfons</th><th>Correus</th><th>Tutor/a de</th></tr></thead><tbody>
+        ${ll.map(f => {
+          const fills = (f.dades.alumnes || []).map(id => [id, per['alumne:' + id]?.nom || id]);
+          return `<tr data-fila="${esc(normalitza([f.nom, f.dades.nif, ...(f.dades.telefons || []), ...(f.dades.correus || []), ...fills.map(x => x[1])].join(' ')))}" data-clau="${esc(f.clau)}" class="clicable">
+            <td><strong>${esc(f.nom)}</strong></td><td><small>${esc(f.dades.nif || '')}</small></td>
+            <td>${(f.dades.telefons || []).map(tel).join('<br>') || '<span class="muted">—</span>'}</td><td>${(f.dades.correus || []).map(mail).join('<br>') || '<span class="muted">—</span>'}</td>
+            <td>${fills.map(([id, n]) => aHorari('alumne', id, n)).join('<br>') || '<span class="muted">—</span>'}</td></tr>`;
+        }).join('') || '<tr><td colspan="5" class="muted">Cap tutor.</td></tr>'}
+      </tbody></table></div></div>
+      ${orfes.length ? `<details class="card" style="margin-top:16px"><summary>Menors sense cap tutor a la fitxa <small class="muted">${orfes.length}</small></summary>
+        <p class="muted">Alumnes sense data de naixement o menors de 18 anys que no tenen cap tutor vinculat al Gwido.</p>
+        <div class="chips">${orfes.map(a => `<button class="chip" data-clau="${esc(a.clau)}">${esc(a.nom)}</button>`).join('')}</div></details>` : ''}`;
+    const filtra = () => { const q = normalitza(filtreTutors.q).replace(/\s+/g, ' '); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
+    $('[data-cerca]', main).oninput = e => { filtreTutors.q = e.target.value; filtra(); };
+    filtra();
+    $$('[data-f]', main).forEach(b => b.onclick = () => { filtreTutors.f = b.dataset.f; pinta(); });
+    $$('[data-clau]', main).forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) fitxa(per[tr.dataset.clau], per, aHorari, M); });
+    $('[data-csv]', main).onclick = () => descarrega(`tutors-${new Date().toISOString().slice(0, 10)}.csv`, escriuCSV([
+      ['Tutor/a', 'NIF', 'Telèfons', 'Correus', 'Tutor/a de'],
+      ...ll.map(f => [f.nom, f.dades.nif || '', (f.dades.telefons || []).join(' / '), (f.dades.correus || []).join(' / '), (f.dades.alumnes || []).map(id => per['alumne:' + id]?.nom || id).join(' / ')]),
+    ]), 'text/csv');
+  };
+  pinta();
 }
 
 const GWIDO = 'https://conservatoridemanacor.gwido.cat';

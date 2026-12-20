@@ -913,45 +913,6 @@ function finestraEntrevistes(a, jo, ents, potDesar, refresca) {
 }
 
 
-// ---------- Tutors (menú): el professor hi veu els seus tutorats; l'equip directiu, tots els tutors ----------
-export async function vistaTutors(main) {
-  const refresca = () => vistaTutors(main);
-  const M = await carregaModel();
-  if (!M) return senseCopia(main, 'Tutors', refresca);
-  const P = await perfil();
-  const esProf = P?.rol === 'professor';
-  const [A, T] = await Promise.all([carrega(), dades('tutories').catch(() => ({ tutors: {} }))]);
-  const t = T?.tutors || {};
-  const perTutor = {};
-  for (const [al, p] of Object.entries(t)) if (M.alumnes[al] && M.profs[p]) (perTutor[p] ||= []).push(al);
-  let jo = esProf ? P.profId : store.get('tutorJo', '');
-  if (jo && !M.profs[jo]) jo = '';
-  const nAl = Object.keys(M.alumnes).length, nAmb = Object.keys(t).filter(id => M.alumnes[id]).length;
-  const tutors = Object.keys(perTutor).sort((a, b) => M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca'));
-  const cap = `<div class="page-head"><div><span class="eyebrow">${esProf ? 'Professorat' : 'Equip directiu'}</span><h1>Tutors</h1>
-    <p>${esProf ? 'Els alumnes dels quals sou tutor o tutora: com van, el contacte de la família i les reunions que hi feu.' : 'Qui fa el seguiment de cada alumne i parla amb la família.'}</p></div>
-    ${esProf ? '' : '<a class="btn" href="#/configuracio/tutories">Assigna tutors</a>'}</div>`;
-  const resum = esProf ? '' : `<section class="card" style="margin-bottom:16px">
-    <div class="card-cap"><h2>Tutors del centre <small class="muted">${tutors.length}</small></h2><span class="muted">${nAmb} de ${nAl} alumnes tenen tutor${nAl - nAmb ? ` · <a href="#/configuracio/tutories">${nAl - nAmb} sense tutor</a>` : ''}</span></div>
-    ${tutors.length ? `<div class="chips">${tutors.map(p => `<button type="button" class="chip" aria-pressed="${p === jo}" data-tutor-jo="${esc(p)}">${esc(M.profs[p].nom)} <small>${perTutor[p].length}</small></button>`).join('')}</div>`
-      : '<p class="muted">Encara no s\'ha assignat cap tutor. Podeu omplir-los d\'un cop amb el tutor del Gwido o amb el professor d\'instrument a <a href="#/configuracio/tutories">Assigna tutors</a>.</p>'}</section>`;
-  if (!jo) {
-    main.innerHTML = cap + resum + (esProf ? `<div class="card empty"><h2>No trobam les vostres classes</h2><p>El vostre compte encara no està lligat a cap professor dels horaris. Demanau-ho a l'equip directiu.</p></div>` : tutors.length ? '<div class="card empty"><h2>Triau un tutor per veure els seus tutorats</h2></div>' : '');
-  } else {
-    // Alumnes a qui fa classe (per proposar els de classe individual que encara no tenen tutor)
-    const perAlumne = new Map();
-    for (const s of sessionsDe(M, jo).filter(s => s.tipus === 'l')) for (const id of s.alumnes) {
-      if (!M.alumnes[id]) continue;
-      const x = perAlumne.get(id) || { a: M.alumnes[id], grups: new Map() };
-      x.grups.set(s.grup.id, s.grup); perAlumne.set(id, x);
-    }
-    const tut = await seccioTutorats(M, A, jo, perAlumne, refresca, esProf ? 'Els meus tutorats' : `Tutorats de ${M.profs[jo].complet || M.profs[jo].nom}`);
-    main.innerHTML = cap + resum + (tut.html || `<div class="card empty"><h2>${esProf ? 'No teniu tutorats' : 'Aquest professor no té tutorats'}</h2><p class="muted">Els tutors s'assignen a Configuració → Tutories.</p></div>`);
-    tut.lliga(main);
-  }
-  $$('[data-tutor-jo]', main).forEach(b => b.onclick = () => { store.set('tutorJo', b.dataset.tutorJo); refresca(); });
-}
-
 // ---------- Inici personal: què he de fer avui ----------
 const salutacio = () => { const h = new Date().getHours(); return h < 14 ? 'Bon dia' : h < 21 ? 'Bon horabaixa' : 'Bona nit'; };
 const llistaEvs = evs => evs.length ? `<ul class="list">${evs.map(e => { const d = dataLocal(e.inici); return `<li data-ev="${esc(String(e.id))}" style="cursor:pointer">
