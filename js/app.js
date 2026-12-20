@@ -4,7 +4,7 @@ import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris, carregaModel, actiu } from './horaris.js';
-import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal, nivellsCurs } from './assistencia.js';
+import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, vistaTutors, iniciPersonal, nivellsCurs } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
@@ -394,14 +394,14 @@ async function vistaCentre() {
 }
 
 // ---------- Rutes ----------
-const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, avui: vistaAvui, alumnes: vistaMeusAlumnes, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio, configuracio: vistaConfiguracio };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', avui: 'Avui', alumnes: 'Els meus alumnes', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', configuracio: 'Configuració', entra: 'Entra', contrasenya: 'Contrasenya' };
+const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, avui: vistaAvui, alumnes: vistaMeusAlumnes, tutors: vistaTutors, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio, configuracio: vistaConfiguracio };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', avui: 'Avui', alumnes: 'Els meus alumnes', tutors: 'Tutors', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', configuracio: 'Configuració', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
 // tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
 const PRIVADES = {
   '': TOTS, calendari: TOTS, meu: TOTS, ensenyaments: TOTS, professorat: TOTS, directori: TOTS, // directori: per a no admins, porta a Professorat
-  alumnes: DOCENTS, avui: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
+  alumnes: DOCENTS, tutors: DOCENTS, avui: DOCENTS, llista: DOCENTS, llistes: DOCENTS, grups: DOCENTS, centre: DOCENTS, drive: DOCENTS,
   // El professorat hi obre la fitxa dels seus alumnes i grups (el servidor només li dona les seves dades),
   // però «Horaris i aules» de tot el centre només surt al menú de l'equip directiu
   horaris: DOCENTS, assistencia: ADMIN, alumnat: ADMIN, usuaris: ADMIN, revisio: ADMIN, configuracio: ADMIN,
