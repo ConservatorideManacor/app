@@ -651,7 +651,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
       <div class="form full pestanya" data-pestanya="al">
       ${inp('nom', 'Nom', 'text', 'required')}${inp('llinatges', 'Llinatges')}
       ${inp('dataNaixement', 'Data de naixement', 'date')}
-      <label class="chk full major-edat"><input type="checkbox" name="majorEdat" value="1" ${v.majorEdat ? 'checked' : ''}> <span><strong>Major d'edat</strong> · no cal posar tutors (es marca tot sol si té 18 anys o més)</span></label>
+      <p class="full major-edat" data-major hidden><strong>Major d'edat</strong> · no cal posar tutors</p>
       ${inp('emailAlumne', 'Correu de l\'alumne', 'email')}${inp('telefonAlumne', 'Telèfon de l\'alumne', 'tel')}
       <label>Seu on farà classe<select name="seu">${centre.edificis.map(e => `<option ${(v.seu === 'Seu central' ? 'Manacor' : v.seu) === e.nom ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
       <label>Estat<select name="estat"><option value="actiu" ${v.estat !== 'baixa' ? 'selected' : ''}>Actiu</option><option value="baixa" ${v.estat === 'baixa' ? 'selected' : ''}>Baixa</option></select></label>
@@ -690,16 +690,18 @@ function fitxa(a, esp, centre, recarrega, ens) {
     const PASSOS = ['al', 'tu', 'ma', 're'];
     let actual = 'al';
     // Major d'edat: el pas Família no cal (es bota i no surt a la barra)
-    const major = () => form.majorEdat.checked;
+    // Es calcula de la data de naixement (sense data, el que ja tenia la fitxa)
+    const major = () => { const e = edat(form.dataNaixement.value); return e != null ? e >= 18 : !!v.majorEdat; };
     const passos = () => PASSOS.filter(x => x !== 'tu' || !major());
     const mou = n => { const l = passos(); obre(l[Math.max(0, Math.min(l.length - 1, l.indexOf(actual) + n))]); };
     const edat = iso => { if (!iso) return null; const n = dataLocal(iso), a = new Date(); return a.getFullYear() - n.getFullYear() - (a < new Date(a.getFullYear(), n.getMonth(), n.getDate()) ? 1 : 0); };
     const actualitzaMajor = () => {
       $('[data-pas-tu]', form).hidden = major();
+      $('[data-major]', form).hidden = !major();
       passos().forEach((x, k) => { $(`[data-tab="${x}"] b`, form).textContent = k + 1; });
     };
-    form.dataNaixement.addEventListener('change', () => { const e = edat(form.dataNaixement.value); if (e != null) form.majorEdat.checked = e >= 18; actualitzaMajor(); });
-    form.majorEdat.addEventListener('change', actualitzaMajor);
+    form.dataNaixement.addEventListener('change', actualitzaMajor);
+    form.dataNaixement.addEventListener('input', actualitzaMajor);
     const obre = t => {
       actual = t;
       const i = PASSOS.indexOf(t);
@@ -769,7 +771,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
     $('[data-afegeix-mat]', form).onclick = () => afegeix({});
     form.onsubmit = async e => {
       e.preventDefault();
-      const dadesForm = { ...Object.fromEntries(new FormData(form)), majorEdat: form.majorEdat.checked };
+      const dadesForm = { ...Object.fromEntries(new FormData(form)), majorEdat: major() };
       const mats = $$('[data-mat]', cont).map(b => llegeixBloc(b, ens));
       const p = mats[0] || {};
       // Els camps de dalt reflecteixen la primera matrícula (per a l'exportació CSV i les fitxes antigues)
