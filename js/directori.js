@@ -226,9 +226,13 @@ export function copiaDadesDelGwido() {
     await pool(pIds, async id => {
       const e = await doc(`/gestio/professors/${encodeURIComponent(id)}/edit`);
       const p = n => v(e, `professor[${n}]`);
+      const h = n => p(n) ? Number(p(n).replace(',', '.')) : null;
+      const files = cap => [...([...e.querySelectorAll('table')].find(t => net(t.rows[0]?.cells[0]?.textContent) === cap)?.rows || [])].slice(1).map(r => [...r.cells].map(c => net(c.textContent))).filter(c => c[0]);
       professors.push({ id, nom: p('nom'), cognom1: p('cognom1'), cognom2: p('cognom2'), nif: p('dni'), naixement: v(e, 'picker_for_professor[data_naixement]'),
         adreca: p('adreca'), cp: p('codi_postal'), poblacio: p('poblacio'), provincia: p('provincia'),
-        telefons: [p('telefon1'), p('telefon2')].filter(Boolean), correus: [p('correu_e'), p('correu_e2')].filter(Boolean), alta: v(e, 'picker_for_professor[data_alta]') });
+        telefons: [p('telefon1'), p('telefon2')].filter(Boolean), correus: [p('correu_e'), p('correu_e2')].filter(Boolean), alta: v(e, 'picker_for_professor[data_alta]'), baixa: v(e, 'picker_for_professor[data_baixa]'),
+        hores: { C: h('n_hores_contracte'), CL: h('n_hores_lectives_contracte'), CNL: h('n_hores_no_lectives_contracte'), SHP: h('n_hores_preparacio'), SHA: h('n_hores_sense_horari'), SHD: h('n_hores_sense_horari_descarrega') },
+        equips: files('Equip').map(c => ({ nom: c[0], carrec: c[1] || '' })), especialitats: files('Especialitat').map(c => ({ nom: c[0], titulacio: c[1] || '' })), categories: files('Categoria').map(c => c[0]) });
     }, 'Professorat');
 
     d = await doc('/gestio/tutors?pp=5000');

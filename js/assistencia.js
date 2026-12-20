@@ -993,7 +993,7 @@ export async function iniciPersonal(main, P, evs) {
     return `<section class="card"><div class="card-cap"><h2>${esc(M.alumnes[id].nom)}</h2><a href="#/meu">Horari i assistència →</a></div>
       <h3 class="sub">Properes classes</h3>
       ${out.length ? `<ul class="list avui">${out.map(({ s, iso, k }) => `<li><span class="hora-box">${k === 0 ? 'Avui' : k === 1 ? 'Demà' : ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg'][diaSet(iso)]}<small>${hhmm(s.ini)}</small></span>
-        <span style="min-width:0"><strong>${esc(s.grup.permanent ? s.grup.mostra : assigCurta(s.grup.assignatura))}</strong><br><small class="muted">${esc([M.espais[s.espaiId]?.nom, prof(s)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>`
+        <span style="min-width:0"><strong>${esc(s.grup.permanent ? s.grup.mostra : assigCurta(s.grup.assignatura))}</strong><br><small class="muted">${[esc(M.espais[s.espaiId]?.nom || ''), prof(s) ? fitxa('professor', s.profId, prof(s)) : ''].filter(Boolean).join(' · ')}</small></span></li>`).join('')}</ul>`
         : '<p class="muted">No hi ha classes els propers dies.</p>'}
       <h3 class="sub">Assistència</h3>
       ${(() => { const cs = A.controls.filter(c => c.alumnes?.[id]).sort((x, y) => x.data.localeCompare(y.data) || x.ini - y.ini).slice(-14); return cs.length ? `<p class="tira-familia">${tira(cs.map(c => ({ d: c.data, t: c.alumnes[id].t })))} <small class="muted">darreres classes</small></p>` : ''; })()}

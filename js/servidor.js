@@ -140,6 +140,7 @@ async function funcio(cos) {
 // Fitxes amb dades personals: només l'equip directiu (taula «fitxes»)
 export const fitxes = {
   async totes() { const c = await sb(); return totes(() => c.from('fitxes').select('*').order('clau')); },
+  async una(clau) { const c = await sb(); return comprova(await c.from('fitxes').select('*').eq('clau', clau).maybeSingle()); },
   async substitueix(files, progres) {
     const c = await sb();
     comprova(await c.from('fitxes').delete().neq('clau', ''));

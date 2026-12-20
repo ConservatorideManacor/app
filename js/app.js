@@ -1,5 +1,5 @@
 import { nomItinerari, nomGrup, ORDRE_PROGRAMES, fitxa } from './util.js';
-import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma } from './util.js';
+import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma, modal } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
@@ -511,6 +511,17 @@ if (ambServidor) {
 encamina();
 iniciaCerca();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});
+
+// Alumnat i famílies: en clicar un professor, el seu correu del centre (l'única dada que en veuen)
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-prof-info]');
+  if (!b) return;
+  e.preventDefault();
+  const p = (await directoriProfessorat().catch(() => [])).find(x => x.id === b.dataset.profInfo);
+  modal(`<span class="eyebrow">Professor/a</span><h2 style="margin:.3em 0 .6em">${esc(b.textContent)}</h2>
+    ${p?.correu ? `<p>Correu del centre: <a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a></p>` : '<p class="muted">No tenim el seu correu del centre.</p>'}
+    <div class="actions">${p?.correu ? `<a class="btn" href="mailto:${esc(p.correu)}">Escriu-li</a>` : ''}<button class="btn btn-ghost" data-close>Tanca</button></div>`);
+});
 
 // Taules: clicau una capçalera per ordenar per aquella columna (una altra vegada, a l'inrevés)
 main.addEventListener('click', e => {

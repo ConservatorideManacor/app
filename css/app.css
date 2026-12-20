@@ -983,3 +983,13 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 /* Matrícula de Música a mida: instrument → professor */
 .mida-inst { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 10px 12px; margin: 6px 0; background: var(--surface-2); border-radius: 12px; }
 .mida-inst label { margin: 0; }
+
+/* Fitxa del professor: correu del centre per a tothom; jornada i dades personals per a l'equip directiu */
+.fitxa-sub { margin: 16px 0 8px; font-size: .95rem; }
+.fitxa-sub small { font-weight: 400; font-size: .78rem; }
+.fitxa-prof .fitxa-grup-cap strong { font-weight: 500; overflow-wrap: anywhere; }
+.fitxa-hores strong small { font-weight: 400; }
+/* Professor per a l'alumnat i les famílies: un clic mostra el correu del centre */
+button.lk { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+button.lk:hover { color: var(--accent); text-decoration-color: currentColor; }
+.fitxa-prof .fitxa-grup-cap .ample { grid-column: 1 / -1; }

@@ -186,7 +186,9 @@ export const itinerariReal = (i, especialitat) => i === 'PIANO/GUITARRA'
 export const veuFitxes = () => !document.body.classList.contains('rol-alumne');
 export function fitxa(tipus, id, text, { html = false, cls = '', tanca = false } = {}) {
   const t = html ? text : esc(text);
-  if (!id || !t || !veuFitxes()) return t;
+  if (!id || !t) return t;
+  // L'alumnat i les famílies: d'un professor en veuen el correu del centre (js/app.js obre la finestra)
+  if (!veuFitxes()) return tipus === 'professor' ? `<button type="button" class="lk" data-prof-info="${esc(id)}">${t}</button>` : t;
   return `<a class="lk${cls ? ' ' + cls : ''}" href="#/horaris/${tipus}/${encodeURIComponent(id)}"${tanca ? ' data-close' : ''}>${t}</a>`;
 }
 export const normalitza = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
