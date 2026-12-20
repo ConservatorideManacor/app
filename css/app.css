@@ -940,3 +940,9 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .ara-centre summary > strong, .ara-centre summary > span { flex: none; text-align: left; }
 .ara-centre summary > span { margin-right: auto; }
 .ara-centre[data-buit] summary::after { display: none; }
+
+/* ---------- Ocupació dels grups amb color segons com van de plens ---------- */
+.bar.be i { background: #3fa37a; }
+.bar.quasi i { background: #e8a23a; }
+.bar.baixa i { background: color-mix(in srgb, #3fa37a 45%, var(--surface-2)); }
+.bar.full i { background: #d0574f; }
