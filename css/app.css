@@ -946,3 +946,10 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .bar.quasi i { background: #e8a23a; }
 .bar.baixa i { background: color-mix(in srgb, #3fa37a 45%, var(--surface-2)); }
 .bar.full i { background: #d0574f; }
+
+/* ---------- Substitucions ---------- */
+.subs { list-style: none; margin: 8px 0 0; padding: 0; }
+.subs li { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.subs-h { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.subs-l { display: block; margin-top: 3px; color: var(--ink-2); }
+.subs-l b { color: var(--ink); }
