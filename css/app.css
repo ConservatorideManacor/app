@@ -922,3 +922,21 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .toast.amb-accio { pointer-events: auto; display: flex; align-items: center; gap: 14px; }
 .toast button { border: 0; background: none; color: var(--accent-soft, #ffd9cc); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
 .toast button:hover { text-decoration: underline; }
+
+/* ---------- Ara al centre (Horaris) ---------- */
+.ara-centre { padding-top: 12px; padding-bottom: 12px; }
+.ara-centre summary { cursor: pointer; display: flex; align-items: center; gap: 8px; list-style: none; }
+.ara-centre summary::-webkit-details-marker { display: none; }
+.ara-centre[data-buit] summary { cursor: default; }
+.ara-punt { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.ara-punt.viu { background: #2fb36b; box-shadow: 0 0 0 0 rgba(47, 179, 107, .5); animation: ara-pols 2s infinite; }
+@keyframes ara-pols { 70% { box-shadow: 0 0 0 7px rgba(47, 179, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 179, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .ara-punt.viu { animation: none; } }
+.ara-llista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; }
+.ara-llista li { display: grid; grid-template-columns: 5.5em 1fr; column-gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: .86rem; }
+.ara-llista li > :nth-child(n+3) { grid-column: 2; font-size: .78rem; }
+.ara-aula { font-weight: 700; grid-row: span 3; color: var(--accent); }
+.ara-centre summary { justify-content: flex-start; }
+.ara-centre summary > strong, .ara-centre summary > span { flex: none; text-align: left; }
+.ara-centre summary > span { margin-right: auto; }
+.ara-centre[data-buit] summary::after { display: none; }

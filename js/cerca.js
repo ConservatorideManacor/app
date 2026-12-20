@@ -49,6 +49,7 @@ function accions() {
   const a = (nom, sub, x) => l.push({ tipus: 'accio', nom, sub, ...x });
   if (visible('#/avui')) a('Passa llista', "Les classes d'avui", { href: '#/avui', tecla: 'G A' });
   if (visible('#/absencies')) a("Avisa d'una absència", 'O revisa les justificacions de les famílies', { href: '#/absencies', tecla: 'G B' });
+  if (visible('#/horaris')) a('Què passa ara al centre', 'Classes en marxa, aules i professorat', { href: '#/horaris', tecla: 'G O' });
   if (visible('#/horaris')) a('Cerca una aula lliure', 'Per dia i hora', { href: '#/horaris/lliures' });
   if (visible('#/assistencia')) a('Alumnat amb poca assistència', "Informes d'assistència", { href: '#/assistencia', tecla: 'G N' });
   a('Canvia el tema clar o fosc', '', { run: () => $('[data-theme-toggle]')?.click() });

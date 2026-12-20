@@ -729,6 +729,7 @@ function vistaResum(main, M, refresca) {
       <div class="card kpi"><b>${Object.values(M.grups).filter(g => g.permanent).length}</b><span>grups (col·lectives, agrupacions, llenguatge…)</span></div>
       <div class="card kpi"><b>${new Set(lect.map(s => s.espaiId).filter(Boolean)).size}</b><span>aules en ús · ${Object.keys(M.alumnes).length} alumnes amb horari</span></div>
     </div>
+    ${araAlCentre(M)}
     ${confs.length ? `<details class="card hg-avisos" style="margin-bottom:16px"><summary><strong>${confs.length} solapaments</strong> <small class="muted">— dues sessions a la mateixa hora a la mateixa aula, amb el mateix professor o amb el mateix alumne</small></summary>
       <ul class="list">${confs.map(c => `<li><span class="tag">${tipusConf[c.tipus]}</span><span><a href="#/horaris/${c.tipus}/${encodeURIComponent(c.clau)}">${esc(c.nom)}</a> · ${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))}–${hhmm(Math.min(c.a.fi, c.b.fi))}<br><small>${esc(titolSessio(c.a))} (${hhmm(c.a.ini)}–${hhmm(c.a.fi)}) i ${esc(titolSessio(c.b))} (${hhmm(c.b.ini)}–${hhmm(c.b.fi)})</small></span></li>`).join('')}</ul></details>` : ''}
     <div class="card">
@@ -752,6 +753,24 @@ function vistaResum(main, M, refresca) {
     $('[data-nota-pest]', main).textContent = pestanya === 'espai' ? 'Percentatge d\'ocupació de cada dia sobre la franja en què hi ha classes a l\'edifici.' : '';
     filtra();
   });
+}
+
+// Ara al centre: les classes que es fan en aquest moment (aula, professor i grup) i les properes d'avui
+export function araAlCentre(M) {
+  const ara = new Date(), avui = isoDia(ara), dia = (ara.getDay() + 6) % 7, min = ara.getHours() * 60 + ara.getMinutes();
+  if (M.noLectius?.get(avui)) return '';
+  const delDia = M.sessions.filter(x => x.tipus === 'l' && x.dia === dia && actiu(x, avui, M));
+  if (!delDia.length) return '';
+  const enMarxa = delDia.filter(x => x.ini <= min && min < x.fi).sort((a, b) => (M.espais[a.espaiId]?.nom || '').localeCompare(M.espais[b.espaiId]?.nom || '', 'ca', { numeric: true }));
+  const seg = delDia.filter(x => x.ini > min).map(x => x.ini).sort((a, b) => a - b)[0];
+  const nSeg = seg != null ? delDia.filter(x => x.ini === seg).length : 0;
+  const aules = new Set(enMarxa.map(x => x.espaiId).filter(Boolean)).size;
+  const resum = enMarxa.length
+    ? `<strong>${enMarxa.length} classe${enMarxa.length === 1 ? '' : 's'} ara</strong> <span class="muted">· ${aules} aul${aules === 1 ? 'a' : 'es'} ocupad${aules === 1 ? 'a' : 'es'}${seg != null ? ` · ${nSeg} més a les ${hhmm(seg)}` : ''}</span>`
+    : seg != null ? `<strong>Ara no hi ha classe</strong> <span class="muted">· la propera, a les ${hhmm(seg)} (${nSeg})</span>` : '<strong>Avui ja no hi ha més classes</strong>';
+  const fila = x => `<li><span class="ara-aula">${esc(M.espais[x.espaiId]?.nom || '—')}</span><a href="#/horaris/grup/${encodeURIComponent(x.grup?.id || '')}">${esc(titolSessio(x))}</a><span class="muted">${esc(M.profs[x.profId]?.nom || '')}</span><small class="muted">fins a les ${hhmm(x.fi)}</small></li>`;
+  return `<details class="card ara-centre" style="margin-bottom:16px" ${enMarxa.length ? '' : 'data-buit'}><summary><i class="ara-punt${enMarxa.length ? ' viu' : ''}"></i>${resum}</summary>
+    ${enMarxa.length ? `<ul class="ara-llista">${enMarxa.map(fila).join('')}</ul>` : ''}</details>`;
 }
 
 // Aules lliures en un dia i una franja
