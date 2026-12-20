@@ -980,3 +980,6 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .data-edat { display: flex; align-items: center; gap: 10px; }
 .data-edat input { flex: 1; min-width: 0; }
 .data-edat [data-edat] { white-space: nowrap; }
+/* Matrícula de Música a mida: instrument → professor */
+.mida-inst { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 10px 12px; margin: 6px 0; background: var(--surface-2); border-radius: 12px; }
+.mida-inst label { margin: 0; }
