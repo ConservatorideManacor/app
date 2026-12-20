@@ -32,8 +32,22 @@ async function estat() {
   if (!ambServidor) return { mode: 'local', motiu: 'sense-servidor' };
   if (!(await perfil())) return { mode: 'local', motiu: 'sense-sessio' }; // no es guarda: encara no ha entrat
   return estatP = configServidor.totes()
-    .then(f => f ? { mode: 'servidor', files: Object.fromEntries(f.map(x => [x.clau, x])) } : { mode: 'local', motiu: 'sense-taula' })
+    .then(f => f ? pujaLocals(Object.fromEntries(f.map(x => [x.clau, x]))).then(files => ({ mode: 'servidor', files })) : { mode: 'local', motiu: 'sense-taula' })
     .catch(e => { estatP = null; throw e; });
+}
+/* Quan ja hi ha la taula al servidor: els blocs que s'havien desat només en aquest navegador
+ * (mentre no hi era) es pugen, si el servidor encara no en té cap versió. Només ho fa un admin. */
+async function pujaLocals(files) {
+  if ((await perfil().catch(() => null))?.rol !== 'admin') return files;
+  for (const nom of Object.keys(BLOCS)) {
+    const l = store.get(LOCAL(nom), null);
+    if (!l) continue;
+    try {
+      if (!files[nom]) { await configServidor.desa(nom, l); files[nom] = { clau: nom, dades: l, actualitzat: new Date().toISOString() }; }
+      localStorage.removeItem('cm.' + LOCAL(nom));
+    } catch (e) { console.warn('No s\'ha pogut pujar la configuració local', nom, e); }
+  }
+  return files;
 }
 posaFontConfig(async nom => {
   if (!(nom in BLOCS)) return null;
