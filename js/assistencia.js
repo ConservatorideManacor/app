@@ -642,6 +642,19 @@ export async function vistaAssistencia(main) {
     .sort((x, y) => y.c.data.localeCompare(x.c.data) || y.c.ini - x.c.ini);
   const nAbs = absencies.length;
   const nRegs = cs.reduce((t, c) => t + Object.keys(c.alumnes).length, 0);
+  // Evolució setmanal de l'assistència (mini gràfic, com els de Stripe)
+  const setm = {};
+  for (const c of cs) {
+    const d = dataLocal(c.data); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const k = isoDia(d), r = setm[k] ||= { n: 0, f: 0 };
+    for (const v of Object.values(c.alumnes)) { r.n++; if (v.t[0] === 'F') r.f++; }
+  }
+  const punts = Object.entries(setm).sort().map(([k, r]) => ({ k, p: 100 * (r.n - r.f) / r.n }));
+  const spark = punts.length < 2 ? '' : (() => {
+    const W = 120, H = 30, lo = Math.min(...punts.map(x => x.p)) - 2, hi = Math.min(100, Math.max(...punts.map(x => x.p)) + 1);
+    const xy = punts.map((x, i) => [i * W / (punts.length - 1), H - 2 - (x.p - lo) / (hi - lo || 1) * (H - 4)]);
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Assistència per setmanes: ${punts.map(x => Math.round(x.p) + '%').join(', ')}"><polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}"/></svg>`;
+  })();
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Seguiment</span><h1>Assistència</h1>
       <p>Llistes passades, pendents i absències.</p></div>
@@ -654,7 +667,7 @@ export async function vistaAssistencia(main) {
     <div class="grid g4" style="margin-bottom:16px">
       <div class="card kpi"><b>${pct(fets, total) ?? 0}%</b><span>sessions amb llista passada (${fets} de ${total})</span></div>
       <div class="card kpi"><b>${total - fets}</b><span>sessions pendents de passar</span></div>
-      <div class="card kpi"><b>${pct(nRegs - absencies.filter(x => x.v.t[0] === 'F').length, nRegs) ?? '—'}${nRegs ? '%' : ''}</b><span>d'assistència de l'alumnat</span></div>
+      <div class="card kpi"><b>${pct(nRegs - absencies.filter(x => x.v.t[0] === 'F').length, nRegs) ?? '—'}${nRegs ? '%' : ''}</b><span>d'assistència de l'alumnat${spark ? ' · per setmanes' : ''}</span>${spark}</div>
       <div class="card kpi"><b>${nRisc}</b><span>alumnes en risc o greu (10% o més de faltes)</span></div>
     </div>
     <div class="grid g2">

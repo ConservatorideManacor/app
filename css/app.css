@@ -953,3 +953,5 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .subs-h { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .subs-l { display: block; margin-top: 3px; color: var(--ink-2); }
 .subs-l b { color: var(--ink); }
+.spark { display: block; width: 100%; height: 30px; margin-top: 8px; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
