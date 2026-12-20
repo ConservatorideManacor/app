@@ -180,6 +180,15 @@ export const NOMS_ITINERARIS = { ORQUESTRAL: 'Instruments orquestrals', PIANO: '
 export const nomItinerari = i => NOMS_ITINERARIS[i] || (i ? i.charAt(0) + i.slice(1).toLowerCase() : '');
 export const itinerariReal = (i, especialitat) => i === 'PIANO/GUITARRA'
   ? (/guitarra/i.test(especialitat || '') ? 'GUITARRA' : /piano/i.test(especialitat || '') ? 'PIANO' : i) : (i || '');
+/* Enllaços a les fitxes de professors, aules (espai), grups, alumnes, equips i assignatures: #/horaris/<tipus>/<id>.
+ * Només per al professorat i l'equip directiu: l'alumnat i les famílies no hi poden entrar i hi veuen només el text.
+ * fitxa('alumne', id, nom) · fitxa('grup', id, html, { html: true }) · { tanca: true } dins una finestra (la tanca en clicar). */
+export const veuFitxes = () => !document.body.classList.contains('rol-alumne');
+export function fitxa(tipus, id, text, { html = false, cls = '', tanca = false } = {}) {
+  const t = html ? text : esc(text);
+  if (!id || !t || !veuFitxes()) return t;
+  return `<a class="lk${cls ? ' ' + cls : ''}" href="#/horaris/${tipus}/${encodeURIComponent(id)}"${tanca ? ' data-close' : ''}>${t}</a>`;
+}
 export const normalitza = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export const store = {

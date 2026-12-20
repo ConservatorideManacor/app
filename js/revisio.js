@@ -123,7 +123,7 @@ const TITOLS_ALUMNAT = {
 function deLAssistencia(M, A) {
   const apartat = 'Assistència';
   const llista = c => `#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}`;
-  const nomGrupC = c => esc(M.grups[c.grups[0]]?.mostra || M.grups[c.grups[0]]?.nom || '');
+  const nomGrupC = c => M.grups[c.grups[0]] ? enllac(`#/horaris/grup/${encodeURIComponent(c.grups[0])}`, esc(M.grups[c.grups[0]].mostra || M.grups[c.grups[0]].nom)) : '';
   const ord = (a, b) => b.c.data.localeCompare(a.c.data) || (b.c.ini || 0) - (a.c.ini || 0);
   const senseMotiu = [];
   for (const c of A.controls) for (const [a, v] of Object.entries(c.alumnes || {}))

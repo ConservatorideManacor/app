@@ -46,6 +46,20 @@ h3 { font-size: .95rem; }
 p { margin: 0 0 .8em; }
 a { color: var(--ink); text-underline-offset: 2px; text-decoration-color: var(--line); }
 a:hover { text-decoration-color: currentColor; }
+/* Enllaços a fitxes (alumnes, grups, professors, aules…) dins el text: discrets fins que s'hi passa per damunt */
+a.lk { color: inherit; text-decoration-color: var(--line); }
+a.lk:hover { color: var(--accent); text-decoration-color: currentColor; }
+a.lk-horari { text-decoration: none; color: var(--accent); font-weight: 600; padding: 0 2px; }
+.al-plega { margin: 2px 0; }
+.al-plega > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: .8rem; color: var(--ink-3); list-style: none; }
+.al-plega > summary::-webkit-details-marker { display: none; }
+.al-plega > summary::after { content: ''; width: 5px; height: 5px; margin: -3px 0 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
+.al-plega[open] > summary::after { margin-top: 2px; transform: rotate(-135deg); }
+.al-plega > summary:hover { color: var(--accent); }
+.al-plega .chips { margin: 6px 0 4px; gap: 4px; }
+.al-plega .chip { text-decoration: none; color: inherit; font-size: .78rem; padding: 2px 8px; }
+.al-plega .chips .chip { min-height: 0; padding-inline: 8px; }
+.al-plega .chip:hover { border-color: var(--accent); color: var(--accent); }
 small, .muted { color: var(--ink-3); }
 button, input, select, textarea { font: inherit; color: inherit; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

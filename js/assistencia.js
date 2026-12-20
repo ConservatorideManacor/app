@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa } from './util.js';
+import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
@@ -119,6 +119,19 @@ const idsBloc = b => (b.junts || [b]).map(x => x.id).sort();
 const clauBloc = b => idsBloc(b)[0];
 const alumnesBloc = b => [...new Set((b.junts || [b]).flatMap(x => x.alumnes))];
 const grupsBloc = b => (b.junts || [b]).map(x => x.grup).filter(Boolean);
+// Nom d'una classe amb enllaços: cada grup a la seva fitxa; una classe individual, a la fitxa de l'alumne
+const individual = g => !g.permanent && (g.membres || []).length === 1;
+const enllacGrup = (g, text) => individual(g) ? fitxa('alumne', g.membres[0].id, text) : fitxa('grup', g.id, text);
+const titolClasse = (b, M, nom = g => g.mostra) => grupsBloc(b).length ? grupsBloc(b).map(g => enllacGrup(g, nom(g))).join(' + ') : esc(textos(b, 'professor', M).t);
+const aula = (M, id, buit = '') => M.espais[id] ? fitxa('espai', id, M.espais[id].nom) : esc(buit);
+const nomAlumne = (M, id) => fitxa('alumne', M.alumnes[id] ? id : '', M.alumnes[id]?.nom || 'Alumne/a');
+// Alumnat d'una classe, plegat: «12 alumnes ▾» i, en obrir-ho, cada alumne amb enllaç a la seva fitxa
+function alumnesPlegats(b, M) {
+  const al = alumnesBloc(b).map(id => M.alumnes[id]).filter(Boolean).sort((x, y) => x.nom.localeCompare(y.nom, 'ca'));
+  const n = alumnesBloc(b).length, txt = `${n} alumne${n === 1 ? '' : 's'}`;
+  if (!al.length || grupsBloc(b).every(individual)) return '';
+  return `<details class="al-plega"><summary>${txt}</summary><span class="chips">${al.map(a => fitxa('alumne', a.id, a.nom, { cls: 'chip' })).join('')}</span></details>`;
+}
 
 function equipsDe(M, profId) {
   const p = M.profs[profId];
@@ -235,17 +248,17 @@ export async function vistaMeu(main) {
         <ul class="list classes">${blocs.map(b => {
           const g = grupsBloc(b);
           return `<li><span class="hora">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
-            <span><strong>${esc(textos(b, 'professor', M).t)}</strong><br><small class="muted">${esc([M.espais[b.espaiId]?.nom, `${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}`, g.length === 1 && !g[0].permanent ? assigCurta(g[0].assignatura) : ''].filter(Boolean).join(' · '))}</small><br>${estat(b, diaMeu)}</span>
+            <span><strong>${titolClasse(b, M)}</strong><br><small class="muted">${[aula(M, b.espaiId), g.length === 1 && !g[0].permanent ? esc(assigCurta(g[0].assignatura)) : ''].filter(Boolean).join(' · ')}</small>${alumnesPlegats(b, M) || '<br>'}${estat(b, diaMeu)}</span>
             ${diaMeu <= avui ? `<a class="btn btn-sm ${controlDe(A, b, diaMeu) ? 'btn-ghost' : ''}" href="#/llista/${encodeURIComponent(clauBloc(b))}/${diaMeu}">${controlDe(A, b, diaMeu) ? 'Revisa' : 'Passa llista'}</a>` : ''}</li>`;
         }).join('')}
-        ${nl.map(s => `<li class="nl"><span class="hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span><span>${esc(s.titol)}<br><small class="muted">${esc([M.espais[s.espaiId]?.nom, M.equips[s.equipId]?.nom].filter(Boolean).join(' · ') || 'Tutoria o reunió')}</small></span></li>`).join('')}</ul>
+        ${nl.map(s => `<li class="nl"><span class="hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span><span>${esc(s.titol)}<br><small class="muted">${[aula(M, s.espaiId), M.equips[s.equipId] ? fitxa('equip', s.equipId, M.equips[s.equipId].nom) : ''].filter(Boolean).join(' · ') || 'Tutoria o reunió'}</small></span></li>`).join('')}</ul>
     </section>
 
     <section class="card" style="margin-top:16px">
       <div class="card-cap"><h2>La meva setmana</h2><span class="muted" style="font-size:.85rem">${hores(ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions</span></div>
       <div class="setmana-resum">${setmana.map(({ iso, bl, nls, festa: f }) => `<div class="sr-dia${iso === avui ? ' avui' : ''}${!bl.length && !nls.length && !f ? ' buit' : ''}">
         <button type="button" class="sr-cap" data-vesdia="${iso}">${DIES_LLARGS[diaSet(iso)]} <small>${dataLocal(iso).getDate()}/${dataLocal(iso).getMonth() + 1}</small></button>
-        ${f ? `<p class="muted sr-festa">${esc(f)}</p>` : !bl.length && !nls.length ? '<p class="muted sr-festa">—</p>' : `<ul>${[...bl.map(b => ({ ini: b.ini, h: `<li><b>${hhmm(b.ini)}</b> ${esc(textos(b, 'professor', M).t)}${M.espais[b.espaiId] ? ` <small>${esc(M.espais[b.espaiId].nom)}</small>` : ''}</li>` })), ...nls.map(x => ({ ini: x.ini, h: `<li class="nl"><b>${hhmm(x.ini)}</b> ${esc(x.titol)}</li>` }))].sort((x, y) => x.ini - y.ini).map(x => x.h).join('')}</ul>`}
+        ${f ? `<p class="muted sr-festa">${esc(f)}</p>` : !bl.length && !nls.length ? '<p class="muted sr-festa">—</p>' : `<ul>${[...bl.map(b => ({ ini: b.ini, h: `<li><b>${hhmm(b.ini)}</b> ${titolClasse(b, M)}${M.espais[b.espaiId] ? ` <small>${aula(M, b.espaiId)}</small>` : ''}</li>` })), ...nls.map(x => ({ ini: x.ini, h: `<li class="nl"><b>${hhmm(x.ini)}</b> ${esc(x.titol)}${M.espais[x.espaiId] ? ` <small>${aula(M, x.espaiId)}</small>` : ''}</li>` }))].sort((x, y) => x.ini - y.ini).map(x => x.h).join('')}</ul>`}
       </div>`).join('')}</div>
       <details class="graella-plegada"><summary>Veure la graella completa</summary>
         ${navSetmana()}
@@ -331,8 +344,8 @@ export async function vistaLlista(main) {
   const prof = M.profs[b.profId];
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="${torna}">${origen === 'avui' ? 'Avui' : 'Assistència'}</a> · passa llista</span>
-      <h1>${esc(grups.length > 1 ? textos(b, 'professor', M).t : titolSessio(b))}</h1>
-      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(grups[0].assignatura) + ' · ' : ''}${esc(M.espais[b.espaiId]?.nom || '')}${prof ? ' · ' + esc(prof.nom) : ''}</p></div>
+      <h1>${grups.length > 1 ? titolClasse(b, M) : enllacGrup(grups[0], titolSessio(b))}</h1>
+      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(grups[0].assignatura) + ' · ' : ''}${aula(M, b.espaiId)}${prof ? ' · ' + fitxa('professor', prof.id, prof.nom) : ''}</p></div>
       <div class="hg-accions"><a class="btn btn-ghost btn-sm" href="#/horaris/grup/${encodeURIComponent(grups[0].id)}">Fitxa del grup</a></div></div>
 
     <div class="card llista">
@@ -354,8 +367,8 @@ export async function vistaLlista(main) {
           const r = recompte[a.id];
           const tipus = v.t[0], just = v.t[1] === 'J' ? 'J' : 'I';
           return `<li data-alumne="${esc(a.id)}" class="${v.t !== 'A' ? 'absent' : ''}">
-            <span class="llista-nom"><a href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>
-              ${grups.length > 1 ? `<small class="muted">${esc(M.grups[grupDe[a.id]]?.nom || '')}</small>` : ''}
+            <span class="llista-nom">${fitxa('alumne', a.id, a.nom)}
+              ${grups.length > 1 ? `<small class="muted">${fitxa('grup', grupDe[a.id], M.grups[grupDe[a.id]]?.mostra || M.grups[grupDe[a.id]]?.nom || '')}</small>` : ''}
               ${v.prevista ? '<small class="pill">Absència avisada</small>' : ''}
               ${control && A.justificacions.some(p => p.control === control.clau && p.alumneId === a.id) && !/J$/.test(v.t) ? '<a class="pill pendent" href="#/absencies">Justificació de la família</a>' : ''}
               ${r ? `<small class="muted" title="En altres sessions d'aquest grup">${[r.F && `${r.F} F`, r.R && `${r.R} R`, r.S && `${r.S} S`].filter(Boolean).join(' · ')}</small>` : ''}</span>
@@ -470,7 +483,7 @@ export async function seccioAssistencia(el, M, tipus, id) {
       ${cs.length ? `<div class="table-wrap"><table class="graella-ass"><thead><tr><th>Alumne/a</th>${darrers.map(c => `<th><a href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}" title="${esc(dataLlarga(c.data))}">${dc(c.data).slice(0, 5)}</a></th>`).join('')}<th class="num">% assist.</th></tr></thead>
         <tbody>${membres.map(a => {
           const e = estadistica(A, (c, al) => al === a.id && c.grups.includes(id));
-          return `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a></td>${darrers.map(c => { const v = c.alumnes[a.id]; return `<td class="m-cel ${v ? 'm-' + MARQUES[v.t].classe : ''}" title="${v ? esc(MARQUES[v.t].nom + (v.motiu ? ' · ' + MOTIUS[v.motiu] : '') + (v.obs ? ' · ' + v.obs : '')) : ''}">${v ? (v.t === 'A' ? '·' : v.t) : ''}</td>`; }).join('')}
+          return `<tr><td>${fitxa('alumne', a.id, a.nom)}</td>${darrers.map(c => { const v = c.alumnes[a.id]; return `<td class="m-cel ${v ? 'm-' + MARQUES[v.t].classe : ''}" title="${v ? esc(MARQUES[v.t].nom + (v.motiu ? ' · ' + MOTIUS[v.motiu] : '') + (v.obs ? ' · ' + v.obs : '')) : ''}">${v ? (v.t === 'A' ? '·' : v.t) : ''}</td>`; }).join('')}
             <td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`;
         }).join('')}</tbody></table></div>
         ${cs.length > darrers.length ? `<p class="muted" style="font-size:.8rem">Es mostren les darreres ${darrers.length} sessions; el percentatge és de tot el curs.</p>` : ''}`
@@ -496,10 +509,10 @@ export async function seccioAssistencia(el, M, tipus, id) {
       ${totes.length ? tira(totes.slice(-16).map(c => ({ d: c.data, t: c.alumnes[id].t }))) : ''}
       <button class="btn btn-ghost btn-sm" data-prevista style="margin-left:auto">Avisa d'una absència</button></div>
     <div class="table-wrap"><table><thead><tr><th>Grup</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Retards</th><th class="num">Sortides</th><th class="num">% assist.</th></tr></thead>
-      <tbody>${files.map(({ g, e }) => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)')}</a></td><td class="num">${e.sessions}</td>
+      <tbody>${files.map(({ g, e }) => `<tr><td>${fitxa('grup', g.id, g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)')}</td><td class="num">${e.sessions}</td>
         <td class="num">${e.F ? `${e.F} <small class="muted">(${e.FJ} J · ${e.FI} I)</small>` : 0}</td><td class="num">${e.R}</td><td class="num">${e.S}</td><td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`).join('')}</tbody></table></div>
     ${previstes.length ? `<h3>Absències avisades</h3><ul class="list">${previstes.map(p => `<li><span class="tag">${dc(p.des)}${p.fins && p.fins !== p.des ? ' – ' + dc(p.fins) : ''}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''}</span><span>${esc(MOTIUS[p.motiu] || '')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</span><button class="link" data-esborra-prevista="${p.id}" style="margin-left:auto">Anul·la</button></li>`).join('')}</ul>` : ''}
-    ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}
+    ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${fitxa('grup', v.grup || c.grups[0], M.grups[v.grup || c.grups[0]]?.mostra || M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}
   </section>`;
   const refresca = () => seccioAssistencia(el, M, tipus, id);
   $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
@@ -682,7 +695,7 @@ export async function vistaAssistencia(main) {
         <tbody>${mostrats.map(r => `<tr><td><a href="#/horaris/alumne/${encodeURIComponent(r.a.id)}">${esc(r.a.nom)}</a></td><td class="num">${r.n}</td><td class="num">${r.F}</td><td class="num">${r.FI}</td><td class="num"><span class="niv-pct niv-${r.niv}">${r.pf}%</span></td><td>${tira(r.m)}</td></tr>`).join('')}</tbody></table></div>`
         : `<p class="muted">Cap alumne en aquest nivell.</p>`}` : '<p class="muted">Encara no hi ha prou llistes passades en aquest període.</p>'}
         <h2 style="margin-top:18px">Darreres absències <small class="muted">${nAbs}</small></h2>
-        ${nAbs ? `<ul class="list">${absencies.slice(0, 25).map(({ c, a, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span><a href="#/horaris/alumne/${encodeURIComponent(a)}">${esc(M.alumnes[a]?.nom || a)}</a> · ${dc(c.data)} ${hhmm(c.ini)}<br><small class="muted">${esc(M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? ' · ' + esc(MOTIUS[v.motiu]) : ''}${v.obs ? ' · ' + esc(v.obs) : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">Cap absència en aquest període.</p>'}
+        ${nAbs ? `<ul class="list">${absencies.slice(0, 25).map(({ c, a, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span><a href="#/horaris/alumne/${encodeURIComponent(a)}">${esc(M.alumnes[a]?.nom || a)}</a> · ${dc(c.data)} ${hhmm(c.ini)}<br><small class="muted">${fitxa('grup', v.grup || c.grups[0], M.grups[v.grup || c.grups[0]]?.mostra || M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? ' · ' + esc(MOTIUS[v.motiu]) : ''}${v.obs ? ' · ' + esc(v.obs) : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">Cap absència en aquest període.</p>'}
       </section>
     </div>`;
 
@@ -861,14 +874,14 @@ export async function iniciPersonal(main, P, evs) {
             : blocs.length ? `<ul class="list avui">${blocs.map(b => {
                 const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui);
                 return `<li><span class="hora-box">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
-                  <span style="min-width:0;flex:1"><strong>${esc(grupsBloc(b).map(g => g.permanent ? g.mostra : assigCurta(g.assignatura) + ' · ' + g.nom).join(' + '))}</strong><br>
-                  <small class="muted">${esc(M.espais[b.espaiId]?.nom || 'sense aula')} · ${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}</small></span>
+                  <span style="min-width:0;flex:1"><strong>${titolClasse(b, M, g => g.permanent ? g.mostra : assigCurta(g.assignatura) + ' · ' + g.mostra)}</strong><br>
+                  <small class="muted">${aula(M, b.espaiId, 'sense aula')}${alumnesPlegats(b, M) ? '' : ` · ${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}`}</small>${alumnesPlegats(b, M)}</span>
                   ${c ? '<span class="pill ok">✓ Passada</span>' : `<a class="btn btn-sm ${comencat ? '' : 'btn-ghost'}" href="#/llista/${encodeURIComponent(clauBloc(b))}/${avui}">Passa llista</a>`}</li>`;
               }).join('')}</ul>` : '<p class="muted">Avui no teniu classes.</p>'}
         </section>
         <section class="stack">
           <section class="card"><div class="card-cap"><h2>Avisos d'absència</h2><a href="#/alumnes">Els meus alumnes →</a></div>
-            ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${esc(M.alumnes[p.alumneId]?.nom || 'Alumne/a')}</strong><br>
+            ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${nomAlumne(M, p.alumneId)}</strong><br>
               <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}</small></span></li>`).join('')}</ul>`
               : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}
           </section>
@@ -972,7 +985,7 @@ export async function vistaLlistes(main) {
         : `<ul class="list ass-llista">${blocs.map(b => {
           const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui);
           return `<li><span class="hora-box">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
-            <span class="ass-nom"><strong>${esc(nom(b))}</strong><br><small class="muted">${esc(M.espais[b.espaiId]?.nom || 'sense aula')} · ${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}</small></span>
+            <span class="ass-nom"><strong>${titolClasse(b, M)}</strong><br><small class="muted">${aula(M, b.espaiId, 'sense aula')}${alumnesPlegats(b, M) ? '' : ` · ${alumnesBloc(b).length} alumne${alumnesBloc(b).length === 1 ? '' : 's'}`}</small>${alumnesPlegats(b, M)}</span>
             ${c ? `<span class="pill ok">✓ Passada${nFaltes(c) ? ` · ${nFaltes(c)} absènci${nFaltes(c) > 1 ? 'es' : 'a'}` : ''}</span><a class="btn btn-ghost btn-sm" href="#/llista/${encodeURIComponent(clauBloc(b))}/${avui}">Revisa</a>`
               : `<a class="btn btn-sm ${comencat ? '' : 'btn-ghost'}" href="#/llista/${encodeURIComponent(clauBloc(b))}/${avui}">Passa llista</a>`}</li>`;
         }).join('')}</ul>`}
@@ -983,7 +996,7 @@ export async function vistaLlistes(main) {
         <div class="card-cap"><h2>Endarrerides <span class="tag ${endarrerides.length ? 'warn' : ''}">${endarrerides.length}</span></h2></div>
         ${endarrerides.length ? `<p class="muted" style="font-size:.85rem;margin-top:-4px">Classes que ja s'han fet i encara no tenen llista. Si hi era tothom, podeu marcar «Hi eren» directament.</p>
           <ul class="list ass-llista">${endarrerides.slice(0, mostra).map((o, k) => `<li>
-            <span class="ass-nom"><strong>${esc(nom(o.b))}</strong><br><small class="muted">${quan(o.iso)} · ${hhmm(o.b.ini)}–${hhmm(o.b.fi)}${M.espais[o.b.espaiId] ? ' · ' + esc(M.espais[o.b.espaiId].nom) : ''}</small></span>
+            <span class="ass-nom"><strong>${titolClasse(o.b, M)}</strong><br><small class="muted">${quan(o.iso)} · ${hhmm(o.b.ini)}–${hhmm(o.b.fi)}${M.espais[o.b.espaiId] ? ' · ' + aula(M, o.b.espaiId) : ''}</small></span>
             <button type="button" class="btn btn-ghost btn-sm" data-tothom="${k}" title="Desa la llista amb tothom present">${alumnesBloc(o.b).length === 1 ? '✓ Hi era' : '✓ Hi eren'}</button>
             <a class="btn btn-sm" href="#/llista/${encodeURIComponent(clauBloc(o.b))}/${o.iso}">Passa llista</a></li>`).join('')}</ul>
           ${endarrerides.length > mostra ? `<button type="button" class="btn btn-ghost btn-sm" data-mes>Mostra'n més (${endarrerides.length - mostra})</button>` : ''}`
@@ -991,7 +1004,7 @@ export async function vistaLlistes(main) {
       </section>
       <div class="stack">
         <section class="card"><div class="card-cap"><h2>Avisos d'absència</h2></div>
-          ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${esc(M.alumnes[p.alumneId]?.nom || 'Alumne/a')}</strong><br>
+          ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${nomAlumne(M, p.alumneId)}</strong><br>
             <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}</small></span></li>`).join('')}</ul>
             <p class="muted" style="font-size:.8rem;margin:6px 0 0">Aquests alumnes ja surten com a falta justificada quan passau llista.</p>`
             : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}
@@ -1084,7 +1097,7 @@ export async function vistaAvui(main) {
       : !blocs.length && !nls.length ? '<div class="card empty"><h2>Avui no teniu classes</h2><p><a href="#/meu">Mirau el vostre horari →</a></p></div>'
       : `<ul class="av-llista">${[...blocs.map(b => ({ ini: b.ini, h: targeta(b) })),
           ...nls.map(s => ({ ini: s.ini, h: `<li class="av-nl"><span class="av-hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span>
-            <span class="av-info"><span>${esc(s.titol)}</span><small>${esc([M.espais[s.espaiId]?.nom, M.equips[s.equipId]?.nom].filter(Boolean).join(' · ') || 'Tutoria o reunió')}</small></span></li>` }))]
+            <span class="av-info"><span>${esc(s.titol)}</span><small>${[aula(M, s.espaiId), M.equips[s.equipId] ? fitxa('equip', s.equipId, M.equips[s.equipId].nom) : ''].filter(Boolean).join(' · ') || 'Tutoria o reunió'}</small></span></li>` }))]
           .sort((x, y) => x.ini - y.ini).map(x => x.h).join('')}</ul>`}
     <p class="av-peu"><a href="#/meu">El meu horari</a> · <a href="#/llistes">Totes les llistes</a></p>`;
 

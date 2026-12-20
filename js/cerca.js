@@ -8,7 +8,7 @@ import { ambServidor } from './servidor.js';
  * Alumnat, professorat i aules surten de la còpia dels horaris del Gwido: només per a qui pot veure els horaris.
  */
 
-const TIPUS = { recent: 'Recents', seccio: 'Seccions', accio: 'Accions', alumne: 'Alumnes', professor: 'Professorat', grup: 'Grups', espai: 'Aules' };
+const TIPUS = { recent: 'Recents', seccio: 'Seccions', accio: 'Accions', alumne: 'Alumnes', professor: 'Professorat', grup: 'Grups', assignatura: 'Assignatures', espai: 'Aules' };
 const ICONES = {
   recent: 'M12 21a9 9 0 1 0-9-9M3 4v5h5M12 7v5l3 2',
   accio: 'M13 2 4 14h7l-1 8 9-12h-7z',
@@ -17,6 +17,7 @@ const ICONES = {
   professor: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   grup: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   espai: 'M3 21h18M6 21V9l6-5 6 5v12M10 21v-5h4v5',
+  assignatura: 'M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 7h8',
 };
 const MAX_TIPUS = 6;
 
@@ -79,6 +80,9 @@ async function index() {
     for (const a of Object.values(M.alumnes)) l.push({ tipus: 'alumne', nom: a.nom, sub: a.grups.map(g => M.grups[g]?.permanent ? M.grups[g].mostra : '').filter(Boolean).slice(0, 3).join(' · '), href: h('alumne', a.id) });
     for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu) l.push({ tipus: 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
     for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, g.titular].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
+    const assig = {};
+    for (const g of Object.values(M.grups)) if (g.assignatura) (assig[g.assignatura] ||= []).push(g);
+    for (const [a, gs] of Object.entries(assig)) l.push({ tipus: 'assignatura', nom: a, sub: `${gs.length} grup${gs.length === 1 ? '' : 's'} i classes`, href: h('assignatura', a) });
     for (const e of Object.values(M.espais)) l.push({ tipus: 'espai', nom: e.nom, sub: [e.edifici, e.capacitat ? `${e.capacitat} places` : ''].filter(Boolean).join(' · '), href: h('espai', e.id) });
   } else if (!document.body.classList.contains('rol-alumne')) {
     // Sense horaris: els grups del Gwido (sense professor ni aula)

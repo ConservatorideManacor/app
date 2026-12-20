@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa } from './util.js';
 import { perfil, demanaCodi, verificaCodi, entraAmbContrasenya, canviaContrasenya, acces, comptes, aCorreu, mostraUsuari, esNomUsuari } from './servidor.js';
 import { carregaModel } from './horaris.js';
 
@@ -103,6 +103,9 @@ export async function vistaUsuaris(main) {
   const n = r => llista.filter(f => f.rol === r).length;
   const senseLligar = llista.filter(f => (f.rol === 'professor' && !f.prof_id) || (f.rol === 'alumne' && !f.alumne_ids.length)).length;
   const lligat = f => f.rol === 'alumne' ? f.alumne_ids.map(nomAlumne).join(', ') : f.prof_id ? nomProf(f.prof_id) : '';
+  // El mateix, amb enllaços a la fitxa de cada alumne o professor
+  const lligatHtml = f => f.rol === 'alumne' ? f.alumne_ids.map(id => fitxa('alumne', M?.alumnes[id] ? id : '', nomAlumne(id))).join(', ')
+    : f.prof_id ? fitxa('professor', M?.profs[f.prof_id] ? f.prof_id : '', nomProf(f.prof_id)) : '';
   const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id === p.id));
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
@@ -118,13 +121,13 @@ export async function vistaUsuaris(main) {
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o usuari" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
       <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
-        <td>${lligat(f) ? esc(lligat(f)) : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
+        <td>${lligat(f) ? lligatHtml(f) : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
         <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
     ${profsSenseCompte.length ? `<div class="card" style="margin-top:16px">
       <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
         <button class="btn btn-sm" data-tots>Dona'ls accés a tots</button></div>
       <p class="muted" style="font-size:.85rem">L'usuari de cadascú serà el seu correu del centre sense «@conservatoridemanacor.es» (p. ex. <strong>${esc(usuariProf(profsSenseCompte[0]))}</strong>). Es crearà una contrasenya provisional per a cadascú, que podreu copiar per repartir-les.</p>
-      <div class="table-wrap" style="max-height:260px"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${esc(p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+      <div class="table-wrap" style="max-height:260px"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${fitxa('professor', p.id, p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 
   $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
   $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista);

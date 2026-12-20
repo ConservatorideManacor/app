@@ -1,4 +1,5 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa } from './util.js';
+import { carregaModel } from './horaris.js';
 import { perfil, fitxes, directoriProfessorat } from './servidor.js';
 
 /* Directori (només amb servidor)
@@ -28,7 +29,8 @@ export async function vistaDirectori(main) {
 }
 
 async function vistaAdmin(main, tipus = 'professor') {
-  const totes = await fitxes.totes();
+  const [totes, M] = await Promise.all([fitxes.totes(), carregaModel().catch(() => null)]);
+  const aHorari = (t, id, nom, o) => enllacFitxa(t, teHorari(M, t, id) ? id : '', nom, o);
   const per = Object.fromEntries(totes.map(f => [f.clau, f]));
   const de = t => totes.filter(f => f.tipus === t).sort((a, b) => a.nom.localeCompare(b.nom));
   const darrer = totes.reduce((m, f) => f.actualitzat > m ? f.actualitzat : m, '');
@@ -48,20 +50,22 @@ async function vistaAdmin(main, tipus = 'professor') {
       <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom, telèfon, correu o NIF" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Telèfons</th><th>Correus</th><th>${tipus === 'tutor' ? 'Tutor/a de' : 'NIF · naixement'}</th></tr></thead><tbody>
         ${ll.map(f => {
-          const extra = tipus === 'tutor' ? (f.dades.alumnes || []).map(id => per['alumne:' + id]?.nom || id).join(', ') : [f.dades.nif, f.dades.naixement].filter(Boolean).join(' · ');
+          const extra = tipus === 'tutor' ? (f.dades.alumnes || []).map(id => aHorari('alumne', id, per['alumne:' + id]?.nom || id)).join(', ') : esc([f.dades.nif, f.dades.naixement].filter(Boolean).join(' · '));
           return `<tr data-fila="${esc(normalitza([f.nom, ...telefonsDe(f), ...correusDe(f), f.dades.nif].join(' ')))}" data-clau="${esc(f.clau)}" class="clicable">
-            <td><strong>${esc(f.nom)}</strong></td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${esc(extra)}</td></tr>`;
+            <td><strong>${esc(f.nom)}</strong></td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${extra}</td></tr>`;
         }).join('') || '<tr><td colspan="4" class="muted">Cap fitxa.</td></tr>'}
       </tbody></table></div></div>`;
     $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value).replace(/\s+/g, ' '); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
     $$('[data-tipus]', main).forEach(b => b.onclick = () => { tipus = b.dataset.tipus; pinta(); });
-    $$('[data-clau]', main).forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) fitxa(per[tr.dataset.clau], per); });
+    $$('[data-clau]', main).forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) fitxa(per[tr.dataset.clau], per, aHorari, M); });
     $('[data-actualitza]', main).onclick = () => finestraActualitza(() => vistaAdmin(main, tipus));
   };
   pinta();
 }
 
-function fitxa(f, per) {
+// L'alumne o el professor és als horaris? (la seva fitxa hi té l'horari, els grups i l'assistència)
+const teHorari = (M, t, id) => !!(t === 'alumne' ? M?.alumnes[id] : t === 'professor' ? M?.profs[id] : null);
+function fitxa(f, per, aHorari, M) {
   const d = f.dades;
   const fila = (t, v) => v && (!Array.isArray(v) || v.length) ? `<tr><th>${t}</th><td>${Array.isArray(v) ? v.join('<br>') : v}</td></tr>` : '';
   const adreca = [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), d.provincia].filter(Boolean).map(esc).join(', ');
@@ -75,8 +79,8 @@ function fitxa(f, per) {
       ${fila('Alta', esc(d.alta || ''))}${fila('Núm. d\'expedient', f.tipus === 'alumne' ? esc(f.clau.split(':')[1]) : '')}
     </tbody></table></div>
     ${tutors.length ? `<h3>Tutors</h3>${tutors.map(t => `<p><strong>${esc(t.nom)}</strong><br>${[...(t.dades.telefons || []).map(tel), ...(t.dades.correus || []).map(mail)].join(' · ')}</p>`).join('')}` : ''}
-    ${alumnes.length ? `<h3>Tutor/a de</h3><p>${alumnes.map(a => esc(a.nom)).join('<br>')}</p>` : ''}
-    <div class="actions"><button class="btn" data-close>Tanca</button></div>`);
+    ${alumnes.length ? `<h3>Tutor/a de</h3><p>${alumnes.map(a => aHorari('alumne', a.clau.split(':')[1], a.nom, { tanca: true })).join('<br>')}</p>` : ''}
+    <div class="actions">${teHorari(M, f.tipus, f.clau.split(':')[1]) ? `<a class="btn btn-ghost" href="#/horaris/${f.tipus}/${encodeURIComponent(f.clau.split(':')[1])}" data-close>Horari, grups i assistència</a>` : ''}<button class="btn" data-close>Tanca</button></div>`);
 }
 
 const GWIDO = 'https://conservatoridemanacor.gwido.cat';

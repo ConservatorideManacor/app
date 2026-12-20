@@ -1,4 +1,4 @@
-import { nomItinerari, nomGrup, ORDRE_PROGRAMES } from './util.js';
+import { nomItinerari, nomGrup, ORDRE_PROGRAMES, fitxa } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -266,7 +266,7 @@ async function vistaGrups() {
     const x = M?.grups[g.id];
     if (!x) return { prof: '', quan: '' };
     const t = M.profs[x.titularId];
-    return { prof: t ? (t.complet || t.nom) : (x.titular || ''), quan: x.sessions.map(s => `${DC[s.dia]} ${hm(s.ini)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') };
+    return { prof: t ? fitxa('professor', t.id, t.complet || t.nom) : esc(x.titular || ''), quan: x.sessions.map(s => `${DC[s.dia]} ${hm(s.ini)}${M.espais[s.espaiId] ? ' · ' + fitxa('espai', s.espaiId, M.espais[s.espaiId].nom) : ''}`).join('<br>') };
   };
   const fams = [...new Set(grups.map(g => g.familia))];
   let fam = '', curs = '', nomesAgr = false;
@@ -297,7 +297,7 @@ async function vistaGrups() {
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
     $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
       <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th>${M ? '<th>Professor/a</th><th>Horari i aula</th>' : ''}<th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
-      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="${M ? 7 : 5}">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}"><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g).nom)}</a> ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td>${M ? (d => `<td>${esc(d.prof)}</td><td><small>${d.quan || '<span class="muted">—</span>'}</small></td>`)(detall(g)) : ''}<td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}" title="${Math.round(p * 100)}% · ${g.places > g.alumnes ? `${g.places - g.alumnes} places lliures` : 'ple'}"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
+      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="${M ? 7 : 5}">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}"><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g).nom)}</a> ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td>${M ? (d => `<td>${d.prof}</td><td><small>${d.quan || '<span class="muted">—</span>'}</small></td>`)(detall(g)) : ''}<td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}" title="${Math.round(p * 100)}% · ${g.places > g.alumnes ? `${g.places - g.alumnes} places lliures` : 'ple'}"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
       </tbody></table></div>`;
   };
   main.onclick = e => {
@@ -313,7 +313,7 @@ async function vistaGrups() {
 // Llista del professorat: nom, correu del centre (si s'ha entrat) i enllaç al seu horari (admin i professorat)
 async function llistaProfessorat() {
   const P = ambServidor ? await perfil().catch(() => null) : null;
-  const veuHoraris = !ambServidor || P?.rol === 'admin';
+  const veuHoraris = !ambServidor || P?.rol === 'admin' || P?.rol === 'professor';
   const [dir, M] = await Promise.all([
     P?.rol ? directoriProfessorat().catch(() => []) : [],
     veuHoraris ? carregaModel().catch(() => null) : null,

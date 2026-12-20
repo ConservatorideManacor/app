@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, isoDia, dataLocal, avisa } from './util.js';
+import { $, $$, esc, modal, toast, isoDia, dataLocal, avisa, fitxa } from './util.js';
 import { carregaModel, hhmm, assigCurta } from './horaris.js';
 import { perfil } from './servidor.js';
 import {
@@ -20,6 +20,7 @@ import {
 const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
 const diaSet = iso => (dataLocal(iso).getDay() + 6) % 7;
 const quan = c => `${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)}`;
+const grupId = (c, v) => v?.grup || c.grups?.[0];
 const nomGrup = (M, c, v) => { const g = M?.grups[v?.grup || c.grups?.[0]]; return g ? (g.permanent ? g.mostra : assigCurta(g.assignatura)) : ''; };
 const nomMarca = t => (MARQUES[t]?.nom || t).replace(/ (in)?justificad[ao]| \(.*\)/g, '');
 
@@ -138,6 +139,7 @@ async function vistaDocent(main, M, P) {
   const avui = isoDia(new Date());
   const pend = justificacionsPendents(A);
   const nomA = id => M?.alumnes[id]?.nom || 'Alumne/a';
+  const aAlumne = id => fitxa('alumne', M?.alumnes[id] ? id : '', nomA(id));
   // Avisos d'absència propers: el servidor ja només dona els dels alumnes de cadascú
   const avisos = A.previstes.filter(p => (p.fins || p.des) >= avui).sort((x, y) => x.des.localeCompare(y.des)).slice(0, 30);
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Absències</h1>
@@ -146,15 +148,15 @@ async function vistaDocent(main, M, P) {
       <section class="card"><div class="card-cap"><h2>Justificacions per revisar ${pend.length ? `<span class="tag warn">${pend.length}</span>` : ''}</h2></div>
         ${pend.length ? `<ul class="list abs-llista">${pend.map(({ p, c, v }, k) => `<li>
           <span class="tag m-${MARQUES[v.t]?.classe || 'i'}" title="${esc(MARQUES[v.t]?.nom || '')}">${esc(v.t)}</span>
-          <span style="min-width:0;flex:1"><strong>${esc(nomA(p.alumneId))}</strong><br>
-            <small class="muted">${esc(quan(c))} · ${esc(nomGrup(M, c, v))}</small><br>
+          <span style="min-width:0;flex:1"><strong>${aAlumne(p.alumneId)}</strong><br>
+            <small class="muted">${esc(quan(c))} · ${fitxa('grup', M?.grups[grupId(c, v)] ? grupId(c, v) : '', nomGrup(M, c, v))}</small><br>
             <small>${esc(MOTIUS[p.motiu] || 'Sense motiu')}${p.descripcio ? ` · «${esc(p.descripcio)}»` : ''}</small>
             ${p.per ? `<br><small class="muted">Enviada per ${esc(p.per)}${p.creat ? ` el ${new Date(p.creat).toLocaleDateString('ca')}` : ''}</small>` : ''}</span>
           <span class="abs-botons"><button class="btn btn-sm" data-accepta="${k}">Accepta</button><button class="btn btn-ghost btn-sm" data-rebutja="${k}">No l'accept</button></span></li>`).join('')}</ul>`
           : '<p class="muted">No hi ha cap justificació pendent.</p>'}
       </section>
       <section class="card"><div class="card-cap"><h2>Absències avisades</h2></div>
-        ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${esc(nomA(p.alumneId))}</strong><br>
+        ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${aAlumne(p.alumneId)}</strong><br>
           <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</small></span></li>`).join('')}</ul>
           <p class="muted" style="font-size:.8rem;margin:6px 0 0">Quan passau llista ja surten com a falta justificada.</p>`
           : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}

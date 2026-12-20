@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 
@@ -156,6 +156,15 @@ export async function vistaAlumnat(main) {
   }
   llista.sort((a, b) => (a.llinatges + a.nom).localeCompare(b.llinatges + b.nom, 'ca'));
   const profs = [...new Set(llista.map(a => a.professor).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ca'));
+  // Horaris del Gwido (si n'hi ha): el nom de l'alumne i del professor enllacen a la seva fitxa
+  const M = await carregaModel().catch(() => null);
+  const perNom = {};
+  if (M) {
+    for (const x of Object.values(M.alumnes)) perNom['a|' + normalitza(x.nom)] = x.id;
+    for (const x of Object.values(M.profs)) { perNom['p|' + normalitza(x.nom)] = x.id; if (x.complet) perNom['p|' + normalitza(x.complet)] = x.id; }
+  }
+  const idAlumne = a => perNom['a|' + normalitza(`${a.nom || ''} ${a.llinatges || ''}`.trim())] || '';
+  const idProf = nom => perNom['p|' + normalitza(nom)] || '';
   const especs = [...new Set([...esp.especialitats.filter(e => e.alumnes > 0).map(e => e.nom), ...llista.map(a => a.especialitat).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ca'));
 
   main.innerHTML = `
@@ -214,10 +223,10 @@ export async function vistaAlumnat(main) {
     t.innerHTML = `<p class="muted">${v.length} de ${llista.length} alumnes</p>
       <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Programa · itinerari · curs</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
       ${v.map(a => `<tr data-id="${a.id}" style="cursor:pointer">
-        <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
+        <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${idAlumne(a) ? ` <a class="lk-horari" href="#/horaris/alumne/${encodeURIComponent(idAlumne(a))}" title="Horari, grups i assistència">◷</a>` : ''}${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
         <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? nomItinerari(m.itinerari) : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
         <td>${[...new Set(matricules(a).flatMap(m => [m.especialitat, m.especialitat2 && '+ ' + m.especialitat2]).filter(Boolean))].map(esc).join('<br>') || '—'}</td>
-        <td>${esc(a.professor || '—')}</td>
+        <td>${a.professor ? enllacFitxa('professor', idProf(a.professor), a.professor) : '—'}</td>
         <td><small>${[[a.tutorNom, a.telefon], [a.tutor2Nom, a.tutor2Telefon]].filter(([n, t]) => n || t).map(([n, t]) => esc([n, t].filter(Boolean).join(' · '))).join('<br>')}</small></td>
         <td>${a.carpetaDrive ? `<a href="${esc(a.carpetaDrive)}" target="_blank" rel="noopener" title="Carpeta del Drive" onclick="event.stopPropagation()">▲</a>` : ''}</td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -271,7 +280,7 @@ export async function vistaAlumnat(main) {
   $('[data-nou]', main).onclick = () => fitxa(null, esp, centre, recarrega, ens);
   main.onclick = e => {
     const tr = e.target.closest('tr[data-id]');
-    if (tr) fitxa(llista.find(a => a.id === tr.dataset.id), esp, centre, recarrega, ens);
+    if (tr && !e.target.closest('a')) fitxa(llista.find(a => a.id === tr.dataset.id), esp, centre, recarrega, ens);
   };
   const fCsv = $('[data-file-csv]', main), fJson = $('[data-file-json]', main);
   const importaFitxer = async file => {

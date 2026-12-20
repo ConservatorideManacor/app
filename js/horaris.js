@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, confirma, avisa, copia, dataLlarga } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, confirma, avisa, copia, dataLlarga, fitxa } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil } from './servidor.js';
@@ -30,6 +30,7 @@ const TIPUS = {
   grup: { nom: 'Grups', un: 'grup' },
   alumne: { nom: 'Alumnat', un: 'alumne/a' },
   equip: { nom: 'Equips docents', un: 'equip docent' },
+  assignatura: { nom: 'Assignatures', un: 'assignatura' },
 };
 
 // ---------- Còpia local (IndexedDB) ----------
@@ -375,7 +376,7 @@ export function obreSessio(s, tipus, M, iso = '') {
   const aula = M.espais[s.espaiId];
   const prof = M.profs[s.profId];
   const g = s.grup;
-  const enllac = (t, id, text) => id ? `<a href="#/horaris/${t}/${encodeURIComponent(id)}" data-close>${esc(text)}</a>` : '—';
+  const enllac = (t, id, text) => id ? fitxa(t, id, text, { tanca: true }) : '—';
   const junts = M.sessions.filter(x => x !== s && conjunta(x, s));
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
@@ -385,12 +386,12 @@ export function obreSessio(s, tipus, M, iso = '') {
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>
       ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
-      <tr><th>Assignatura</th><td>${esc(g.assignatura)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
+      <tr><th>Assignatura</th><td>${enllac('assignatura', g.assignatura, g.assignatura)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
       <tr><th>Aula</th><td>${aula ? enllac('espai', aula.id, `${aula.nom} (${aula.edifici})`) : 'A determinar'}</td></tr>
       <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
       ${g ? `<tr><th>Places</th><td>${g.alumnes} alumnes de ${g.places} places</td></tr>` : ''}
     </tbody></table></div>
-    ${alumnes.length ? `<h3 class="nomes-prof" style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips nomes-prof">${alumnes.map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}" data-close>${esc(a.nom)}</a>`).join('')}</div>` : ''}
+    ${alumnes.length ? `<h3 class="nomes-prof" style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips nomes-prof">${alumnes.map(a => fitxa('alumne', a.id, a.nom, { cls: 'chip', tanca: true })).join('')}</div>` : ''}
     <div class="actions">
       ${g && iso ? botoLlista(s, iso, M) : ''}
       ${g ? `<a class="btn btn-ghost btn-sm nomes-prof" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
@@ -540,12 +541,20 @@ function vistaUn(main, M, tipus, id, refresca) {
     nom = g ? (g.permanent ? g.mostra : `${g.nom} · ${assigCurta(g.assignatura)}`) : id;
     sub = g ? `${g.permanent ? 'grup' : 'classe individual'} · ${g.assignatura}` : 'grup';
     sess = g ? g.sessions : [];
-    resum = g ? `${g.alumnes} alumnes de ${g.places} places · titular: ${esc(g.titular || '—')}` : '';
+    resum = g ? `${g.alumnes} alumnes de ${g.places} places · titular: ${g.titularId ? fitxa('professor', g.titularId, M.profs[g.titularId]?.complet || g.titular) : esc(g.titular || '—')}` : '';
   } else if (tipus === 'alumne') {
     const a = M.alumnes[id];
     nom = a ? a.nom : id;
     sess = M.sessions.filter(s => s.alumnes.includes(id));
     resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana` : '';
+  } else if (tipus === 'assignatura') {
+    const gs = Object.values(M.grups).filter(x => x.assignatura === id);
+    sess = gs.flatMap(x => x.sessions);
+    const profs = [...new Set(sess.map(s => s.profId).filter(p => M.profs[p]))];
+    const al = new Set(gs.flatMap(x => (x.membres || []).map(m => m.id)));
+    const nG = gs.filter(x => x.permanent).length, nI = gs.length - nG;
+    sub = ['assignatura', nG && `${nG} grup${nG === 1 ? '' : 's'}`, nI && `${nI} classe${nI === 1 ? '' : 's'} individual${nI === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+    resum = `${al.size} alumnes · ${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana${profs.length ? ` · ${profs.length === 1 ? 'professor/a' : 'professorat'}: ${profs.sort((a, b) => M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca')).map(p => fitxa('professor', p, M.profs[p].nom)).join(', ')}` : ''}`;
   } else if (tipus === 'equip') {
     const e = M.equips[id];
     nom = e ? e.nom : id; sub = e ? `equip ${e.tipus}` : 'equip';
@@ -556,7 +565,8 @@ function vistaUn(main, M, tipus, id, refresca) {
   const cats = new Set(sess.map(s => s.cat));
   const g = tipus === 'grup' ? M.grups[id] : null;
   const membres = tipus === 'grup' && g ? (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean) : [];
-  const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean) : [];
+  const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean)
+    : tipus === 'assignatura' ? Object.values(M.grups).filter(x => x.assignatura === id).sort((a, b) => b.permanent - a.permanent || a.mostra.localeCompare(b.mostra, 'ca')) : [];
 
   main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>${tipus === 'professor' && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Si falta un dia…</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`)}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
@@ -566,7 +576,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegenda(cats) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
-    ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>Grups</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${esc(x.assignatura)}</td><td>${esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
+    ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>${tipus === 'assignatura' ? `Grups i classes (${grupsAlumne.length})` : 'Grups'}</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : tipus === 'assignatura' ? x.mostra + ' (individual)' : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${tipus === 'assignatura' ? `<small class="muted">${x.alumnes} alumne${x.alumnes === 1 ? '' : 's'}</small>` : fitxa('assignatura', x.assignatura, x.assignatura)}</td><td>${x.titularId ? fitxa('professor', x.titularId, M.profs[x.titularId]?.nom || x.titular) : esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
   if (g) lligaFitxaGrup(main, M, g, refresca);
   const sb = $('[data-substitucio]', main);
@@ -607,7 +617,7 @@ function fitxaGrup(M, g) {
   return `<section class="card fitxa-grup" style="margin-bottom:16px">
     <div class="fitxa-grup-cap">
       <div><span class="lbl">Programa</span><strong>${esc(g.programa || '—')}</strong></div>
-      <div><span class="lbl">Assignatura</span><strong>${esc(g.assignatura || '—')}</strong></div>
+      <div><span class="lbl">Assignatura</span><strong>${g.assignatura ? fitxa('assignatura', g.assignatura, g.assignatura) : '—'}</strong></div>
       <div><span class="lbl">Professor/a</span><strong>${titular ? `<a href="#/horaris/professor/${encodeURIComponent(titular.id)}">${esc(titular.complet || titular.nom)}</a>` : esc(g.titular || '—')}</strong></div>
       <div><span class="lbl">Aula</span><strong>${aules.map(e => `<a href="#/horaris/espai/${encodeURIComponent(e.id)}">${esc(e.nom)}</a> <small class="muted">${esc(e.edifici)}</small>`).join(', ') || '—'}</strong></div>
       <div><span class="lbl">Alumnes</span><strong>${n}${g.places ? ` de ${g.places} places` : ''}</strong></div>
@@ -618,8 +628,8 @@ function fitxaGrup(M, g) {
       ${edita ? `<td><select data-dia>${DIES.slice(0, 6).map((d, i) => `<option value="${i}" ${i === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
       <td class="hores-sessio"><input type="time" step="300" data-ini value="${hhmm(s.ini)}"> – <input type="time" step="300" data-fi value="${hhmm(s.fi)}"></td>`
       : `<td>${esc(DIES[s.dia])}</td><td>${hhmm(s.ini)}–${hhmm(s.fi)}</td>`}
-      <td>${edita ? `<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select>` : esc(M.espais[s.espaiId]?.nom || '—')}</td>
-      <td>${edita && !s.equipId ? `<select data-prof><option value="">—</option>${optsProf(s.profId)}</select>` : esc(M.profs[s.profId]?.complet || M.profs[s.profId]?.nom || M.equips[s.equipId]?.nom || '—')}<div class="avis-sessio" data-avis></div></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sense horari.</td></tr>'}
+      <td>${edita ? `<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select>` : M.espais[s.espaiId] ? fitxa('espai', s.espaiId, M.espais[s.espaiId].nom) : '—'}</td>
+      <td>${edita && !s.equipId ? `<select data-prof><option value="">—</option>${optsProf(s.profId)}</select>` : M.profs[s.profId] ? fitxa('professor', s.profId, M.profs[s.profId].complet || M.profs[s.profId].nom) : M.equips[s.equipId] ? fitxa('equip', s.equipId, M.equips[s.equipId].nom) : '—'}<div class="avis-sessio" data-avis></div></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sense horari.</td></tr>'}
     </tbody></table></div>
     ${edita && g.sessions.length ? `<div class="actions" style="margin-top:10px"><button class="btn" data-desa-grup disabled>Desa els canvis</button>
       <small class="muted" data-estat-grup>${canviat ? `Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.` : 'Canviau el dia, l\'hora, l\'aula o el professor d\'una sessió i desau.'}</small></div>` : ''}
@@ -705,12 +715,20 @@ function vistaResum(main, M, refresca) {
       });
       return { id: e.id, nom: e.nom, sub: e.edifici, cols: [e.tipus, e.capacitat || '', hores(durada(l))], calor: perDia, ord: (e.edifici === M.seuPrincipal ? 0 : 1) * 1e4 - durada(l) };
     }),
-    grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.mostra, sub: g.programa, cols: [g.assignatura, `${g.alumnes}/${g.places}`, g.titular, g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
+    grup: () => Object.values(M.grups).filter(g => g.permanent).map(g => ({ id: g.id, nom: g.mostra, sub: g.programa, cols: [fitxa('assignatura', g.assignatura, g.assignatura), `${g.alumnes}/${g.places}`, g.titularId ? fitxa('professor', g.titularId, g.titular) : esc(g.titular || ''), g.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}${M.espais[s.espaiId] ? ' · ' + M.espais[s.espaiId].nom : ''}`).join('<br>') || '<small class="muted">sense horari</small>'], ord: g.nom, html: true })),
     alumne: () => Object.values(M.alumnes).map(a => {
       const l = M.sessions.filter(s => s.alumnes.includes(a.id));
       return { id: a.id, nom: a.nom, cols: [a.grups.length, l.length, hores(durada(l)), dies(l)], ord: a.nom };
     }),
     equip: () => Object.values(M.equips).map(e => ({ id: e.id, nom: e.nom, cols: [e.tipus, M.sessions.filter(s => s.equipId === e.id).length], ord: e.nom })),
+    assignatura: () => {
+      const per = {};
+      for (const g of Object.values(M.grups)) if (g.assignatura) (per[g.assignatura] ||= []).push(g);
+      return Object.entries(per).map(([a, gs]) => {
+        const l = gs.flatMap(g => g.sessions);
+        return { id: a, nom: a, cols: [gs.filter(g => g.permanent).length, gs.filter(g => !g.permanent).length, new Set(gs.flatMap(g => (g.membres || []).map(m => m.id))).size, new Set(l.map(s => s.profId).filter(Boolean)).size, hores(durada(ajunta(l)))], ord: a };
+      });
+    },
   };
   const capsals = {
     professor: ['Professor/a', 'Classe', 'Tutories i reunions', 'Grups', 'Alumnes', 'Dies'],
@@ -718,11 +736,12 @@ function vistaResum(main, M, refresca) {
     grup: ['Grup', 'Assignatura', 'Alumnes', 'Titular', 'Horari'],
     alumne: ['Alumne/a', 'Grups', 'Sessions', 'Hores', 'Dies'],
     equip: ['Equip', 'Tipus', 'Sessions'],
+    assignatura: ['Assignatura', 'Grups', 'Individuals', 'Alumnes', 'Professorat', 'Hores'],
   };
   const taula = t => {
     const l = files[t]().sort((a, b) => typeof a.ord === 'string' ? a.ord.localeCompare(b.ord) : a.ord - b.ord);
     return `<div class="table-wrap"><table class="hg-taula"><thead><tr>${capsals[t].map((c, i) => `<th class="${i && t !== 'grup' ? 'num' : ''}">${c}</th>`).join('')}</tr></thead><tbody>
-      ${l.map(r => `<tr data-cerca="${esc(normalitza(r.nom + ' ' + r.cols.join(' ')))}"><td><a href="#/horaris/${t}/${encodeURIComponent(r.id)}">${esc(r.nom)}</a>${r.sub ? ` <small class="muted">${esc(r.sub)}</small>` : ''}</td>
+      ${l.map(r => `<tr data-cerca="${esc(normalitza(r.nom + ' ' + r.cols.join(' ').replace(/<[^>]*>/g, '')))}"><td><a href="#/horaris/${t}/${encodeURIComponent(r.id)}">${esc(r.nom)}</a>${r.sub ? ` <small class="muted">${esc(r.sub)}</small>` : ''}</td>
         ${r.cols.map(c => `<td class="${t !== 'grup' ? 'num' : ''}">${r.html ? c : esc(c)}</td>`).join('')}
         ${r.calor ? r.calor.map(p => `<td class="num calor" style="--p:${p ?? 0}">${p == null ? '' : p + '%'}</td>`).join('') : ''}</tr>`).join('')}
     </tbody></table></div>`;
@@ -776,7 +795,7 @@ export function araAlCentre(M) {
   const resum = enMarxa.length
     ? `<strong>${enMarxa.length} classe${enMarxa.length === 1 ? '' : 's'} ara</strong> <span class="muted">· ${aules} aul${aules === 1 ? 'a' : 'es'} ocupad${aules === 1 ? 'a' : 'es'}${seg != null ? ` · ${nSeg} més a les ${hhmm(seg)}` : ''}</span>`
     : seg != null ? `<strong>Ara no hi ha classe</strong> <span class="muted">· la propera, a les ${hhmm(seg)} (${nSeg})</span>` : '<strong>Avui ja no hi ha més classes</strong>';
-  const fila = x => `<li><span class="ara-aula">${esc(M.espais[x.espaiId]?.nom || '—')}</span><a href="#/horaris/grup/${encodeURIComponent(x.grup?.id || '')}">${esc(titolSessio(x))}</a><span class="muted">${esc(M.profs[x.profId]?.nom || '')}</span><small class="muted">fins a les ${hhmm(x.fi)}</small></li>`;
+  const fila = x => `<li><span class="ara-aula">${M.espais[x.espaiId] ? fitxa('espai', x.espaiId, M.espais[x.espaiId].nom) : '—'}</span><a href="#/horaris/grup/${encodeURIComponent(x.grup?.id || '')}">${esc(titolSessio(x))}</a><span class="muted">${M.profs[x.profId] ? fitxa('professor', x.profId, M.profs[x.profId].nom) : ''}</span><small class="muted">fins a les ${hhmm(x.fi)}</small></li>`;
   return `<details class="card ara-centre" style="margin-bottom:16px" ${enMarxa.length ? '' : 'data-buit'}><summary><i class="ara-punt${enMarxa.length ? ' viu' : ''}"></i>${resum}</summary>
     ${enMarxa.length ? `<ul class="ara-llista">${enMarxa.map(fila).join('')}</ul>` : ''}</details>`;
 }
@@ -792,7 +811,7 @@ export function finestraSubstitucio(M, profId) {
     const lliures = [...new Set(alCentre.map(x => x.profId))].filter(id => !ocupats.has(id) && M.profs[id]);
     // Primer qui fa classe de la mateixa assignatura
     const mateixa = new Set(M.sessions.filter(x => x.tipus === 'l' && x.grup?.assignatura && x.grup.assignatura === s.grup?.assignatura).map(x => x.profId));
-    return lliures.sort((a, b) => mateixa.has(b) - mateixa.has(a) || M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca')).map(id => ({ nom: M.profs[id].nom, mateixa: mateixa.has(id) }));
+    return lliures.sort((a, b) => mateixa.has(b) - mateixa.has(a) || M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca')).map(id => ({ id, nom: M.profs[id].nom, mateixa: mateixa.has(id) }));
   };
   const pinta = dlg => {
     const d = (dataLocal(dia).getDay() + 6) % 7;
@@ -803,8 +822,8 @@ export function finestraSubstitucio(M, profId) {
     res.innerHTML = festa ? `<p class="muted">${esc(festa)}: no hi ha classe.</p>`
       : !ses.length ? '<p class="muted">Aquest dia no té classes.</p>'
       : `<p><strong>${ses.length} classe${ses.length === 1 ? '' : 's'}</strong> · ${nAl} alumne${nAl === 1 ? '' : 's'} afectat${nAl === 1 ? '' : 's'}</p>
-        <ul class="subs">${ses.map(s => { const l = lliuresA(s, dia, d); return `<li><span class="subs-h">${hhmm(s.ini)}–${hhmm(s.fi)}</span><span><strong>${esc(titolSessio(s))}</strong> <small class="muted">${esc(M.espais[s.espaiId]?.nom || '')} · ${(s.alumnes || []).length} alumnes</small>
-          <small class="subs-l">${l.length ? 'Lliures al centre: ' + l.slice(0, 5).map(x => x.mateixa ? `<b title="Fa classe de la mateixa assignatura">${esc(x.nom)}</b>` : esc(x.nom)).join(', ') + (l.length > 5 ? ` i ${l.length - 5} més` : '') : 'Ningú més al centre lliure en aquesta franja'}</small></span></li>`; }).join('')}</ul>
+        <ul class="subs">${ses.map(s => { const l = lliuresA(s, dia, d); return `<li><span class="subs-h">${hhmm(s.ini)}–${hhmm(s.fi)}</span><span><strong>${fitxa('grup', s.grup?.id, titolSessio(s), { tanca: true })}</strong> <small class="muted">${M.espais[s.espaiId] ? fitxa('espai', s.espaiId, M.espais[s.espaiId].nom, { tanca: true }) + ' · ' : ''}${(s.alumnes || []).length} alumnes</small>
+          <small class="subs-l">${l.length ? 'Lliures al centre: ' + l.slice(0, 5).map(x => x.mateixa ? `<b title="Fa classe de la mateixa assignatura">${fitxa('professor', x.id, x.nom, { tanca: true })}</b>` : fitxa('professor', x.id, x.nom, { tanca: true })).join(', ') + (l.length > 5 ? ` i ${l.length - 5} més` : '') : 'Ningú més al centre lliure en aquesta franja'}</small></span></li>`; }).join('')}</ul>
         <div class="actions"><button type="button" class="btn btn-ghost" data-copia-avis>Copia l'avís per a les famílies</button><button type="button" class="btn" data-close>Tanca</button></div>`;
     const cb = $('[data-copia-avis]', dlg);
     if (cb) cb.onclick = () => {
