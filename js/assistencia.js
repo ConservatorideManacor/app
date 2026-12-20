@@ -1,9 +1,9 @@
-import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa } from './util.js';
+import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
 } from './horaris.js';
-import { ambServidor, assistenciaServidor, perfil } from './servidor.js';
+import { ambServidor, assistenciaServidor, perfil, tutoriesServidor } from './servidor.js';
 
 /* Assistència
  * ---------------------------------------------------------------
@@ -800,7 +800,8 @@ export async function vistaMeusAlumnes(main) {
   }
   const llista = [...perAlumne.values()].sort((a, b) => a.a.nom.localeCompare(b.a.nom, 'ca'));
   const nomGrup = g => g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)';
-  main.innerHTML = `${cap}
+  const tut = await seccioTutorats(M, A, jo, perAlumne, refresca);
+  main.innerHTML = `${cap}${tut.html}
     <section class="card">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
         <h2 style="margin:0">${llista.length} alumne${llista.length === 1 ? '' : 's'}</h2>
@@ -829,6 +830,86 @@ export async function vistaMeusAlumnes(main) {
   $('[data-cerca]', main).oninput = filtra;
   $$('[data-g]', main).forEach(b => b.onclick = () => { filtreG = b.dataset.g; $$('[data-g]', main).forEach(x => x.classList.toggle('actiu', x === b)); filtra(); });
   if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+  tut.lliga(main);
+}
+
+// ---------- Els meus tutorats (professor tutor) ----------
+// Qui és tutor de qui es posa a Configuració → Tutories. Si un alumne encara no té tutor assignat,
+// es proposa el professor que li fa classe individual (normalment l'instrument).
+const AMB = ['Família', 'Alumne/a', 'Família i alumne/a', 'Altres professors', 'Altres'];
+const entrevistesLocals = {
+  llista: () => store.get('entrevistes', []),
+  desa(x) { const l = this.llista().filter(e => e.id !== x.id); l.push({ ...x, id: x.id || Date.now() }); store.set('entrevistes', l); },
+  esborra(id) { store.set('entrevistes', this.llista().filter(e => e.id !== id)); },
+};
+async function carregaEntrevistes() {
+  if (!ambServidor) return entrevistesLocals.llista();
+  return tutoriesServidor.entrevistes().catch(e => { console.warn(e); return null; });
+}
+async function seccioTutorats(M, A, jo, perAlumne, refresca) {
+  const T = await dades('tutories').catch(() => ({ tutors: {} }));
+  const t = T?.tutors || {};
+  const ids = new Set(Object.keys(t).filter(id => t[id] === jo && M.alumnes[id]));
+  const proposats = new Set([...perAlumne.values()].filter(x => !t[x.a.id] && [...x.grups.values()].some(g => !g.permanent)).map(x => x.a.id));
+  proposats.forEach(id => ids.add(id));
+  if (!ids.size) return { html: '', lliga: () => {} };
+  const [entrevistes, contactes] = await Promise.all([carregaEntrevistes(), ambServidor ? tutoriesServidor.contactes().catch(() => null) : null]);
+  const cont = Object.fromEntries((contactes || []).map(c => [c.alumne_id, c]));
+  const tel = n => `<a href="tel:${esc(String(n).replace(/\s/g, ''))}">${esc(n)}</a>`, mail = m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`;
+  const files = [...ids].map(id => M.alumnes[id]).sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).map(a => {
+    let classes = 0, faltes = 0;
+    for (const c of A.controls) { const v = c.alumnes?.[a.id]; if (v) { classes++; if (esFalta(v.t)) faltes++; } }
+    const avis = A.previstes.filter(p => p.alumneId === a.id && (p.fins || p.des) >= isoDia(new Date())).length;
+    const ents = (entrevistes || []).filter(e => e.alumneId === a.id);
+    const c = cont[a.id];
+    const familia = c ? (c.tutors || []).map(f => `<div><b>${esc(f.nom)}</b> ${[...(f.telefons || []).map(tel), ...(f.correus || []).map(mail)].join(' · ')}</div>`).join('') || [c.dades?.mobil && tel(c.dades.mobil), c.dades?.correu && mail(c.dades.correu)].filter(Boolean).join(' · ') : '';
+    const pct = classes ? Math.round(100 * faltes / classes) : null;
+    return `<tr><td>${fitxa('alumne', a.id, a.nom)}${proposats.has(a.id) ? ' <span class="tag" title="Encara no està assignat a Configuració → Tutories">proposat</span>' : ''}</td>
+      <td><small>${a.grups.map(g => M.grups[g]).filter(g => g?.permanent).map(g => esc(g.mostra)).join(', ') || '—'}</small></td>
+      <td class="tut-familia"><small>${familia || '<span class="muted">—</span>'}</small></td>
+      <td class="num">${pct == null ? '<small class="muted">—</small>' : `<span title="${faltes} faltes en ${classes} classes">${faltes} <small class="muted">(${pct}%)</small></span>`}${avis ? ` <span class="tag" title="Absències avisades">${avis} avís</span>` : ''}</td>
+      <td><button type="button" class="btn btn-sm btn-ghost" data-entrevistes="${esc(a.id)}">${ents.length ? `${ents.length} ${ents.length === 1 ? 'reunió' : 'reunions'} · ${dataCurtaISO(ents[0].data)}` : '＋ Reunió'}</button></td></tr>`;
+  }).join('');
+  const html = `<section class="card tutorats">
+    <div class="card-cap"><h2>Els meus tutorats <small class="muted">${ids.size}</small></h2></div>
+    <p class="muted" style="margin-top:0">Alumnes dels quals sou tutor o tutora: les faltes a totes les classes que podeu veure, el contacte de la família i les reunions que hi feu.${proposats.size ? ' Els marcats «proposat» són alumnes de classe individual amb vós que encara no tenen tutor assignat.' : ''}</p>
+    ${entrevistes === null ? '<p class="cfg-suposicio">Per desar les reunions cal crear la taula «entrevistes» al servidor (supabase/esquema.sql).</p>' : ''}
+    ${ambServidor && contactes === null ? '<p class="muted" style="font-size:.85rem">Els contactes de les famílies sortiran quan es creï la funció «contactes_tutorats» al servidor.</p>' : ''}
+    <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Grups</th><th>Família</th><th class="num">Faltes</th><th>Reunions</th></tr></thead><tbody>${files}</tbody></table></div></section>`;
+  const lliga = root => $$('[data-entrevistes]', root).forEach(b => b.onclick = () => finestraEntrevistes(M.alumnes[b.dataset.entrevistes], jo, (entrevistes || []).filter(e => e.alumneId === b.dataset.entrevistes), entrevistes !== null, refresca));
+  return { html, lliga };
+}
+const dataCurtaISO = iso => { const d = dataLocal(iso); return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`; };
+
+function finestraEntrevistes(a, jo, ents, potDesar, refresca) {
+  const avui = isoDia(new Date());
+  modal(`<h2>Reunions amb ${esc(a.nom)}</h2>
+    ${ents.length ? `<ul class="list tut-ents">${ents.map(e => `<li><span style="min-width:0"><strong>${esc(dataLlarga(e.data))}</strong> · ${esc(e.amb || '')}${e.motiu ? ' · ' + esc(e.motiu) : ''}
+      ${e.notes ? `<br><small>${esc(e.notes)}</small>` : ''}${e.acords ? `<br><small><b>Acords:</b> ${esc(e.acords)}</small>` : ''}</span>
+      <button type="button" class="btn btn-sm btn-ghost" data-esborra-ent="${esc(String(e.id))}" title="Esborra" aria-label="Esborra">✕</button></li>`).join('')}</ul>` : '<p class="muted">Encara no hi ha cap reunió anotada.</p>'}
+    ${potDesar ? `<h3>Nova reunió</h3><form class="form" data-f>
+      <div class="grid g2"><label>Dia<input type="date" name="data" value="${avui}" required></label>
+        <label>Amb qui<select name="amb">${AMB.map(x => `<option>${esc(x)}</option>`).join('')}</select></label></div>
+      <label>Motiu<input name="motiu" placeholder="p. ex. Seguiment del trimestre, faltes, canvi d'instrument…"></label>
+      <label>Què s'ha parlat<textarea name="notes" rows="3"></textarea></label>
+      <label>Acords<textarea name="acords" rows="2" placeholder="Opcional"></textarea></label>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-close>Tanca</button><button class="btn">Desa la reunió</button></div></form>` : '<div class="actions"><button type="button" class="btn btn-ghost" data-close>Tanca</button></div>'}`, dlg => {
+    const f = $('[data-f]', dlg);
+    if (f) f.onsubmit = async e => {
+      e.preventDefault();
+      const x = { alumneId: a.id, profId: jo, data: f.data.value, amb: f.amb.value, motiu: f.motiu.value.trim(), notes: f.notes.value.trim(), acords: f.acords.value.trim() };
+      try { ambServidor ? await tutoriesServidor.desaEntrevista(x) : entrevistesLocals.desa(x); }
+      catch (err) { avisa(`No s'ha pogut desar: ${err.message}`); return; }
+      dlg.close(); toast('Reunió desada'); refresca();
+    };
+    $$('[data-esborra-ent]', dlg).forEach(b => b.onclick = async () => {
+      if (!await confirma('Segur que voleu esborrar aquesta reunió?', { ok: 'Esborra', perill: true })) return;
+      const id = ents.find(e => String(e.id) === b.dataset.esborraEnt)?.id;
+      try { ambServidor ? await tutoriesServidor.esborraEntrevista(id) : entrevistesLocals.esborra(id); }
+      catch (err) { avisa(`No s'ha pogut esborrar: ${err.message}`); return; }
+      dlg.close(); refresca();
+    });
+  });
 }
 
 

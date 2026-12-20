@@ -293,3 +293,35 @@ revoke all on public.configuracio from anon;
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
 -- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');
+
+-- ---------- Tutories ----------
+-- Qui és el tutor de cada alumne es desa a Configuració (bloc «tutories», a la taula configuracio).
+-- Reunions i entrevistes del tutor amb l'alumne o la família: les veu i les escriu el professor
+-- que les ha fetes (prof_id) i l'equip directiu.
+create table if not exists public.entrevistes (
+  id        bigint generated always as identity primary key,
+  alumne_id text not null,
+  prof_id   text,
+  data      date not null default current_date,
+  dades     jsonb not null default '{}'::jsonb,   -- { amb, motiu, notes, acords }
+  creador   text default public.correu_actual(),
+  creat     timestamptz not null default now()
+);
+alter table public.entrevistes enable row level security;
+drop policy if exists "entrevistes: tutor i admins" on public.entrevistes;
+create policy "entrevistes: tutor i admins" on public.entrevistes for all to authenticated
+  using (es_admin() or prof_id = prof_actual()) with check (es_admin() or prof_id = prof_actual());
+grant select, insert, update, delete on public.entrevistes to authenticated;
+revoke all on public.entrevistes from anon;
+
+-- Contactes de les famílies dels meus tutorats (el professor no pot llegir la taula fitxes)
+create or replace function public.contactes_tutorats() returns table (alumne_id text, nom text, dades jsonb, tutors jsonb)
+  language sql stable security definer set search_path = public as $$
+  select substring(f.clau from 8), f.nom, f.dades,
+    coalesce((select jsonb_agg(jsonb_build_object('nom', t.nom, 'telefons', t.dades->'telefons', 'correus', t.dades->'correus'))
+      from jsonb_array_elements_text(f.dades->'tutors') tid join fitxes t on t.clau = 'tutor:' || tid), '[]'::jsonb)
+  from fitxes f
+  where f.tipus = 'alumne' and prof_actual() is not null
+    and (select c.dades->'tutors'->>substring(f.clau from 8) from configuracio c where c.clau = 'tutories') = prof_actual() $$;
+revoke execute on function public.contactes_tutorats() from anon, public;
+grant execute on function public.contactes_tutorats() to authenticated;

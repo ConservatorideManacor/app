@@ -18,6 +18,32 @@ export const aCorreu = u => { u = String(u || '').trim().toLowerCase(); return !
 export const mostraUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS) ? e.slice(0, -DOMINI_USUARIS.length - 1) : e;
 export const esNomUsuari = e => String(e || '').endsWith('@' + DOMINI_USUARIS);
 
+/* ---------- Tutories ----------
+ * Entrevistes i reunions del tutor (taula «entrevistes») i contactes de les famílies dels tutorats
+ * (funció «contactes_tutorats»). Tornen null si encara no s'han creat al servidor (vegeu supabase/esquema.sql). */
+const noExisteix = e => /PGRST20[25]|42P01|42883/.test(e?.code || '') || /schema cache|does not exist|Could not find/i.test(e?.message || '');
+export const tutoriesServidor = {
+  async entrevistes() {
+    const c = await sb();
+    const { data, error } = await c.from('entrevistes').select('id, alumne_id, prof_id, data, dades, creador').order('data', { ascending: false });
+    if (error) { if (noExisteix(error)) return null; throw new Error(error.message); }
+    return data.map(f => ({ ...f.dades, id: f.id, alumneId: f.alumne_id, profId: f.prof_id, data: f.data, creador: f.creador }));
+  },
+  async desaEntrevista(x) {
+    const c = await sb();
+    const { id, alumneId, profId, data, creador, ...dades } = x;
+    const fila = { alumne_id: alumneId, prof_id: profId || null, data, dades };
+    comprova(await (id ? c.from('entrevistes').update(fila).eq('id', id) : c.from('entrevistes').insert(fila)));
+  },
+  async esborraEntrevista(id) { const c = await sb(); comprova(await c.from('entrevistes').delete().eq('id', id)); },
+  async contactes() {
+    const c = await sb();
+    const { data, error } = await c.rpc('contactes_tutorats');
+    if (error) { if (noExisteix(error)) return null; throw new Error(error.message); }
+    return data;
+  },
+};
+
 let clientP = null;
 function sb() {
   return clientP ||= import(LLIBRERIA).then(({ createClient }) => {

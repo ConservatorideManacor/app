@@ -971,3 +971,8 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 .spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .tira-familia { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
 .tira-familia .tira i { width: 10px; height: 10px; }
+/* Els meus tutorats */
+.tutorats { margin-bottom: 16px; }
+.tut-familia div { margin-bottom: 2px; }
+.tut-ents li { align-items: flex-start; }
+.cfg-tutories td select { min-width: 14em; }

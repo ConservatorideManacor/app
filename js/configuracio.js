@@ -1,5 +1,6 @@
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza } from './util.js';
-import { ambServidor, perfil, configServidor } from './servidor.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa } from './util.js';
+import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
+import { carregaModel } from './horaris.js';
 
 /* Configuració del centre (equip directiu)
  * ---------------------------------------------------------------
@@ -9,7 +10,7 @@ import { ambServidor, perfil, configServidor } from './servidor.js';
  * On es desa: a la taula «configuracio» del servidor si existeix; si no, només en aquest navegador.
  */
 
-export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats' };
+export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats', tutories: 'Tutories' };
 // Pestanyes de la pàgina: cadascuna edita un bloc (Assignatures és una altra manera de veure Ensenyaments)
 const PESTANYES = {
   resum: { nom: 'Resum', bloc: null },
@@ -18,6 +19,7 @@ const PESTANYES = {
   assignatures: { nom: 'Assignatures', bloc: 'ensenyaments', que: 'Totes les assignatures i on s\'imparteixen' },
   grups: { nom: 'Grups', bloc: 'grups', que: 'Grups, família i places' },
   especialitats: { nom: 'Especialitats', bloc: 'especialitats', que: 'Instruments i departaments' },
+  tutories: { nom: 'Tutories', bloc: 'tutories', que: 'Professor tutor de cada alumne' },
   opcions: { nom: 'Opcions', bloc: 'opcions', que: 'Dies lectius, horari i permisos' },
 };
 const LOCAL = nom => 'config.' + nom;
@@ -76,7 +78,7 @@ function input(d, c, t = 'text', o = {}) {
     case 'date': case 'time': return `<input type="${t}" ${a} value="${esc(v ?? '')}">`;
     case 'color': return `<input type="color" ${a} value="${esc(v || COLOR_PER_DEFECTE)}" style="width:64px;height:40px;padding:3px">`;
     case 'llista': return `<input type="text" ${a} value="${esc((v || []).join(', '))}">`;
-    case 'selnum':
+    case 'selnum': case 'selopc':
     case 'select': return `<select ${a}${o.w ? ` style="min-width:0;width:${o.w}"` : ''}>${(o.op || []).map(([k, n]) => `<option value="${esc(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     case 'linies': return `<textarea ${a} rows="${o.files || 6}">${esc((v || []).join('\n'))}</textarea>`;
     case 'mapa': return `<textarea ${a} rows="${o.files || 6}">${esc(Object.entries(v || {}).map(([k, n]) => `${k} = ${n}`).join('\n'))}</textarea>`;
@@ -91,6 +93,7 @@ function llegeix(el) {
   const t = el.dataset.t, v = el.value;
   if (t === 'check') return el.checked;
   if (t === 'num' || t === 'selnum') return v === '' ? undefined : Number(v);
+  if (t === 'selopc') return v || undefined;
   if (t === 'llista') { const l = v.split(',').map(x => x.trim()).filter(Boolean); return l.length ? l : undefined; }
   if (t === 'linies') return v.split('\n').map(s => s.trim()).filter(Boolean);
   if (t === 'mapa') return Object.fromEntries(v.split('\n').map(s => s.split('=')).filter(p => p.length > 1 && p[0].trim()).map(([k, ...n]) => [k.trim(), n.join('=').trim()]));
@@ -178,6 +181,23 @@ const itinTriat = {};
 const cursSeguent = nom => { const m = /^(\d{4})-(\d{4})$/.exec(nom || ''); return m ? `${+m[1] + 1}-${+m[2] + 1}` : ''; };
 const unAnyMes = iso => iso ? `${+iso.slice(0, 4) + 1}${iso.slice(4)}` : iso;
 const grupsFiltre = { f: '' };
+const tutoriesFiltre = { f: '' };
+let ctxTutories = null;
+// Professor d'instrument: qui li fa més minuts de classe individual
+function profInstrument(M, a) {
+  const min = {};
+  for (const g of (a.grups || []).map(x => M.grups[x]).filter(g => g && !g.permanent))
+    for (const s of g.sessions || []) if (s.profId) min[s.profId] = (min[s.profId] || 0) + (s.fi - s.ini);
+  return Object.entries(min).sort((x, y) => y[1] - x[1])[0]?.[0] || '';
+}
+async function carregaCtxTutories() {
+  try {
+    const [M, P] = await Promise.all([carregaModel(), perfil().catch(() => null)]);
+    const fs = ambServidor && P?.rol === 'admin' ? await fitxes.totes().catch(() => []) : [];
+    const gwido = Object.fromEntries(fs.filter(f => f.tipus === 'alumne' && f.dades?.profTutor).map(f => [f.clau.slice(7), String(f.dades.profTutor)]));
+    return { M, gwido };
+  } catch (e) { return { M: null, error: e.message }; }
+}
 function editorPlans(d, i) {
   const f = d.families[i], c = `families.${i}`;
   const itins = Object.keys(f.plans || {});
@@ -236,6 +256,16 @@ async function accioEnsenyaments(b, d) {
     return true;
   }
   if (x.itin) { itinTriat[x.itin] = x.v; return true; }
+  if (x.filtreTut != null) { tutoriesFiltre.f = x.filtreTut; return 'pinta'; }
+  if (x.ompleTut) {
+    const { M, gwido } = ctxTutories || {};
+    if (!M) return false;
+    const t = (d.tutors ||= {});
+    let n = 0;
+    for (const a of Object.values(M.alumnes)) if (!t[a.id]) { const p = x.ompleTut === 'gwido' ? gwido[a.id] : profInstrument(M, a); if (p && M.profs[p]) { t[a.id] = p; n++; } }
+    toast(`${n} tutors posats. Revisau-los i desau.`);
+    return true;
+  }
   if (x.cursSeguent != null) {
     const vell = d.curs?.nom, nou = cursSeguent(vell);
     if (!nou) { await avisa('Escriviu el curs actual com «2026-2027» per poder preparar el següent.'); return false; }
@@ -430,6 +460,38 @@ const EDITORS = {
       `${l.length} grups · ${places} places · ${alumnes} alumnes${places ? ` (${Math.round(alumnes / places * 100)}% d'ocupació)` : ''}. Cada grup va dins el seu programa, sense el prefix del Gwido («EE - », «DA - »…). Els alumnes es porten a Alumnat i les classes a Horaris.`)}`;
   },
 
+  // Professor tutor de cada alumne. Proposa el del Gwido i, si no n'hi ha, el professor d'instrument
+  tutories(d) {
+    const c = ctxTutories;
+    if (!c?.M) return targeta('Tutories', `<p class="muted">Per assignar tutors cal la còpia dels horaris del Gwido (Horaris i aules → Actualitza). ${c?.error ? esc(c.error) : ''}</p>`);
+    const { M, gwido } = c, t = d.tutors || {};
+    const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+    const nomP = id => M.profs[id]?.nom || '';
+    const al = Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+    const instr = Object.fromEntries(al.map(a => [a.id, profInstrument(M, a)]));
+    const f = tutoriesFiltre.f;
+    const vist = al.filter(a => !f || (f === 'sense' ? !t[a.id] : f === 'diferent' ? gwido[a.id] && t[a.id] && t[a.id] !== gwido[a.id] : t[a.id] === f));
+    const nSense = al.filter(a => !t[a.id]).length, nDif = al.filter(a => gwido[a.id] && t[a.id] && t[a.id] !== gwido[a.id]).length;
+    const perTutor = agrupa(al.filter(a => t[a.id]), a => t[a.id]);
+    const buitsG = al.filter(a => !t[a.id] && gwido[a.id]).length, buitsI = al.filter(a => !t[a.id] && instr[a.id]).length;
+    const opts = `<option value="">— sense tutor —</option>${profs.map(p => `<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join('')}`;
+    return `${targeta('Tutories', `
+      <div class="chips cfg-filtre">
+        <button type="button" class="chip" aria-pressed="${!f}" data-filtre-tut="">Tots <small>${al.length}</small></button>
+        <button type="button" class="chip" aria-pressed="${f === 'sense'}" data-filtre-tut="sense">Sense tutor <small>${nSense}</small></button>
+        ${Object.keys(gwido).length ? `<button type="button" class="chip" aria-pressed="${f === 'diferent'}" data-filtre-tut="diferent">Diferent del Gwido <small>${nDif}</small></button>` : ''}
+        ${Object.entries(perTutor).sort(([a], [b]) => nomP(a).localeCompare(nomP(b), 'ca')).map(([p, l]) => `<button type="button" class="chip" aria-pressed="${f === p}" data-filtre-tut="${esc(p)}">${esc(nomP(p) || p)} <small>${l.length}</small></button>`).join('')}</div>
+      ${buitsG || buitsI ? `<p class="cfg-botons">${buitsG ? `<button type="button" class="btn btn-sm" data-omple-tut="gwido">Posa el tutor del Gwido als ${buitsG} que no en tenen</button>` : ''}
+        ${buitsI ? `<button type="button" class="btn btn-sm btn-ghost" data-omple-tut="instrument">Posa el professor d'instrument als ${buitsI} que no en tenen</button>` : ''}</p>` : ''}
+      <div class="cfg-taula cfg-tutories"><input type="search" class="cfg-cerca" placeholder="Cerca un alumne o professor…" aria-label="Cerca">
+      <div class="taula-scroll"><table><thead><tr><th>Alumne/a</th><th>Tutor/a</th><th>Al Gwido</th><th>Professor d'instrument</th></tr></thead><tbody>
+      ${vist.map(a => `<tr><td>${fitxa('alumne', a.id, a.nom)}</td>
+        <td><select data-c="tutors.${esc(a.id)}" data-t="selopc" aria-label="Tutor de ${esc(a.nom)}">${opts.replace(`value="${esc(t[a.id] || '')}"`, `value="${esc(t[a.id] || '')}" selected`)}</select></td>
+        <td><small>${esc(nomP(gwido[a.id]) || '—')}</small></td><td><small>${esc(nomP(instr[a.id]) || '—')}</small></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Cap alumne en aquest filtre.</td></tr>'}
+      </tbody></table></div></div>`,
+      `El tutor o tutora fa el seguiment de l'alumne i és qui parla amb la família. Cada professor veu els seus tutorats a «Els meus alumnes», amb les faltes, els contactes de la família i les reunions que hi ha fet. ${al.length - nSense} de ${al.length} alumnes tenen tutor.`)}`;
+  },
+
   especialitats(d) {
     const deps = Object.entries(d.departaments || {});
     return `${targeta('Departaments', `<div class="form">${camp(d, 'departaments', 'Un per línia, «clau = Nom»', 'mapa', { full: true, files: Math.max(6, deps.length + 1) })}</div>`, 'La clau és un identificador curt sense espais (per exemple «corda»).')}
@@ -525,6 +587,7 @@ async function vistaResum(main, s, cap) {
     assignatures: [`${catalegAssignatures(e).length} assignatures diferents`],
     grups: [`${(g.grups || []).length} grups`, `${places} places`, places ? `${Math.round(ocup / places * 100)}% ocupades` : ''],
     especialitats: [`${(es.especialitats || []).length} especialitats`, `${Object.keys(es.departaments || {}).length} departaments`],
+    tutories: [`${Object.keys(B.tutories?.tutors || {}).length} alumnes amb tutor`],
     opcions: [`${(B.opcions.diesLectius || []).length} dies lectius`, `${B.opcions.horari?.inici || '?'}–${B.opcions.horari?.fi || '?'}`],
   };
   const estatBloc = bloc => {
@@ -611,6 +674,7 @@ export async function vistaConfiguracio(main) {
     const q = el.value.trim().toLowerCase();
     for (const tr of $$('tbody tr', el.closest('.cfg-taula'))) tr.hidden = !!q && !normalitza(tr.textContent + ' ' + $$('input,select', tr).map(i => i.value).join(' ')).includes(normalitza(q));
   };
+  if (pestanya === 'tutories') ctxTutories = await carregaCtxTutories();
   const mk = p3 && /^f(\d+)-(.+)-([^-]+)$/.exec(decodeURIComponent(p3));
   if (mk && d.families?.[+mk[1]]) itinTriat[d.families[+mk[1]].clau] = mk[2];
   pinta();

@@ -546,7 +546,9 @@ function vistaUn(main, M, tipus, id, refresca) {
     const a = M.alumnes[id];
     nom = a ? a.nom : id;
     sess = M.sessions.filter(s => s.alumnes.includes(id));
-    resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana` : '';
+    resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana<span data-tutor></span>` : '';
+    // Tutor/a (Configuració → Tutories): es posa quan arriba
+    dades('tutories').then(T => { const p = T?.tutors?.[id], el = $('[data-tutor]', main); if (el && p) el.innerHTML = ` · tutor/a: ${fitxa('professor', p, M.profs[p]?.complet || M.profs[p]?.nom || p)}`; }).catch(() => {});
   } else if (tipus === 'assignatura') {
     const gs = Object.values(M.grups).filter(x => x.assignatura === id);
     sess = gs.flatMap(x => x.sessions);
