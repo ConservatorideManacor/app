@@ -1013,9 +1013,9 @@ function vistaLliures(main, M, refresca) {
           <a href="#/horaris/espai/${encodeURIComponent(f.e.id)}"><strong>${esc(f.e.nom)}</strong>${f.e.capacitat ? ` <small class="muted">${f.e.capacitat}p</small>` : ''}<br><small>${f.ocup.length ? 'Ocupada: ' + f.ocup.map(s => esc(textos(s, 'espai', M).t)).join(', ') : 'Lliure'}</small></a>
           <div class="ll-barra">
             ${plecs}<span class="ll-franja" style="left:${x(est.ini)}%;width:${x(fi) - x(est.ini)}%"></span>
-            ${f.l.map(s => `<button class="cat-${s.cat}" data-s="${esc(s.id)}" style="left:${x(Math.max(s.ini, T0))}%;width:${x(Math.min(s.fi, T1)) - x(Math.max(s.ini, T0))}%" title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${textos(s, 'espai', M).t}`)}"></button>`).join('')}
+            ${f.l.map(s => `<button class="cat-${s.cat}${s.tipus === 'l' && s.grup?.programa ? ' prg' : ''}" data-s="${esc(s.id)}" style="${s.tipus === 'l' && s.grup?.programa ? `--pc:${colorPrograma(s.grup.programa)};` : ''}left:${x(Math.max(s.ini, T0))}%;width:${x(Math.min(s.fi, T1)) - x(Math.max(s.ini, T0))}%" title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${textos(s, 'espai', M).t}`)}"></button>`).join('')}
           </div></div>`).join('')}
-      </div>`;
+      </div>${llegendaProgrames(files.flatMap(f => f.l))}`;
   };
   main.innerHTML = `${capcalera(M, 'Aules lliures', 'espais')}
     <div class="card" style="margin-bottom:16px"><div class="hg-filtres">
