@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, fitxa } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, fitxa } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
@@ -313,7 +313,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
   const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
   const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
-  const PX = 1.35;
+  const PX = 1.5;
   const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
   const hores = [];
   for (let m = ini; m <= fi; m += 60) hores.push(m);
@@ -342,14 +342,14 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
     const ara = new Date();
     const minAra = ara.getHours() * 60 + ara.getMinutes();
     return `<div class="hg-col ${iso === avui ? 'avui' : ''} ${festa ? 'festa' : ''}" data-col="${i}" style="height:${(fi - ini) * PX}px">
-      ${hores.map(m => `<div class="hg-linia" style="top:${(m - ini) * PX}px"></div>`).join('')}
+      ${hores.map(m => `<div class="hg-linia" style="top:${(m - ini) * PX}px"></div>${m < fi ? [15, 30, 45].map(q => `<div class="hg-linia ${q === 30 ? 'mitja' : 'quart'}" style="top:${(m + q - ini) * PX}px"></div>`).join('') : ''}`).join('')}
       ${festa ? `<div class="hg-festa">${esc(festa)}</div>` : ''}
       ${blocs.map(({ s, k, n }) => {
         const { t, sub } = textos(s, tipus, M);
         const h = (s.fi - s.ini) * PX;
         const prg = opcions.perPrograma !== false && s.tipus === 'l' && s.grup?.programa;
         return `<button class="hb cat-${s.cat}${prg ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
-          style="${prg ? `--pc:${colorPrograma(prg)};` : ''}top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
+          style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}${prg ? ' · ' + prg : ''}`)}">
           <b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
       }).join('')}

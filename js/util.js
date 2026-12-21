@@ -171,6 +171,13 @@ export const COLORS_PROGRAMES = {
   'Música a mida': '#22a35a', 'Música a mida adults': '#8a9b12', 'Dansa elemental': '#e0453b', 'Dansa a mida': '#b04fc9', 'Agrupacions': '#d9a114',
 };
 const COLORS_CONFIG = {};
+// Text que es llegeix bé damunt un color ple: blanc damunt els foscos, tinta damunt els clars
+export function textSobre(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#1b1f3b';
+  const [r, g, b] = [0, 2, 4].map(i => { const c = parseInt(m[1].slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+  const L = .2126 * r + .7152 * g + .0722 * b;
+  return 1.05 / (L + .05) >= 3.4 ? '#ffffff' : '#1b1f3b';
+}
 export const colorPrograma = p => (/^#[0-9a-f]{6}$/i.test(COLORS_CONFIG[p] || '') ? COLORS_CONFIG[p] : COLORS_PROGRAMES[p]) || '#8b8fa8';
 // nomGrup(«EE - Piano 1A») o nomGrup(grup): amb un grup, mana el nom i el programa posats a Configuració → Grups
 const GRUPS_CONFIG = {};
