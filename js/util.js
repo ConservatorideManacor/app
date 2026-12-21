@@ -166,9 +166,10 @@ export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa
 // Color de cada programa a l'horari del professor: la franja de cada alumne o grup surt del color del seu programa.
 // Es poden canviar a Configuració → Opcions → Colors dels programes.
 export const COLORS_PROGRAMES = {
-  'Sensibilització': '#e8508f', 'Sensibilització a la dansa': '#c2489a', 'Iniciació': '#f08a12', 'Iniciació a la dansa': '#e0662e',
-  'Ensenyaments elementals': '#2b86e0', 'PEI': '#0ea5a5', 'Ensenyaments professionals': '#7a54e0',
-  'Música a mida': '#22a35a', 'Música a mida adults': '#8a9b12', 'Dansa elemental': '#e0453b', 'Dansa a mida': '#b04fc9', 'Agrupacions': '#d9a114',
+  // Com al Gwido de Manacor: la dansa en tons de lila, Música a mida en groc, PEI en gris fosc
+  'Sensibilització': '#f472b6', 'Iniciació': '#22c55e', 'Ensenyaments elementals': '#2f7ae5', 'PEI': '#4b5563',
+  'Ensenyaments professionals': '#e8336a', 'Música a mida': '#facc15', 'Música a mida adults': '#e0a800', 'Agrupacions': '#f97316',
+  'Sensibilització a la dansa': '#e2c6fb', 'Iniciació a la dansa': '#c79af7', 'Dansa elemental': '#a364f0', 'Dansa a mida': '#7b3fd1',
 };
 const COLORS_CONFIG = {};
 // Text que es llegeix bé damunt un color ple: blanc damunt els foscos, tinta damunt els clars
