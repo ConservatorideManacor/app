@@ -324,6 +324,25 @@ function pintaMes(cos, llista, d) {
     </div>`;
   }
   cos.innerHTML = html + '</div>';
+  ajustaMes(cos);
+}
+// En canviar la mida de la finestra, les vistes Mes, Setmana i Dia es tornen a ajustar
+addEventListener('resize', () => { const c = document.querySelector('.tg, .month')?.parentElement; if (c) { ajustaAlcada(c); ajustaMes(c); } });
+// Vista Mes: l'alçada de les setmanes s'ajusta perquè el mes sencer càpiga a la pantalla
+function ajustaMes(cos) {
+  const m = cos.querySelector('.month');
+  if (!m) return;
+  const files = Math.ceil(m.querySelectorAll('.day').length / 7);
+  const dow = m.querySelector('.dow')?.offsetHeight || 0;
+  const tabbar = getComputedStyle(document.querySelector('.tabbar') || document.body).display === 'none' ? 0 : (document.querySelector('.tabbar')?.offsetHeight || 0);
+  const lliure = innerHeight - (m.getBoundingClientRect().top + scrollY) - tabbar - 14 - dow - files;
+  m.style.setProperty('--dia', Math.max(64, Math.min(160, Math.floor(lliure / files))) + 'px');
+  for (let i = 0; i < 4; i++) {
+    const sobra = document.documentElement.scrollHeight - innerHeight;
+    const h = parseInt(m.style.getPropertyValue('--dia'));
+    if (sobra <= 0 || h <= 64) break;
+    m.style.setProperty('--dia', Math.max(64, h - Math.ceil(sobra / files)) + 'px');
+  }
 }
 
 // Dies sense classe (festius, vacances, no lectius…): es pinten amb un to vermellós
@@ -397,7 +416,58 @@ function pintaAny(cos, llista, d) {
 }
 
 // Vistes Setmana i Dia: graella horària com la del Gwido
-const H_INI = 8, H_FI = 22, PX = 44; // franja visible i píxels per hora
+// Franja visible: normalment les tardes (quan hi ha classe). Si hi ha algun esdeveniment fora
+// d'aquestes hores s'hi afegeix la seva hora, i les hores buides que queden entremig es pleguen
+// en una tira estreta. L'alçada de cada hora s'ajusta a la pantalla perquè hi càpiga tot.
+const H_TARDA = [15, 21], PLEC = 22;
+let H_INI = H_TARDA[0], H_FI = H_TARDA[1], TRAMS = [{ a: H_TARDA[0], b: H_TARDA[1], plegat: false }];
+function ajustaHores(evs) {
+  const usada = new Set();
+  for (let h = H_TARDA[0]; h < H_TARDA[1]; h++) usada.add(h);
+  for (const e of evs) {
+    const a = minuts(e.inici), b = Math.max(minuts(e.fi), a + 30);
+    for (let h = Math.floor(a / 60); h < Math.min(24, Math.ceil(b / 60)); h++) usada.add(h);
+  }
+  const hs = [...usada].sort((x, y) => x - y);
+  H_INI = hs[0]; H_FI = hs.at(-1) + 1;
+  TRAMS = [];
+  for (let h = H_INI; h < H_FI; h++) {
+    const plegat = !usada.has(h), t = TRAMS.at(-1);
+    if (t && t.plegat === plegat) t.b = h + 1; else TRAMS.push({ a: h, b: h + 1, plegat });
+  }
+}
+// Posició vertical d'un minut del dia: k hores normals i f tires plegades per damunt
+function posY(min) {
+  let k = 0, f = 0;
+  for (const t of TRAMS) {
+    if (min >= t.b * 60) { if (t.plegat) f++; else k += t.b - t.a; continue; }
+    if (!t.plegat && min > t.a * 60) k += (min - t.a * 60) / 60;
+    break;
+  }
+  return `calc(${k.toFixed(3)} * var(--px) + ${f * PLEC}px)`;
+}
+const horesNormals = () => TRAMS.reduce((n, t) => n + (t.plegat ? 0 : t.b - t.a), 0);
+const plecs = () => TRAMS.filter(t => t.plegat).length;
+// Píxels per hora segons l'espai que queda fins a baix de la finestra
+function ajustaAlcada(cos) {
+  const tg = cos.querySelector('.tg'), body = cos.querySelector('.tg-body');
+  if (!tg || !body) return;
+  const n = horesNormals(), fix = plecs() * PLEC;
+  const alt = sel => document.querySelector(sel)?.offsetHeight || 0;
+  const tabbar = getComputedStyle(document.querySelector('.tabbar') || document.body).display === 'none' ? 0 : alt('.tabbar');
+  const dalt = body.getBoundingClientRect().top + scrollY;
+  let lliure = innerHeight - dalt - tabbar - 14 - fix, primer = true;
+  // Si dalt hi ha massa coses (mòbil: la llista de calendaris), que almenys la graella càpiga sencera en pantalla
+  if (lliure < n * 24) { primer = false; lliure = innerHeight - alt('.topbar') - tabbar - (body.getBoundingClientRect().top - cos.getBoundingClientRect().top) - 14 - fix; }
+  let px = Math.max(24, Math.min(primer ? 80 : 56, Math.floor(lliure / n)));
+  tg.style.setProperty('--px', px + 'px');
+  // El que hi hagi davall (marges del final de la pàgina) també ha de cabre
+  for (let i = 0; primer && i < 4 && px > 24; i++) {
+    const sobra = document.documentElement.scrollHeight - innerHeight;
+    if (sobra <= 0) break;
+    px = Math.max(24, px - Math.ceil(sobra / n)); tg.style.setProperty('--px', px + 'px');
+  }
+}
 function pintaTemps(cos, llista, d, n) {
   const ref = estat.ref;
   const inici = new Date(ref);
@@ -405,12 +475,17 @@ function pintaTemps(cos, llista, d, n) {
   const dies = Array.from({ length: n }, (_, i) => { const x = new Date(inici); x.setDate(inici.getDate() + i); return x; });
   const avui = isoDia(new Date());
   const fi = dies.at(-1);
+  const isos = new Set(dies.map(isoDia));
+  ajustaHores(llista.filter(e => !e.totElDia && isos.has(e.inici.slice(0, 10)) && e.inici.slice(0, 10) === e.fi.slice(0, 10)));
   const titol = n === 1
     ? dataLlarga(isoDia(ref))
     : inici.getMonth() === fi.getMonth()
       ? `${inici.getDate()} – ${fi.getDate()} ${de(MESOS[fi.getMonth()])} ${fi.getFullYear()}`
       : `${inici.getDate()} ${de(MESOS[inici.getMonth()])} – ${fi.getDate()} ${de(MESOS[fi.getMonth()])} ${fi.getFullYear()}`;
   const cols = `56px repeat(${n}, minmax(0, 1fr))`;
+  const linies = TRAMS.map(t => t.plegat
+    ? `<span class="tg-plec" style="top:${posY(t.a * 60)};height:${PLEC}px" title="De ${t.a}:00 a ${t.b}:00 no hi ha res"></span>`
+    : Array.from({ length: t.b - t.a }, (_, i) => `<span class="tg-linia" style="top:${posY((t.a + i) * 60)}"></span>`).join('')).join('');
   const etiqueta = n === 7 ? 'Setmana' : 'Dia';
   let html = `<div class="cal-head">
       <h2>${titol}</h2>
@@ -418,7 +493,7 @@ function pintaTemps(cos, llista, d, n) {
       <button class="icon-btn" data-mou="1" aria-label="${etiqueta} següent">›</button>
       <button class="btn btn-ghost btn-sm" data-avui>Avui</button>
     </div>
-    <div class="tg" style="--cols:${cols};--px:${PX}px">
+    <div class="tg" style="--cols:${cols};--px:44px">
       <div class="tg-row tg-head"><div></div>${dies.map(x => { const iso = isoDia(x); return `<button class="tg-dh ${iso === avui ? 'avui' : ''} ${festiuDia(d, iso) ? 'festiu' : ''}" data-dia-mes="${iso}"><small>${DIES[(x.getDay() + 6) % 7]}</small> <b>${x.getDate()}</b></button>`; }).join('')}</div>
       <div class="tg-row tg-allday"><div class="tg-lab">tot el dia</div>${dies.map(x => {
         const iso = isoDia(x);
@@ -426,17 +501,18 @@ function pintaTemps(cos, llista, d, n) {
         const evs = llista.filter(e => tocaDia(e, iso) && (e.totElDia || e.inici.slice(0, 10) !== e.fi.slice(0, 10)));
         return `<div class="tg-cell ${festiuDia(d, iso) ? 'festiu' : ''}">${fr.map(f => `<span class="franja ${esFestiu(f) ? 'festiu' : ''}">${esc(f.titol)}</span>`).join('')}${evs.map(e => `<button class="ev" style="--c:${colorEv(e)}" data-ev="${e.id}" title="${esc(e.titol)}">${esc(e.titol)}</button>`).join('')}</div>`;
       }).join('')}</div>
-      <div class="tg-row tg-body"><div class="tg-hores">${Array.from({ length: H_FI - H_INI }, (_, i) => `<span style="top:${i * PX}px">${H_INI + i}:00</span>`).join('')}</div>
+      <div class="tg-row tg-body"><div class="tg-hores">${TRAMS.map(t => t.plegat
+        ? `<span class="plec" style="top:${posY(t.a * 60)}">${t.a}–${t.b} h</span>`
+        : Array.from({ length: t.b - t.a }, (_, i) => `<span style="top:${posY((t.a + i) * 60)}">${t.a + i}:00</span>`).join('')).join('')}</div>
       ${dies.map(x => {
         const iso = isoDia(x);
         const evs = llista.filter(e => !e.totElDia && e.inici.slice(0, 10) === iso && e.fi.slice(0, 10) === iso);
         const festiu = festiuDia(d, iso);
-        return `<div class="tg-col ${iso === avui ? 'avui' : ''} ${festiu ? 'festiu' : ''}" style="height:${(H_FI - H_INI) * PX}px">${col(evs)}${iso === avui ? araLinia() : ''}</div>`;
+        return `<div class="tg-col ${iso === avui ? 'avui' : ''} ${festiu ? 'festiu' : ''}" style="height:calc(${horesNormals()} * var(--px) + ${plecs() * PLEC}px)">${linies}${col(evs)}${iso === avui ? araLinia() : ''}</div>`;
       }).join('')}</div>
     </div>`;
   cos.innerHTML = html;
-  const ara = cos.querySelector('.tg-ara') || cos.querySelector('.tg-ev');
-  if (ara) cos.querySelector('.tg-body').scrollTop = Math.max(0, ara.offsetTop - 60);
+  ajustaAlcada(cos);
 }
 const minuts = iso => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return h * 60 + m; };
 function col(evs) {
@@ -457,10 +533,10 @@ function col(evs) {
       it.c = c;
     }
     for (const it of g.items) {
-      const top = Math.max(0, (it.a - H_INI * 60) / 60 * PX), h = Math.max(18, (it.b - it.a) / 60 * PX);
+      const h = (it.b - it.a) / 60;
       const w = 100 / carrils.length;
-      html += `<button class="tg-ev" style="--c:${colorEv(it.e)};top:${top}px;height:${h}px;left:calc(${it.c * w}% + 1px);width:calc(${w}% - 3px)" data-ev="${it.e.id}" title="${esc(it.e.titol)}">
-        <b>${hora(it.e.inici)}–${hora(it.e.fi)}</b> ${esc(it.e.titol)}${it.e.lloc && h > 40 ? `<small>${esc(it.e.lloc)}</small>` : ''}</button>`;
+      html += `<button class="tg-ev" style="--c:${colorEv(it.e)};top:${posY(it.a)};height:max(18px, calc(${h.toFixed(3)} * var(--px)));left:calc(${it.c * w}% + 1px);width:calc(${w}% - 3px)" data-ev="${it.e.id}" title="${esc(it.e.titol)}">
+        <b>${hora(it.e.inici)}–${hora(it.e.fi)}</b> ${esc(it.e.titol)}${it.e.lloc && h >= 1 ? `<small>${esc(it.e.lloc)}</small>` : ''}</button>`;
     }
   }
   return html;
@@ -468,7 +544,7 @@ function col(evs) {
 function araLinia() {
   const a = new Date(), m = a.getHours() * 60 + a.getMinutes();
   if (m < H_INI * 60 || m > H_FI * 60) return '';
-  return `<span class="tg-ara" style="top:${(m - H_INI * 60) / 60 * PX}px"></span>`;
+  return `<span class="tg-ara" style="top:${posY(m)}"></span>`;
 }
 
 function pintaAgenda(cos, llista) {
