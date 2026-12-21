@@ -205,12 +205,12 @@ async function llistaProfessorat() {
   return `<section class="card" style="margin-bottom:16px" data-llista-profs>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Professorat (${llista.length})</h2>
       <input type="search" data-cerca-prof placeholder="Cerca per nom o correu" style="margin-left:auto;max-width:280px"></div>
-    <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}</tr></thead><tbody>
-    ${llista.map(p => `<tr data-fila="${esc((p.nom + ' ' + p.correu).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
+    <div class="profs-taules">${[llista.slice(0, Math.ceil(llista.length / 2)), llista.slice(Math.ceil(llista.length / 2))].filter(t => t.length).map(meitat => `<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}</tr></thead><tbody>
+    ${meitat.map(p => `<tr data-fila="${esc((p.nom + ' ' + p.correu).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
       <td>${veuHoraris && p.horari ? `<a href="#/horaris/professor/${encodeURIComponent(p.id)}">${esc(p.nom)}</a>` : esc(p.nom)}</td>
       <td>${p.correu ? `<a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a>` : '<span class="muted">—</span>'}</td>
       ${veuHoraris ? `<td class="num">${p.horari ? `<a class="btn btn-sm btn-ghost" href="#/horaris/professor/${encodeURIComponent(p.id)}">◷ Horari</a>` : ''}</td>` : ''}</tr>`).join('')}
-    </tbody></table></div></section>`;
+    </tbody></table></div>`).join('')}</div></section>`;
 }
 
 async function vistaProfessorat() {
@@ -224,7 +224,7 @@ async function vistaProfessorat() {
       <p>Especialitats per departament i professorat d'instrument.</p></div>
       ${enllacosDrive(['professorat', 'programacions'])}</div>
     ${llista}
-    <div class="grid g2" style="align-items:start">
+    <div class="grid g2 mosaic" style="align-items:start">
       <div class="stack">${Object.entries(per).map(([dep, l]) => `
         <section class="card"><h2>${esc(esp.departaments[dep])}</h2>
           <div class="table-wrap"><table><tbody>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
@@ -254,7 +254,7 @@ async function vistaCentre() {
       <p>Entitats, seus, espais i avaluació. L'ocupació de les aules és a <a href="#/horaris">Horaris i aules</a>.</p></div>
       ${enllacosDrive(['centre'])}</div>
     <div class="grid g2" style="margin-bottom:16px">${c.entitats.map(e => `<div class="card"><h2>${esc(e.nom)}</h2><p style="margin:0;color:var(--ink-2)">${esc(e.abast)}</p></div>`).join('')}</div>
-    <div class="grid g2" style="align-items:start">
+    <div class="grid g2 mosaic m2" style="align-items:start">
       ${c.edificis.map(ed => `<section class="card"><h2>${esc(ed.nom)} <small class="muted">· ${ed.espais.length} espais</small></h2>
         <div class="chips">${ed.espais.map(s => `<span class="tag ${s.tipus !== 'Aula' ? 'accent' : ''}" title="${esc(s.tipus)}${s.capacitat ? ' · capacitat ' + s.capacitat : ''}${s.superficie ? ' · ' + s.superficie + ' m²' : ''}">${esc(s.nom.replace('Capdepera ', ''))}${s.capacitat ? ` · ${s.capacitat}p` : ''}</span>`).join('')}</div></section>`).join('')}
       <section class="card"><h2>Avaluació</h2>

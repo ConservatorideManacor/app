@@ -66,7 +66,7 @@ export async function vistaDrive(main) {
       <p>Carpetes compartides de l'equip.</p></div>
     </div>
 
-    <div class="grid g2" style="align-items:start">
+    <div class="grid g2 drive-graella" style="align-items:start">
       <section class="card">
         <h2>Mapa de carpetes</h2>
         <p class="muted">Enganxau l'enllaç de cada carpeta del Drive. Es guarda en aquest navegador; exportau-lo per compartir-lo amb la resta de l'equip directiu.</p>
@@ -74,7 +74,7 @@ export async function vistaDrive(main) {
           ${ROLS.map(r => `<label style="display:grid;gap:4px">
             <span><strong>${r.nom}</strong> <small>· ${r.desc}</small></span>
             <span class="sub-url">
-              <input type="url" placeholder="https://drive.google.com/drive/folders/…" data-rol="${r.clau}" value="${c.carpetes[r.clau] ? urlCarpeta(c.carpetes[r.clau]) : ''}">
+              <input type="url" placeholder="Enganxau l'enllaç de la carpeta" data-rol="${r.clau}" value="${c.carpetes[r.clau] ? urlCarpeta(c.carpetes[r.clau]) : ''}">
               ${c.carpetes[r.clau] ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${urlCarpeta(c.carpetes[r.clau])}">Obre</a>` : ''}
               ${c.carpetes[r.clau] && drive.configurat() ? `<button class="btn btn-ghost btn-sm" data-veure="${r.clau}">Contingut</button>` : ''}
             </span></label>`).join('')}
@@ -96,7 +96,7 @@ export async function vistaDrive(main) {
                <button class="btn btn-ghost" data-estructura title="Crea totes les carpetes del mapa dins la carpeta principal">Crea l'estructura de carpetes</button></div>`
             : '<p>Permet veure el contingut de les carpetes, crear la carpeta d\'expedient de cada alumne amb un clic i desar-hi còpies de la base de dades.</p>'}
           <label style="display:grid;gap:4px;margin-top:8px"><span>ID de client OAuth (Google Cloud)</span>
-            <span class="sub-url"><input type="text" data-client value="${esc(c.clientId)}" placeholder="0000000000-xxxx.apps.googleusercontent.com"><button class="btn btn-ghost btn-sm" data-desa-client>Desa</button></span></label>
+            <span class="sub-url"><input type="text" data-client value="${esc(c.clientId)}" placeholder="…googleusercontent.com"><button class="btn btn-ghost btn-sm" data-desa-client>Desa</button></span></label>
           <details style="margin-top:12px"><summary style="cursor:pointer">Com s'obté (5 minuts, una sola vegada)</summary>
             <ol style="font-size:.9rem;color:var(--ink-2)">
               <li>Entrau a <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> amb el compte del centre i creau un projecte.</li>
