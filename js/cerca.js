@@ -81,7 +81,7 @@ async function index() {
     for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu) l.push({ tipus: 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
     for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, g.titular].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
     const assig = {};
-    for (const g of Object.values(M.grups)) if (g.assignatura) (assig[g.assignatura] ||= []).push(g);
+    for (const g of Object.values(M.grups)) if (g.assig) (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes
     for (const [a, gs] of Object.entries(assig)) l.push({ tipus: 'assignatura', nom: a, sub: `${gs.length} grup${gs.length === 1 ? '' : 's'} i classes`, href: h('assignatura', a) });
     for (const e of Object.values(M.espais)) l.push({ tipus: 'espai', nom: e.nom, sub: [e.edifici, e.capacitat ? `${e.capacitat} places` : ''].filter(Boolean).join(' · '), href: h('espai', e.id) });
   } else if (!document.body.classList.contains('rol-alumne')) {

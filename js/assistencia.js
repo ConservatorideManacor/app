@@ -1,6 +1,6 @@
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
 import {
-  carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, dilluns, diaDe,
+  carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, llegendaProgrames, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
 } from './horaris.js';
 import { ambServidor, assistenciaServidor, perfil, tutoriesServidor } from './servidor.js';
@@ -262,8 +262,8 @@ export async function vistaMeu(main) {
       </div>`).join('')}</div>
       <details class="graella-plegada"><summary>Veure la graella completa</summary>
         ${navSetmana()}
-        ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
-        ${llegenda(new Set(sess.map(s => s.cat)))}
+        ${graella(sess, 'professor', M, setmanaActual(M), { marca, perPrograma: true })}
+        ${llegendaProgrames(sess)}
         <p class="muted hg-marques"><span class="hb-m fet"></span> llista passada <span class="hb-m pendent"></span> pendent de passar</p>
       </details>
     </section>`;

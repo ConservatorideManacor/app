@@ -366,6 +366,19 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .hb.conflicte { outline: 2px solid #e5484d; outline-offset: -2px; }
 .hg-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .8rem; color: var(--ink-2); }
 .hg-llegenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--hc); border-left: 3px solid var(--hb); margin-right: 5px; vertical-align: -1px; }
+/* Horari del professor: cada franja del color del programa de l'alumne o del grup (Configuració → Opcions) */
+.hb.prg, .hg-llegenda i.prg, i.prg { --hc: color-mix(in srgb, var(--pc) 24%, var(--surface)); --hb: var(--pc); }
+.hb.prg:hover { --hc: color-mix(in srgb, var(--pc) 34%, var(--surface)); }
+i.prg { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--hc); border-left: 3px solid var(--hb); margin-right: 6px; vertical-align: -1px; flex-shrink: 0; }
+.prg-nom { display: inline-flex; align-items: center; white-space: nowrap; }
+.prg-llista { display: grid; gap: 8px; }
+.prg-fila { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; align-items: center; gap: 4px 14px; padding: 9px 12px; border-radius: 10px; border-left: 4px solid var(--pc); background: color-mix(in srgb, var(--pc) 10%, var(--surface)); }
+.prg-fila span { color: var(--ink-2); font-size: .85rem; }
+.prg-fila em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--pc) 70%, var(--ink)); white-space: nowrap; }
+@media (max-width: 600px) { .prg-fila { grid-template-columns: minmax(0, 1fr) auto; } .prg-fila span { grid-column: 1 / -1; grid-row: 2; } }
+.cfg-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
+.cfg-colors label { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+.cfg-colors input[type="color"] { width: 44px; height: 32px; padding: 2px; flex-shrink: 0; cursor: pointer; }
 .hg-filtres { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .hg-filtres label { display: grid; gap: 3px; font-size: .8rem; color: var(--ink-2); }
 .hg-taula td.calor { background: color-mix(in srgb, #3fa37a calc(var(--p) * .55%), transparent); font-size: .8rem; }

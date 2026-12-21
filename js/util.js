@@ -29,6 +29,8 @@ export async function dades(nom) {
     // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments
     // El nom i el programa de cada grup es poden canviar a Configuració → Grups
     if (nom === 'grups') cache[nom].then(g => { for (const k in GRUPS_CONFIG) delete GRUPS_CONFIG[k]; for (const x of g?.grups || []) if (x.nomVisible || x.programa) GRUPS_CONFIG[x.id] = x; }).catch(() => {});
+    // Els colors de cada programa a l'horari del professor (Configuració → Opcions)
+    if (nom === 'opcions') cache[nom].then(o => { for (const k in COLORS_CONFIG) delete COLORS_CONFIG[k]; Object.assign(COLORS_CONFIG, o?.colorsProgrames || {}); }).catch(() => {});
     if (nom === 'ensenyaments') cache[nom].then(e => Object.assign(NOMS_ITINERARIS, e?.nomsItineraris || {})).catch(() => {});
   }
   return cache[nom];
@@ -161,6 +163,15 @@ export async function copia(text) {
 const PROGRAMES_GRUP = { EE: 'Ensenyaments elementals', EP: 'Ensenyaments professionals', PEI: 'PEI', INI: 'Iniciació', SNS: 'Sensibilització', MMA: 'Música a mida adults', MM: 'Música a mida' };
 const PROGRAMES_DANSA = { 'A MIDA': 'Dansa a mida', ELEMENTAL: 'Dansa elemental', INI: 'Iniciació a la dansa', SNS: 'Sensibilització a la dansa' };
 export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa', 'Iniciació', 'Iniciació a la dansa', 'Ensenyaments elementals', 'PEI', 'Ensenyaments professionals', 'Música a mida', 'Música a mida adults', 'Dansa elemental', 'Dansa a mida', 'Agrupacions'];
+// Color de cada programa a l'horari del professor: la franja de cada alumne o grup surt del color del seu programa.
+// Es poden canviar a Configuració → Opcions → Colors dels programes.
+export const COLORS_PROGRAMES = {
+  'Sensibilització': '#e8508f', 'Sensibilització a la dansa': '#c2489a', 'Iniciació': '#f08a12', 'Iniciació a la dansa': '#e0662e',
+  'Ensenyaments elementals': '#2b86e0', 'PEI': '#0ea5a5', 'Ensenyaments professionals': '#7a54e0',
+  'Música a mida': '#22a35a', 'Música a mida adults': '#8a9b12', 'Dansa elemental': '#e0453b', 'Dansa a mida': '#b04fc9', 'Agrupacions': '#d9a114',
+};
+const COLORS_CONFIG = {};
+export const colorPrograma = p => (/^#[0-9a-f]{6}$/i.test(COLORS_CONFIG[p] || '') ? COLORS_CONFIG[p] : COLORS_PROGRAMES[p]) || '#8b8fa8';
 // nomGrup(«EE - Piano 1A») o nomGrup(grup): amb un grup, mana el nom i el programa posats a Configuració → Grups
 const GRUPS_CONFIG = {};
 export function nomGrup(x) {

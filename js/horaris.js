@@ -167,7 +167,7 @@ export async function carregaModel() {
     const ng = nomGrup(g);
     // Les classes individuals porten el nom de l'alumne: el programa surt de l'assignatura («Clarinet professional»)
     const pa = !g.permanent && ng.programa === 'Agrupacions' ? programaAssig(g.assignatura) : '';
-    const grup = { ...g, cat, titularId, mostra: ng.nom, programa: pa || ng.programa, assig: assigCurta(g.assignatura), sessions: [] };
+    const grup = { ...g, cat, titularId, mostra: ng.nom, programa: pa || ng.programa, assig: assigCurta(g.assignatura), sessions: [], senseProg: !g.permanent && ng.programa === 'Agrupacions' && !pa };
     grups[g.id] = grup;
     for (const m of g.membres || []) (alumnes[m.id] ||= { id: m.id, nom: natural(m.nom), grups: [] }).grups.push(g.id);
     for (const s of g.sessions) {
@@ -183,6 +183,14 @@ export async function carregaModel() {
       grup.sessions.push(ses);
       sessions.push(ses);
     }
+  }
+  // Classes individuals sense programa al nom (Repertori amb piano, Piano complementari…): el de l'instrument de l'alumne
+  for (const g of Object.values(grups).filter(g => g.senseProg)) {
+    const n = {};
+    for (const m of g.membres || []) for (const x of alumnes[m.id]?.grups || []) { const o = grups[x]; if (o && !o.permanent && !o.senseProg) n[o.programa] = (n[o.programa] || 0) + 1; }
+    const millor = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+    if (millor) g.programa = millor[0];
+    delete g.senseProg;
   }
   // Sessions no lectives: la cel·la amb el títol no té posició fixa
   for (const n of d.noLectives || []) {
@@ -361,6 +369,19 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
 }
 
 export const llegenda = cats => `<div class="hg-llegenda">${[...cats].map(c => `<span><i class="cat-${c}"></i>${CATS[c]}</span>`).join('')}</div>`;
+// Fitxa d'una assignatura: és la mateixa a tots els programes, només canvia la durada de la classe
+function perPrograma(gs) {
+  const per = {};
+  for (const g of gs) (per[g.programa || '—'] ||= []).push(g);
+  const durades = l => { const m = [...new Set(l.flatMap(g => g.sessions.map(s => s.fi - s.ini)))].sort((a, b) => a - b); return !m.length ? 'sense horari' : m.length === 1 ? `${m[0]} min` : `${m[0]}–${m[m.length - 1]} min`; };
+  return `<section class="card" style="margin-bottom:16px"><h2>Per programa</h2>
+    <div class="prg-llista">${Object.entries(per).map(([p, l]) => {
+      const al = new Set(l.flatMap(g => (g.membres || []).map(m => m.id))).size, nG = l.filter(g => g.permanent).length, nI = l.length - nG;
+      return `<div class="prg-fila" style="--pc:${colorPrograma(p)}"><strong>${esc(p)}</strong>
+        <span>${[nG && `${nG} grup${nG === 1 ? '' : 's'}`, nI && `${nI} classe${nI === 1 ? '' : 's'} individual${nI === 1 ? '' : 's'}`, `${al} alumne${al === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}</span>
+        <em>${durades(l)}</em></div>`;
+    }).join('')}</div></section>`;
+}
 // Llegenda de l'horari del professor: un color per programa (i les tutories i reunions a part)
 export const llegendaProgrames = sess => `<div class="hg-llegenda">${programesDe(sess).map(p => `<span><i class="prg" style="--pc:${colorPrograma(p)}"></i>${esc(p)}</span>`).join('')}${sess.some(s => s.tipus === 'nl') ? `<span><i class="cat-nl"></i>${CATS.nl}</span>` : ''}</div>`;
 

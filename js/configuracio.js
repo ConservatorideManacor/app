@@ -1,4 +1,4 @@
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa } from './util.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
 import { carregaModel } from './horaris.js';
 
@@ -62,6 +62,7 @@ async function desa(nom, d) {
   else store.set(LOCAL(nom), d);
   estatP = null; oblidaDades(nom);
   if (nom === 'centre') aplicaColorCentre(d.color);
+  if (nom === 'opcions') dades('opcions').catch(() => {}); // colors dels programes a punt per a l'horari
 }
 async function restaura(nom) {
   const s = await estat();
@@ -69,6 +70,7 @@ async function restaura(nom) {
   else try { localStorage.removeItem('cm.' + LOCAL(nom)); } catch { /* */ }
   estatP = null; oblidaDades(nom);
   if (nom === 'centre') dades('centre').then(c => aplicaColorCentre(c.color)).catch(() => {});
+  if (nom === 'opcions') dades('opcions').catch(() => {});
 }
 
 // ---------- Camins dins l'objecte («edificis.0.espais.3.nom») ----------
@@ -394,6 +396,9 @@ const EDITORS = {
     ${targeta('Horari de classes per defecte', `<div class="form">${camp(d, 'horari.inici', 'Primera hora', 'time')}${camp(d, 'horari.fi', 'Darrera hora', 'time')}${camp(d, 'horari.durada', 'Durada d\'una classe nova (minuts)', 'num', { min: 5, pas: 5 })}
       ${camp(d, 'horari.pas', 'Les classes comencen cada', 'select', { op: [[5, '5 minuts'], [10, '10 minuts'], [15, '15 minuts'], [30, '30 minuts'], [60, '1 hora']] })}</div>`,
       'És la franja que surt a les graelles d\'horaris quan encara no hi ha classes, i la durada que es proposa en crear una classe.')}
+    ${targeta('Colors dels programes', `<div class="cfg-colors">${ORDRE_PROGRAMES.map(p => `<label><input type="color" data-c="colorsProgrames.${esc(p)}" data-t="text" value="${esc(/^#[0-9a-f]{6}$/i.test(d.colorsProgrames?.[p] || '') ? d.colorsProgrames[p] : COLORS_PROGRAMES[p] || '#8b8fa8')}" aria-label="Color de ${esc(p)}"> ${esc(p)}</label>`).join('')}</div>`
+      + (Object.keys(d.colorsProgrames || {}).length ? `<p style="margin:10px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-colors-defecte>Torna als colors per defecte</button></p>` : ''),
+      'A l\'horari de cada professor, la franja de cada alumne o grup surt del color del seu programa (Música a mida d\'un color, Ensenyaments professionals d\'un altre…).')}
     ${targeta('Qui pot editar els horaris', `<div class="form">${camp(d, 'editenHoraris', 'Poden canviar horaris', 'select', { full: true, op: [['admin', 'Només l\'equip directiu'], ['admin-professor', 'L\'equip directiu i cada professor els dels seus grups']] })}</div>`
       + suposicio('ara mateix el servidor només deixa canviar horaris a l\'equip directiu. Si triau «cada professor», caldrà canviar els permisos del servidor (us ho demanaré abans).'))}
     ${targeta('Contrasenyes', `<div class="form">${camp(d, 'caducitatContrasenya', 'Caduquen cada (dies, 0 = no caduquen mai)', 'num', { min: 0, pas: 1 })}${camp(d, 'llargadaContrasenya', 'Llargada mínima', 'num', { min: 6, pas: 1 })}</div>`
@@ -735,6 +740,7 @@ export async function vistaConfiguracio(main) {
     const fet = await accioEnsenyaments(b, d);
     if (fet === 'pinta') return pinta(); // només canvia la vista (filtres), no les dades
     if (fet) { marca(); pinta(); obre(b._obre); return; }
+    if (b.hasAttribute('data-colors-defecte')) { delete d.colorsProgrames; marca(); pinta(); return; }
     if (b.dataset.treu) {
       if (b.dataset.confirma && !await confirma(b.dataset.confirma)) return;
       const ks = b.dataset.treu.split('.'), i = +ks.pop();
