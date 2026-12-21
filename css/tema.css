@@ -511,3 +511,8 @@ details.card[open] summary { margin-bottom: 8px; }
   .fp-fila { grid-template-columns: 92px minmax(0, 1fr); }
   .fp-fila dd a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; }
 }
+/* Mòbil: els cinc dies de l'horari del professor caben a la barra sense scroll */
+@media (max-width: 760px) {
+  .hg-plantilla .hg-cap { padding-left: 0; }
+  .hg-plantilla .hg-dia { padding: 9px 2px; font-size: .8rem; text-align: center; }
+}
