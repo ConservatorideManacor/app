@@ -146,7 +146,7 @@ export async function vistaCalendari(main) {
     toast(`${l.length} esdeveniments exportats`);
   };
   $('[data-subscriu]', main).onclick = () => finestraSubscripcio(d, base);
-  $('[data-nou]', main).onclick = async () => (await potCrear()) ? editaEsdeveniment(d, null, refresca) : editaPropi(d, null, refresca);
+  $('[data-nou]', main).onclick = () => fitxaEdita(d, null, refresca);
   const act = $('[data-actualitza]', main);
   if (act) act.onclick = () => finestraCopia(d, refresca);
   const g = $('[data-google]', main);
@@ -496,55 +496,142 @@ function pintaAgenda(cos, llista) {
   cos.onkeydown = ev => { if (ev.key === 'Enter' && ev.target.dataset.ev) ev.target.click(); };
 }
 
-export function obreEsdeveniment(e, d, refresca) {
+// ---------- Finestra d'un esdeveniment (estil Gwido: veure i editar al mateix lloc) ----------
+// Si qui mira el pot editar, la finestra ja és el formulari; si no, mostra la informació.
+export async function obreEsdeveniment(e, d, refresca) {
   if (!e) return;
-  const fiInclusiu = e.totElDia ? isoDia(new Date(dataLocal(e.fi) - 864e5)) : e.fi.slice(0, 10);
+  const P = ambServidor ? await perfil() : null;
+  const deServidor = ambServidor && !e.propi && e.etiquetes;
+  const editable = e.propi || (deServidor && (P?.rol === 'admin' || (e.creador && e.creador === P?.email)));
+  if (editable) return fitxaEdita(d, e, refresca, P);
+  fitxaMostra(d, e, P, deServidor);
+}
+
+const nomCal = e => CALENDARIS[e.cal]?.nom || (e.propi ? PROPI.nom : 'Calendari');
+const fiInclusiu = e => e.totElDia ? isoDia(new Date(dataLocal(e.fi) - 864e5)) : e.fi.slice(0, 10);
+const enllacsEv = e => `
+  <a class="btn btn-ghost btn-sm" href="${enllacGoogle(e)}" target="_blank" rel="noopener">＋ Google Calendar</a>
+  <button type="button" class="btn btn-ghost btn-sm" data-ics>⤓ .ics</button>
+  ${e.lloc ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.lloc + ', Manacor')}">Mapa</a>` : ''}`;
+const activaIcs = (dlg, e) => { const b = $('[data-ics]', dlg); if (b) b.onclick = () => descarrega(`${normalitza(e.titol).replace(/[^a-z0-9]+/g, '-').slice(0, 50)}.ics`, generaICS([e]), 'text/calendar'); };
+const fila = (et, cos, cls = '') => `<div class="fitxa-fila ${cls}"><span class="fitxa-et">${et}</span><div class="fitxa-val">${cos}</div></div>`;
+
+function fitxaMostra(d, e, P, deServidor) {
+  const fi = fiInclusiu(e), ini = e.inici.slice(0, 10);
   const quan = e.totElDia
-    ? (fiInclusiu !== e.inici.slice(0, 10) ? `Del ${dataLlarga(e.inici)} al ${dataLlarga(fiInclusiu)}` : dataLlarga(e.inici)) + ' · tot el dia'
-    : `${dataLlarga(e.inici)} · ${hora(e.inici)}–${hora(e.fi)}${fiInclusiu !== e.inici.slice(0, 10) ? ' (fins al ' + dataLlarga(fiInclusiu) + ')' : ''}`;
-  modal(`
-    <span class="tag"><span class="dot" style="--c:${colorEv(e)};display:inline-block;margin-right:5px"></span>${esc(CALENDARIS[e.cal]?.nom || (e.propi ? 'Les meves activitats' : 'Calendari'))}</span>${e.cal === '2' ? ` <span class="tag">${esc(e.categoriaNom)}</span>` : ''}
-    ${e.propi ? '<span class="tag">activitat pròpia (només en aquest navegador)</span>' : ''}
-    <h2 style="margin-top:10px">${esc(e.titol)}</h2>
-    <p><strong>${quan}</strong>${e.lloc ? `<br>${esc(e.lloc)}` : ''}</p>
-    ${e.descripcio ? `<div class="desc">${esc(e.descripcio)}</div>` : ''}
-    <div data-etiquetes-ev></div>
-    <div class="actions">
-      <a class="btn" href="${enllacGoogle(e)}" target="_blank" rel="noopener">Afegeix a Google Calendar</a>
-      <button class="btn btn-ghost" data-ics>⤓ .ics</button>
-      ${e.lloc ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.lloc + ', Manacor')}">Mapa</a>` : ''}
-      ${e.propi ? '<button class="btn btn-ghost" data-edita>Edita</button><button class="btn btn-danger" data-esborra>Esborra</button>' : ''}
-      <span data-accions-servidor></span>
-      <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
-    </div>`, async dlg => {
-    if (ambServidor && !e.propi && e.etiquetes) {
-      const P = await perfil();
-      // Les etiquetes (qui el veu) només les veuen l'equip directiu i el professorat
-      if (P?.rol === 'admin' || P?.rol === 'professor') $('[data-etiquetes-ev]', dlg).innerHTML = `<p class="etiquetes-ev"><small class="muted">Ho veuen:</small> ${e.etiquetes.length ? e.etiquetes.map(t => xipEtiqueta(t, e.noms?.[t])).join(' ') : '<small class="muted">només l\'equip directiu</small>'}</p>`;
-      if (P?.rol === 'admin' || (e.creador && e.creador === P?.email)) {
-        $('[data-accions-servidor]', dlg).innerHTML = '<button class="btn btn-ghost" data-edita-s>Edita i etiqueta</button><button class="btn btn-danger" data-esborra-s>Esborra</button>';
-        $('[data-edita-s]', dlg).onclick = () => { dlg.close(); editaEsdeveniment(d, e, refresca); };
-        $('[data-esborra-s]', dlg).onclick = async () => {
-          if (!await confirma(`Vols esborrar «${e.titol}»? Ningú no el veurà més.`)) return;
-          try { await esdevenimentsServidor.esborra(e.id); dlg.close(); toast('Esdeveniment esborrat'); refresca(); } catch (err) { avisa(err.message); }
-        };
+    ? (fi !== ini ? `Del ${dataLlarga(e.inici)} al ${dataLlarga(fi)}` : dataLlarga(e.inici)) + ' <span class="tag">tot el dia</span>'
+    : `${dataLlarga(e.inici)} · <strong>${hora(e.inici)} – ${hora(e.fi)}</strong>${fi !== ini ? ' (fins al ' + dataLlarga(fi) + ')' : ''}`;
+  const veuEt = deServidor && (P?.rol === 'admin' || P?.rol === 'professor');
+  modal(`<div class="fitxa-ev" style="--c:${colorEv(e)}">
+    <div class="fitxa-cap">
+      <div><span class="fitxa-cal"><span class="dot"></span>${esc(nomCal(e))}${e.cal === '2' && e.categoriaNom ? ' · ' + esc(e.categoriaNom) : ''}</span>
+      <h2>${esc(e.titol)}</h2></div>
+      <button type="button" class="fitxa-x" data-close aria-label="Tanca">×</button>
+    </div>
+    <div class="fitxa-files">
+      ${fila('Quan', quan)}
+      ${e.lloc ? fila('On', esc(e.lloc)) : ''}
+      ${e.descripcio ? fila('Descripció', `<div class="desc">${esc(e.descripcio)}</div>`) : ''}
+      ${veuEt ? fila('Qui ho veu', e.etiquetes.length ? e.etiquetes.map(t => xipEtiqueta(t, e.noms?.[t])).join(' ') : '<small class="muted">només l\'equip directiu</small>') : ''}
+    </div>
+    <div class="fitxa-peu">${enllacsEv(e)}</div>
+  </div>`, dlg => activaIcs(dlg, e));
+}
+
+async function fitxaEdita(d, e, refresca, P) {
+  P ??= ambServidor ? await perfil() : null;
+  const propi = e ? !!e.propi : !(ambServidor && ['admin', 'professor'].includes(P?.rol));
+  const ara = isoDia(new Date());
+  const v = e || { titol: '', cal: propi ? 'propi' : (P?.rol === 'admin' ? '2' : '3'), inici: ara + 'T18:00', fi: ara + 'T19:00', totElDia: false, lloc: '', descripcio: '', etiquetes: [], noms: {}, categoria: 'concerts' };
+  const cals = Object.entries(CALENDARIS).filter(([id]) => P?.rol === 'admin' || !CALENDARIS[id].sensible);
+  const diaFi = fiInclusiu(v);
+  const llocs = [...new Set(d.esdeveniments.map(x => x.lloc).filter(Boolean))].sort().slice(0, 300);
+  const selCal = propi
+    ? `<select name="categoria">${(d.categories || []).map(c => `<option value="${c.clau}" ${c.clau === v.categoria ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select>`
+    : `<select name="cal">${cals.map(([id, c]) => `<option value="${id}" ${id === String(v.cal) ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select>`;
+  modal(`<form class="fitxa-ev" data-f style="--c:${e ? colorEv(e) : (propi ? PROPI.color : colors[v.cal] || CALENDARIS[v.cal]?.color || '#8b8d98')}">
+    <div class="fitxa-cap">
+      <h2>${e ? 'Modifica l\'esdeveniment' : (propi ? 'Nova activitat pròpia' : 'Nou esdeveniment')}</h2>
+      <div class="fitxa-botons">
+        <button class="btn" data-desa>Desa</button>
+        ${e ? '<button type="button" class="btn btn-ghost" data-nou-copia title="Desa una còpia com a esdeveniment nou i deixa aquest tal com era">Desa com a nou</button>' : ''}
+        <button type="button" class="fitxa-x" data-close aria-label="Tanca">×</button>
+      </div>
+    </div>
+    ${e?.font === 'gwido' ? '<p class="note">Ve del Gwido. Si el canviau aquí, les còpies noves del Gwido ja no el tocaran.</p>' : ''}
+    ${propi ? '<p class="note">Activitat pròpia: es guarda només en aquest navegador.</p>' : ''}
+    <div class="fitxa-files">
+      ${fila(propi ? 'Tipus' : 'Calendari', `<span class="fitxa-sel"><span class="dot"></span>${selCal}</span>`)}
+      ${fila('Títol <b class="req">*</b>', `<input type="text" name="titol" required value="${esc(v.titol)}" placeholder="Què és?">`)}
+      ${fila('Quan', `<div class="fitxa-quan">
+          <input type="date" name="dia" required value="${esc(v.inici.slice(0, 10))}" aria-label="Dia d'inici">
+          <input type="time" name="hIni" step="300" value="${esc(v.totElDia ? '18:00' : v.inici.slice(11, 16))}" aria-label="Hora d'inici" data-hora>
+          <span class="fitxa-a">a</span>
+          <input type="date" name="diaFi" value="${esc(diaFi)}" aria-label="Dia d'acabar">
+          <input type="time" name="hFi" step="300" value="${esc(v.totElDia ? '19:00' : v.fi.slice(11, 16))}" aria-label="Hora d'acabar" data-hora>
+          <label class="fitxa-check"><input type="checkbox" name="totElDia" ${v.totElDia ? 'checked' : ''}> Tot el dia</label>
+        </div>`)}
+      ${fila('Descripció', `<textarea name="descripcio" rows="4">${esc(v.descripcio || '')}</textarea>`)}
+      ${fila('On', `<input type="text" name="lloc" value="${esc(v.lloc || '')}" list="llocs-ev" placeholder="Aula, auditori…"><datalist id="llocs-ev">${llocs.map(l => `<option>${esc(l)}</option>`).join('')}</datalist>`)}
+      ${propi ? '' : fila('Qui ho veu', '<div data-etiquetes></div><small class="muted">Cada persona etiquetada (i les famílies dels alumnes) ho veurà al seu calendari.</small>')}
+    </div>
+    ${e ? `<div class="fitxa-peu">${enllacsEv(e)}<button type="button" class="btn btn-danger btn-sm" data-esborra style="margin-left:auto">Esborra</button></div>` : ''}
+  </form>`, dlg => {
+    const f = $('[data-f]', dlg);
+    activaIcs(dlg, e || v);
+    const llegeixEt = propi ? () => ({}) : selectorEtiquetes($('[data-etiquetes]', dlg), v.etiquetes || [], v.noms || {});
+    // El color de la finestra segueix el calendari triat
+    if (f.cal) f.cal.onchange = () => f.style.setProperty('--c', colors[f.cal.value] || CALENDARIS[f.cal.value]?.color || '#8b8d98');
+    const hores = () => $$('[data-hora]', dlg).forEach(i => { i.hidden = f.totElDia.checked; });
+    f.totElDia.onchange = hores; hores();
+    // L'hora d'acabar segueix la d'inici (mateixa durada) i el dia final, el d'inici
+    const m = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+    let hAbans = f.hIni.value, dAbans = f.dia.value;
+    f.hIni.onchange = () => {
+      const dur = m(f.hFi.value) - m(hAbans);
+      if (f.hIni.value && dur > 0) { const n = Math.min(m(f.hIni.value) + dur, 23 * 60 + 55); f.hFi.value = `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`; }
+      hAbans = f.hIni.value;
+    };
+    f.dia.onchange = () => {
+      if (f.dia.value && dAbans && f.diaFi.value) { const dies = (dataLocal(f.diaFi.value) - dataLocal(dAbans)) / 864e5; f.diaFi.value = isoDia(new Date(dataLocal(f.dia.value).getTime() + Math.max(0, Math.round(dies)) * 864e5)); }
+      else if (!f.diaFi.value || f.diaFi.value < f.dia.value) f.diaFi.value = f.dia.value;
+      dAbans = f.dia.value;
+    };
+    const desa = async comNou => {
+      if (!f.reportValidity()) return;
+      const x = Object.fromEntries(new FormData(f));
+      const tot = f.totElDia.checked, dFi = x.diaFi || x.dia;
+      if (dFi < x.dia) { toast('El dia final ha de ser el mateix o posterior'); return; }
+      const inici = tot ? x.dia + 'T00:00:00' : `${x.dia}T${x.hIni}:00`;
+      const fi = tot ? isoDia(new Date(dataLocal(dFi).getTime() + 864e5)) + 'T00:00:00' : `${dFi}T${x.hFi}:00`;
+      if (!tot && fi <= inici) { toast('L\'hora d\'acabar ha de ser després de la d\'inici'); return; }
+      const base = { titol: x.titol.trim(), inici, fi, totElDia: tot, lloc: x.lloc.trim(), descripcio: x.descripcio.trim() };
+      const vell = comNou ? null : e;
+      if (propi) {
+        const nou = { id: vell?.id || 'p' + Date.now(), categoria: x.categoria, ...base, curs: cursDe(inici) };
+        store.set('cal.propis', [...propis().filter(y => y.id !== nou.id), nou]);
+        dlg.close(); toast(comNou ? 'Còpia desada' : 'Activitat desada'); refresca(); return;
       }
-    }
-    $('[data-ics]', dlg).onclick = () => descarrega(`${normalitza(e.titol).replace(/[^a-z0-9]+/g, '-').slice(0, 50)}.ics`, generaICS([e]), 'text/calendar');
-    const ed = $('[data-edita]', dlg);
-    if (ed) ed.onclick = () => editaPropi(d, e, refresca);
+      const { etiquetes, noms } = llegeixEt();
+      const nou = { ...(e || {}), ...base, id: vell?.id || 'a' + Date.now().toString(36), cal: x.cal, etiquetes, noms,
+        font: vell?.font || 'app', editat: true, creador: vell?.creador || (P?.rol === 'admin' ? '' : P?.email || '') };
+      $$('.fitxa-botons .btn', dlg).forEach(b => b.disabled = true);
+      try { await esdevenimentsServidor.desa(nou); dlg.close(); toast(comNou ? 'Còpia desada com a esdeveniment nou' : 'Esdeveniment desat'); refresca(); }
+      catch (err) { $$('.fitxa-botons .btn', dlg).forEach(b => b.disabled = false); avisa('No s\'ha pogut desar: ' + err.message); }
+    };
+    f.onsubmit = ev => { ev.preventDefault(); desa(false); };
+    const cn = $('[data-nou-copia]', dlg); if (cn) cn.onclick = () => desa(true);
     const es = $('[data-esborra]', dlg);
     if (es) es.onclick = async () => {
-      if (!await confirma('Vols esborrar aquesta activitat pròpia?')) return;
-      store.set('cal.propis', propis().filter(x => x.id !== e.id));
-      dlg.close();
-      refresca();
+      if (!await confirma(propi ? `Vols esborrar «${e.titol}»?` : `Vols esborrar «${e.titol}»? Ningú no el veurà més.`, { ok: 'Esborra', perill: true })) return;
+      if (propi) { store.set('cal.propis', propis().filter(y => y.id !== e.id)); dlg.close(); refresca(); return; }
+      try { await esdevenimentsServidor.esborra(e.id); dlg.close(); toast('Esdeveniment esborrat'); refresca(); } catch (err) { avisa(err.message); }
     };
+    if (!e) f.titol.focus();
   });
 }
 
 // ---------- Esdeveniments compartits (servidor): editar i etiquetar ----------
-const potCrear = async () => ambServidor && ['admin', 'professor'].includes((await perfil())?.rol);
 const ICONES = { tothom: '◉', professorat: '♪', alumnat: '☺', prof: '♪', grup: '☷', alumne: '☺' };
 const tipusEt = t => t.includes(':') ? t.slice(0, t.indexOf(':')) : t;
 const xipEtiqueta = (t, nom, treu) => `<span class="xip-et xip-${tipusEt(t)}" data-et="${esc(t)}">${ICONES[tipusEt(t)] || '•'} ${esc(nom || NOMS_ETIQUETES_BASE[t] || t)}${treu ? ` <button type="button" class="xip-treu" data-treu="${esc(t)}" aria-label="Treu">×</button>` : ''}</span>`;
@@ -595,91 +682,6 @@ function selectorEtiquetes(cont, inicials, noms) {
   opcionsEtiquetes().then(o => { opcions = o; if (inp.value) cerca(); });
   return () => ({ etiquetes: [...triades.keys()], noms: Object.fromEntries(triades) });
 }
-
-async function editaEsdeveniment(d, e, refresca) {
-  const P = await perfil();
-  const ara = isoDia(new Date());
-  const v = e || { titol: '', cal: P?.rol === 'admin' ? '2' : '3', inici: ara + 'T18:00', fi: ara + 'T19:00', totElDia: false, lloc: '', descripcio: '', etiquetes: [], noms: {} };
-  const cals = Object.entries(CALENDARIS).filter(([id]) => P?.rol === 'admin' || !CALENDARIS[id].sensible);
-  const diaFi = v.totElDia ? isoDia(new Date(dataLocal(v.fi) - 864e5)) : v.fi.slice(0, 10);
-  modal(`
-    <h2>${e ? 'Edita l\'esdeveniment' : 'Nou esdeveniment'}</h2>
-    ${e?.font === 'gwido' ? '<p class="note">Ve del Gwido. Si el canviau aquí, les còpies noves del Gwido ja no el tocaran.</p>' : ''}
-    <form class="form" data-f>
-      <label class="full">Títol<input type="text" name="titol" required value="${esc(v.titol)}"></label>
-      <label>Calendari<select name="cal">${cals.map(([id, c]) => `<option value="${id}" ${id === String(v.cal) ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></label>
-      <label class="check" style="align-self:end"><input type="checkbox" name="totElDia" ${v.totElDia ? 'checked' : ''}> Tot el dia</label>
-      <label>Dia<input type="date" name="dia" required value="${esc(v.inici.slice(0, 10))}"></label>
-      <label>Fins al dia<input type="date" name="diaFi" value="${esc(diaFi)}"></label>
-      <label data-hores>Hora d'inici<input type="time" name="hIni" step="300" value="${esc(v.totElDia ? '18:00' : v.inici.slice(11, 16))}"></label>
-      <label data-hores>Hora d'acabar<input type="time" name="hFi" step="300" value="${esc(v.totElDia ? '19:00' : v.fi.slice(11, 16))}"></label>
-      <label class="full">Lloc<input type="text" name="lloc" value="${esc(v.lloc || '')}" list="llocs-ev"></label>
-      <datalist id="llocs-ev">${[...new Set(d.esdeveniments.map(x => x.lloc).filter(Boolean))].sort().slice(0, 300).map(l => `<option>${esc(l)}</option>`).join('')}</datalist>
-      <label class="full">Descripció<textarea name="descripcio" rows="3">${esc(v.descripcio || '')}</textarea></label>
-      <div class="full"><strong style="font-size:.9rem">Qui ho veu</strong> <small class="muted">— etiquetau grups, professors, alumnes o tothom. Cada persona etiquetada (i les famílies dels alumnes) ho veurà al seu calendari.</small>
-        <div data-etiquetes style="margin-top:6px"></div></div>
-      <div class="actions full"><button class="btn">Desa</button><button type="button" class="btn btn-ghost" data-close>Cancel·la</button></div>
-    </form>`, dlg => {
-    const f = $('[data-f]', dlg);
-    const llegeixEt = selectorEtiquetes($('[data-etiquetes]', dlg), v.etiquetes || [], v.noms || {});
-    const hores = () => $$('[data-hores]', dlg).forEach(l => { l.hidden = f.totElDia.checked; });
-    f.totElDia.onchange = hores; hores();
-    // L'hora d'acabar segueix la d'inici (mateixa durada)
-    let hAbans = f.hIni.value;
-    f.hIni.onchange = () => {
-      const m = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
-      const dur = m(f.hFi.value) - m(hAbans);
-      if (f.hIni.value && dur > 0) { const n = Math.min(m(f.hIni.value) + dur, 23 * 60 + 55); f.hFi.value = `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`; }
-      hAbans = f.hIni.value;
-    };
-    f.dia.onchange = () => { if (!f.diaFi.value || f.diaFi.value < f.dia.value) f.diaFi.value = f.dia.value; };
-    f.onsubmit = async ev => {
-      ev.preventDefault();
-      const x = Object.fromEntries(new FormData(f));
-      const tot = f.totElDia.checked, dFi = x.diaFi || x.dia;
-      if (dFi < x.dia) { toast('El dia final ha de ser el mateix o posterior'); return; }
-      const inici = tot ? x.dia + 'T00:00:00' : `${x.dia}T${x.hIni}:00`;
-      const fi = tot ? isoDia(new Date(dataLocal(dFi).getTime() + 864e5)) + 'T00:00:00' : `${dFi}T${x.hFi}:00`;
-      if (!tot && fi <= inici) { toast('L\'hora d\'acabar ha de ser després de la d\'inici'); return; }
-      const { etiquetes, noms } = llegeixEt();
-      const nou = { ...(e || {}), id: e?.id || 'a' + Date.now().toString(36), cal: x.cal, titol: x.titol.trim(), inici, fi, totElDia: tot, lloc: x.lloc.trim(), descripcio: x.descripcio.trim(),
-        etiquetes, noms, font: e?.font || 'app', editat: true, creador: e?.creador || (P?.rol === 'admin' ? '' : P?.email || '') };
-      if (P?.rol !== 'admin') nou.creador = e?.creador || P?.email || '';
-      const boto = $('button.btn:not(.btn-ghost)', f); boto.disabled = true;
-      try { await esdevenimentsServidor.desa(nou); dlg.close(); toast('Esdeveniment desat'); refresca(); }
-      catch (err) { boto.disabled = false; avisa('No s\'ha pogut desar: ' + err.message); }
-    };
-  });
-}
-
-function editaPropi(d, e, refresca) {
-  const v = e || { titol: '', inici: isoDia(new Date()) + 'T18:00', fi: isoDia(new Date()) + 'T19:00', lloc: '', descripcio: '', categoria: 'concerts', totElDia: false };
-  modal(`
-    <h2>${e ? 'Edita' : 'Nova'} activitat pròpia</h2>
-    <p class="note">Per a activitats que no són al Gwido (assajos interns, reunions de departament…). Es guarden en aquest navegador i surten a l'exportació .ics.</p>
-    <form class="form" data-f>
-      <label class="full">Títol<input type="text" name="titol" required value="${esc(v.titol)}"></label>
-      <label>Inici<input type="datetime-local" name="inici" required value="${esc(v.inici.slice(0, 16))}"></label>
-      <label>Fi<input type="datetime-local" name="fi" required value="${esc(v.fi.slice(0, 16))}"></label>
-      <label>Tipus<select name="categoria">${d.categories.map(c => `<option value="${c.clau}" ${c.clau === v.categoria ? 'selected' : ''}>${c.nom}</option>`).join('')}</select></label>
-      <label>Lloc<input type="text" name="lloc" value="${esc(v.lloc)}" list="llocs"></label>
-      <datalist id="llocs">${[...new Set(d.esdeveniments.map(x => x.lloc).filter(Boolean))].sort().map(l => `<option>${esc(l)}</option>`).join('')}</datalist>
-      <label class="full">Descripció<textarea name="descripcio" rows="3">${esc(v.descripcio)}</textarea></label>
-      <div class="actions full"><button class="btn">Desa</button><button type="button" class="btn btn-ghost" data-close>Cancel·la</button></div>
-    </form>`, dlg => {
-    $('[data-f]', dlg).onsubmit = ev => {
-      ev.preventDefault();
-      const f = Object.fromEntries(new FormData(ev.target));
-      if (f.fi < f.inici) { toast('La fi ha de ser posterior a l\'inici'); return; }
-      const nou = { ...f, id: e?.id || 'p' + Date.now(), totElDia: false, curs: cursDe(f.inici) };
-      store.set('cal.propis', [...propis().filter(x => x.id !== nou.id), nou]);
-      dlg.close();
-      toast('Activitat desada');
-      refresca();
-    };
-  });
-}
-
 
 function finestraSubscripcio(d, base) {
   const publicat = !/^(localhost|127\.|file:)/.test(location.hostname) && location.protocol.startsWith('http');

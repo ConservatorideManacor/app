@@ -268,3 +268,46 @@ details.card[open] summary { margin-bottom: 8px; }
 @media (pointer: coarse) { .marques span, .just span { height: 40px; } }
 @media (max-width: 760px) { .marques span { height: 42px; } .just span { height: 40px; } }
 @media (min-width: 1101px) { .cal-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 14px; } }
+
+/* ---------- Finestra d'un esdeveniment (veure i editar, estil Gwido) ---------- */
+#modal:has(.fitxa-ev) { width: min(720px, calc(100vw - 24px)); }
+#modal:has(.fitxa-ev) .modal-body { padding: 0; }
+.fitxa-ev { --c: var(--accent); display: block; }
+.fitxa-cap { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px 22px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 70%); border-left: 6px solid var(--c); border-radius: 22px 22px 0 0; }
+.fitxa-cap > :first-child { flex: 1; min-width: 0; }
+.fitxa-cap h2 { margin: 0; font-size: 1.15rem; }
+.fitxa-cal { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, var(--ink)); margin-bottom: 4px; }
+.fitxa-ev .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+.fitxa-botons { display: flex; align-items: center; gap: 8px; flex: none; }
+.fitxa-x { border: 0; background: var(--surface-2); color: var(--ink-2); width: 34px; height: 34px; border-radius: 50%; font-size: 1.3rem; line-height: 1; cursor: pointer; flex: none; }
+.fitxa-x:hover { background: color-mix(in srgb, var(--festiu) 14%, var(--surface)); color: var(--festiu); }
+.fitxa-ev > .note { margin: 12px 22px 0; }
+.fitxa-files { display: grid; gap: 12px; padding: 18px 22px; }
+.fitxa-fila { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start; }
+.fitxa-et { text-align: right; color: var(--ink-3); font-weight: 600; font-size: .86rem; padding-top: 8px; }
+.fitxa-et .req { color: var(--festiu); font-weight: 700; }
+.fitxa-val { min-width: 0; }
+.fitxa-val > input[type=text], .fitxa-val > textarea, .fitxa-sel select { width: 100%; box-sizing: border-box; }
+.fitxa-val > input[name=titol] { font-weight: 700; font-size: 1rem; }
+.fitxa-sel { display: flex; align-items: center; gap: 8px; max-width: 340px; }
+.fitxa-quan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fitxa-quan input[type=date] { width: 150px; }
+.fitxa-quan input[type=time] { width: 96px; }
+.fitxa-quan input[hidden] { display: none; }
+.fitxa-a { color: var(--ink-3); font-weight: 600; }
+.fitxa-check { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--ink-2); margin-left: 4px; cursor: pointer; }
+.fitxa-check input { width: 16px; height: 16px; margin: 0; }
+.fitxa-files:not(:has(input)) .fitxa-et { padding-top: 0; }
+.fitxa-files:not(:has(input)) .fitxa-val { font-size: .94rem; }
+.fitxa-val .sel-et { border-radius: 10px; }
+.fitxa-val > small { display: block; margin-top: 4px; }
+.fitxa-peu { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 22px 18px; border-top: 1px solid var(--line); }
+.fitxa-peu:empty { display: none; }
+@media (max-width: 560px) {
+  .fitxa-fila { grid-template-columns: 1fr; gap: 4px; }
+  .fitxa-et { text-align: left; padding-top: 0; }
+  .fitxa-cap { flex-wrap: wrap; }
+  .fitxa-botons { width: 100%; }
+  .fitxa-botons .fitxa-x { margin-left: auto; }
+}
