@@ -363,3 +363,40 @@ details.card[open] summary { margin-bottom: 8px; }
   .cal-side-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; border: 0; flex: 1 1 100%; order: 4; }
   .cal-side-foot .note { flex: 1 1 240px; padding: 6px 10px; }
 }
+
+/* ---------- Setmana en llista (com el Gwido) ---------- */
+.cal-mode { margin-left: auto; }
+.seg-sm button { padding: 4px 10px; font-size: .8rem; }
+.sl { display: grid; grid-template-columns: var(--sl-cols, repeat(7, 1fr)); gap: 6px; align-items: start; }
+.sl-dia { background: var(--surface); border-radius: 14px; }
+.sl-cap { border-radius: 14px 14px 0 0; }
+.sl-dia.festiu { background: color-mix(in srgb, var(--festiu) 7%, var(--surface)); }
+.sl-cap { display: flex; align-items: baseline; justify-content: center; gap: 5px; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 5px 4px; font: inherit; cursor: pointer; color: var(--ink-2); }
+.sl-cap small { text-transform: uppercase; font-size: .7rem; font-weight: 600; }
+.sl-cap b { font-size: 1rem; color: var(--ink); }
+.sl-cap:hover { background: var(--surface-2); }
+.sl-dia.avui .sl-cap b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.sl-dia.festiu .sl-cap, .sl-dia.festiu .sl-cap b { color: var(--festiu); }
+.sl-dia.avui.festiu .sl-cap b { color: var(--accent-ink); }
+.sl-cos { display: flex; flex-direction: column; gap: 3px; padding: 5px; }
+.sl-franja { font-size: .74rem; font-weight: 600; color: var(--ink-2); background: var(--surface-2); border-radius: 7px; padding: 4px 7px; line-height: 1.3; }
+.sl-franja.festiu { color: color-mix(in srgb, var(--festiu) 85%, var(--ink)); background: color-mix(in srgb, var(--festiu) 13%, var(--surface)); }
+.sl-ev { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid var(--c); border-radius: 7px; padding: 4px 7px; font: inherit; font-size: .78rem; line-height: 1.3; color: var(--ink); cursor: pointer;
+  background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
+.sl-ev:hover { background: color-mix(in srgb, var(--c) 32%, var(--surface)); }
+.sl-ev b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.sl-ev i { color: var(--ink-2); }
+.sl-res { color: var(--ink-3); text-align: center; font-size: .8rem; padding: 4px 0; }
+/* Pantalles estretes: un dia davall l'altre, sense els dies buits */
+@media (max-width: 700px) {
+  .sl { grid-template-columns: 1fr; }
+  .sl-dia.buit:not(.avui) { display: none; }
+  .sl-cap { justify-content: flex-start; padding: 7px 10px; }
+  .sl-ev { font-size: .86rem; }
+}
+/* Botons de peu de la llista de calendaris: mai més amples que el quadre */
+.cal-side-foot .btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.25; }
+@media (max-width: 560px) {
+  .cal-head:has(.cal-mode) { flex-wrap: wrap; }
+  .cal-head:has(.cal-mode) h2 { flex: 1 1 100%; }
+}

@@ -11,6 +11,7 @@ const estat = {
   mes: null,
   ref: null, // dia de referència de les vistes Setmana i Dia
   ocults: store.get('cal.ocults', []), // calendaris desmarcats
+  modeSetmana: store.get('cal.modeSetmana', 'llista'), // Setmana: «llista» (estil Gwido) o «hores» (graella)
   tipus: '',
   cerca: '',
   curs: 'tots',
@@ -114,7 +115,7 @@ export async function vistaCalendari(main) {
     const cos = $('[data-cos]', main);
     if (estat.vista === 'any') pintaAny(cos, llista, d);
     else if (estat.vista === 'mes') pintaMes(cos, llista, d);
-    else if (estat.vista === 'setmana') pintaTemps(cos, llista, d, 7);
+    else if (estat.vista === 'setmana') (estat.modeSetmana === 'hores' ? pintaTemps : pintaSetmanaLlista)(cos, llista, d, 7);
     else if (estat.vista === 'dia') pintaTemps(cos, llista, d, 1);
     else pintaAgenda(cos, llista);
     $('[data-comptador]', main).textContent = `${visibles()}/${d.calendaris.length}`;
@@ -165,6 +166,8 @@ export async function vistaCalendari(main) {
       pinta();
     }
     if (e.target.closest('[data-avui]')) { const a = new Date(); estat.anyCurs = Number(cursDe(isoDia(a)).slice(0, 4)); estat.mes = new Date(a.getFullYear(), a.getMonth(), 1); estat.ref = new Date(a.getFullYear(), a.getMonth(), a.getDate()); pinta(); }
+    const ms = e.target.closest('[data-mode-setmana]');
+    if (ms) { estat.modeSetmana = ms.dataset.modeSetmana; store.set('cal.modeSetmana', estat.modeSetmana); pinta(); return; }
     const dia = e.target.closest('[data-dia-mes]');
     if (dia) { marcaVista('dia'); estat.ref = dataLocal(dia.dataset.diaMes); pinta(); }
   };
@@ -468,6 +471,55 @@ function ajustaAlcada(cos) {
     px = Math.max(24, px - Math.ceil(sobra / n)); tg.style.setProperty('--px', px + 'px');
   }
 }
+const interruptorSetmana = () => `<div class="seg seg-sm cal-mode" role="group" aria-label="Com es mostra la setmana">
+  <button data-mode-setmana="llista" aria-pressed="${estat.modeSetmana !== 'hores'}" title="Cada dia, una llista d'activitats (com al Gwido)">Llista</button>
+  <button data-mode-setmana="hores" aria-pressed="${estat.modeSetmana === 'hores'}" title="Graella per hores">Hores</button></div>`;
+
+// Vista Setmana en llista (com el Gwido): una columna per dia, amb les activitats apilades per hora
+// en targetes del color del calendari. El text no es talla mai: les targetes creixen el que calgui.
+function pintaSetmanaLlista(cos, llista, d) {
+  const ref = estat.ref;
+  const inici = new Date(ref); inici.setDate(ref.getDate() - ((ref.getDay() + 6) % 7));
+  const dies = Array.from({ length: 7 }, (_, i) => { const x = new Date(inici); x.setDate(inici.getDate() + i); return x; });
+  const fi = dies.at(-1), avui = isoDia(new Date());
+  const titol = inici.getMonth() === fi.getMonth()
+    ? `${inici.getDate()} – ${fi.getDate()} ${de(MESOS[fi.getMonth()])} ${fi.getFullYear()}`
+    : `${inici.getDate()} ${de(MESOS[inici.getMonth()])} – ${fi.getDate()} ${de(MESOS[fi.getMonth()])} ${fi.getFullYear()}`;
+  const columnes = dies.map(x => {
+    const iso = isoDia(x);
+    const fr = d.franges.filter(f => f.inici <= iso && iso <= f.fi);
+    const evs = llista.filter(e => tocaDia(e, iso))
+      .sort((a, b) => (a.totElDia === b.totElDia ? 0 : a.totElDia ? -1 : 1) || a.inici.localeCompare(b.inici));
+    return { x, iso, fr, evs, festiu: festiuDia(d, iso) };
+  });
+  // Cada dia ocupa segons el que hi ha: els buits (sovint el cap de setmana) fan la columna estreta
+  // i els plens, més ampla, perquè les targetes no s'allarguin cap avall (cap paraula no es parteix: la
+  // columna mai és més estreta que la paraula més llarga)
+  const amples = columnes.map(c => `${Math.min(3, .55 + c.evs.length * .32).toFixed(2)}fr`).join(' ');
+  const targeta = (e, iso) => {
+    const comenca = e.inici.slice(0, 10) === iso;
+    const h = e.totElDia ? '' : comenca ? hora(e.inici) : 'fins ' + hora(e.fi);
+    return `<button class="sl-ev" style="--c:${colorEv(e)}" data-ev="${e.id}">${h ? `<b>${h}</b> ` : ''}${esc(e.titol)}${e.lloc ? ` <i>${esc(e.lloc)}</i>` : ''}</button>`;
+  };
+  cos.innerHTML = `<div class="cal-head">
+      <h2>${titol}</h2>
+      <button class="icon-btn" data-mou="-1" aria-label="Setmana anterior">‹</button>
+      <button class="icon-btn" data-mou="1" aria-label="Setmana següent">›</button>
+      <button class="btn btn-ghost btn-sm" data-avui>Avui</button>
+      ${interruptorSetmana()}
+    </div>
+    <div class="sl" style="--sl-cols:${amples}">${columnes.map(c => `
+      <section class="sl-dia ${c.iso === avui ? 'avui' : ''} ${c.festiu ? 'festiu' : ''} ${c.evs.length || c.fr.length ? '' : 'buit'}">
+        <button class="sl-cap" data-dia-mes="${c.iso}" title="Veure el dia"><small>${DIES[(c.x.getDay() + 6) % 7]}</small> <b>${c.x.getDate()}</b></button>
+        <div class="sl-cos">
+          ${c.fr.map(f => `<div class="sl-franja ${esFestiu(f) ? 'festiu' : ''}">${esc(f.titol)}</div>`).join('')}
+          ${c.evs.map(e => targeta(e, c.iso)).join('')}
+          ${!c.evs.length && !c.fr.length ? '<span class="sl-res">—</span>' : ''}
+        </div>
+      </section>`).join('')}
+    </div>`;
+}
+
 function pintaTemps(cos, llista, d, n) {
   const ref = estat.ref;
   const inici = new Date(ref);
@@ -492,6 +544,7 @@ function pintaTemps(cos, llista, d, n) {
       <button class="icon-btn" data-mou="-1" aria-label="${etiqueta} anterior">‹</button>
       <button class="icon-btn" data-mou="1" aria-label="${etiqueta} següent">›</button>
       <button class="btn btn-ghost btn-sm" data-avui>Avui</button>
+      ${n === 7 ? interruptorSetmana() : ''}
     </div>
     <div class="tg" style="--cols:${cols};--px:44px">
       <div class="tg-row tg-head"><div></div>${dies.map(x => { const iso = isoDia(x); return `<button class="tg-dh ${iso === avui ? 'avui' : ''} ${festiuDia(d, iso) ? 'festiu' : ''}" data-dia-mes="${iso}"><small>${DIES[(x.getDay() + 6) % 7]}</small> <b>${x.getDate()}</b></button>`; }).join('')}</div>
