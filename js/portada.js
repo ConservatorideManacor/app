@@ -240,7 +240,7 @@ export async function vistaPortadaAdmin(main, P) {
           ${!esAvui ? `<p class="note pt-nota">Avui no hi ha classe${M.noLectius.get(avui) ? ` (${esc(M.noLectius.get(avui))})` : ''}. Mostram ${nomDia(dia)}.</p>` : ''}
           <div class="pt-hora">
             <label for="pt-t" data-pt-etiq>${etiquetaHora()}</label>
-            <input id="pt-t" type="range" min="${primera}" max="${darrera - 1}" step="1" value="${t}" data-pt-t aria-label="Hora del mapa d'aules">
+            <input id="pt-t" type="range" min="${Math.floor(primera / 15) * 15}" max="${Math.max(Math.floor(primera / 15) * 15, Math.floor((darrera - 1) / 15) * 15)}" step="15" value="${t}" data-pt-t aria-label="Hora del mapa d'aules">
             <span class="pt-hora-rang">${hhmm(primera)}–${hhmm(darrera)}</span>
             ${esAvui && ara >= primera && ara < darrera ? '<button type="button" class="btn btn-ghost btn-sm" data-pt-ara hidden>Ara</button>' : ''}
           </div>
@@ -284,7 +284,8 @@ export async function vistaPortadaAdmin(main, P) {
   pintaMapa(); pintaLlista();
 
   const rang = $('[data-pt-t]', main);
-  if (rang) rang.oninput = () => { t = +rang.value; segueixAra = false; pintaMapa(); };
+  // Les classes comencen cada quart d'hora: el control avança de 15 en 15 minuts
+  if (rang) rang.oninput = () => { t = Math.max(primera, +rang.value); segueixAra = false; pintaMapa(); };
   const bAra = $('[data-pt-ara]', main);
   if (bAra) bAra.onclick = () => { t = minAra(); rang.value = t; segueixAra = true; pintaMapa(); };
   // Si la pàgina queda oberta, el mapa d'«ara» es manté al dia
