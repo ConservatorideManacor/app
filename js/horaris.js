@@ -664,7 +664,6 @@ function vistaUn(main, M, tipus, id, refresca) {
  * Tothom qui hi entra veu el correu del centre. L'equip directiu, a més, les dades del Gwido
  * (Telèfons i dades → Actualitza del Gwido): hores de contracte, telèfons, correus, dades personals,
  * equips i especialitats. Les dades personals només les pot llegir l'equip directiu (taula «fitxes»). */
-const hh = n => n == null ? '—' : `${Number(n).toLocaleString('ca', { maximumFractionDigits: 2 })} h`;
 const edatDe = dmy => {
   const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(dmy || '');
   if (!m) return null;
@@ -678,7 +677,6 @@ async function fitxaProfessor(el, M, id, sess) {
   if (!correu && ambServidor) correu = (await directoriProfessorat().catch(() => [])).find(x => x.id === id)?.correu || '';
   const f = admin && ambServidor ? await fitxes.una('professor:' + id).catch(() => null) : null;
   const d = f?.dades || {};
-  const camp = (lbl, val, ample) => val ? `<div${ample ? ' class="ample"' : ''}><span class="lbl">${lbl}</span><strong>${val}</strong></div>` : '';
   const tel = t => `<a href="tel:${esc(t.replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
   const mail = c => `<a href="mailto:${esc(c)}">${esc(c)}</a>`;
   const lect = ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0) / 60;
@@ -690,33 +688,37 @@ async function fitxaProfessor(el, M, id, sess) {
   const equips = Object.values(M.equips).filter(e => p?.complet && (e.membres || '').split(',').some(m => normalitza(m.trim()) === normalitza(p.complet)));
   const adreca = [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), d.provincia].filter(Boolean).join(', ');
   const edat = edatDe(d.naixement);
-  el.innerHTML = `<section class="card fitxa-prof" style="margin-bottom:16px">
-    <div class="fitxa-grup-cap">
-      ${camp('Correu del centre', correu ? mail(correu) : '<span class="muted">—</span>')}
-      ${admin ? camp('Telèfons', (d.telefons || []).map(tel).join('<br>')) + camp('Correus personals', (d.correus || []).filter(c => c !== correu).map(mail).join('<br>')) : ''}
-      ${equips.length ? camp('Equips', equips.map(e => fitxa('equip', e.id, e.nom)).join(', ')) : ''}
-      ${assig.length ? camp('Assignatures', assig.map(a => `<span title="${esc(progsDe(a).join(', '))}">${fitxa('assignatura', a, a)}</span>`).join(' · '), true) : ''}
+  // Dades en files (etiqueta · valor); els camps buits no surten
+  const fila = (lbl, val) => val ? `<div class="fp-fila"><dt>${lbl}</dt><dd>${val}</dd></div>` : '';
+  // Xifres de la jornada: el que diu l'horari de l'app i, si s'han copiat del Gwido, les hores del contracte
+  const xifra = (lbl, val, sub = '') => val == null || val === '' ? '' : `<div class="fp-xifra"><b>${val}</b><span>${lbl}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const hhx = n => n == null ? null : Number(n).toLocaleString('ca', { maximumFractionDigits: 2 }) + ' h';
+  const teContracte = ['C', 'CL', 'CNL', 'SHP', 'SHA', 'SHD'].some(k => H[k] != null);
+  el.innerHTML = `<section class="card fitxa-prof">
+    <div class="fp-cap"><h2>Dades del professor</h2>${admin ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/professors/${encodeURIComponent(id)}/edit" target="_blank" rel="noopener">Fitxa al Gwido ↗</a>` : ''}</div>
+    <div class="fp-cos">
+      <dl class="fp-dades">
+        ${fila('Correu', correu ? mail(correu) : '<span class="muted">No en tenim el correu del centre</span>')}
+        ${admin ? fila('Telèfons', (d.telefons || []).map(tel).join(' · ')) + fila('Altres correus', (d.correus || []).filter(c => c !== correu).map(mail).join(' · ')) : ''}
+        ${fila('Assignatures', assig.map(a => `<span title="${esc(progsDe(a).join(', '))}">${fitxa('assignatura', a, a)}</span>`).join(' · '))}
+        ${fila('Equips', equips.map(e => fitxa('equip', e.id, e.nom)).join(' · '))}
+      </dl>
+      ${admin ? `<div class="fp-xifres">
+        ${xifra('de classe a la setmana', hhx(lect), teContracte && H.CL != null ? `contracte ${hhx(H.CL)}` : '')}
+        ${xifra('tutories i reunions', hhx(nl), teContracte && H.CNL != null ? `contracte ${hhx(H.CNL)}` : '')}
+        ${teContracte ? xifra('de contracte', hhx(H.C)) + xifra('preparació', hhx(H.SHP)) + xifra('altres', hhx(H.SHA)) + xifra('descàrrega', H.SHD ? hhx(H.SHD) : null) : ''}
+      </div>` : ''}
     </div>
-    ${admin ? `<h3 class="fitxa-sub">Jornada setmanal <small class="muted">contracte al Gwido · a l'horari de l'app</small></h3>
-    <div class="fitxa-grup-cap fitxa-hores">
-      ${camp('Contracte (C)', hh(H.C))}
-      ${camp('Lectives (CL)', `${hh(H.CL)} <small class="muted">· horari ${hh(lect)}</small>`)}
-      ${camp('No lectives (CNL)', `${hh(H.CNL)} <small class="muted">· horari ${hh(nl)}</small>`)}
-      ${camp('Preparació (SHP)', hh(H.SHP))}
-      ${camp('Altres (SHA)', hh(H.SHA))}
-      ${H.SHD ? camp('Descàrrega (SHD)', hh(H.SHD)) : ''}
-    </div>
-    ${f ? `<h3 class="fitxa-sub">Dades personals <small class="muted">només les veu l'equip directiu</small></h3>
-    <div class="fitxa-grup-cap">
-      ${camp('NIF', esc(d.nif || ''))}
-      ${camp('Naixement', d.naixement ? `${esc(d.naixement)}${edat != null ? ` <small class="muted">${edat} anys</small>` : ''}` : '')}
-      ${camp('Adreça', esc(adreca))}
-      ${camp('Alta', esc(d.alta || ''))}${camp('Baixa', esc(d.baixa || ''))}
-      ${camp('Especialitats', (d.especialitats || []).map(x => esc(x.nom) + (x.titulacio ? ` <small class="muted">${esc(x.titulacio)}</small>` : '')).join('<br>'))}
-      ${camp('Equips al Gwido', (d.equips || []).map(x => esc(x.nom) + (x.carrec ? ` <small class="muted">${esc(x.carrec)}</small>` : '')).join('<br>'))}
-      ${camp('Categoria', (d.categories || []).map(esc).join('<br>'))}
-    </div>` : ambServidor ? '<p class="muted" style="font-size:.85rem;margin:10px 0 0">Les dades personals (telèfons, NIF, adreça…) i les hores de contracte surten quan es copien del Gwido a <a href="#/directori">Telèfons i dades</a> → «Actualitza del Gwido».</p>' : ''}
-    <p style="margin:10px 0 0"><a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/professors/${encodeURIComponent(id)}/edit" target="_blank" rel="noopener">Fitxa al Gwido ↗</a></p>` : ''}
+    ${f ? `<h3 class="fitxa-sub">Dades personals <small class="muted">· només les veu l'equip directiu</small></h3>
+    <dl class="fp-dades fp-dades-2">
+      ${fila('NIF', esc(d.nif || ''))}
+      ${fila('Naixement', d.naixement ? `${esc(d.naixement)}${edat != null ? ` <small class="muted">(${edat} anys)</small>` : ''}` : '')}
+      ${fila('Adreça', esc(adreca))}
+      ${fila('Alta', esc(d.alta || ''))}${fila('Baixa', esc(d.baixa || ''))}
+      ${fila('Especialitats', (d.especialitats || []).map(x => esc(x.nom) + (x.titulacio ? ` <small class="muted">${esc(x.titulacio)}</small>` : '')).join('<br>'))}
+      ${fila('Equips al Gwido', (d.equips || []).map(x => esc(x.nom) + (x.carrec ? ` <small class="muted">${esc(x.carrec)}</small>` : '')).join('<br>'))}
+      ${fila('Categoria', (d.categories || []).map(esc).join('<br>'))}
+    </dl>` : admin && ambServidor ? '<p class="fp-nota">Telèfons, dades personals i hores de contracte: copiau-los a <a href="#/directori">Telèfons i dades</a>.</p>' : ''}
   </section>`;
 }
 

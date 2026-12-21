@@ -487,3 +487,27 @@ details.card[open] summary { margin-bottom: 8px; }
 .hg-plantilla .hb { font-size: .74rem; line-height: 1.2; }
 .hg-plec { position: absolute; left: 0; right: 0; pointer-events: none; border-block: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
+/* Fitxa del professor: dades en files a l'esquerra i xifres de la jornada a la dreta */
+.fp-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.fp-cap h2 { margin: 0; font-size: 1rem; }
+.fp-cos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 32px; align-items: start; }
+.fp-dades { margin: 0; display: grid; gap: 0; }
+.fp-fila { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.fp-fila:last-child { border-bottom: 0; }
+.fp-fila dt { color: var(--ink-3); font-size: .8rem; padding-top: 1px; }
+.fp-fila dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fp-fila dd a[href^="mailto:"] { overflow-wrap: normal; white-space: nowrap; }
+.fp-dades-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: 32px; }
+.fp-dades-2 .fp-fila:last-child { border-bottom: 1px solid var(--line); }
+.fp-xifres { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.fp-xifra { min-width: 118px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 1px; }
+.fp-xifra b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fp-xifra span { font-size: .78rem; color: var(--ink-2); }
+.fp-xifra small { font-size: .72rem; color: var(--ink-3); }
+.fp-nota { margin: 10px 0 0; font-size: .8rem; color: var(--ink-3); }
+@media (max-width: 760px) {
+  .fp-cos { grid-template-columns: minmax(0, 1fr); }
+  .fp-xifres { justify-content: flex-start; }
+  .fp-fila { grid-template-columns: 92px minmax(0, 1fr); }
+  .fp-fila dd a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; }
+}
