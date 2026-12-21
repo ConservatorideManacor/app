@@ -1038,3 +1038,160 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 button.lk { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 button.lk:hover { color: var(--accent); text-decoration-color: currentColor; }
 .fitxa-prof .fitxa-grup-cap .ample { grid-column: 1 / -1; }
+
+/* ==========================================================================
+   Portada de l'equip directiu: «Avui al centre» (js/portada.js)
+   En un portàtil cap en una pantalla: les llistes llargues fan scroll per dins.
+   ========================================================================== */
+.portada { display: flex; flex-direction: column; gap: 12px; }
+.pt-cap { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.pt-hola { flex: 1 1 260px; min-width: 0; }
+.pt-hola h1 { margin: 0; }
+.pt-cerca { flex: 0 1 340px; min-width: 200px; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-3); font: inherit; font-size: .9rem; cursor: text; text-align: left; }
+.pt-cerca:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.pt-cerca span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-cerca svg, .pt-cap-acc svg, .pt-filtre svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pt-cap-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.pt-cap-acc .btn { gap: 7px; }
+
+/* Rajoles de xifres del dia */
+.pt-ks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pt-k { display: flex; flex-direction: column; min-width: 0; padding: 11px 14px 12px; border-radius: 16px; color: inherit; text-decoration: none; transition: transform .12s; }
+a.pt-k:hover { transform: translateY(-1px); }
+.pt-k-l { font-size: .8rem; font-weight: 700; opacity: .9; }
+.pt-k b { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pt-k b .pt-k-de { display: inline; font-size: 1rem; font-weight: 700; opacity: .75; }
+.pt-k > small { font-size: .78rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-k small a { color: inherit; font-weight: 600; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.pt-k.k1 { background: var(--t1); color: var(--t1i); }
+.pt-k.k2 { background: var(--t2); color: var(--t2i); }
+.pt-k.k3 { background: var(--t4); color: var(--t4i); }
+.pt-k.k4 { background: var(--t3); color: var(--t3i); }
+.pt-k.k5 { background: #dbeefe; color: #154a7a; }
+[data-theme="dark"] .pt-k.k5 { background: #172c44; color: #9cccf7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pt-k.k5 { background: #172c44; color: #9cccf7; } }
+
+/* Mapa d'aules i llistes del dia */
+.pt-cos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+.pt-cos > .card { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 14px 16px; }
+.pt-cos .card-cap { margin-bottom: 8px; }
+.pt-mapa-enll { display: flex; gap: 14px; font-size: .88rem; }
+.pt-nota { margin: 0 0 8px; padding: 7px 12px; font-size: .84rem; }
+.pt-hora { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.pt-hora label { min-width: 92px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-hora input[type=range] { flex: 1; min-width: 80px; accent-color: var(--accent); min-height: 0; }
+.pt-hora-rang { font-size: .78rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pt-hora .btn { padding: 3px 10px; min-height: 0; }
+.pt-mapa-cos { min-height: 0; overflow: auto; margin: 0 -4px; padding: 2px 4px 4px; }
+.pt-edifici { margin: 10px 0 6px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
+.pt-edifici:first-child { margin-top: 0; }
+.pt-aules { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.pt-aula { display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; min-height: 70px; padding: 8px 10px; border: 0; border-radius: 12px; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: opacity .15s, transform .12s; }
+.pt-aula:hover { transform: translateY(-1px); }
+.pt-aula.ocupada { background: var(--pc, #6b7090); color: var(--pt, #fff); }
+.pt-aula.nl { background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.pt-aula.lliure { background: transparent; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
+.pt-aula.lliure strong { color: var(--ok); }
+.pt-aula-n { color: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .02em; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-aula-n i { font-style: normal; font-weight: 700; padding: 0 5px; border-radius: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.pt-aula strong { font-size: .84rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pt-aula small { margin-top: auto; color: inherit; font-size: .72rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-aula.destaca { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pt-aula.apaga { opacity: .25; }
+
+.pt-pest { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.pt-pest button { flex: 1; min-width: 0; padding: 7px 6px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.pt-pest button small { font-weight: 700; font-size: .72rem; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink-3) 14%, transparent); }
+.pt-pest button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 24, 60, .12); }
+.pt-filtre { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; padding: 0 12px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-3); }
+.pt-filtre[hidden] { display: none; }
+.pt-filtre input { flex: 1; min-width: 0; min-height: 0 !important; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .88rem; outline: none; box-shadow: none; }
+.pt-dia-cos { min-height: 0; overflow: auto; margin: 0 -6px; padding: 0 6px; }
+.pt-dia-cos .dia-cap:first-child { margin-top: 8px; }
+.pt-buit { margin: 12px 0; font-size: .88rem; }
+.pt-llista { list-style: none; margin: 0; padding: 0; }
+.pt-fila { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 30px; gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); }
+.pt-fila:last-child { border-bottom: 0; }
+.pt-fila[hidden] { display: none; }
+.pt-fila-t { min-width: 0; }
+.pt-fila-t strong, .pt-fila-t small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-fila-t strong { font-size: .88rem; font-weight: 700; }
+.pt-fila-t small { font-size: .76rem; color: var(--ink-3); }
+.pt-hores { font-size: .8rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-hores small { display: block; font-weight: 500; color: var(--ink-3); }
+.pt-estat { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.pt-estat.dins { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.pt-estat.ve { background: transparent; box-shadow: inset 0 0 0 2px var(--ink-3); }
+.pt-falta { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink-3); cursor: pointer; }
+.pt-falta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pt-falta:hover, .pt-falta:focus-visible { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.pt-classe { grid-template-columns: 44px 6px minmax(0, 1fr); cursor: pointer; border-radius: 0; }
+.pt-classe:hover { background: var(--surface-2); }
+.pt-classe.ara { background: color-mix(in srgb, var(--ok) 9%, transparent); }
+.pt-prg { align-self: stretch; width: 6px; border-radius: 3px; background: var(--pc); }
+.pt-avis { color: var(--warn); font-weight: 700; }
+
+/* Xifres del curs (finestra) */
+.pt-xifres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pt-xifra { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: inherit; text-decoration: none; }
+.pt-xifra b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
+.pt-xifra span { font-size: .84rem; color: var(--ink-3); }
+.pt-xifres-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; }
+.pt-xifres-2 h3 { margin: 0 0 8px; }
+.pt-xifres-2 .barres { height: 170px; }
+
+/* Portàtil i tauleta apaïsada: tot dins la pantalla */
+@media (min-width: 861px) and (min-height: 560px) {
+  main:has(> .portada) { padding-bottom: 20px; }
+  .portada { height: calc(100dvh - 62px - 20px - 20px); min-height: 480px; }
+  .pt-cos { flex: 1; min-height: 0; align-items: stretch; }
+  .pt-cos > .card { max-height: 100%; }
+}
+@media (max-width: 1100px) and (min-width: 861px) {
+  .pt-ks { gap: 8px; }
+  .pt-k { padding: 9px 11px 10px; }
+  .pt-k b { font-size: 1.5rem; }
+  .pt-cos { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); }
+  .pt-aules { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+/* Mòbil i tauleta vertical: una columna, la pàgina fa scroll */
+@media (max-width: 860px) {
+  .pt-cerca { flex: 1 1 100%; order: 3; }
+  .pt-ks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-ks > .k5 { grid-column: 1 / -1; }
+  .pt-cos { grid-template-columns: minmax(0, 1fr); }
+  .pt-dia-cos { max-height: 70vh; }
+  .pt-xifres, .pt-xifres-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  .pt-ks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pt-ks > :nth-child(-n+3) { grid-column: span 2; }
+  .pt-ks > .k4, .pt-ks > .k5 { grid-column: span 3; }
+}
+@media (max-width: 560px) {
+  .pt-aules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-hora { flex-wrap: wrap; gap: 4px 10px; }
+  .pt-hora input[type=range] { order: 3; flex: 1 1 100%; }
+  .pt-hora-rang { margin-left: auto; }
+}
+
+/* Menú inferior del mòbil per a l'equip directiu: Inici, Calendari, Aules, Alumnat i Més
+   (passar llista i el meu horari són al menú, a «Docència») */
+.tabbar .tab-admin { display: none !important; }
+@media (max-width: 860px) {
+  body.vista-admin .tabbar .tab-admin:not([hidden]) { display: flex !important; }
+  body.vista-admin .tabbar [data-nav="avui"], body.vista-admin .tabbar [data-nav="meu"], body.vista-admin .tabbar [data-nav="absencies"] { display: none !important; }
+}
+.pt-filtre:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pt-filtre input:focus, .pt-filtre input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+.pt-filtre input { text-overflow: ellipsis; }
+@media (max-width: 1180px) and (min-width: 861px) {
+  .pt-cerca { flex-basis: 280px; }
+  .pt-cap-acc .btn span { display: none; }
+  .pt-cap-acc .btn { padding: 8px 10px; }
+}
+@media (max-width: 1100px) {
+  .pt-pest button { font-size: .82rem; padding: 7px 4px; }
+  .pt-pest button small { display: none; }
+}
+@media (max-width: 1100px) { .pt-k > small { white-space: normal; line-height: 1.3; } }

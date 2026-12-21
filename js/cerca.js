@@ -151,10 +151,10 @@ function ves(i) {
   if (location.hash === x.href) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x.href;
 }
 
-export async function obreCerca() {
+export async function obreCerca(q = '') {
   if (document.body.classList.contains('tancat')) return; // sense sessió no hi ha res a cercar
   if (dlg.open) { $('input', dlg).select(); return; }
-  $('input', dlg).value = '';
+  $('input', dlg).value = typeof q === 'string' ? q : '';
   sel = 0;
   $('[data-resultats]', dlg).innerHTML = '<p class="muted cerca-buit">Carregant…</p>';
   dlg.showModal();
