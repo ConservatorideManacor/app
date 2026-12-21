@@ -297,10 +297,12 @@ details.card[open] summary { margin-bottom: 8px; }
 .fitxa-val > input[name=titol] { font-weight: 700; font-size: .98rem; }
 .fitxa-sel { display: flex; align-items: center; gap: 8px; max-width: 360px; }
 .fitxa-quan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.fitxa-quan input[type=date] { width: 134px; }
-.fitxa-quan input[type=time] { width: 88px; }
+/* Amplada natural del camp (mai fixa): així el navegador no talla l'hora ni la data */
+.fitxa-quan input[type=date], .fitxa-quan input[type=time] { width: auto; min-width: 0; flex: none; box-sizing: content-box; }
 .fitxa-quan input[hidden] { display: none; }
+.fitxa-moment { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .fitxa-a { color: var(--ink-3); font-weight: 600; }
+.fitxa-de { display: none; }
 .fitxa-check { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--ink-2); margin-left: 6px; cursor: pointer; white-space: nowrap; }
 .fitxa-check input { width: 16px; height: 16px; margin: 0; }
 .fitxa-files:not(:has(input)) .fitxa-et { padding-top: 0; }
@@ -309,7 +311,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .fitxa-val .sel-et { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 3px 6px; border-radius: 10px; }
 .fitxa-val .sel-et-xips { display: contents; }
 .fitxa-val .sel-et-xips > small { display: none; }
-.fitxa-val .sel-et input { flex: 1; min-width: 200px; width: auto; padding: 4px 2px; }
+.fitxa-val .sel-et input { flex: 1; min-width: min(200px, 100%); width: auto; padding: 4px 2px; text-overflow: ellipsis; }
 .fitxa-val .chips { margin-top: 5px !important; gap: 4px; }
 .fitxa-val .chips .chip { padding: 2px 9px; font-size: .78rem; min-height: 0; }
 .fitxa-peu { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px 12px; border-top: 1px solid var(--line); }
@@ -320,4 +322,8 @@ details.card[open] summary { margin-bottom: 8px; }
   .fitxa-cap { flex-wrap: wrap; }
   .fitxa-botons { width: 100%; }
   .fitxa-botons .fitxa-x { margin-left: auto; }
+  /* «de [dia][hora]» / «a [dia][hora]», alineats un davall l'altre */
+  .fitxa-de { display: inline; }
+  .fitxa-moment .fitxa-a { width: 1.3em; flex: none; }
+  .fitxa-check { margin-left: 0; }
 }

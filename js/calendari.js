@@ -564,11 +564,11 @@ async function fitxaEdita(d, e, refresca, P) {
       ${fila(propi ? 'Tipus' : 'Calendari', `<span class="fitxa-sel"><span class="dot"></span>${selCal}</span>`)}
       ${fila('Títol <b class="req">*</b>', `<input type="text" name="titol" required value="${esc(v.titol)}" placeholder="Què és?">`)}
       ${fila('Quan', `<div class="fitxa-quan">
-          <input type="date" name="dia" required value="${esc(v.inici.slice(0, 10))}" aria-label="Dia d'inici">
-          <input type="time" name="hIni" step="300" value="${esc(v.totElDia ? '18:00' : v.inici.slice(11, 16))}" aria-label="Hora d'inici" data-hora>
-          <span class="fitxa-a">a</span>
+          <span class="fitxa-moment"><span class="fitxa-a fitxa-de">de</span><input type="date" name="dia" required value="${esc(v.inici.slice(0, 10))}" aria-label="Dia d'inici">
+          <input type="time" name="hIni" step="300" value="${esc(v.totElDia ? '18:00' : v.inici.slice(11, 16))}" aria-label="Hora d'inici" data-hora></span>
+          <span class="fitxa-moment"><span class="fitxa-a">a</span>
           <input type="date" name="diaFi" value="${esc(diaFi)}" aria-label="Dia d'acabar">
-          <input type="time" name="hFi" step="300" value="${esc(v.totElDia ? '19:00' : v.fi.slice(11, 16))}" aria-label="Hora d'acabar" data-hora>
+          <input type="time" name="hFi" step="300" value="${esc(v.totElDia ? '19:00' : v.fi.slice(11, 16))}" aria-label="Hora d'acabar" data-hora></span>
           <label class="fitxa-check"><input type="checkbox" name="totElDia" ${v.totElDia ? 'checked' : ''}> Tot el dia</label>
         </div>`)}
       ${fila('Descripció', `<textarea name="descripcio" rows="2">${esc(v.descripcio || '')}</textarea>`)}
@@ -656,7 +656,7 @@ function selectorEtiquetes(cont, inicials, noms) {
   let opcions = Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => ({ id, nom, sub: 'general' }));
   cont.innerHTML = `<div class="sel-et">
       <div class="sel-et-xips" data-xips></div>
-      <input type="search" placeholder="Escriu un grup, un professor, un alumne… o «tot»" aria-label="Afegeix qui ho veu" data-cerca-et autocomplete="off">
+      <input type="search" placeholder="Grup, professor, alumne… o «tot»" aria-label="Afegeix qui ho veu" data-cerca-et autocomplete="off">
       <div class="sel-et-llista" data-llista hidden></div>
     </div>
     <div class="chips" style="margin-top:6px">${Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => `<button type="button" class="chip" data-rapid="${id}">＋ ${esc(nom)}</button>`).join('')}</div>`;
