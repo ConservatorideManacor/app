@@ -551,15 +551,15 @@ async function fitxaEdita(d, e, refresca, P) {
     : `<select name="cal">${cals.map(([id, c]) => `<option value="${id}" ${id === String(v.cal) ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select>`;
   modal(`<form class="fitxa-ev" data-f style="--c:${e ? colorEv(e) : (propi ? PROPI.color : colors[v.cal] || CALENDARIS[v.cal]?.color || '#8b8d98')}">
     <div class="fitxa-cap">
-      <h2>${e ? 'Modifica l\'esdeveniment' : (propi ? 'Nova activitat pròpia' : 'Nou esdeveniment')}</h2>
+      <div><h2>${e ? 'Modifica l\'esdeveniment' : (propi ? 'Nova activitat pròpia' : 'Nou esdeveniment')}</h2>
+        ${e?.font === 'gwido' ? '<small class="fitxa-avis">Ve del Gwido: si el canviau aquí, les còpies noves del Gwido ja no el tocaran.</small>' : ''}
+        ${propi ? '<small class="fitxa-avis">Activitat pròpia: es guarda només en aquest navegador.</small>' : ''}</div>
       <div class="fitxa-botons">
         <button class="btn" data-desa>Desa</button>
         ${e ? '<button type="button" class="btn btn-ghost" data-nou-copia title="Desa una còpia com a esdeveniment nou i deixa aquest tal com era">Desa com a nou</button>' : ''}
         <button type="button" class="fitxa-x" data-close aria-label="Tanca">×</button>
       </div>
     </div>
-    ${e?.font === 'gwido' ? '<p class="note">Ve del Gwido. Si el canviau aquí, les còpies noves del Gwido ja no el tocaran.</p>' : ''}
-    ${propi ? '<p class="note">Activitat pròpia: es guarda només en aquest navegador.</p>' : ''}
     <div class="fitxa-files">
       ${fila(propi ? 'Tipus' : 'Calendari', `<span class="fitxa-sel"><span class="dot"></span>${selCal}</span>`)}
       ${fila('Títol <b class="req">*</b>', `<input type="text" name="titol" required value="${esc(v.titol)}" placeholder="Què és?">`)}
@@ -571,9 +571,9 @@ async function fitxaEdita(d, e, refresca, P) {
           <input type="time" name="hFi" step="300" value="${esc(v.totElDia ? '19:00' : v.fi.slice(11, 16))}" aria-label="Hora d'acabar" data-hora>
           <label class="fitxa-check"><input type="checkbox" name="totElDia" ${v.totElDia ? 'checked' : ''}> Tot el dia</label>
         </div>`)}
-      ${fila('Descripció', `<textarea name="descripcio" rows="4">${esc(v.descripcio || '')}</textarea>`)}
+      ${fila('Descripció', `<textarea name="descripcio" rows="2">${esc(v.descripcio || '')}</textarea>`)}
       ${fila('On', `<input type="text" name="lloc" value="${esc(v.lloc || '')}" list="llocs-ev" placeholder="Aula, auditori…"><datalist id="llocs-ev">${llocs.map(l => `<option>${esc(l)}</option>`).join('')}</datalist>`)}
-      ${propi ? '' : fila('Qui ho veu', '<div data-etiquetes></div><small class="muted">Cada persona etiquetada (i les famílies dels alumnes) ho veurà al seu calendari.</small>')}
+      ${propi ? '' : fila('<span title="Cada persona etiquetada (i les famílies dels alumnes) ho veurà al seu calendari">Qui ho veu</span>', '<div data-etiquetes></div>')}
     </div>
     ${e ? `<div class="fitxa-peu">${enllacsEv(e)}<button type="button" class="btn btn-danger btn-sm" data-esborra style="margin-left:auto">Esborra</button></div>` : ''}
   </form>`, dlg => {
