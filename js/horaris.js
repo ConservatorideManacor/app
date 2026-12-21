@@ -317,7 +317,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
   const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
   const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
-  const PX = plantilla ? 1.15 : 1.5;
+  const PX = plantilla ? 1 : 1.5;
   // Plantilla: les hores sense cap classe en tota la setmana (2 h o més) es pleguen en una franja estreta
   const plecs = [];
   if (plantilla && visibles.length) {
@@ -633,18 +633,26 @@ function vistaUn(main, M, tipus, id, refresca) {
   const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean)
     : tipus === 'assignatura' ? Object.values(M.grups).filter(x => x.assig === id).sort((a, b) => ordrePrograma(a.programa) - ordrePrograma(b.programa) || b.permanent - a.permanent || a.mostra.localeCompare(b.mostra, 'ca')) : [];
 
+  // Professorat i aules: l'horari assignat de dilluns a divendres (sense dates ni festius)
+  const fixa = tipus === 'professor' || tipus === 'espai';
   main.innerHTML = `${capcalera(M, nom, sub, `<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>${tipus === 'professor' && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Si falta un dia…</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`)}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
     ${g ? fitxaGrup(M, g) : ''}
     ${membres.length ? `<section class="card" style="margin-bottom:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
     ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
     ${tipus === 'assignatura' && grupsAlumne.length ? perPrograma(grupsAlumne) : ''}
-    ${tipus === 'professor' ? '' : navSetmana()}
-    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: tipus === 'professor' }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${fixa ? '' : navSetmana()}
+    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: fixa }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${tipus === 'professor' ? '<div data-fitxa-prof class="fitxa-prof-sota"></div>' : ''}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>${tipus === 'assignatura' ? `Grups i classes (${grupsAlumne.length})` : 'Grups'}</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : tipus === 'assignatura' ? x.mostra + ' (individual)' : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${tipus === 'assignatura' ? `<span class="prg-nom"><i class="prg" style="--pc:${colorPrograma(x.programa)}"></i>${esc(x.programa || '—')}</span> <small class="muted">· ${x.alumnes} alumne${x.alumnes === 1 ? '' : 's'}</small>` : fitxa('assignatura', x.assig, x.assig)}</td><td>${x.titularId ? fitxa('professor', x.titularId, M.profs[x.titularId]?.nom || x.titular) : esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
+  // Horari fix amb scroll intern: comença on hi ha la primera classe
+  const cos = fixa && $('.hg-plantilla .hg-cos', main);
+  if (cos && cos.scrollHeight > cos.clientHeight) {
+    const primera = Math.min(...[...cos.querySelectorAll('.hb.prg')].map(b => b.offsetTop));
+    if (isFinite(primera)) cos.scrollTop = Math.max(0, primera - 24);
+  }
   if (g) lligaFitxaGrup(main, M, g, refresca);
   const sb = $('[data-substitucio]', main);
   if (sb) sb.onclick = () => finestraSubstitucio(M, id);

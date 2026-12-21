@@ -516,3 +516,9 @@ details.card[open] summary { margin-bottom: 8px; }
   .hg-plantilla .hg-cap { padding-left: 0; }
   .hg-plantilla .hg-dia { padding: 9px 2px; font-size: .8rem; text-align: center; }
 }
+/* Horaris fixos (professorat i aules) a l'ordinador: els llargs fan scroll dins el quadre i els dies sempre es veuen */
+@media (min-width: 761px) {
+  .hg-plantilla .hg-cos { max-height: max(360px, calc(100vh - 300px)); overflow-y: auto; scrollbar-gutter: stable; }
+  .hg-plantilla .hg-cap { overflow: hidden; scrollbar-gutter: stable; }
+  .hg-plantilla .hb { font-size: .7rem; }
+}
