@@ -512,8 +512,8 @@ function pintaSetmanaLlista(cos, llista, d) {
       <section class="sl-dia ${c.iso === avui ? 'avui' : ''} ${c.festiu ? 'festiu' : ''} ${c.evs.length || c.fr.length ? '' : 'buit'}">
         <button class="sl-cap" data-dia-mes="${c.iso}" title="Veure el dia"><small>${DIES[(c.x.getDay() + 6) % 7]}</small> <b>${c.x.getDate()}</b></button>
         <div class="sl-cos">
-          ${c.fr.map(f => `<div class="sl-franja ${esFestiu(f) ? 'festiu' : ''}">${esc(f.titol)}</div>`).join('')}
-          ${c.evs.map(e => targeta(e, c.iso)).join('')}
+          ${c.fr.length || c.evs.some(e => e.totElDia) ? `<div class="sl-totdia">${c.fr.map(f => `<div class="sl-franja ${esFestiu(f) ? 'festiu' : ''}">${esc(f.titol)}</div>`).join('')}${c.evs.filter(e => e.totElDia).map(e => targeta(e, c.iso)).join('')}</div>` : ''}
+          ${c.evs.filter(e => !e.totElDia).map(e => targeta(e, c.iso)).join('')}
           ${!c.evs.length && !c.fr.length ? '<span class="sl-res">—</span>' : ''}
         </div>
       </section>`).join('')}

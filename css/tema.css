@@ -400,3 +400,6 @@ details.card[open] summary { margin-bottom: 8px; }
   .cal-head:has(.cal-mode) { flex-wrap: wrap; }
   .cal-head:has(.cal-mode) h2 { flex: 1 1 100%; }
 }
+/* Tot el dia (franges i activitats sense hora) separat de les activitats amb hora */
+.sl-totdia { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; margin-bottom: 5px; border-bottom: 1px dashed var(--line); }
+.sl-totdia:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
