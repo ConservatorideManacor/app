@@ -403,3 +403,12 @@ details.card[open] summary { margin-bottom: 8px; }
 /* Tot el dia (franges i activitats sense hora) separat de les activitats amb hora */
 .sl-totdia { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; margin-bottom: 5px; border-bottom: 1px dashed var(--line); }
 .sl-totdia:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+/* Aules lliures: hores sense cap classe plegades */
+.ll-plec { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
+.ll-eix .ll-plec { border: 0; opacity: .7; }
+.lliures { gap: 3px; }
+.ll-fila { padding: 4px 8px; }
+.ll-barra { height: 22px; }
+/* L'eix d'hores alineat amb les barres (les files tenen 8 px de marge i 1 px de vora) */
+.ll-eix { padding-inline: 9px; }
