@@ -233,6 +233,8 @@ export async function carregaModel() {
 export const actiu = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
 export const dilluns = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 export const diaDe = (mon, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return x; };
+// Setmana de referència de l'horari assignat: l'actual (o la primera/darrera del curs si som fora del curs)
+export const setmanaRef = M => { const a = new Date(), ini = dataLocal(M.curs.inici), fi = dataLocal(M.curs.fi); return dilluns(a < ini ? ini : a > fi ? fi : a); };
 // Dues sessions es trepitgen (mateix dia, hores que se solapen i algun dia del curs en comú)?
 const solapen = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi
   && (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
@@ -304,8 +306,10 @@ export function textos(s, tipus, M) {
 
 // ---------- Graella setmanal ----------
 export function graella(sess, tipus, M, setmana, opcions = {}) {
-  const mon = setmana;
-  const avui = isoDia(new Date());
+  // Plantilla: l'horari assignat de dilluns a divendres, sense dates, festius ni avisos de la setmana
+  const plantilla = !!opcions.plantilla;
+  const mon = plantilla ? setmanaRef(M) : setmana;
+  const avui = plantilla ? '' : isoDia(new Date());
   const visibles = ajunta(sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M)));
   // Dissabte i diumenge surten si hi ha classes o si són lectius a Configuració → Opcions
   const lectius = M.opcions?.diesLectius || [];
@@ -313,7 +317,21 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
   const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
   const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
-  const PX = 1.5;
+  const PX = plantilla ? 1.15 : 1.5;
+  // Plantilla: les hores sense cap classe en tota la setmana (2 h o més) es pleguen en una franja estreta
+  const plecs = [];
+  if (plantilla && visibles.length) {
+    const iv = visibles.map(s => [s.ini, s.fi]).sort((a, b) => a[0] - b[0]);
+    let fiAnt = iv[0][1];
+    for (const [a, b] of iv.slice(1)) {
+      const d = Math.ceil(fiAnt / 60) * 60, f = Math.floor(a / 60) * 60;
+      if (f - d >= 120) plecs.push([d, f]);
+      fiAnt = Math.max(fiAnt, b);
+    }
+  }
+  const PLEC = 22;
+  const y = m => { let px = (m - ini) * PX; for (const [d, f] of plecs) if (m > d) px -= (Math.min(m, f) - d) * PX - (m >= f ? PLEC : PLEC * (m - d) / (f - d)); return px; };
+  const plegada = m => plecs.some(([d, f]) => m > d && m < f);
   const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
   const hores = [];
   for (let m = ini; m <= fi; m += 60) hores.push(m);
@@ -321,7 +339,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   const col = i => {
     const dt = diaDe(mon, i);
     const iso = isoDia(dt);
-    const festa = M.noLectius.get(iso);
+    const festa = plantilla ? '' : M.noLectius.get(iso);
     const l = visibles.filter(s => s.dia === i).sort((a, b) => a.ini - b.ini || b.fi - a.fi);
     // Carrils: les sessions que es trepitgen es posen una al costat de l'altra
     const blocs = [];
@@ -341,29 +359,30 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
     if (grup.length) tanca();
     const ara = new Date();
     const minAra = ara.getHours() * 60 + ara.getMinutes();
-    return `<div class="hg-col ${iso === avui ? 'avui' : ''} ${festa ? 'festa' : ''}" data-col="${i}" style="height:${(fi - ini) * PX}px">
-      ${hores.map(m => `<div class="hg-linia" style="top:${(m - ini) * PX}px"></div>${m < fi ? [15, 30, 45].map(q => `<div class="hg-linia ${q === 30 ? 'mitja' : 'quart'}" style="top:${(m + q - ini) * PX}px"></div>`).join('') : ''}`).join('')}
+    return `<div class="hg-col ${iso === avui ? 'avui' : ''} ${festa ? 'festa' : ''}" data-col="${i}" style="height:${y(fi)}px">
+      ${plecs.map(([d, f]) => `<div class="hg-plec" style="top:${y(d)}px;height:${PLEC}px"></div>`).join('')}
+      ${hores.filter(m => !plegada(m)).map(m => `<div class="hg-linia" style="top:${y(m)}px"></div>${m < fi && !plegada(m + 1) ? [15, 30, 45].map(q => `<div class="hg-linia ${q === 30 ? 'mitja' : 'quart'}" style="top:${y(m + q)}px"></div>`).join('') : ''}`).join('')}
       ${festa ? `<div class="hg-festa">${esc(festa)}</div>` : ''}
       ${blocs.map(({ s, k, n }) => {
         const { t, sub } = textos(s, tipus, M);
-        const h = (s.fi - s.ini) * PX;
+        const h = y(s.fi) - y(s.ini);
         const prg = opcions.perPrograma !== false && s.tipus === 'l' && s.grup?.programa;
         return `<button class="hb cat-${s.cat}${prg ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
-          style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
+          style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${y(s.ini)}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}${prg ? ' · ' + prg : ''}`)}">
           <b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
       }).join('')}
-      ${iso === avui && minAra > ini && minAra < fi ? `<div class="hg-ara" style="top:${(minAra - ini) * PX}px"></div>` : ''}
+      ${iso === avui && minAra > ini && minAra < fi ? `<div class="hg-ara" style="top:${y(minAra)}px"></div>` : ''}
     </div>`;
   };
   const dies = [...Array(nDies).keys()];
   const diaMobil = Math.min(Math.max(((new Date().getDay() + 6) % 7), 0), nDies - 1);
-  return `<div class="hg" data-mobil="${diaMobil}" style="--dies:${nDies}">
+  return `<div class="hg${plantilla ? ' hg-plantilla' : ''}" data-mobil="${diaMobil}" style="--dies:${nDies}">
     <div class="hg-cap"><div></div>${dies.map(i => {
       const dt = diaDe(mon, i), iso = isoDia(dt);
-      return `<button class="hg-dia ${iso === avui ? 'avui' : ''} ${i === diaMobil ? 'sel' : ''}" data-dia-mobil="${i}">${DIES[i]} <small>${dt.getDate()}/${dt.getMonth() + 1}</small>${M.info.get(iso) ? `<em>${esc(M.info.get(iso))}</em>` : ''}</button>`;
+      return `<button class="hg-dia ${iso === avui ? 'avui' : ''} ${i === diaMobil ? 'sel' : ''}" data-dia-mobil="${i}">${DIES[i]}${plantilla ? '' : ` <small>${dt.getDate()}/${dt.getMonth() + 1}</small>${M.info.get(iso) ? `<em>${esc(M.info.get(iso))}</em>` : ''}`}</button>`;
     }).join('')}</div>
-    <div class="hg-cos"><div class="hg-hores" style="height:${(fi - ini) * PX}px">${hores.map(m => `<span style="top:${(m - ini) * PX}px">${hhmm(m)}</span>`).join('')}</div>
+    <div class="hg-cos"><div class="hg-hores" style="height:${y(fi)}px">${hores.filter(m => !plegada(m)).map(m => `<span style="top:${y(m)}px">${hhmm(m)}</span>`).join('')}</div>
       ${dies.map(col).join('')}</div>
   </div>`;
 }
@@ -619,10 +638,10 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${g ? fitxaGrup(M, g) : ''}
     ${membres.length ? `<section class="card" style="margin-bottom:16px"><h2>Alumnat del grup (${membres.length})</h2><div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div></section>` : ''}
     ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
-    ${tipus === 'professor' ? '<div data-fitxa-prof></div>' : ''}
     ${tipus === 'assignatura' && grupsAlumne.length ? perPrograma(grupsAlumne) : ''}
-    ${navSetmana()}
-    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${tipus === 'professor' ? '' : navSetmana()}
+    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: tipus === 'professor' }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${tipus === 'professor' ? '<div data-fitxa-prof class="fitxa-prof-sota"></div>' : ''}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>${tipus === 'assignatura' ? `Grups i classes (${grupsAlumne.length})` : 'Grups'}</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : tipus === 'assignatura' ? x.mostra + ' (individual)' : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${tipus === 'assignatura' ? `<span class="prg-nom"><i class="prg" style="--pc:${colorPrograma(x.programa)}"></i>${esc(x.programa || '—')}</span> <small class="muted">· ${x.alumnes} alumne${x.alumnes === 1 ? '' : 's'}</small>` : fitxa('assignatura', x.assig, x.assig)}</td><td>${x.titularId ? fitxa('professor', x.titularId, M.profs[x.titularId]?.nom || x.titular) : esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);

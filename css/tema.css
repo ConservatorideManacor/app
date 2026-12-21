@@ -481,3 +481,9 @@ details.card[open] summary { margin-bottom: 8px; }
 @media (min-width: 861px) and (min-height: 880px) {
   .pt-aula small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
+/* Fitxa del professor: l'horari assignat primer (compacte) i les dades a sota */
+.fitxa-prof-sota .fitxa-prof { margin: 16px 0 0 !important; }
+.hg-plantilla .hg-dia { padding-block: 6px; }
+.hg-plantilla .hb { font-size: .74rem; line-height: 1.2; }
+.hg-plec { position: absolute; left: 0; right: 0; pointer-events: none; border-block: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
