@@ -347,7 +347,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
       ${blocs.map(({ s, k, n }) => {
         const { t, sub } = textos(s, tipus, M);
         const h = (s.fi - s.ini) * PX;
-        const prg = opcions.perPrograma && s.tipus === 'l' && s.grup?.programa;
+        const prg = opcions.perPrograma !== false && s.tipus === 'l' && s.grup?.programa;
         return `<button class="hb cat-${s.cat}${prg ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
           style="${prg ? `--pc:${colorPrograma(prg)};` : ''}top:${(s.ini - ini) * PX}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}${prg ? ' · ' + prg : ''}`)}">
@@ -382,7 +382,7 @@ function perPrograma(gs) {
         <em>${durades(l)}</em></div>`;
     }).join('')}</div></section>`;
 }
-// Llegenda de l'horari del professor: un color per programa (i les tutories i reunions a part)
+// Llegenda dels horaris (professorat, alumnes, grups, aules, assignatures): un color per programa (i les tutories i reunions a part)
 export const llegendaProgrames = sess => `<div class="hg-llegenda">${programesDe(sess).map(p => `<span><i class="prg" style="--pc:${colorPrograma(p)}"></i>${esc(p)}</span>`).join('')}${sess.some(s => s.tipus === 'nl') ? `<span><i class="cat-nl"></i>${CATS.nl}</span>` : ''}</div>`;
 
 // ---------- Exportació (.ics) ----------
@@ -424,13 +424,12 @@ export function obreSessio(s, tipus, M, iso = '') {
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
-    <span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>
+    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span></div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>
       ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
-      <tr><th>Assignatura</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>
-      ${g.programa ? `<tr><th>Programa</th><td><span class="prg-nom"><i class="prg" style="--pc:${colorPrograma(g.programa)}"></i>${esc(g.programa)}</span></td></tr>` : ''}` : ''}
+      <tr><th>Assignatura</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
       <tr><th>Aula</th><td>${aula ? enllac('espai', aula.id, `${aula.nom} (${aula.edifici})`) : 'A determinar'}</td></tr>
       <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
       ${g ? `<tr><th>Places</th><td>${g.alumnes} alumnes de ${g.places} places</td></tr>` : ''}
@@ -610,7 +609,6 @@ function vistaUn(main, M, tipus, id, refresca) {
     resum = e?.membres ? `Membres: ${esc(e.membres)}` : '';
   }
   const meus = confs.filter(c => sess.includes(c.a) || sess.includes(c.b));
-  const cats = new Set(sess.map(s => s.cat));
   const g = tipus === 'grup' ? M.grups[id] : null;
   const membres = tipus === 'grup' && g ? (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean) : [];
   const grupsAlumne = tipus === 'alumne' && M.alumnes[id] ? M.alumnes[id].grups.map(x => M.grups[x]).filter(Boolean)
@@ -624,7 +622,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${tipus === 'professor' ? '<div data-fitxa-prof></div>' : ''}
     ${tipus === 'assignatura' && grupsAlumne.length ? perPrograma(grupsAlumne) : ''}
     ${navSetmana()}
-    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, perPrograma: tipus === 'professor' }) + (tipus === 'professor' ? llegendaProgrames(sess) : llegenda(cats)) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>${tipus === 'assignatura' ? `Grups i classes (${grupsAlumne.length})` : 'Grups'}</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : tipus === 'assignatura' ? x.mostra + ' (individual)' : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${tipus === 'assignatura' ? `<span class="prg-nom"><i class="prg" style="--pc:${colorPrograma(x.programa)}"></i>${esc(x.programa || '—')}</span> <small class="muted">· ${x.alumnes} alumne${x.alumnes === 1 ? '' : 's'}</small>` : fitxa('assignatura', x.assig, x.assig)}</td><td>${x.titularId ? fitxa('professor', x.titularId, M.profs[x.titularId]?.nom || x.titular) : esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);

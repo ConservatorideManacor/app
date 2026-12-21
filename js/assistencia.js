@@ -1,6 +1,6 @@
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
 import {
-  carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegenda, llegendaProgrames, dilluns, diaDe,
+  carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegendaProgrames, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
 } from './horaris.js';
 import { ambServidor, assistenciaServidor, perfil, tutoriesServidor } from './servidor.js';
@@ -262,7 +262,7 @@ export async function vistaMeu(main) {
       </div>`).join('')}</div>
       <details class="graella-plegada"><summary>Veure la graella completa</summary>
         ${navSetmana()}
-        ${graella(sess, 'professor', M, setmanaActual(M), { marca, perPrograma: true })}
+        ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
         ${llegendaProgrames(sess)}
         <p class="muted hg-marques"><span class="hb-m fet"></span> llista passada <span class="hb-m pendent"></span> pendent de passar</p>
       </details>
@@ -295,7 +295,7 @@ async function vistaMevaAlumne(main, M, P) {
     ${ids.map(id => {
       const sess = M.sessions.filter(s => s.alumnes.includes(id));
       return `${ids.length > 1 ? `<h2 style="margin:18px 0 8px">${esc(M.alumnes[id].nom)}</h2>` : ''}
-        ${graella(sess, 'alumne', M, setmanaActual(M))}${llegenda(new Set(sess.map(s => s.cat)))}<div data-assistencia="${esc(id)}"></div>`;
+        ${graella(sess, 'alumne', M, setmanaActual(M))}${llegendaProgrames(sess)}<div data-assistencia="${esc(id)}"></div>`;
     }).join('')}`;
   lligaComuns(main, M, refresca, () => ({ nom: P.nom, sess: M.sessions.filter(s => s.alumnes.some(a => ids.includes(a))) }), 'alumne');
   for (const el of $$('[data-assistencia]', main)) await seccioAssistencia(el, M, 'alumne', el.dataset.assistencia);
@@ -345,7 +345,7 @@ export async function vistaLlista(main) {
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="${torna}">${origen === 'avui' ? 'Avui' : 'Assistència'}</a> · passa llista</span>
       <h1>${grups.length > 1 ? titolClasse(b, M) : enllacGrup(grups[0], titolSessio(b))}</h1>
-      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(grups[0].assignatura) + ' · ' : ''}${aula(M, b.espaiId)}${prof ? ' · ' + fitxa('professor', prof.id, prof.nom) : ''}</p></div>
+      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(assigCurta(grups[0].assignatura)) + ' · ' : ''}${aula(M, b.espaiId)}${prof ? ' · ' + fitxa('professor', prof.id, prof.nom) : ''}</p></div>
       <div class="hg-accions"><a class="btn btn-ghost btn-sm" href="#/horaris/grup/${encodeURIComponent(grups[0].id)}">Fitxa del grup</a></div></div>
 
     <div class="card llista">
