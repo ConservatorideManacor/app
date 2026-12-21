@@ -317,7 +317,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Sense classes, la franja de Configuració → Opcions (per defecte 15:00–21:00)
   const ini = visibles.length ? Math.floor(Math.min(...visibles.map(s => s.ini)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.inici) ?? 15 * 60);
   const fi = visibles.length ? Math.ceil(Math.max(...visibles.map(s => s.fi)) / 60) * 60 : (hhmmAMinuts(M.opcions?.horari?.fi) ?? 21 * 60);
-  const PX = plantilla ? 1.15 : 1.5;
+  let PX = plantilla ? 1.15 : 1.5;
   // Plantilla: les hores sense cap classe en tota la setmana (2 h o més) es pleguen en una franja estreta
   const plecs = [];
   if (plantilla && visibles.length) {
@@ -330,6 +330,11 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
     }
   }
   const PLEC = 22;
+  // Plantilla: l'escala s'ajusta perquè tot l'horari càpiga a l'alçada disponible (sense fer scroll)
+  if (plantilla && opcions.alcada) {
+    const minuts = (fi - ini) - plecs.reduce((t, [d, f]) => t + f - d, 0);
+    PX = Math.min(1.15, Math.max(0.7, (opcions.alcada - plecs.length * PLEC) / Math.max(minuts, 60)));
+  }
   const y = m => { let px = (m - ini) * PX; for (const [d, f] of plecs) if (m > d) px -= (Math.min(m, f) - d) * PX - (m >= f ? PLEC : PLEC * (m - d) / (f - d)); return px; };
   const plegada = m => plecs.some(([d, f]) => m > d && m < f);
   const conf = new Set((opcions.conflictes || []).flatMap(c => [c.a.id, c.b.id]));
@@ -640,7 +645,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
     ${tipus === 'assignatura' && grupsAlumne.length ? perPrograma(grupsAlumne) : ''}
     ${tipus === 'professor' ? '' : navSetmana()}
-    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: tipus === 'professor' }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: tipus === 'professor', alcada: innerWidth > 760 ? Math.max(380, innerHeight - 250) : 0 }) + llegendaProgrames(sess) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
     ${tipus === 'professor' ? '<div data-fitxa-prof class="fitxa-prof-sota"></div>' : ''}
     ${tipus === 'grup' || tipus === 'alumne' ? '<div data-assistencia></div>' : ''}
     ${grupsAlumne.length ? `<section class="card" style="margin-top:16px"><h2>${tipus === 'assignatura' ? `Grups i classes (${grupsAlumne.length})` : 'Grups'}</h2><div class="table-wrap"><table><tbody>${grupsAlumne.map(x => `<tr><td><a href="#/horaris/grup/${encodeURIComponent(x.id)}">${esc(x.permanent ? x.mostra : tipus === 'assignatura' ? x.mostra + ' (individual)' : assigCurta(x.assignatura) + ' (individual)')}</a></td><td>${tipus === 'assignatura' ? `<span class="prg-nom"><i class="prg" style="--pc:${colorPrograma(x.programa)}"></i>${esc(x.programa || '—')}</span> <small class="muted">· ${x.alumnes} alumne${x.alumnes === 1 ? '' : 's'}</small>` : fitxa('assignatura', x.assig, x.assig)}</td><td>${x.titularId ? fitxa('professor', x.titularId, M.profs[x.titularId]?.nom || x.titular) : esc(x.titular || '')}</td><td class="num">${x.sessions.map(s => `${DIES_CURTS[s.dia]} ${hhmm(s.ini)}`).join(', ') || '<small class="muted">sense horari</small>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;

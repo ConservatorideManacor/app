@@ -516,3 +516,8 @@ details.card[open] summary { margin-bottom: 8px; }
   .hg-plantilla .hg-cap { padding-left: 0; }
   .hg-plantilla .hg-dia { padding: 9px 2px; font-size: .8rem; text-align: center; }
 }
+/* Ordinador: si cal fer scroll, els noms dels dies queden fixos a dalt */
+@media (min-width: 761px) {
+  .hg-plantilla { overflow: clip; }
+  .hg-plantilla .hg-cap { position: sticky; top: 61px; z-index: 3; }
+}
