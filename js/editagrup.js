@@ -3,9 +3,10 @@
  * el valor del Gwido (js/canvisgrup.js); cada camp diferent diu què hi ha al Gwido i permet tornar-hi. */
 import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, toast, activitatDe } from './util.js';
 import { clauNL, dadesNL } from './canvisgrup.js';
+import { nCada, textCada, TEXT_FESTIU } from './setmanes.js';
 import { ambServidor, fitxes } from './servidor.js';
 import { noHiEs, marcaProf, nomsSubstituts } from './professorat.js';
-import { canviaGrup, canviaSessions, hhmm, minuts, solapen, titolSessio, DIES } from './horaris.js';
+import { canviaGrup, canviaSessions, hhmm, minuts, solapen, titolSessio, proximes, diaMes, DIES } from './horaris.js';
 
 let pendent = false; // hi ha canvis sense desar?
 export const edicioPendent = () => pendent;
@@ -35,11 +36,29 @@ function opcions(M) {
   const nomAula = id => M.espais[id]?.nom || 'sense aula';
   const quan = s => `${s.dia} ${s.inici}–${s.final}`;
   const dates = s => [s.des && `des del ${dmyDe(s.des)}`, s.fins && `fins al ${dmyDe(s.fins)}`].filter(Boolean).join(' ');
-  return { op, optsAula, optsQui, nomQui, nomAula, quan, dates };
+  // Quan es fa: dates i, si no és cada setmana, quines toquen
+  const periode = s => [dates(s) && 'Es fa ' + dates(s) || 'Tot el curs', s.cada > 1 && textCada(s.cada)].filter(Boolean).join(' · ');
+  const camps = (s, obert) => `<details ${obert || s.cada > 1 ? 'open' : ''}><summary>${periode(s)}</summary>
+      <div class="gr-dates"><label>Des del<input type="date" data-k="des" value="${s.des}"></label><label>Fins al<input type="date" data-k="fins" value="${s.fins}"></label>
+        <label>Cada quantes setmanes<select data-k="cada">${[...new Set([1, 2, 3, 4, s.cada])].sort((a, b) => a - b).map(n => op(String(n), n > 1 ? `Cada ${n} setmanes` : 'Cada setmana', String(s.cada))).join('')}</select></label>
+        <label data-toca>Una setmana que toca<input type="date" data-k="toca" value="${s.toca}" min="${M.curs.inici}" max="${M.curs.fi}"></label></div>
+      <small class="gr-prox" data-prox role="status"></small></details>`;
+  // Torna a escriure el resum i les tres pròximes dates, per veure de seguida si és correcte
+  const posaPeriode = (el, s) => {
+    $('summary', el).textContent = periode(s);
+    $('[data-toca]', el).hidden = !(s.cada > 1);
+    const h = alesHores(s), l = s.cada > 1 && s.toca && s.inici ? proximes(h, M) : [];
+    $('[data-prox]', el).textContent = !(s.cada > 1) ? '' : !s.toca ? 'Posau qualsevol dia d\'una setmana que es faci, passada o futura. Mentrestant, a l\'horari surt cada setmana.'
+      : `${l.length ? `Pròximes dates: ${l.map(x => `${s.dia} ${diaMes(x)}`).join(', ')}.` : 'Aquest curs ja no es fa més.'} ${TEXT_FESTIU}`;
+  };
+  // En triar cada quantes setmanes; si és cada setmana, no hi ha cap data a posar
+  const triaCada = (el, s, n) => { s.cada = +n; if (s.cada < 2) { s.toca = ''; $('[data-k=toca]', el).value = ''; } };
+  return { op, optsAula, optsQui, nomQui, nomAula, quan, dates, camps, posaPeriode, triaCada };
 }
 const nota = (l, err = []) => [...err.map(t => `<small class="gr-error">${esc(t)}</small>`), ...l.map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`)].join('');
-const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins });
-const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins'].filter(k => a[k] !== b[k]);
+const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins, cada: s.cada, toca: s.toca });
+const diuCada = (dif, g) => (dif.includes('cada') || dif.includes('toca')) && textCada(g.cada) + (g.cada > 1 && !g.toca ? ', sense dir quines' : '');
+const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins', 'cada', 'toca'].filter(k => a[k] !== b[k]);
 
 // sessio: la que s'ha clicat a l'horari, per obrir-ho allà mateix
 export async function editaGrup(main, M, g, surt, sessio = '') {
@@ -48,7 +67,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   // Els valors del Gwido. D'un canvi antic (d'abans que es guardassin) no se saben fins a la pròxima còpia: «vells»
   const G = canvi?.gwido || cru, vells = new Set(canvi ? canvi.gwido ? canvi.vells || [] : Object.keys(cs) : []);
   const idProf = id => M.profs[id]?.id || id;
-  const deSessio = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId || '', qui: !s.profId ? '' : s.profTipus === 'equip' ? 'e:' + s.profId : 'p:' + idProf(s.profId), des: isoDe(s.des), fins: isoDe(s.fins) });
+  const deSessio = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId || '', qui: !s.profId ? '' : s.profTipus === 'equip' ? 'e:' + s.profId : 'p:' + idProf(s.profId), des: isoDe(s.des), fins: isoDe(s.fins), cada: nCada(s.periodicitat), toca: isoDe(s.toca) });
   const nomAl = m => M.alumnes[m.id]?.nom || natural(m.nom);
 
   // ---------- Estat de l'edició ----------
@@ -61,7 +80,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   const gwAl = G.membres || [], hiEraAlGwido = new Set(gwAl.map(m => m.id));
   let nNova = 0, candidats = null;
 
-  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates } = opcions(M);
+  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates, camps, posaPeriode, triaCada } = opcions(M);
   const assigs = [...new Set(M.d.grups.map(x => x.assignatura).concat(v.assignatura, gw.assignatura).filter(Boolean))].sort(ordena);
   const progs = [...new Set([...ORDRE_PROGRAMES, v.programa, gw.programa].filter(Boolean))];
 
@@ -99,8 +118,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
         <label class="llarg">Aula<select data-k="espaiId">${optsAula(s.espaiId)}</select></label>
         <label class="llarg">Professor/a<select data-k="qui">${optsQui(s.qui)}</select></label>
         <div class="avis-sessio" data-avis></div>
-        <div class="gr-mes"><details ${s.datesObertes ? 'open' : ''}><summary>${dates(s) ? 'Es fa ' + dates(s) : 'Tot el curs'}</summary>
-            <div class="gr-dates"><label>Des del<input type="date" data-k="des" value="${s.des}" min="${M.curs.inici}" max="${M.curs.fi}"></label><label>Fins al<input type="date" data-k="fins" value="${s.fins}" min="${M.curs.inici}" max="${M.curs.fi}"></label></div></details>
+        <div class="gr-mes">${camps(s, s.datesObertes)}
           <button type="button" class="link" data-treu-sessio>Treu la sessió</button></div>
       </fieldset>`;
     }).join('') || '<p class="muted" style="margin:0">Aquest grup no té cap sessió a l\'horari.</p>';
@@ -113,7 +131,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   };
 
   // ---------- Què ha canviat ----------
-  const perDesar = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId, des: dmyDe(s.des), fins: dmyDe(s.fins), ...quiFa(s.qui) });
+  const perDesar = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId, des: dmyDe(s.des), fins: dmyDe(s.fins), periodicitat: textCada(s.cada), toca: dmyDe(s.toca), ...quiFa(s.qui) });
   // Amb una substitució, aquí hi ha sempre el titular: el substitut només es posa si es tria
   function quiFa(q) {
     const id = q.slice(2), tipus = q[0] === 'e' ? 'equip' : 'professor', p = M.profs[id];
@@ -128,7 +146,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
       if (s.treta) { if (!i.treta) c.tretes.push(s.id); continue; }
       if (i.treta) c.tornen.push(s.id);
       const ks = igual(s, i), tot = perDesar(s), x = {};
-      for (const k of ks) if (k === 'qui') { x.profId = tot.profId; x.profTipus = tot.profTipus; if (tot.profNom) x.profNom = tot.profNom; } else x[k] = tot[k];
+      for (const k of ks) if (k === 'qui') { x.profId = tot.profId; x.profTipus = tot.profTipus; if (tot.profNom) x.profNom = tot.profNom; } else if (k === 'cada') x.periodicitat = tot.periodicitat; else x[k] = tot[k];
       if (ks.length) c.sessions[s.id] = x;
     }
     c.afegits = al.filter(m => !ini.al.includes(m.id)); c.trets = ini.al.filter(id => !al.some(m => m.id === id));
@@ -171,9 +189,10 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
       const P = s.qui[0] === 'p' && M.profs[s.qui.slice(2)], abans = ini.ses.find(x => x.id === s.id)?.qui;
       const extra = P?.fora ? `<small>Ara fa les classes ${esc(nomsSubstituts(M, P.id))}.</small>` : P?.substitueix && s.qui !== abans ? `<small class="warn-txt">⚠ ${esc(P.complet || P.nom)} hi quedarà també quan acabi la substitució.</small>` : '';
       const d = gwSes[s.id], dif = d && !vells.has(s.id) ? igual(s, d) : [];
-      const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(d), dif.includes('espaiId') && nomAula(d.espaiId), dif.includes('qui') && nomQui(d.qui), (dif.includes('des') || dif.includes('fins')) && (dates(d) || 'tot el curs')].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna-gwido>Torna-hi</button></small>`
+      const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(d), dif.includes('espaiId') && nomAula(d.espaiId), dif.includes('qui') && nomQui(d.qui), (dif.includes('des') || dif.includes('fins')) && (dates(d) || 'tot el curs'), diuCada(dif, d)].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna-gwido>Torna-hi</button></small>`
         : vells.has(s.id) && !s.nova ? '<small class="gr-gw">Canviada a l\'app. El valor del Gwido se sabrà quan en torneu a copiar els horaris.</small>' : '';
       $('[data-avis]', el).innerHTML = nota(a, e) + extra + diu;
+      posaPeriode(el, s);
       mal ||= e.length > 0;
     }
     // Alumnes
@@ -220,8 +239,8 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
       const dur = minuts(s.final) - minuts(s.inici);
       if (dur > 0) { s.final = hhmm(Math.min(minuts(el.value) + dur, 23 * 60 + 55)); $('[data-k=final]', el.closest('fieldset')).value = s.final; }
     }
-    s[k] = el.value;
-    if (k === 'des' || k === 'fins') { s.datesObertes = true; $('summary', el.closest('details')).textContent = dates(s) ? 'Es fa ' + dates(s) : 'Tot el curs'; }
+    if (k === 'cada') triaCada(el.closest('details'), s, el.value); else s[k] = el.value;
+    if (['des', 'fins', 'cada', 'toca'].includes(k)) s.datesObertes = true;
     return true;
   };
   // Els camps de text i nombre, mentre s'escriu; els altres (també les hores), en acabar
@@ -234,7 +253,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     if ('torna' in D) { e.preventDefault(); const el = f.elements[D.torna]; v[D.torna] = gw[D.torna]; if (el.type === 'checkbox') el.checked = gw[D.torna]; else el.value = gw[D.torna]; el.focus(); }
     else if ('nova' in D) {
       const u = ses.filter(x => !x.treta).at(-1), dur = u?.inici && u.final ? minuts(u.final) - minuts(u.inici) : 60;
-      const n = { id: `app${Date.now().toString(36)}${nNova++}`, dia: u?.dia || 'dilluns', inici: u?.final || '16:00', final: '', espaiId: u?.espaiId || '', qui: u?.qui || '', des: [isoDia(new Date()), M.curs.inici].sort().at(-1), fins: '', nova: true };
+      const n = { id: `app${Date.now().toString(36)}${nNova++}`, dia: u?.dia || 'dilluns', inici: u?.final || '16:00', final: '', espaiId: u?.espaiId || '', qui: u?.qui || '', des: [isoDia(new Date()), M.curs.inici].sort().at(-1), fins: '', cada: 1, toca: '', nova: true };
       n.final = hhmm(Math.min(minuts(n.inici) + Math.max(dur, 15), 23 * 60 + 55));
       ses.push(n); pintaSessions(); $(`[data-sessio="${n.id}"] select`, cont).focus();
     } else if ('treuSessio' in D) {
@@ -280,14 +299,14 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
 /* Una sessió sense grup: tutoria, taller, assaig, reunió… Els mateixos quadres, només amb el que té.
  * s: la sessió del model. Si la fa un substitut, el que s'edita és el que hi ha a nom del titular. */
 export function editaSessio(main, M, s, surt) {
-  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates } = opcions(M);
+  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates, camps, posaPeriode, triaCada } = opcions(M);
   // El Gwido pot tenir la mateixa a nom del titular i del substitut: es canvien totes dues i així continuen sent una
   const base = [s.id, ...(s.fos || [])].map(id => M.base.find(x => x.id === id)).filter(x => x?.tipus === 'nl'), claus = base.map(x => x.clau);
   const dos = base.length > 1, clau = claus.at(-1), canvi = M.d.canvisNL?.[clau];
   const es = (n, x) => 'n' + (x.clau || clauNL(n, x)) + n.id === base.at(-1).id, on = M.d.noLectives.find(n => n.sessions.some(x => es(n, x)));
   const { sessions, ...de } = on, crua = sessions.find(x => es(on, x));
   const qui = o => o.tipus === 'gestor' ? 'g:' + o.id : M.equips[o.id] ? 'e:' + o.id : 'p:' + (M.profs[o.id]?.id || o.id);
-  const forma = x => ({ titol: x.titol, act: x.act ?? null, dia: x.dia, inici: x.inici, final: x.final, espaiId: x.espaiId, qui: qui(x.de), des: isoDe(x.des), fins: isoDe(x.fins) });
+  const forma = x => ({ titol: x.titol, act: x.act ?? null, dia: x.dia, inici: x.inici, final: x.final, espaiId: x.espaiId, qui: qui(x.de), des: isoDe(x.des), fins: isoDe(x.fins), cada: x.cada, toca: isoDe(x.toca) });
   const ini = forma(dadesNL(de, crua, M.d)), gw = canvi ? forma(dadesNL(canvi.gwido.de, canvi.gwido.s, M.d)) : ini, v = { ...ini };
   // Si és activitat puntual ho diu el títol (Configuració → Opcions), llevat que aquí es digui una altra cosa
   const esAct = x => x.act ?? !!activitatDe(x.titol), tipus = x => esAct(x) ? 'act' : 'nl';
@@ -306,17 +325,16 @@ export function editaSessio(main, M, s, surt) {
       <label class="llarg">Aula<select data-k="espaiId">${optsAula(v.espaiId)}</select></label>
       <label class="llarg">${v.qui[0] === 'g' ? 'Gestió' : 'Professor/a'}<select data-k="qui" ${dos ? 'disabled' : ''}>${optsQui(v.qui)}</select></label>
       <div class="avis-sessio" data-avis></div>
-      <div class="gr-mes"><details><summary></summary>
-        <div class="gr-dates"><label>Des del<input type="date" data-k="des" value="${v.des}"></label><label>Fins al<input type="date" data-k="fins" value="${v.fins}"></label></div></details></div>
+      <div class="gr-mes">${camps(v)}</div>
       </div>`)}
     <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>Desa</button></span></div>
     </form>`;
   const f = $('[data-f]', main), camp = k => $(`[data-k="${k}"]`, f), boto = $('[data-desa]', f), estat = $('[data-estat]', f);
-  const pinta = () => { for (const k of ['titol', 'dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins']) camp(k).value = v[k]; camp('tipus').value = tipus(v); };
+  const pinta = () => { for (const k of ['titol', 'dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins', 'cada', 'toca']) camp(k).value = v[k]; camp('tipus').value = tipus(v); };
   const canvis = () => {
     const c = {};
     for (const k in v) if (v[k] !== ini[k]) c[k === 'qui' ? 'de' : k] = v[k] === gw[k] ? null
-      : k === 'titol' ? v[k].trim() : k === 'des' || k === 'fins' ? dmyDe(v[k]) : k === 'qui' ? deQui(v[k]) : v[k];
+      : k === 'titol' ? v[k].trim() : k === 'des' || k === 'fins' || k === 'toca' ? dmyDe(v[k]) : k === 'qui' ? deQui(v[k]) : v[k];
     return c;
   };
   function deQui(q) {
@@ -347,11 +365,11 @@ export function editaSessio(main, M, s, surt) {
     if (P && P.substitueix && v.qui !== ini.qui) a.push(`${P.complet || P.nom} hi quedarà també quan acabi la substitució.`);
     const extra = P?.fora ? `<small>Ara la fa ${esc(nomsSubstituts(M, P.id))}.${dos ? ' Al Gwido és a nom de tots dos: el professor no es pot canviar fins que acabi la substitució.' : ''}</small>` : '';
     const dif = igual(v, gw);
-    const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(gw), dif.includes('espaiId') && nomAula(gw.espaiId), dif.includes('qui') && nomQui(gw.qui), (dif.includes('des') || dif.includes('fins')) && (dates(gw) || 'tot el curs')].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna="horari">Torna-hi</button></small>` : '';
+    const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(gw), dif.includes('espaiId') && nomAula(gw.espaiId), dif.includes('qui') && nomQui(gw.qui), (dif.includes('des') || dif.includes('fins')) && (dates(gw) || 'tot el curs'), diuCada(dif, gw)].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna="horari">Torna-hi</button></small>` : '';
     // Sense número del Gwido no es pot assegurar que en una còpia nova es torni a trobar
     const avis = clau[0] === '~' ? '<small class="gr-gw">El Gwido no dona cap número a aquesta sessió. Si allà en canvien el dia, l\'hora o el títol, l\'app no la reconeixerà i us ho dirà a «Errors de dades».</small>' : '';
     $('[data-avis]', f).innerHTML = nota(a, e) + extra + diu + avis;
-    $('summary', f).textContent = dates(v) ? 'Es fa ' + dates(v) : 'Tot el curs';
+    posaPeriode(f, v);
     pendent = Object.keys(canvis()).length > 0;
     boto.disabled = !pendent || sense || e.length > 0;
     estat.textContent = sense || e.length ? 'Hi ha dades per corregir.' : '';
@@ -361,7 +379,7 @@ export function editaSessio(main, M, s, surt) {
     if (k === 'tipus') { const act = el.value === 'act'; v.act = act === !!activitatDe(v.titol) ? null : act; return comprova(); }
     // En canviar l'hora d'inici es manté la durada
     if (k === 'inici' && el.value && v.inici && v.final) { const dur = minuts(v.final) - minuts(v.inici); if (dur > 0) camp('final').value = v.final = hhmm(Math.min(minuts(el.value) + dur, 23 * 60 + 55)); }
-    v[k] = el.value;
+    if (k === 'cada') triaCada(f, v, el.value); else v[k] = el.value;
     if (k === 'titol') camp('tipus').value = tipus(v);
     comprova();
   };

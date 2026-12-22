@@ -712,7 +712,11 @@ details.card[open] summary { margin-bottom: 8px; }
 .gr-mes summary { cursor: pointer; }
 .gr-mes .link { font-size: inherit; }
 .gr-dates { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
-.gr-dates input { width: 170px; }
+.gr-dates input, .gr-dates select { width: 170px; }
+.gr-dates [hidden] { display: none; }
+.gr-prox { display: block; margin-top: 8px; font-size: .8rem; color: var(--ink-2); }
+.gr-prox:empty { display: none; }
+.hb-cada { font-style: normal; font-weight: 400; opacity: .85; }
 .gr-treta { padding: 10px 0; font-size: .9rem; color: var(--ink-3); }
 .gr-camps + .gr-treta { margin-top: 12px; border-top: 1px solid var(--line); }
 .gr-treta .link { font-size: .84rem; margin-left: 6px; }

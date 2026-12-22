@@ -1,4 +1,5 @@
 import { opcionsProfessorat, tutorsVisibles } from './professorat.js';
+import { tocaSetmana } from './setmanes.js';
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades, quadreBloc } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegendaProgrames, dilluns, diaDe,
@@ -145,13 +146,15 @@ export function sessionsDe(M, profId) {
   return M.sessions.filter(s => s.profId === profId || (s.equipId && eq.has(s.equipId)));
 }
 // Sessions lectives (blocs) d'un professor en un dia concret
-function blocsDia(M, profId, iso) {
+// Si no era una setmana que tocava però s'hi va passar llista, també hi surt: l'assistència no s'amaga mai
+const ambLlista = (A, s, iso) => s.cada > 1 && !!A && !!controlDe(A, s, iso);
+function blocsDia(M, profId, iso, A) {
   if (M.noLectius.has(iso)) return [];
   const d = diaSet(iso);
-  return ajunta(sessionsDe(M, profId).filter(s => s.tipus === 'l' && s.dia === d && actiu(s, iso, M))).sort((a, b) => a.ini - b.ini);
+  return ajunta(sessionsDe(M, profId).filter(s => s.tipus === 'l' && s.dia === d && (actiu(s, iso, M) || ambLlista(A, s, iso)))).sort((a, b) => a.ini - b.ini);
 }
 // Totes les sessions lectives d'un professor entre dues dates, amb la data de cada una
-function ocurrencies(M, sess, des, fins) {
+function ocurrencies(M, sess, des, fins, A) {
   const out = [];
   for (const b of ajunta(sess.filter(s => s.tipus === 'l'))) {
     // mogut: el dia que a l'app es va canviar de dia o de professor; el que hi havia abans ja no es demana
@@ -160,7 +163,7 @@ function ocurrencies(M, sess, des, fins) {
     while ((d0.getDay() + 6) % 7 !== b.dia) d0.setDate(d0.getDate() + 1);
     for (const d = d0; isoDia(d) <= fi; d.setDate(d.getDate() + 7)) {
       const iso = isoDia(d);
-      if (!M.noLectius.has(iso)) out.push({ b, iso });
+      if (!M.noLectius.has(iso) && (tocaSetmana(b, iso, M.noLectius) || ambLlista(A, b, iso))) out.push({ b, iso });
     }
   }
   return out.sort((x, y) => x.iso.localeCompare(y.iso) || x.b.ini - y.b.ini);
@@ -216,9 +219,9 @@ export async function vistaMeu(main) {
   const avui = isoDia(new Date());
   diaMeu ||= avui;
   const sess = sessionsDe(M, jo);
-  const blocs = blocsDia(M, jo, diaMeu);
+  const blocs = blocsDia(M, jo, diaMeu, A);
   const nl = sess.filter(s => s.tipus === 'nl' && s.dia === diaSet(diaMeu) && actiu(s, diaMeu, M) && !M.noLectius.has(diaMeu)).sort((a, b) => a.ini - b.ini);
-  const pendents = ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
+  const pendents = ocurrencies(M, sess, M.curs.inici, avui, A).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
   const festa = M.noLectius.get(diaMeu);
   const estat = (b, iso) => {
     const c = controlDe(A, b, iso);
@@ -234,7 +237,7 @@ export async function vistaMeu(main) {
   const dl = dataLocal(avui); dl.setDate(dl.getDate() - diaSet(avui));
   const setmana = [0, 1, 2, 3, 4, 5].map(k => {
     const d = new Date(dl); d.setDate(d.getDate() + k); const iso = isoDia(d);
-    return { iso, festa: M.noLectius.get(iso), bl: blocsDia(M, jo, iso), nls: M.noLectius.has(iso) ? [] : sess.filter(x => x.tipus === 'nl' && x.dia === k && actiu(x, iso, M)).sort((a, b) => a.ini - b.ini) };
+    return { iso, festa: M.noLectius.get(iso), bl: blocsDia(M, jo, iso, A), nls: M.noLectius.has(iso) ? [] : sess.filter(x => x.tipus === 'nl' && x.dia === k && actiu(x, iso, M)).sort((a, b) => a.ini - b.ini) };
   }).filter(x => x.bl.length || x.nls.length || diaSet(x.iso) < 5);
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>${esc(p.complet || p.nom)}</h1>
@@ -266,7 +269,7 @@ export async function vistaMeu(main) {
       </div>`).join('')}</div>
       <details class="graella-plegada"${graellaOberta ? ' open' : ''}><summary>Veure la graella completa</summary>
         ${navSetmana()}
-        ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
+        ${graella(sess, 'professor', M, setmanaActual(M), { marca, hiEs: (s, iso) => ambLlista(A, s, iso) })}
         ${llegendaProgrames(sess)}
         <p class="muted hg-marques"><span class="hb-m fet"></span> llista passada <span class="hb-m pendent"></span> pendent de passar</p>
       </details>
@@ -333,7 +336,7 @@ export async function vistaLlista(main) {
     .find(x => idsBloc(x).includes(s0.id)) || s0;
   const avui = isoDia(new Date());
   // Dates en què es fa aquesta sessió (fins avui)
-  const dates = ocurrencies(M, b.junts || [b], M.curs.inici, M.curs.fi).map(o => o.iso);
+  const dates = ocurrencies(M, b.junts || [b], M.curs.inici, M.curs.fi, A).map(o => o.iso);
   const iso = isoRaw && /^\d{4}-\d{2}-\d{2}$/.test(isoRaw) ? isoRaw : (dates.filter(d => d <= avui).pop() || dates[0]);
   const i = dates.indexOf(iso);
   const control = controlDe(A, b, iso);
@@ -484,7 +487,7 @@ export async function seccioAssistencia(el, M, tipus, id) {
     if (!g || !g.sessions.length) return;
     const cs = A.controls.filter(c => c.grups.includes(id)).sort((a, b) => a.data.localeCompare(b.data) || a.ini - b.ini);
     const avui = isoDia(new Date());
-    const pend = ocurrencies(M, g.sessions, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
+    const pend = ocurrencies(M, g.sessions, M.curs.inici, avui, A).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
     const membres = (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
     const darrers = cs.slice(-16);
     const dreta = `<small>${cs.length} ${cs.length === 1 ? 'sessió controlada' : 'sessions controlades'}${pend.length ? ` · <a href="#/llista/${encodeURIComponent(clauBloc(pend.at(-1).b))}/${pend.at(-1).iso}">${pend.length} ${pend.length === 1 ? 'pendent' : 'pendents'}</a>` : ''}</small>`;
@@ -538,7 +541,7 @@ export async function fullLlista(M, g, mes = isoDia(new Date()).slice(0, 7)) {
   const A = await carrega().catch(() => ({ controls: [], perSessio: new Map() }));
   const [y, m] = mes.split('-').map(Number);
   const des = `${mes}-01`, fins = isoDia(new Date(y, m, 0));
-  const oc = ocurrencies(M, g.sessions, des, fins);
+  const oc = ocurrencies(M, g.sessions, des, fins, A);
   const membres = (g.membres || []).map(x => M.alumnes[x.id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
   const nomMes = new Date(y, m - 1, 1).toLocaleDateString('ca', { month: 'long', year: 'numeric' });
   const prof = M.profs[g.titularId]?.nom || g.titular || '';
@@ -631,7 +634,7 @@ export async function vistaAssistencia(main) {
   const perProf = Object.values(M.profs).map(p => {
     const sess = M.sessions.filter(s => s.profId === p.id && s.tipus === 'l');
     if (!sess.length) return null;
-    const oc = ocurrencies(M, sess, des, fins).filter(o => jaHaComencat(o.b, o.iso));
+    const oc = ocurrencies(M, sess, des, fins, A).filter(o => jaHaComencat(o.b, o.iso));
     const fets = oc.filter(o => controlDe(A, o.b, o.iso)).length;
     return { p, total: oc.length, fets, pend: oc.length - fets };
   }).filter(Boolean).sort((a, b) => b.pend - a.pend || a.p.nom.localeCompare(b.p.nom));
@@ -936,9 +939,9 @@ export async function iniciPersonal(main, P, evs) {
   if (P.rol === 'professor') {
     const jo = P.profId;
     const A = await carrega();
-    const blocs = jo ? blocsDia(M, jo, avui) : [];
+    const blocs = jo ? blocsDia(M, jo, avui, A) : [];
     const sess = jo ? sessionsDe(M, jo) : [];
-    const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
+    const pendents = jo ? ocurrencies(M, sess, M.curs.inici, avui, A).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso)) : [];
     const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
     const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 8);
     // Alerta primerenca: alumnes de les meves classes amb un 10% o més de faltes a les meves classes
@@ -1048,8 +1051,8 @@ export async function vistaLlistes(main) {
   const avui = isoDia(new Date());
   const sess = sessionsDe(M, jo);
   const festa = M.noLectius.get(avui);
-  const blocs = blocsDia(M, jo, avui);
-  const endarrerides = ocurrencies(M, sess, M.curs.inici, avui).filter(o => o.iso < avui && !controlDe(A, o.b, o.iso)).reverse();
+  const blocs = blocsDia(M, jo, avui, A);
+  const endarrerides = ocurrencies(M, sess, M.curs.inici, avui, A).filter(o => o.iso < avui && !controlDe(A, o.b, o.iso)).reverse();
   const meus = new Set(sess.filter(s => s.tipus === 'l').flatMap(s => s.alumnes));
   const avisos = A.previstes.filter(p => meus.has(p.alumneId) && (p.fins || p.des) >= avui).sort((a, b) => a.des.localeCompare(b.des)).slice(0, 10);
   const meves = new Set(sess.map(s => s.id));
@@ -1141,9 +1144,9 @@ export async function vistaAvui(main) {
 
   const sess = sessionsDe(M, jo);
   const festa = M.noLectius.get(avui);
-  const blocs = blocsDia(M, jo, avui);
+  const blocs = blocsDia(M, jo, avui, A);
   const nls = festa ? [] : sess.filter(s => s.tipus === 'nl' && s.dia === diaSet(avui) && actiu(s, avui, M)).sort((a, b) => a.ini - b.ini);
-  const endarrerides = ocurrencies(M, sess, M.curs.inici, avui).filter(o => o.iso < avui && !controlDe(A, o.b, o.iso)).length;
+  const endarrerides = ocurrencies(M, sess, M.curs.inici, avui, A).filter(o => o.iso < avui && !controlDe(A, o.b, o.iso)).length;
   const ara = minAra();
   const fetes = blocs.filter(b => controlDe(A, b, avui)).length;
   // La classe que toca ara (o la següent que no està passada)

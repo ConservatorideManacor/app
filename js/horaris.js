@@ -1,5 +1,6 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, RODA, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
+import { nCada, textCada, tocaSetmana, coincideixen, mateixCicle, senseSaber } from './setmanes.js';
 import { canviaUnGrup, posaCanvis, perATothom, teCanvis, canviaNoLectives, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
 import { editaGrup, editaSessio } from './editagrup.js';
 import { desaGrupsApp } from './configuracio.js';
@@ -180,7 +181,7 @@ export async function carregaModel() {
       const ses = {
         id: 's' + s.sessio, tipus: 'l', grup, cat, dia, ini: minuts(s.inici), fi: minuts(s.final),
         espaiId: s.espaiId, profId: esEquip ? '' : profs[s.profId]?.id || s.profId, equipId: esEquip ? s.profId : '',
-        des: dmy(s.des), fins: dmy(s.fins), alumnes: (g.membres || []).map(m => m.id),
+        des: dmy(s.des), fins: dmy(s.fins), cada: nCada(s.periodicitat), toca: dmy(s.toca), alumnes: (g.membres || []).map(m => m.id),
         mogut: s.mogut || '', ...(s.fos ? { fos: s.fos.map(x => 's' + x) } : {}),
       };
       grup.sessions.push(ses);
@@ -206,7 +207,7 @@ export async function carregaModel() {
       const titol = titolNL(s, esp);
       const esEquip = !!equips[n.id];
       sessions.push({
-        id: 'n' + (s.clau || clauNL(n, s)) + n.id, tipus: 'nl', cat: 'nl', titol, clau: s.clau || clauNL(n, s), esAct: s.act ?? !!activitatDe(titol), periodicitat: c.find(x => /^cada /.test(x)) || '', dia, ini: minuts(hi), fi: minuts(hf),
+        id: 'n' + (s.clau || clauNL(n, s)) + n.id, tipus: 'nl', cat: 'nl', titol, clau: s.clau || clauNL(n, s), esAct: s.act ?? !!activitatDe(titol), cada: nCada(c.find(x => /^cada /.test(x))), toca: dmy(s.toca), dia, ini: minuts(hi), fi: minuts(hf),
         espaiId: s.espaiId && s.espaiId !== '28' ? s.espaiId : '',
         profId: !esEquip && n.tipus === 'equip' ? n.id : '', equipId: esEquip ? n.id : '',
         gestor: n.tipus === 'gestor' ? n.etiqueta.replace(/\s*\(.*\)$/, '') : '',
@@ -235,14 +236,23 @@ export async function carregaModel() {
 }
 
 // Una sessió es fa en una data concreta?
-export const actiu = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
+const dinsDates = (s, iso, M) => iso >= M.curs.inici && iso <= M.curs.fi && (!s.des || iso >= s.des) && (!s.fins || iso <= s.fins);
+export const actiu = (s, iso, M) => dinsDates(s, iso, M) && tocaSetmana(s, iso, M.noLectius);
+// Les properes dates que es farà, a partir d'avui
+export function proximes(s, M, n = 3) {
+  const out = [], d = dataLocal(isoDia(new Date()));
+  while ((d.getDay() + 6) % 7 !== s.dia) d.setDate(d.getDate() + 1);
+  for (; out.length < n && isoDia(d) <= M.curs.fi; d.setDate(d.getDate() + 7)) if (actiu(s, isoDia(d), M) && !M.noLectius.has(isoDia(d))) out.push(isoDia(d));
+  return out;
+}
+export const diaMes = iso => `${+iso.slice(8)}/${+iso.slice(5, 7)}`;
 export const dilluns = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 export const diaDe = (mon, i) => { const x = new Date(mon); x.setDate(x.getDate() + i); return x; };
 // Setmana de referència de l'horari assignat: l'actual (o la primera/darrera del curs si som fora del curs)
 export const setmanaRef = M => { const a = new Date(), ini = dataLocal(M.curs.inici), fi = dataLocal(M.curs.fi); return dilluns(a < ini ? ini : a > fi ? fi : a); };
-// Dues sessions es trepitgen (mateix dia, hores que se solapen i algun dia del curs en comú)?
+// Dues sessions es trepitgen (mateix dia, hores que se solapen, algun dia del curs en comú i alguna setmana que toquen totes dues)?
 export const solapen = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi
-  && (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
+  && (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999') && coincideixen(a, b);
 
 // Classe conjunta: dos grups que el mateix professor fa junts a la mateixa aula i hora (p. ex. Història 2 i 3)
 // Una classe pròpia i una del titular que substitueix no ho són: això és un solapament de veres
@@ -251,7 +261,7 @@ export const conjunta = (a, b) => a.tipus === 'l' && b.tipus === 'l' && a.dia ==
 export function ajunta(sess) {
   const out = [];
   for (const s of sess) {
-    const j = out.find(x => conjunta(x, s));
+    const j = out.find(x => conjunta(x, s) && mateixCicle(x, s));
     if (j) { j.junts = [...(j.junts || [j]), s]; continue; }
     out.push({ ...s });
   }
@@ -325,9 +335,13 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   const mon = plantilla ? setmanaRef(M) : setmana;
   const avui = plantilla ? '' : isoDia(new Date());
   const festaDe = i => plantilla ? '' : M.noLectius.get(isoDia(diaDe(mon, i))) || '';
-  const deLaSetmana = sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M));
+  // La plantilla no té dates: les que no són cada setmana hi surten sempre, i ho diuen
+  const fan = sess.filter(s => dinsDates(s, isoDia(diaDe(mon, s.dia)), M)), deLaSetmana = plantilla ? fan : fan.filter(s => tocaSetmana(s, isoDia(diaDe(mon, s.dia)), M.noLectius) || opcions.hiEs?.(s, isoDia(diaDe(mon, s.dia))));
   const visibles = ajunta(deLaSetmana.filter(s => !festaDe(s.dia)));
-  if (!visibles.length && (deLaSetmana.length || [0, 1, 2, 3, 4].every(festaDe))) return senseClasse(sess, M, mon, [...new Set([0, 1, 2, 3, 4, 5, 6].map(festaDe).filter(Boolean))]);
+  if (!visibles.length && (fan.length || [0, 1, 2, 3, 4].every(festaDe))) {
+    const festes = [...new Set([0, 1, 2, 3, 4, 5, 6].map(festaDe).filter(Boolean))];
+    return senseClasse(sess, M, mon, festes.length ? festes : [...new Set(fan.map(s => `Es fa ${textCada(s.cada)}`))]);
+  }
   // Dissabte i diumenge surten si hi ha classes o si són lectius a Configuració → Opcions
   const lectius = M.opcions?.diesLectius || [];
   const nDies = visibles.some(s => s.dia === 6) || lectius.includes('dg') ? 7 : visibles.some(s => s.dia === 5) || lectius.includes('ds') ? 6 : 5;
@@ -384,13 +398,13 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
       ${hores.filter(m => !plegada(m)).map(m => `<div class="hg-linia" style="top:${y(m)}px"></div>${m < fi && !plegada(m + 1) ? [15, 30, 45].map(q => `<div class="hg-linia ${q === 30 ? 'mitja' : 'quart'}" style="top:${y(m + q)}px"></div>`).join('') : ''}`).join('')}
       ${festa ? `<div class="hg-festa${segueix ? ' segueix' : ''}" style="--seguits:${seguits}">${esc(festa)}</div>` : ''}
       ${blocs.map(({ s, k, n }) => {
-        const { t, sub } = textos(s, tipus, M);
+        const { t, sub: lloc } = textos(s, tipus, M), cada = s.cada > 1 && (plantilla || senseSaber(s)) ? textCada(s.cada) : '', sub = [cada, lloc].filter(Boolean).join(' · ');
         const h = y(s.fi) - y(s.ini);
         const prg = opcions.perPrograma !== false && s.tipus === 'l' && s.grup?.programa;
         return `<button class="hb cat-${s.cat}${prg ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
           style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${y(s.ini)}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}${prg ? ' · ' + prg : ''}`)}">
-          <b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
+          <b>${esc(t)}${cada && h < 32 ? ` <i class="hb-cada">${cada}</i>` : ''}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
       }).join('')}
       ${iso === avui && minAra > ini && minAra < fi ? `<div class="hg-ara" style="top:${y(minAra)}px"></div>` : ''}
     </div>`;
@@ -432,16 +446,18 @@ function esdevenimentsICS(sess, tipus, M) {
   return ajunta(sess).map(s => {
     const des = s.des && s.des > M.curs.inici ? s.des : M.curs.inici;
     const fins = s.fins && s.fins < M.curs.fi ? s.fins : M.curs.fi;
-    const d0 = primerDia(des, s.dia);
+    const d0 = primerDia(des, s.dia), salt = s.cada > 1 && s.toca ? s.cada : 1;
+    while (isoDia(d0) <= fins && !tocaSetmana(s, isoDia(d0))) d0.setDate(d0.getDate() + 7);
+    while (salt > 1 && isoDia(d0) <= fins && M.noLectius.has(isoDia(d0))) d0.setDate(d0.getDate() + 7 * salt); // l'enllaç de Google no pot dir quins dies no
     if (isoDia(d0) > fins) return null;
     const { t, sub } = textos(s, tipus, M);
     const ex = [];
-    for (const d = new Date(d0); isoDia(d) <= fins; d.setDate(d.getDate() + 7)) if (M.noLectius.has(isoDia(d))) ex.push(`${isoDia(d)}T${hhmm(s.ini)}:00`);
+    for (const d = new Date(d0); isoDia(d) <= fins; d.setDate(d.getDate() + 7 * salt)) if (M.noLectius.has(isoDia(d))) ex.push(`${isoDia(d)}T${hhmm(s.ini)}:00`);
     const aula = M.espais[s.espaiId];
     return {
       id: `horari-${s.id}`, titol: t, inici: `${isoDia(d0)}T${hhmm(s.ini)}:00`, fi: `${isoDia(d0)}T${hhmm(s.fi)}:00`,
       lloc: aula ? `${aula.edifici} · ${aula.nom}` : '', descripcio: [sub, s.tipus === 'l' ? s.grup.assignatura : ''].filter(Boolean).join('\n'),
-      rrule: `FREQ=WEEKLY;UNTIL=${fins.replace(/-/g, '')}T235959Z`, exdates: ex, categoriaNom: CATS[s.cat],
+      rrule: `FREQ=WEEKLY;${salt > 1 ? `INTERVAL=${salt};` : ''}UNTIL=${fins.replace(/-/g, '')}T235959Z`, exdates: ex, categoriaNom: CATS[s.cat],
     };
   }).filter(Boolean);
 }
@@ -461,13 +477,13 @@ export function obreSessio(s, tipus, M, iso = '') {
   const prof = M.profs[s.profId];
   const g = s.grup;
   const enllac = (t, id, text) => id ? fitxa(t, id, text, { tanca: true }) : '—';
-  const junts = M.sessions.filter(x => x !== s && conjunta(x, s));
+  const junts = M.sessions.filter(x => x !== s && conjunta(x, s) && mateixCicle(x, s));
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
     <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.esAct ? 'act' : s.cat])}</span>`}</div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
-    <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · ${esc(s.periodicitat || 'cada setmana')}${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
+    <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · ${textCada(s.cada)}${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}${s.cada > 1 && s.toca ? `<br>${(l => l.length ? `Pròximes dates: ${l.join(', ')}` : 'Aquest curs ja no es fa més')(proximes(s, M).map(diaMes))}` : ''}</p>
     <div class="table-wrap"><table><tbody>
       ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
       <tr><th>${s.cat === 'act' ? 'Activitat' : 'Assignatura'}</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
@@ -642,7 +658,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     const e = M.espais[id];
     nom = e ? e.nom : id; sub = e ? `aula · ${e.edifici}${e.capacitat ? ` · capacitat ${e.capacitat}` : ''}` : 'aula';
     sess = M.sessions.filter(s => s.espaiId === id);
-    resum = `${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} ocupades a la setmana · ${ajunta(sess).length} sessions`;
+    resum = `${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} ocupades a la setmana · ${ajunta(sess).length} ${ajunta(sess).length === 1 ? 'sessió' : 'sessions'}`;
   } else if (tipus === 'grup') {
     const g = M.grups[id];
     nom = g ? (g.permanent ? g.mostra : [g.mostra, assigCurta(g.assignatura)].filter(Boolean).join(' · ')) : id;
@@ -824,7 +840,7 @@ function fitxaGrup(M, g, titol) {
   const mes = [g.assig && !normalitza(titol).includes(normalitza(g.assig)) && fitxa('assignatura', g.assig, g.assig), !(g.membres || []).length && g.places && `${g.alumnes} de ${g.places} ${g.places === 1 ? 'plaça' : 'places'}`].filter(Boolean);
   return quadreBloc('Horari i professor', `
       <div class="gr-dades">
-        <ul>${g.sessions.map(s => `<li><strong>${DIES[s.dia]}, ${hhmm(s.ini)}–${hhmm(s.fi)}</strong><span>${aula(s)}</span></li>`).join('') || '<li><strong>Sense horari</strong></li>'}</ul>
+        <ul>${g.sessions.map(s => `<li><strong>${DIES[s.dia]}, ${hhmm(s.ini)}–${hhmm(s.fi)}</strong><span>${aula(s)}${s.cada > 1 ? ` · ${textCada(s.cada)}` : ''}</span></li>`).join('') || '<li><strong>Sense horari</strong></li>'}</ul>
         <ul>${[...qui].map(([nom, dies]) => `<li><strong>${nom}</strong>${qui.size > 1 ? `<span>${[...new Set(dies)].join(' i ')}</span>` : ''}</li>`).join('') || '<li><strong>Sense professor</strong></li>'}${mes.length ? `<li><span>${mes.join(' · ')}</span></li>` : ''}</ul>
       </div>
       ${canviat ? `<p class="gr-peu"><small>Editat a l'app el ${new Date(canviat.quan).toLocaleDateString('ca')}: aquests canvis no són al Gwido.</small></p>` : ''}`, { programa: g.programa, classe: 'fitxa-grup', dreta: `<small>${esc(g.programa || '')}</small>` });

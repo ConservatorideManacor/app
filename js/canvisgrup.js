@@ -3,17 +3,18 @@
  * Dins la còpia dels horaris, «canvisApp» té una entrada per grup, amb només el que és diferent del Gwido:
  *   { gwido:    el grup tal com ve del Gwido (per veure'n els valors i poder-hi tornar),
  *     camps:    { nomVisible, programa, assignatura, nivell, places, agrupacio },
- *     sessions: { <id>: { dia, inici, final, espaiId, profId, profTipus, profNom, des, fins, mogut, treta } },
+ *     sessions: { <id>: { dia, inici, final, espaiId, profId, profTipus, profNom, des, fins, periodicitat, toca, mogut, treta } },
  *     afegits:  [{ id, nom }], trets: [ids d'alumne], quan }
  * L'identificador del grup i el de les sessions no canvien mai: l'assistència hi va lligada.
  * Quan es copia de nou del Gwido, els canvis s'hi tornen a posar damunt; el que el Gwido ja té igual, s'oblida. */
 import { isoDia } from './util.js';
+import { nCada, textCada } from './setmanes.js';
 
 const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
 const DELS_GRUPS = ['assignatura', 'nivell', 'places'];
-const CAMPS_SESSIO = ['dia', 'inici', 'final', 'espaiId', 'profId', 'profTipus', 'des', 'fins'];
+const CAMPS_SESSIO = ['dia', 'inici', 'final', 'espaiId', 'profId', 'profTipus', 'des', 'fins', 'periodicitat', 'toca'];
 const buit = o => !Object.keys(o || {}).length;
-const dada = (s, k) => k === 'profTipus' ? s.profTipus || 'professor' : s[k] || '';
+const dada = (s, k) => k === 'profTipus' ? s.profTipus || 'professor' : k === 'periodicitat' ? textCada(nCada(s[k])) : s[k] || '';
 const avuiDmy = () => isoDia(new Date()).split('-').reverse().join('/');
 
 // Hi ha res diferent del Gwido? («mogut» i «fos» només són per a l'assistència)
@@ -28,7 +29,7 @@ function nomDe(d, id, tipus, nom) {
 function posa(s, x, d) {
   if ('profId' in x) { s.profId = x.profId; s.profTipus = x.profTipus || 'professor'; s.prof = nomDe(d, x.profId, s.profTipus, x.profNom); }
   if ('espaiId' in x) { s.espaiId = x.espaiId; s.espai = d.espais.find(e => e.id === x.espaiId)?.nom || ''; }
-  for (const k of ['dia', 'inici', 'final', 'des', 'fins', 'mogut', 'fos']) if (k in x) s[k] = x[k];
+  for (const k of ['dia', 'inici', 'final', 'des', 'fins', 'periodicitat', 'toca', 'mogut', 'fos']) if (k in x) s[k] = x[k];
   return s;
 }
 // El grup amb els canvis posats. No modifica el que rep
@@ -161,7 +162,7 @@ export function perATothom(d) {
 /* ---------- Sessions sense grup (tutories, tallers, assajos, reunions) ----------
  * Al Gwido no són de cap grup: pengen d'un professor, d'un equip o d'un gestor (d.noLectives) i el seu contingut són les
  * cel·les d'una taula. Els canvis van a «canvisNL», per número de sessió:
- *   { gwido: { de: { tipus, id, etiqueta }, s }, camps: { titol, act, dia, inici, final, espaiId, de, des, fins }, quan } */
+ *   { gwido: { de: { tipus, id, etiqueta }, s }, camps: { titol, act, dia, inici, final, espaiId, de, des, fins, cada, toca }, quan } */
 const CEL_ALTRES = /^des del|^fins|^cada |^en |^A determinar$/;
 // La posició del títol no és fixa: el que no és ni aula, ni dates, ni periodicitat. En una d'editada, titolA diu on és
 export function titolNL(s, espai) {
@@ -173,7 +174,7 @@ export const clauNL = (n, s) => s.sessio ? String(s.sessio) : `~${n.id}|${s.cel[
 const dataDe = (s, re) => /\d{2}\/\d{2}\/\d{4}/.exec(s.cel.find(x => re.test(x)) || '')?.[0] || '';
 export function dadesNL(de, s, d) {
   const [inici = '', final = ''] = (s.cel[1] || '').split(' - ');
-  return { titol: titolNL(s, d.espais.find(e => e.id === s.espaiId)), act: s.act, dia: s.cel[0], inici, final, espaiId: s.espaiId === '28' ? '' : s.espaiId || '', de, des: dataDe(s, /^des del/), fins: dataDe(s, /^fins/) };
+  return { titol: titolNL(s, d.espais.find(e => e.id === s.espaiId)), act: s.act, dia: s.cel[0], inici, final, espaiId: s.espaiId === '28' ? '' : s.espaiId || '', de, des: dataDe(s, /^des del/), fins: dataDe(s, /^fins/), cada: nCada(s.cel.find(x => /^cada /.test(x))), toca: s.toca || '' };
 }
 const igualNL = (a, b) => (a && typeof a === 'object' ? a.tipus + a.id : a ?? '') === (b && typeof b === 'object' ? b.tipus + b.id : b ?? '');
 function treuNL(d, clau) {
@@ -193,8 +194,8 @@ function posaNL(d, { de, s }) {
 }
 function editaNL(clau, { gwido, camps }, d) {
   const v = { ...dadesNL(gwido.de, gwido.s, d), ...camps }, s = gwido.s;
-  const cel = [v.dia, `${v.inici} - ${v.final}`, v.titol, s.cel.find(x => /^cada /.test(x)) || 'cada setmana', ...(v.des ? [`des del dia ${v.des}`] : []), v.fins ? `fins al dia ${v.fins}` : 'fins a final de curs'];
-  return { de: v.de, s: { sessio: s.sessio, espaiId: v.espaiId, cel, titolA: 2, clau, ...(v.act == null ? {} : { act: v.act }) } };
+  const cel = [v.dia, `${v.inici} - ${v.final}`, v.titol, textCada(v.cada), ...(v.des ? [`des del dia ${v.des}`] : []), v.fins ? `fins al dia ${v.fins}` : 'fins a final de curs'];
+  return { de: v.de, s: { sessio: s.sessio, espaiId: v.espaiId, cel, titolA: 2, clau, ...(v.toca ? { toca: v.toca } : {}), ...(v.act == null ? {} : { act: v.act }) } };
 }
 // Els canvis damunt el que diu el Gwido ara; el que ja és igual s'oblida
 function aplicaNL(d, clau, c, gwido) {
