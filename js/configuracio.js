@@ -1,5 +1,5 @@
 import { marcaProf } from './professorat.js';
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, ACTIVITATS, RODA, activitatsDe } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, grupsApp, ACTIVITATS, RODA, activitatsDe } from './util.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
 import { carregaModel, GWIDO } from './horaris.js';
 
@@ -50,8 +50,18 @@ async function pujaLocals(files) {
   }
   return files;
 }
+/* «grups-app»: el que s'ha editat a la pàgina de cada grup i tothom ha de veure igual (títol, programa, places…).
+ * El fa l'app a partir dels horaris (js/canvisgrup.js, perATothom); no és cap bloc que s'editi aquí. */
+const GRUPS_APP = 'grups-app';
+export async function desaGrupsApp(d) {
+  const s = await estat(), abans = s.mode === 'servidor' ? s.files[GRUPS_APP]?.dades : store.get(LOCAL(GRUPS_APP), null);
+  if (JSON.stringify(abans || {}) !== JSON.stringify(d)) {
+    if (s.mode === 'servidor') await configServidor.desa(GRUPS_APP, d); else store.set(LOCAL(GRUPS_APP), d);
+  }
+  estatP = null; oblidaDades(GRUPS_APP); oblidaDades('grups');
+}
 posaFontConfig(async nom => {
-  if (!(nom in BLOCS)) return null;
+  if (!(nom in BLOCS) && nom !== GRUPS_APP) return null;
   const s = await estat();
   return s.mode === 'servidor' ? s.files[nom]?.dades ?? null : store.get(LOCAL(nom), null);
 });
@@ -463,12 +473,14 @@ const EDITORS = {
     const perProg = agrupa(l.map((g, i) => [g, i]), ([g]) => prog(g));
     const places = l.reduce((t, g) => t + (+g.places || 0), 0), alumnes = l.reduce((t, g) => t + (+g.alumnes || 0), 0);
     const filtre = grupsFiltre.f;
-    const ocup = g => { const p = +g.places || 0, a = +g.alumnes || 0, pc = p ? Math.min(100, Math.round(a / p * 100)) : 0;
+    const ocup = g => { const e = grupsApp()[g.id] || {}, p = +(e.places ?? g.places) || 0, a = +(e.alumnes ?? g.alumnes) || 0, pc = p ? Math.min(100, Math.round(a / p * 100)) : 0;
       return `<span class="cfg-ocup ${!p ? 'buit' : a > p ? 'passat' : a === p ? 'ple' : ''}" title="${a} alumnes de ${p || '?'} places"><i style="width:${pc}%"></i></span><small>${p ? `${a}/${p}` : 'sense places'}</small>`; };
-    const fila = ([g, i]) => { const n = nomGrup(g);
-      return `<tr><td><input type="text" data-c="grups.${i}.nomVisible" data-t="text" value="${esc(n.nom)}" aria-label="Nom del grup" ${g.nom && g.nom !== n.nom ? `title="Al Gwido: ${esc(g.nom)}"` : ''}></td>
-        <td><select data-c="grups.${i}.programa" data-t="select" aria-label="Programa" ${nomGrup(g.nom).programa === ACTIVITATS ? 'disabled title="És una activitat puntual (Configuració → Opcions)"' : n.programa === RODA ? 'disabled title="És una assignatura amb quadre propi"' : ''}>${progs.map(p => `<option ${p === n.programa ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></td>
-        <td>${input(d, `grups.${i}.places`, 'num', { min: 0, pas: 1, w: '6em' })}</td><td>${input(d, `grups.${i}.agrupacio`, 'check')}</td><td class="cfg-ocup-td">${ocup(g)}</td>
+    const fila = ([g, i]) => { const n = nomGrup(g), a = grupsApp()[g.id] || {};
+      // El que s'ha editat a la pàgina del grup es canvia allà mateix
+      const alla = (k, camp, text) => k in a ? `<a class="lk" href="#/horaris/grup/${encodeURIComponent(g.id)}" title="S'ha editat a la pàgina del grup">${esc(text)}</a>` : camp;
+      return `<tr><td>${alla('nomVisible', `<input type="text" data-c="grups.${i}.nomVisible" data-t="text" value="${esc(n.nom)}" aria-label="Nom del grup" ${g.nom && g.nom !== n.nom ? `title="Al Gwido: ${esc(g.nom)}"` : ''}>`, n.nom)}</td>
+        <td>${alla('programa', `<select data-c="grups.${i}.programa" data-t="select" aria-label="Programa" ${nomGrup(g.nom).programa === ACTIVITATS ? 'disabled title="És una activitat puntual (Configuració → Opcions)"' : n.programa === RODA ? 'disabled title="És una assignatura amb quadre propi"' : ''}>${progs.map(p => `<option ${p === n.programa ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>`, n.programa)}</td>
+        <td>${alla('places', input(d, `grups.${i}.places`, 'num', { min: 0, pas: 1, w: '6em' }), a.places)}</td><td>${alla('agrupacio', input(d, `grups.${i}.agrupacio`, 'check'), a.agrupacio ? 'Sí' : 'No')}</td><td class="cfg-ocup-td">${ocup(g)}</td>
         <td class="num cfg-fila-acc"><button type="button" class="btn btn-sm btn-ghost" data-duplica="grups.${i}" title="Duplica el grup">⧉</button><button type="button" class="btn btn-sm btn-ghost" data-treu="grups.${i}" data-confirma="${g.alumnes ? `El grup «${esc(n.nom)}» té ${g.alumnes} alumnes. Segur que el voleu treure?` : ''}" title="Treu el grup" aria-label="Treu">✕</button></td></tr>`; };
     const seccions = Object.entries(perProg).filter(([p]) => !filtre || p === filtre).sort(([a], [b]) => ordre(a) - ordre(b));
     return `${targeta('Grups', `

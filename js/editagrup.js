@@ -1,0 +1,268 @@
+/* Pàgina d'un grup → Edita (només equip directiu)
+ * Els mateixos quadres de la pàgina, amb camps en lloc de dades i un sol «Desa». El que canvia es guarda a l'app damunt
+ * el valor del Gwido (js/canvisgrup.js); cada camp diferent diu què hi ha al Gwido i permet tornar-hi. */
+import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, toast, grupsApp } from './util.js';
+import { ambServidor, fitxes } from './servidor.js';
+import { noHiEs, marcaProf, nomsSubstituts } from './professorat.js';
+import { canviaGrup, hhmm, minuts, solapen, titolSessio, DIES } from './horaris.js';
+
+let pendent = false; // hi ha canvis sense desar?
+export const edicioPendent = () => pendent;
+export const descartaEdicio = () => { pendent = false; };
+addEventListener('beforeunload', ev => { if (pendent) ev.preventDefault(); });
+
+const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
+const isoDe = t => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(t || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+const dmyDe = t => t ? t.split('-').reverse().join('/') : '';
+const llista = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} i ${l.at(-1)}` : l[0] || '';
+const ordena = (a, b) => a.localeCompare(b, 'ca', { numeric: true });
+
+export async function editaGrup(main, M, g, surt) {
+  const cfg = (await dades('grups').catch(() => null))?.grups?.find(x => x.id === g.id);
+  const cru = M.d.grups.find(x => x.id === g.id), canvi = M.d.canvisApp?.[g.id], cs = canvi?.sessions || {};
+  // Els valors del Gwido. D'un canvi antic (d'abans que es guardassin) no se saben fins a la pròxima còpia: «vells»
+  const G = canvi?.gwido || cru, vells = new Set(canvi ? canvi.gwido ? canvi.vells || [] : Object.keys(cs) : []);
+  const idProf = id => M.profs[id]?.id || id;
+  const deSessio = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId || '', qui: !s.profId ? '' : s.profTipus === 'equip' ? 'e:' + s.profId : 'p:' + idProf(s.profId), des: isoDe(s.des), fins: isoDe(s.fins) });
+  const nomAl = m => M.alumnes[m.id]?.nom || natural(m.nom);
+
+  // ---------- Estat de l'edició ----------
+  const gw = { nomVisible: g.senseApp.nom, programa: g.senseApp.programa, assignatura: G.assignatura || '', nivell: String(G.nivell || ''), places: String(G.places ?? ''), agrupacio: !!cfg?.agrupacio };
+  const v = { nomVisible: g.mostra, programa: g.programa, assignatura: cru.assignatura || '', nivell: String(cru.nivell || ''), places: String(cru.places ?? ''), agrupacio: g.app?.agrupacio ?? gw.agrupacio };
+  const gwSes = Object.fromEntries(G.sessions.map(s => [s.sessio, deSessio(s)]));
+  let ses = [...cru.sessions.map(s => ({ id: s.sessio, ...deSessio(s), nova: !!s.nova })), ...G.sessions.filter(s => cs[s.sessio]?.treta).map(s => ({ id: s.sessio, ...deSessio(s), treta: true, jaTreta: true }))];
+  let al = (cru.membres || []).map(m => ({ id: m.id, nom: m.nom }));
+  const ini = structuredClone({ v, ses, al: al.map(m => m.id) });
+  const gwAl = G.membres || [], hiEraAlGwido = new Set(gwAl.map(m => m.id));
+  let nNova = 0, candidats = null;
+
+  // ---------- Opcions dels desplegables ----------
+  const op = (val, text, act) => `<option value="${esc(val)}" ${val === act ? 'selected' : ''}>${esc(text)}</option>`;
+  const assigs = [...new Set(M.d.grups.map(x => x.assignatura).concat(v.assignatura, gw.assignatura).filter(Boolean))].sort(ordena);
+  const progs = [...new Set([...ORDRE_PROGRAMES, v.programa, gw.programa].filter(Boolean))];
+  const perEdifici = {};
+  for (const e of Object.values(M.espais)) (perEdifici[e.edifici] ||= []).push(e);
+  const optsAula = act => op('', 'Sense aula', act) + Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.filter(e => e.vigent !== false || e.id === act).sort((a, b) => ordena(a.nom, b.nom)).map(e => op(e.id, `${e.nom}${e.capacitat ? ` · ${e.capacitat} places` : ''}`, act)).join('')}</optgroup>`).join('');
+  const profs = Object.values(M.profs).filter(p => p.origen).sort((a, b) => ordena(a.complet || a.nom, b.complet || b.nom));
+  const equips = Object.values(M.equips).sort((a, b) => ordena(a.nom, b.nom));
+  const optsQui = act => op('', 'Sense professor', act)
+    + (act && !profs.some(p => 'p:' + p.id === act) && !equips.some(e => 'e:' + e.id === act) ? op(act, nomQui(act), act) : '')
+    + profs.filter(p => !noHiEs(p) || 'p:' + p.id === act).map(p => op('p:' + p.id, `${p.complet || p.nom}${noHiEs(p) ? ` (${marcaProf(p).toLowerCase()})` : ''}`, act)).join('')
+    + (equips.length ? `<optgroup label="Equips">${equips.map(e => op('e:' + e.id, e.nom, act)).join('')}</optgroup>` : '');
+  const nomQui = q => !q ? 'sense professor' : q[0] === 'e' ? M.equips[q.slice(2)]?.nom || q.slice(2) : M.profs[q.slice(2)]?.complet || M.profs[q.slice(2)]?.nom || q.slice(2);
+  const nomAula = id => M.espais[id]?.nom || 'sense aula';
+  const quan = s => `${s.dia} ${s.inici}–${s.final}`;
+  const dates = s => [s.des && `des del ${dmyDe(s.des)}`, s.fins && `fins al ${dmyDe(s.fins)}`].filter(Boolean).join(' ');
+
+  // ---------- Pintat ----------
+  const gwido = k => `<small class="gr-gw" data-gw="${k}" hidden></small>`;
+  const camp = (k, nom, cos, cls = '') => `<label class="${cls}">${nom}${cos}${gwido(k)}</label>`;
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a> · ${g.permanent ? 'grup' : 'classe individual'} · edició</span><h1>${esc(g.mostra)}</h1>
+      <p class="muted" style="font-size:.85rem">Els canvis es queden a l'app: no van al Gwido.</p></div></div>
+    <form class="gr-edita" data-f novalidate>
+    ${quadreBloc('Dades', `<div class="gr-camps gr-fitxa">
+      ${camp('nomVisible', 'Títol', `<input type="text" name="nomVisible" value="${esc(v.nomVisible)}" autocomplete="off" maxlength="120">`, 'mig')}
+      ${camp('assignatura', 'Assignatura', `<select name="assignatura">${v.assignatura ? '' : op('', '—', '')}${assigs.map(a => op(a, a, v.assignatura)).join('')}</select>`, 'mig')}
+      ${camp('programa', 'Programa', `<select name="programa">${progs.map(p => op(p, p, v.programa)).join('')}</select>`, 'mig')}
+      ${camp('nivell', 'Curs', `<input type="text" name="nivell" value="${esc(v.nivell)}" autocomplete="off" maxlength="20" placeholder="${g.permanent ? 'Segons el títol' : ''}">`)}
+      ${camp('places', 'Places', `<input name="places" type="number" min="0" step="1" inputmode="numeric" value="${esc(v.places)}">`)}
+      ${g.permanent ? `<div class="gr-check"><label><input type="checkbox" name="agrupacio" ${v.agrupacio ? 'checked' : ''}> És una agrupació</label>${gwido('agrupacio')}</div>` : ''}
+      <div class="avis-sessio" data-avis-dades></div></div>`, { programa: g.programa })}
+    ${quadreBloc('Professor i horari', '<div data-sessions></div><button type="button" class="link gr-afegeix" data-nova>Afegeix una sessió</button>', { programa: g.programa })}
+    ${quadreBloc('Alumnes', `<div class="gr-alumnes" data-alumnes></div><div class="gr-cerca"><label>Afegeix un alumne<input type="search" data-cerca autocomplete="off" placeholder="Cerca pel nom" aria-controls="gr-trobats"></label><div class="gr-trobats" id="gr-trobats" data-trobats></div></div>
+      <div class="avis-sessio" data-avis-alumnes></div>`, { programa: g.programa, dreta: '<small data-compta></small>' })}
+    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>Desa</button></span></div>
+    </form>`;
+  const f = $('[data-f]', main), estat = $('[data-estat]', f), boto = $('[data-desa]', f), cont = $('[data-sessions]', f), de = id => ses.find(s => s.id === id);
+
+  const pintaSessions = () => {
+    const vives = ses.filter(s => !s.treta);
+    cont.innerHTML = ses.map(s => {
+      if (s.treta) return `<div class="gr-treta" data-sessio="${esc(s.id)}"><s>${esc(quan(s))}${s.espaiId ? ` · ${esc(nomAula(s.espaiId))}` : ''}</s> <small>${s.jaTreta ? 'treta a l\'app' : 'es traurà en desar'}</small> <button type="button" class="link" data-torna-sessio>Torna-la a posar</button></div>`;
+      const n = vives.indexOf(s) + 1, i = ini.ses.find(x => x.id === s.id);
+      return `<fieldset class="gr-camps" data-sessio="${esc(s.id)}">
+        <legend>Sessió${vives.length > 1 ? ' ' + n : ''} <small>${i ? `· ara, ${esc(quan(i))}` : '· nova'}</small></legend>
+        <label>Dia<select data-k="dia">${DIES.map(d => op(d, d, s.dia)).join('')}</select></label>
+        <label>Comença<input type="time" step="300" data-k="inici" value="${s.inici}"></label>
+        <label>Acaba<input type="time" step="300" data-k="final" value="${s.final}"></label>
+        <label class="llarg">Aula<select data-k="espaiId">${optsAula(s.espaiId)}</select></label>
+        <label class="llarg">Professor/a<select data-k="qui">${optsQui(s.qui)}</select></label>
+        <div class="avis-sessio" data-avis></div>
+        <div class="gr-mes"><details ${s.datesObertes ? 'open' : ''}><summary>${dates(s) ? 'Es fa ' + dates(s) : 'Tot el curs'}</summary>
+            <div class="gr-dates"><label>Des del<input type="date" data-k="des" value="${s.des}" min="${M.curs.inici}" max="${M.curs.fi}"></label><label>Fins al<input type="date" data-k="fins" value="${s.fins}" min="${M.curs.inici}" max="${M.curs.fi}"></label></div></details>
+          <button type="button" class="link" data-treu-sessio>Treu la sessió</button></div>
+      </fieldset>`;
+    }).join('') || '<p class="muted" style="margin:0">Aquest grup no té cap sessió a l\'horari.</p>';
+  };
+  const pintaAlumnes = () => {
+    const ara = new Set(al.map(m => m.id)), tots = [...al, ...ini.al.filter(id => !ara.has(id)).map(id => ({ id, nom: cru.membres.find(m => m.id === id).nom, fora: true }))];
+    $('[data-alumnes]', f).innerHTML = tots.sort((a, b) => ordena(nomAl(a), nomAl(b))).map(m => m.fora
+      ? `<span class="gr-al fora"><s>${esc(nomAl(m))}</s><button type="button" data-posa-al="${esc(m.id)}" aria-label="Torna a posar ${esc(nomAl(m))}" title="Torna a posar">↩</button></span>`
+      : `<span class="gr-al${ini.al.includes(m.id) ? '' : ' nou'}">${esc(nomAl(m))}<button type="button" data-treu-al="${esc(m.id)}" aria-label="Treu ${esc(nomAl(m))}" title="Treu">✕</button></span>`).join('') || '<p class="muted" style="margin:0">Encara no hi ha cap alumne.</p>';
+  };
+
+  // ---------- Què ha canviat ----------
+  const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins'].filter(k => a[k] !== b[k]);
+  const perDesar = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId, des: dmyDe(s.des), fins: dmyDe(s.fins), ...quiFa(s.qui) });
+  // Amb una substitució, aquí hi ha sempre el titular: el substitut només es posa si es tria
+  function quiFa(q) {
+    const id = q.slice(2), tipus = q[0] === 'e' ? 'equip' : 'professor', p = M.profs[id];
+    return { profId: id, profTipus: tipus, profNom: tipus === 'professor' && p && p.origen !== 'gwido' ? p.complet || p.nom : undefined };
+  }
+  const canvis = () => {
+    const c = { camps: {}, sessions: {}, noves: {}, tretes: [], tornen: [], afegits: [], trets: [] };
+    for (const k in v) if (v[k] !== ini.v[k]) c.camps[k] = v[k] === gw[k] ? null : k === 'places' ? +v[k] : k === 'nomVisible' ? v[k].trim() : v[k];
+    for (const s of ses) {
+      const i = ini.ses.find(x => x.id === s.id);
+      if (!i) { if (!s.treta) c.noves[s.id] = JSON.parse(JSON.stringify(perDesar(s))); continue; }
+      if (s.treta) { if (!i.treta) c.tretes.push(s.id); continue; }
+      if (i.treta) c.tornen.push(s.id);
+      const ks = igual(s, i), tot = perDesar(s), x = {};
+      for (const k of ks) if (k === 'qui') { x.profId = tot.profId; x.profTipus = tot.profTipus; if (tot.profNom) x.profNom = tot.profNom; } else x[k] = tot[k];
+      if (ks.length) c.sessions[s.id] = x;
+    }
+    c.afegits = al.filter(m => !ini.al.includes(m.id)); c.trets = ini.al.filter(id => !al.some(m => m.id === id));
+    return c;
+  };
+  const nCanvis = c => [c.camps, c.sessions, c.noves, c.tretes, c.tornen, c.afegits, c.trets].reduce((n, x) => n + Object.keys(x).length, 0);
+
+  // ---------- Avisos ----------
+  const nota = (l, err = []) => [...err.map(t => `<small class="gr-error">${esc(t)}</small>`), ...l.map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`)].join('');
+  const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins });
+  const comprova = () => {
+    let mal = false;
+    // Dades
+    const err = [];
+    if (!v.nomVisible.trim()) err.push('Falta el títol.');
+    if (v.places !== '' && !(Number.isInteger(+v.places) && +v.places >= 0)) err.push('Les places han de ser un nombre sencer.');
+    $('[data-avis-dades]', f).innerHTML = nota([], err);
+    for (const k of ['nomVisible', 'places']) f.elements[k].setAttribute('aria-invalid', k === 'nomVisible' ? !v[k].trim() : err.some(t => t.startsWith('Les places')));
+    mal ||= err.length > 0;
+    for (const k in gw) {
+      const el = $(`[data-gw="${k}"]`, f); if (!el) continue;
+      el.hidden = v[k] === gw[k];
+      const html = el.hidden ? '' : `Al Gwido: ${esc(k === 'agrupacio' ? gw[k] ? 'sí' : 'no' : gw[k] || 'res')} <button type="button" class="link" data-torna="${k}">Torna-hi</button>`;
+      if (el.innerHTML !== html) el.innerHTML = html;
+    }
+    // Sessions
+    const altres = M.sessions.filter(x => x.grup?.id !== g.id && x.tipus);
+    const vives = ses.filter(s => !s.treta), perAlumne = [];
+    for (const s of vives) {
+      const el = $(`[data-sessio="${CSS.escape(s.id)}"]`, cont), e = [], a = [], h = alesHores(s);
+      if (!s.inici || !s.final) e.push('Falten les hores.');
+      else if (h.fi <= h.ini) e.push('L\'hora d\'acabar ha de ser després de la de començar.');
+      if (s.des && s.fins && s.fins < s.des) e.push('La data final ha de ser després de la inicial.');
+      if (!e.length) {
+        const xocs = altres.filter(x => solapen(x, h)), aula = s.espaiId && xocs.find(x => x.espaiId === s.espaiId);
+        if (aula) a.push(`${nomAula(s.espaiId)}: a aquesta hora hi ha ${titolSessio(aula)}.`);
+        const ara = s.qui[0] === 'p' && M.quiFa(s.qui.slice(2)), p = s.qui && xocs.find(x => ara ? x.profId === ara : x.equipId === s.qui.slice(2));
+        if (p) a.push(`${ara ? M.profs[ara]?.nom || nomQui(s.qui) : nomQui(s.qui)} ja té ${titolSessio(p)}.`);
+        if (vives.some(x => x !== s && x.inici && x.final && solapen(alesHores(x), h))) a.push('Coincideix amb una altra sessió d\'aquest grup.');
+        for (const m of al) { const x = xocs.find(x => x.tipus === 'l' && x.alumnes.includes(m.id)); if (x) perAlumne.push(`${nomAl(m)} ja té ${titolSessio(x)} (${DIES[x.dia]} ${hhmm(x.ini)})`); }
+      }
+      const P = s.qui[0] === 'p' && M.profs[s.qui.slice(2)], abans = ini.ses.find(x => x.id === s.id)?.qui;
+      const extra = P?.fora ? `<small>Ara fa les classes ${esc(nomsSubstituts(M, P.id))}.</small>` : P?.substitueix && s.qui !== abans ? `<small class="warn-txt">⚠ ${esc(P.complet || P.nom)} hi quedarà també quan acabi la substitució.</small>` : '';
+      const d = gwSes[s.id], dif = d && !vells.has(s.id) ? igual(s, d) : [];
+      const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(d), dif.includes('espaiId') && nomAula(d.espaiId), dif.includes('qui') && nomQui(d.qui), (dif.includes('des') || dif.includes('fins')) && (dates(d) || 'tot el curs')].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna-gwido>Torna-hi</button></small>`
+        : vells.has(s.id) && !s.nova ? '<small class="gr-gw">Canviada a l\'app. El valor del Gwido se sabrà quan en torneu a copiar els horaris.</small>' : '';
+      $('[data-avis]', el).innerHTML = nota(a, e) + extra + diu;
+      mal ||= e.length > 0;
+    }
+    // Alumnes
+    const n = al.length, pl = +v.places || 0;
+    $('[data-compta]', f).textContent = `${n}${pl ? ` de ${pl} ${pl === 1 ? 'plaça' : 'places'}` : ''}`;
+    const av = pl && n > pl ? [`Hi ha ${n} alumnes i ${pl} ${pl === 1 ? 'plaça' : 'places'}.`] : [], unics = [...new Set(perAlumne)];
+    av.push(...unics.slice(0, 4).map(t => t + '.')); if (unics.length > 4) av.push(`I ${unics.length - 4} ${unics.length === 5 ? 'coincidència' : 'coincidències'} més.`);
+    const araAl = new Set(al.map(m => m.id)), hiFalten = gwAl.filter(m => !araAl.has(m.id)), hiSobren = al.filter(m => !hiEraAlGwido.has(m.id));
+    const diuAl = hiFalten.length || hiSobren.length ? `<small class="gr-gw">Al Gwido: ${esc([hiFalten.length && `també hi ha ${llista(hiFalten.map(nomAl))}`, hiSobren.length && `no hi ha ${llista(hiSobren.map(nomAl))}`].filter(Boolean).join(' · '))}. <button type="button" class="link" data-torna-alumnes>Torna-hi</button></small>` : '';
+    $('[data-avis-alumnes]', f).innerHTML = nota(av) + diuAl;
+    const nc = nCanvis(canvis());
+    pendent = nc > 0;
+    boto.disabled = !nc || mal;
+    estat.textContent = mal ? 'Hi ha dades per corregir.' : '';
+  };
+
+  // ---------- Cerca d'alumnes ----------
+  const carregaCandidats = () => candidats ||= (async () => {
+    const m = new Map(Object.values(M.alumnes).map(a => [a.id, { id: a.id, nom: a.nom }]));
+    for (const x of M.d.grups) for (const a of x.membres || []) if (a.nom.includes(',')) m.set(a.id, { id: a.id, nom: a.nom });
+    // També qui encara no té cap grup
+    if (ambServidor) for (const a of await fitxes.nomsAlumnat().catch(() => [])) if (!m.has(a.id) && a.nom) m.set(a.id, a);
+    return [...m.values()].map(a => ({ ...a, q: normalitza(`${natural(a.nom)} ${a.nom}`) }));
+  })();
+  const cerca = $('[data-cerca]', f), trobats = $('[data-trobats]', f);
+  const busca = async () => {
+    const q = normalitza(cerca.value).trim().split(/\s+/).filter(Boolean);
+    if (!q.length) { trobats.innerHTML = ''; return; }
+    const l = await carregaCandidats(), text = cerca.value;
+    if (cerca.value !== text) return;
+    const ja = new Set(al.map(m => m.id)), r = l.filter(a => !ja.has(a.id) && q.every(p => a.q.includes(p))).sort((a, b) => ordena(natural(a.nom), natural(b.nom)));
+    trobats.innerHTML = r.slice(0, 8).map(a => `<button type="button" data-afegeix-al="${esc(a.id)}">${esc(natural(a.nom))}</button>`).join('') + (r.length > 8 ? `<small class="muted">i ${r.length - 8} més: escriviu un poc més</small>` : '') || '<small class="muted">No hi ha cap alumne amb aquest nom.</small>';
+  };
+  cerca.oninput = busca;
+  cerca.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('button', trobats)?.click(); } };
+
+  // ---------- Accions ----------
+  const llegeixCamp = el => {
+    if (el.name in v) { v[el.name] = el.type === 'checkbox' ? el.checked : el.value; return true; }
+    const k = el.dataset.k, s = k && de(el.closest('[data-sessio]').dataset.sessio);
+    if (!s) return false;
+    // En canviar l'hora d'inici es manté la durada
+    if (k === 'inici' && el.value && s.inici && s.final) {
+      const dur = minuts(s.final) - minuts(s.inici);
+      if (dur > 0) { s.final = hhmm(Math.min(minuts(el.value) + dur, 23 * 60 + 55)); $('[data-k=final]', el.closest('fieldset')).value = s.final; }
+    }
+    s[k] = el.value;
+    if (k === 'des' || k === 'fins') { s.datesObertes = true; $('summary', el.closest('details')).textContent = dates(s) ? 'Es fa ' + dates(s) : 'Tot el curs'; }
+    return true;
+  };
+  // Els camps de text i nombre, mentre s'escriu; els altres (també les hores), en acabar
+  f.addEventListener('input', e => { if (['nomVisible', 'nivell', 'places'].includes(e.target.name) && llegeixCamp(e.target)) comprova(); });
+  f.addEventListener('change', e => { if (llegeixCamp(e.target)) comprova(); });
+  f.onsubmit = e => e.preventDefault();
+  f.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const D = b.dataset, s = b.closest('[data-sessio]') && de(b.closest('[data-sessio]').dataset.sessio);
+    if ('torna' in D) { e.preventDefault(); const el = f.elements[D.torna]; v[D.torna] = gw[D.torna]; if (el.type === 'checkbox') el.checked = gw[D.torna]; else el.value = gw[D.torna]; el.focus(); }
+    else if ('nova' in D) {
+      const u = ses.filter(x => !x.treta).at(-1), dur = u?.inici && u.final ? minuts(u.final) - minuts(u.inici) : 60;
+      const n = { id: `app${Date.now().toString(36)}${nNova++}`, dia: u?.dia || 'dilluns', inici: u?.final || '16:00', final: '', espaiId: u?.espaiId || '', qui: u?.qui || '', des: [isoDia(new Date()), M.curs.inici].sort().at(-1), fins: '', nova: true };
+      n.final = hhmm(Math.min(minuts(n.inici) + Math.max(dur, 15), 23 * 60 + 55));
+      ses.push(n); pintaSessions(); $(`[data-sessio="${n.id}"] select`, cont).focus();
+    } else if ('treuSessio' in D) {
+      if (ini.ses.some(x => x.id === s.id)) s.treta = true; else ses = ses.filter(x => x !== s);
+      pintaSessions(); ($(`[data-sessio="${CSS.escape(s.id)}"] button`, cont) || $('[data-nova]', f)).focus();
+    } else if ('tornaSessio' in D) { s.treta = false; pintaSessions(); $(`[data-sessio="${CSS.escape(s.id)}"] select`, cont).focus(); }
+    else if ('tornaGwido' in D) { Object.assign(s, gwSes[s.id]); pintaSessions(); $(`[data-sessio="${CSS.escape(s.id)}"] select`, cont).focus(); }
+    else if ('treuAl' in D) { al = al.filter(m => m.id !== D.treuAl); pintaAlumnes(); }
+    else if ('posaAl' in D) { al.push({ ...cru.membres.find(m => m.id === D.posaAl) }); pintaAlumnes(); }
+    else if ('afegeixAl' in D) { const a = (await carregaCandidats()).find(x => x.id === D.afegeixAl); al.push({ id: a.id, nom: a.nom }); cerca.value = ''; trobats.innerHTML = ''; pintaAlumnes(); cerca.focus(); }
+    else if ('tornaAlumnes' in D) { al = gwAl.map(m => ({ id: m.id, nom: m.nom })); pintaAlumnes(); }
+    else if ('cancela' in D) { pendent = false; return surt(); }
+    else if ('desa' in D) return desa();
+    else return;
+    comprova();
+  };
+  async function desa() {
+    comprova();
+    if (boto.disabled) return;
+    const c = canvis(), surten = c.trets.map(id => nomAl(cru.membres.find(m => m.id === id)));
+    if (surten.length && !await confirma(`${llista(surten)} ${surten.length === 1 ? 'sortirà' : 'sortiran'} del grup i ${surten.length === 1 ? 'deixarà' : 'deixaran'} de veure'n l'horari. L'assistència que ja té el grup es conserva.`, { ok: surten.length === 1 ? 'Treu l\'alumne' : 'Treu els alumnes', perill: true })) return;
+    const tots = $$('input, select, button', f), abans = tots.map(x => x.disabled);
+    tots.forEach(x => { x.disabled = true; });
+    try {
+      await canviaGrup(g.id, c, t => { estat.textContent = t; });
+      pendent = false;
+      toast('Grup desat');
+      await surt();
+    } catch (e) {
+      console.error(e);
+      tots.forEach((x, i) => { x.disabled = abans[i]; });
+      estat.textContent = `No s'ha pogut desar: ${e.message}. Tornau-ho a provar.`;
+    }
+  }
+
+  pintaSessions(); pintaAlumnes(); comprova();
+  scrollTo(0, 0);
+  f.elements.nomVisible.focus({ preventScroll: true });
+}

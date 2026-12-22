@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe, nomPropi } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, llegeixCursos, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe, nomPropi } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
@@ -409,7 +409,7 @@ const durada = m => !m ? '' : m < 60 ? `${m}'` : `${Math.floor(m / 60)} h${m % 6
 const clauApartat = a => a.especialitat === 2 ? `${a.nom} (2a especialitat)` : a.nom;
 // Cursos d'un grup: el camp «nivell» o, si no n'hi ha, el que diu el nom («1r», «2n a 4rt»); null = qualsevol
 function cursosDeGrup(g) {
-  if (g.nivell) return [String(g.nivell)];
+  if (g.nivell) return llegeixCursos(g.nivell);
   const n = (g.nom || '').replace(/^[^-]*-\s*/, '');
   const r = n.match(/\b(\d)\s*(?:r|n|t|rt|è|e)\s+a\s+(\d)\s*(?:r|n|t|rt|è|e)?\b/i);
   if (r) return Array.from({ length: +r[2] - +r[1] + 1 }, (_, i) => String(+r[1] + i));
@@ -489,7 +489,7 @@ function opcionsAssignatura(M, a, fam, curs, esp, seu = '', act = '') {
   // Instrument col·lectiu: només la de la família de l'instrument (si n'hi ha cap que hi encaixi)
   const fi = /col·lectiu/i.test(a.nom) ? familiaInst(esp) : '';
   if (fi) { const d = gs.filter(g => tocaCollectiva(fi, `${g.nom} ${g.assignatura}`)); if (d.length) gs = d; }
-  const pei = gs.filter(g => /\bPEI\b/.test(g.nom));
+  const pei = gs.filter(g => g.app?.programa ? g.programa === 'PEI' : /\bPEI\b/.test(g.nom));
   if (pei.length && pei.length < gs.length) gs = fam === 'pei' ? pei : gs.filter(g => !pei.includes(g));
   return { tipus: 'grup', opcions: gs.sort((x, y) => x.nom.localeCompare(y.nom, 'ca', { numeric: true })).map(g => {
     const n = (g.membres || []).length, ple = g.places && n >= g.places;

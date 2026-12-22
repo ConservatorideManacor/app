@@ -22,8 +22,10 @@ export function dadesOriginals(nom) {
 export async function dades(nom) {
   if (!cache[nom]) {
     cache[nom] = (async () => {
+      // El que s'ha editat a la pàgina d'un grup mana damunt Configuració → Grups
+      if (nom === 'grups') { const a = await dades('grups-app').catch(() => ({})); for (const k in GRUPS_APP) delete GRUPS_APP[k]; Object.assign(GRUPS_APP, a); }
       const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
-      return desat ?? dadesOriginals(nom);
+      return desat ?? (nom === 'grups-app' ? {} : dadesOriginals(nom));
     })();
     if (nom === 'centre') cache[nom].then(c => { aplicaColorCentre(c?.color); recordaCentre(c); }).catch(() => {});
     // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments
@@ -214,12 +216,20 @@ export const quadreBloc = (titol, cos, { programa = '', dreta = '', classe = '' 
   return `<section class="card quadre-bloc${classe ? ' ' + classe : ''}"${c.estil}><div class="quadre-cap${c.classe}"><h2>${titol}</h2>${dreta}</div><div class="quadre-cos">${cos}</div></section>`;
 };
 // nomGrup(«EE - Piano 1A») o nomGrup(grup): amb un grup, mana el nom i el programa posats a Configuració → Grups
-const GRUPS_CONFIG = {};
+const GRUPS_CONFIG = {}, GRUPS_APP = {};
+export const grupsApp = () => GRUPS_APP;
+// Cursos escrits a mà: «1», «3 i 4», «2 a 4», «2n a 4t»…
+export function llegeixCursos(t) {
+  const n = String(t ?? '').match(/\d+/g) || [];
+  return n.length === 2 && / a |-|–/.test(t) ? Array.from({ length: Math.max(0, n[1] - n[0]) + 1 }, (_, i) => String(+n[0] + i)) : n;
+}
 export function nomGrup(x) {
   if (x && typeof x === 'object') {
+    if (x.mostra) return { programa: x.programa, nom: x.mostra }; // un grup del model (carregaModel) ja ho té resolt
+    const a = x.app || GRUPS_APP[x.id] || {};
     const c = 'nomVisible' in x || 'programa' in x ? x : GRUPS_CONFIG[x.id] || x, b = nomGrup(x.nom);
-    if (b.programa === RODA || esRoda(x.assignatura)) return { programa: RODA, nom: c.nomVisible || b.nom };
-    return { programa: b.programa === ACTIVITATS || activitatDe(x.assignatura) ? ACTIVITATS : c.programa || b.programa, nom: c.nomVisible || b.nom };
+    if (b.programa === RODA || esRoda(x.assignatura)) return { programa: a.programa || RODA, nom: a.nomVisible || c.nomVisible || b.nom };
+    return { programa: a.programa || (b.programa === ACTIVITATS || activitatDe(x.assignatura) ? ACTIVITATS : c.programa || b.programa), nom: a.nomVisible || c.nomVisible || b.nom };
   }
   const nomGwido = x;
   let n = String(nomGwido || '').trim(), programa = 'Agrupacions';

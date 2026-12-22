@@ -1,4 +1,4 @@
-import { nomItinerari, nomGrup, colorPrograma, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, RODA, activitatDe, nomPropi, nomEquip } from './util.js';
+import { nomItinerari, nomGrup, colorPrograma, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, RODA, activitatDe, nomPropi, nomEquip, grupsApp, llegeixCursos } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma, modal } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -6,6 +6,7 @@ import { vistaDrive, enllacosDrive } from './drive.js';
 import { vistaHoraris, carregaModel, actiu } from './horaris.js';
 import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal, nivellsCurs } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
+import { edicioPendent, descartaEdicio } from './editagrup.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori, vistaTutors } from './directori.js';
@@ -156,8 +157,12 @@ function cursosGrup(nom, ens) {
 }
 
 async function vistaGrups() {
-  const [{ grups, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null), dades('opcions').catch(() => null)]);
-  grups.forEach(g => { g.cursos = cursosGrup(g.nom, ens); });
+  const [{ grups: tots, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null), dades('opcions').catch(() => null)]);
+  // Damunt la llista del Gwido, el que s'ha editat a la pàgina de cada grup
+  const app = grupsApp(), famDe = p => tots.find(g => !app[g.id]?.programa && nomGrup(g).programa === p)?.familia || p;
+  const nous = Object.entries(app).filter(([id, a]) => a.alumnes && !tots.some(g => g.id === id)).map(([id, a]) => ({ id, nom: a.nom, familia: famDe(nomGrup({ id, nom: a.nom }).programa), alumnes: 0, places: M?.grups[id]?.places || 0, agrupacio: false }));
+  const grups = [...tots, ...nous].map(g => { const a = app[g.id] || {};
+    return { ...g, places: a.places ?? g.places, alumnes: a.alumnes ?? g.alumnes, agrupacio: a.agrupacio ?? g.agrupacio, familia: a.programa ? famDe(a.programa) : g.familia, cursos: a.nivell ? llegeixCursos(a.nivell) : cursosGrup(g.nom, ens) }; });
   // Amb els horaris: professor, dia i hora i aula de cada grup (i les dades al dia, si s'han canviat a l'app)
   const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
   const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -546,6 +551,12 @@ const senseNou = h => h.replace(/\/nou-f\d+$/, '');
 let hashActual = senseNou(location.hash);
 addEventListener('hashchange', async () => {
   const nou = location.hash;
+  if (edicioPendent() && nou !== hashActual) {
+    history.replaceState(null, '', hashActual);
+    if (!await confirma('Hi ha canvis al grup que encara no heu desat. Si sortiu ara, es perdran.', { ok: 'Surt sense desar', cancel: 'Continua editant', perill: true })) return;
+    history.replaceState(null, '', nou);
+  }
+  descartaEdicio();
   if (canvisPendents(nou) && hashActual.startsWith('#/configuracio') && nou !== hashActual) {
     history.replaceState(null, '', hashActual);
     if (!await confirma('Hi ha canvis a la configuració que encara no heu desat. Si sortiu ara, es perdran.', { ok: 'Surt sense desar', cancel: 'Continua editant', perill: true })) return;

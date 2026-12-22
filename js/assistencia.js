@@ -154,7 +154,8 @@ function blocsDia(M, profId, iso) {
 function ocurrencies(M, sess, des, fins) {
   const out = [];
   for (const b of ajunta(sess.filter(s => s.tipus === 'l'))) {
-    const d0 = dataLocal([des, M.curs.inici, b.des || ''].sort().pop());
+    // mogut: el dia que a l'app es va canviar de dia o de professor; el que hi havia abans ja no es demana
+    const d0 = dataLocal([des, M.curs.inici, b.des || '', b.mogut || ''].sort().pop());
     const fi = [fins, M.curs.fi, b.fins || '9999'].sort()[0];
     while ((d0.getDay() + 6) % 7 !== b.dia) d0.setDate(d0.getDate() + 1);
     for (const d = d0; isoDia(d) <= fi; d.setDate(d.getDate() + 7)) {
@@ -322,7 +323,10 @@ export async function vistaLlista(main) {
   if (!M) return senseCopia(main, 'Passa llista', refresca);
   const A = await carrega();
   const id = decodeURIComponent(idRaw || '');
-  const s0 = M.sessions.find(s => s.id === id) || M.sessions.find(s => s.fos?.includes(id));
+  const vell = A.perSessio.get(`${id}|${isoRaw}`), gVell = M.grups[vell?.grups?.[0]];
+  // Una llista ja passada d'una sessió que després s'ha tret de l'horari del grup es pot continuar consultant
+  const s0 = M.sessions.find(s => s.id === id) || M.sessions.find(s => s.fos?.includes(id))
+    || (gVell && { id, tipus: 'l', grup: gVell, cat: gVell.cat, dia: diaSet(isoRaw), ini: vell.ini, fi: vell.fi, espaiId: '', profId: vell.profId || '', equipId: '', des: isoRaw, fins: isoRaw, alumnes: Object.keys(vell.alumnes) });
   if (!s0 || s0.tipus !== 'l') { main.innerHTML = '<div class="card empty"><h2>No trob aquesta sessió</h2><p>Potser els horaris han canviat des que es va fer l\'enllaç. <a href="#/meu">Tornau a El meu horari</a>.</p></div>'; return; }
   // La sessió amb les classes conjuntes del mateix professor, aula i hora
   const b = ajunta(M.sessions.filter(s => s.tipus === 'l' && s.dia === s0.dia && s.ini === s0.ini && s.espaiId === s0.espaiId && s.profId === s0.profId))
@@ -349,7 +353,7 @@ export async function vistaLlista(main) {
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="${torna}">${origen === 'avui' ? 'Avui' : 'Assistència'}</a> · passa llista</span>
       <h1>${grups.length > 1 ? titolClasse(b, M) : enllacGrup(grups[0], titolSessio(b))}</h1>
-      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(assigCurta(grups[0].assignatura)) + ' · ' : ''}${aula(M, b.espaiId)}${prof ? ' · ' + fitxa('professor', prof.id, prof.nom) : ''}</p></div>
+      <p class="muted" style="margin:.2em 0 0">${grups.length === 1 && !grups[0].permanent ? esc(assigCurta(grups[0].assignatura)) + ' · ' : ''}${[aula(M, b.espaiId), prof && fitxa('professor', prof.id, prof.nom)].filter(Boolean).join(' · ')}</p></div>
       <div class="hg-accions"><a class="btn btn-ghost btn-sm" href="#/horaris/grup/${encodeURIComponent(grups[0].id)}">Fitxa del grup</a></div></div>
 
     <div class="card llista">
@@ -421,7 +425,8 @@ export async function vistaLlista(main) {
   resum();
   form.onsubmit = async e => {
     e.preventDefault();
-    const dades = {};
+    // Qui ja no és al grup conserva la marca que tenia aquell dia
+    const dades = Object.fromEntries(Object.entries(control?.alumnes || {}).filter(([a]) => !alumnes.some(x => x.id === a)));
     let senseMotiu = 0;
     for (const li of $$('li[data-alumne]', form)) {
       const t = codi(li);

@@ -143,6 +143,8 @@ const CLAU_APP = 'professor-app:';
 export const fitxes = {
   // Sense les files «professor-app:…» (professorat afegit o completat a l'app: vegeu professoratServidor)
   async totes() { const c = await sb(); return (await totes(() => c.from('fitxes').select('*').order('clau'))).filter(f => !f.clau.startsWith(CLAU_APP)); },
+  // Només el número i el nom de cada alumne
+  async nomsAlumnat() { const c = await sb(); return (await totes(() => c.from('fitxes').select('clau, nom').like('clau', 'alumne:%').order('clau'))).map(f => ({ id: f.clau.slice(7), nom: f.nom })); },
   async una(clau) { const c = await sb(); return comprova(await c.from('fitxes').select('*').eq('clau', clau).maybeSingle()); },
   async substitueix(files, progres) {
     const c = await sb();
@@ -248,6 +250,30 @@ export const horarisServidor = {
     await perTrossos(assignacions, 1000, async t => comprova(await c.from('assignacions').insert(t)));
     await perTrossos(matricules, 1000, async t => comprova(await c.from('matricules').insert(t)));
     return { persones: parts.length };
+  },
+  /* Només admins: un canvi en un grup. Es toquen només les parts i els permisos que canvien, i així ningú no es queda
+   * sense horari mentrestant. La còpia sencera va al final: si es talla a mitges, tornar a desar ho acaba. */
+  async canvia(abans, d, progres = () => {}) {
+    const c = await sb(), A = partsDeCopia(abans), D = partsDeCopia(d), ara = new Date().toISOString();
+    const hiSon = new Set((await totes(() => c.from('horaris').select('clau').order('clau'))).map(f => f.clau));
+    if (A.parts.some(p => !hiSon.has(p.clau))) return this.puja(d, progres); // n'hi falta alguna: es reparteix tot de nou
+    const vella = new Map(A.parts.map(p => [p.clau, JSON.stringify(p.dades)])), nova = new Set(D.parts.map(p => p.clau));
+    const posa = D.parts.filter(p => vella.get(p.clau) !== JSON.stringify(p.dades)), treu = A.parts.filter(p => !nova.has(p.clau));
+    progres('Desant…');
+    // Les parts que duien el nom d'un substitut s'han de tornar a fer (vegeu substitucionsServidor)
+    const P = comprova(await c.from('horaris').select('dades').eq('clau', 'publicat').maybeSingle())?.dades;
+    const tocades = [...posa, ...treu].filter(p => P?.parts?.[p.clau]);
+    if (tocades.length) comprova(await c.from('horaris').upsert({ clau: 'publicat', dades: { ...P, parts: { ...P.parts, ...Object.fromEntries(tocades.map(p => [p.clau, ''])) } }, actualitzat: ara }));
+    // Primer es treu l'accés de qui ja no hi és; després es dona a qui hi entra
+    const clau = (x, k) => `${x[k]}|${x.grup_id}`;
+    for (const [taula, k, a, b] of [['assignacions', 'prof_id', A.assignacions, D.assignacions], ['matricules', 'alumne_id', A.matricules, D.matricules]]) {
+      const ja = new Set(a.map(x => clau(x, k))), queden = new Set(b.map(x => clau(x, k))), noves = b.filter(x => !ja.has(clau(x, k)));
+      for (const x of a.filter(x => !queden.has(clau(x, k)))) comprova(await c.from(taula).delete().eq(k, x[k]).eq('grup_id', x.grup_id));
+      if (noves.length) comprova(await c.from(taula).upsert(noves));
+    }
+    for (const p of treu) comprova(await c.from('horaris').delete().eq('clau', p.clau));
+    await perTrossos(posa, 40, async t => comprova(await c.from('horaris').upsert(t.map(x => ({ ...x, actualitzat: ara })))));
+    comprova(await c.from('horaris').upsert({ clau: 'tot', dades: d, actualitzat: ara }));
   },
   async esborra() {
     const c = await sb();

@@ -691,9 +691,49 @@ details.card[open] summary { margin-bottom: 8px; }
 .gr-camps select, .gr-camps input { width: 100%; min-width: 0; height: 42px; min-height: 42px; margin: 0; font-size: .9rem; }
 .gr-camps .avis-sessio { grid-column: 1 / -1; }
 .gr-camps .avis-sessio:empty { display: none; }
-.gr-accions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
-.gr-accions small { margin-left: 6px; color: var(--ink-3); }
-@media (max-width: 900px) { .gr-camps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps label { grid-column: span 2; } .gr-camps .llarg { grid-column: span 3; } }
+/* Edita: els mateixos quadres, amb camps */
+.gr-camps + .gr-camps, .gr-treta + .gr-camps { padding-top: 20px; border-top: 1px solid var(--line); }
+.gr-edita .gr-camps legend { float: left; grid-column: 1 / -1; margin-bottom: 0; } /* flotant, la línia de dalt no el travessa */
+.gr-fitxa { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.gr-fitxa > label { grid-column: span 3; }
+.gr-fitxa > .mig { grid-column: span 6; }
+.gr-camps label, .gr-dates label { align-content: start; }
+.gr-fitxa .gr-check { grid-column: 1 / -1; }
+.gr-check label { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink); }
+.gr-check input { width: 18px; height: 18px; min-height: 0; }
+.gr-gw { display: block; font-size: .8rem; font-weight: 400; color: var(--ink-3); }
+.gr-gw[hidden] { display: none; }
+.gr-gw .link { font-size: inherit; white-space: nowrap; }
+.gr-error { color: var(--bad, #b42318); font-weight: 600; }
+.gr-edita .avis-sessio { display: grid; gap: 4px; font-size: .84rem; }
+.gr-edita .avis-sessio:empty { display: none; }
+.gr-edita .avis-sessio small { font-size: .84rem; }
+.gr-mes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 16px; font-size: .84rem; color: var(--ink-3); }
+.gr-mes summary { cursor: pointer; }
+.gr-mes .link { font-size: inherit; }
+.gr-dates { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+.gr-dates input { width: 170px; }
+.gr-treta { padding: 10px 0; font-size: .9rem; color: var(--ink-3); }
+.gr-camps + .gr-treta { margin-top: 12px; border-top: 1px solid var(--line); }
+.gr-treta .link { font-size: .84rem; margin-left: 6px; }
+.gr-afegeix { margin-top: 18px; font-size: .9rem; }
+.gr-alumnes { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-al { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; font-weight: 600; }
+.gr-al.nou { border-color: var(--accent); }
+.gr-al.fora { color: var(--ink-3); font-weight: 400; border-style: dashed; }
+.gr-al button { border: 0; background: none; color: var(--ink-3); font: inherit; font-size: .76rem; min-width: 28px; min-height: 28px; border-radius: 50%; cursor: pointer; }
+.gr-al button:hover { background: var(--surface-2); color: var(--ink); }
+.gr-cerca { max-width: 420px; margin-top: 16px; }
+.gr-cerca label { display: grid; gap: 5px; font-size: .8rem; font-weight: 500; color: var(--ink-2); }
+.gr-cerca input { height: 42px; width: 100%; font-size: .9rem; }
+.gr-trobats { display: grid; }
+.gr-trobats:not(:empty) { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.gr-trobats button { padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; text-align: left; cursor: pointer; }
+.gr-trobats button:hover, .gr-trobats button:focus-visible { background: var(--surface-2); }
+.gr-trobats small { padding: 8px 12px; }
+.gr-cerca + .avis-sessio { margin-top: 14px; }
+@media (max-width: 860px) { .gr-barra { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* damunt la barra de baix */
+@media (max-width: 900px) { .gr-camps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps label { grid-column: span 2; } .gr-camps .llarg { grid-column: span 3; } .gr-fitxa > label { grid-column: span 3; } .gr-fitxa > .mig { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .gr-dades { grid-template-columns: minmax(0, 1fr); } .gr-camps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps label { grid-column: span 1; } .gr-camps label:first-of-type, .gr-camps .llarg { grid-column: 1 / -1; } }
 /* Setmana sense classes */
 .hg-buida { padding: 28px 22px; text-align: center; }
