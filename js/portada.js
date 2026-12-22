@@ -333,26 +333,28 @@ async function xifresDelCurs(centre, cal) {
   const max = Math.max(...centre.evolucioAlumnes.map(e => e.alumnes));
   const periodes = centre.periodesAvaluacio.filter(p => p.curs === centre.curs.nom);
   const xifra = (href, n, txt) => `<a class="pt-xifra" href="${href}" data-close><b>${n}</b><span>${txt}</span></a>`;
-  modal(`<span class="eyebrow">Curs ${esc(centre.curs.nom)}</span><h2 style="margin:.2em 0 .8em">Xifres del curs</h2>
+  const avui = new Date(); avui.setHours(0, 0, 0, 0);
+  const dm = d => `${d.getDate()}/${d.getMonth() + 1}`;
+  modal(`<div class="xc"><span class="eyebrow">Curs ${esc(centre.curs.nom)}</span><h2 style="margin:.2em 0 .7em">Xifres del curs</h2>
     <div class="pt-xifres">
       ${xifra('#/alumnat', centre.curs.alumnesActuals, `alumnes matriculats (Gwido)${nLocals ? ` · ${nLocals} a la base local` : ''}`)}
       ${xifra('#/ensenyaments', nProgrames, `programes i cursos · ${esp.especialitats.length} especialitats`)}
       ${xifra('#/grups', grups.grups.length, `grups · ${Math.round(ocupacio * 100)}% de places ocupades`)}
       ${xifra('#/calendari', cal.tots.filter(e => e.curs === centre.curs.nom).length, "activitats al calendari d'aquest curs")}
     </div>
-    <div class="pt-xifres-2">
-      <div><h3>On som del curs</h3>
-        <div class="timeline">${periodes.map(p => {
-          const ini = dataLocal(p.inici), fi = dataLocal(p.fi);
-          const pct = Math.max(0, Math.min(1, (new Date() - ini) / (fi - ini)));
-          return `<div class="tl-row"><span>${esc(p.nom)}</span><div class="bar"><i style="width:${pct * 100}%"></i></div><small>${dataCurta(p.inici)} – ${dataCurta(p.fi)}</small></div>`;
-        }).join('')}</div></div>
-      <div><h3>Evolució de la matrícula</h3>
-        <div class="barres" role="img" aria-label="Alumnes per curs, de ${centre.evolucioAlumnes[0].curs} a ${centre.evolucioAlumnes.at(-1).curs}">
-          ${centre.evolucioAlumnes.map((e, i, a) => `<div class="barra${i === a.length - 1 ? ' actual' : ''}" title="${e.curs}: ${e.alumnes} alumnes">
-            <strong>${e.alumnes}</strong><i style="height:calc((100% - 48px) * ${(e.alumnes / max).toFixed(3)})"></i><span>${e.curs.slice(2, 4)}-${e.curs.slice(7)}</span></div>`).join('')}
-        </div></div>
-    </div>
+    <section class="xc-sec"><h3>On som del curs</h3>
+      <ul class="xc-tl">${periodes.map(p => {
+        const ini = dataLocal(p.inici), fi = dataLocal(p.fi);
+        const pct = Math.max(0, Math.min(1, (avui - ini) / (fi - ini)));
+        const dies = Math.round((ini - avui) / 864e5);
+        const [cls, estat] = avui > fi ? ['fet', 'Acabat'] : avui < ini ? ['ve', dies === 1 ? 'Demà' : `D'aquí ${dies} dies`] : ['ara', `En curs · ${Math.round(pct * 100)}%`];
+        return `<li class="${cls}"><span class="xc-nom">${esc(p.nom)}</span><span class="xc-dates">${dm(ini)} – ${dm(fi)}</span><div class="bar"><i style="width:${pct * 100}%"></i></div><span class="xc-estat">${estat}</span></li>`;
+      }).join('')}</ul></section>
+    <section class="xc-sec"><h3>Evolució de la matrícula</h3>
+      <div class="barres xc-barres" role="img" aria-label="Alumnes per curs, de ${centre.evolucioAlumnes[0].curs} a ${centre.evolucioAlumnes.at(-1).curs}">
+        ${centre.evolucioAlumnes.map((e, i, a) => `<div class="barra${i === a.length - 1 ? ' actual' : ''}" title="${e.curs}: ${e.alumnes} alumnes">
+          <strong>${e.alumnes}</strong><i style="height:calc((100% - 44px) * ${(e.alumnes / max).toFixed(3)})"></i><span>${e.curs.slice(2, 4)}-${e.curs.slice(7)}</span></div>`).join('')}
+      </div></section></div>
     <div class="toolbar" style="margin:14px 0 0">
       <a class="btn btn-ghost btn-sm" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Gwido ↗</a>
       <a class="btn btn-ghost btn-sm" href="https://www3.caib.es/xestibback" target="_blank" rel="noopener">GestIB ↗</a>

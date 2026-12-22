@@ -561,3 +561,31 @@ details.card[open] summary { margin-bottom: 8px; }
   .fp-cap h2 { white-space: nowrap; }
   .fp-cap .hg-accions { flex-wrap: nowrap; }
 }
+
+/* Xifres del curs: modal més ample, seccions apilades, dates en una línia */
+#modal:has(.xc) { width: min(780px, calc(100vw - 32px)); }
+.xc .pt-xifres { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.xc .pt-xifra { padding: 10px 12px; }
+.xc .pt-xifra span { font-size: .8rem; line-height: 1.3; }
+.xc-sec { margin-top: 18px; }
+.xc-sec h3 { margin: 0 0 8px; }
+.xc-tl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content minmax(60px, 1fr) max-content; gap: 8px 14px; align-items: center; font-size: .88rem; }
+.xc-tl li { display: contents; }
+.xc-dates, .xc-estat { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: .82rem; }
+.xc-estat { text-align: right; }
+.xc-tl li.ara .xc-nom, .xc-tl li.ara .xc-estat { font-weight: 700; color: var(--ink); }
+.xc-tl li.fet { color: var(--ink-3); }
+.xc-tl li.fet .bar i { opacity: .45; }
+.xc-barres { height: 150px; gap: 10px; }
+.xc-barres .barra i { max-width: 52px; }
+@media (max-width: 640px) {
+  .xc .pt-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xc-tl { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .xc-tl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; }
+  .xc-tl li .bar { grid-column: 1 / -1; grid-row: 2; }
+  .xc-tl li .xc-dates { grid-row: 1; grid-column: 2; }
+  .xc-tl li .xc-estat { grid-column: 1 / -1; grid-row: 3; text-align: left; font-size: .78rem; }
+  .xc-barres { gap: 5px; height: 140px; }
+  .xc-barres .barra span { font-size: .64rem; letter-spacing: -.02em; }
+  .xc-barres .barra strong { font-size: .76rem; }
+}
