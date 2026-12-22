@@ -351,8 +351,8 @@ dialog::backdrop { background: rgba(20, 14, 10, .45); }
 .hg-col { position: relative; border-left: 1px solid var(--line); }
 .hg-col.avui { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 .hg-col.festa { background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, transparent 8px 16px); }
-.hg-col.festa .hb { opacity: .35; }
-.hg-festa { position: absolute; inset: 8px 6px auto; text-align: center; font-size: .78rem; color: var(--warn); font-weight: 600; z-index: 2; }
+@media (min-width: 761px) { .hg-festa.segueix { display: none; } }
+.hg-festa { position: absolute; top: 8px; left: 6px; width: calc(var(--seguits, 1) * 100% - 12px); text-align: center; font-size: .78rem; color: var(--warn); font-weight: 600; z-index: 2; }
 .hg-linia { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .hg-linia.mitja { border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); }
 .hg-linia.quart { left: 0; right: auto; width: 6px; border-top-color: color-mix(in srgb, var(--ink-3) 35%, transparent); }
@@ -409,6 +409,7 @@ i.prg { display: inline-block; width: 12px; height: 12px; border-radius: 3px; ba
   .hg[data-mobil="0"] [data-col="0"], .hg[data-mobil="1"] [data-col="1"], .hg[data-mobil="2"] [data-col="2"], .hg[data-mobil="3"] [data-col="3"], .hg[data-mobil="4"] [data-col="4"], .hg[data-mobil="5"] [data-col="5"] { display: block; }
   .hb { font-size: .82rem; }
   .hg-dia em { display: none; }
+  .hg-festa { width: calc(100% - 12px); }
   .hg-dia { white-space: nowrap; padding: 8px 10px; }
   .ll-eix, .ll-fila { grid-template-columns: 1fr; gap: 4px; }
   .ll-eix span { display: none; }
@@ -561,13 +562,7 @@ body.tancat #main > .entra { margin: 0 auto; width: 100%; }
 tr.programa-fila th { background: var(--surface-2, rgba(0,0,0,.03)); text-align: left; font-size: .85rem; padding-top: 10px; }
 
 /* Fitxa del grup */
-.fitxa-grup-cap { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
-.fitxa-grup-cap .lbl { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3, #888); }
-.fitxa-grup select { width: 100%; min-width: 140px; font-size: .85rem; }
 .warn-txt { color: var(--m-i, #b45309); }
-.fitxa-grup .hores-sessio { white-space: nowrap; }
-.fitxa-grup input[type=time] { font-size: .85rem; padding: 4px 6px; width: auto; }
-.fitxa-grup select[data-dia] { min-width: 110px; }
 
 /* Etiquetes dels esdeveniments */
 .xip-et { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .8rem; background: var(--surface-2, rgba(0,0,0,.05)); border: 1px solid var(--line, rgba(0,0,0,.1)); margin: 2px 2px 2px 0; }
@@ -1026,12 +1021,10 @@ span.niv-be { background: none; display: inline-flex; align-items: center; gap: 
 /* Fitxa del professor: correu del centre per a tothom; jornada i dades personals per a l'equip directiu */
 .fitxa-sub { margin: 16px 0 8px; font-size: .95rem; }
 .fitxa-sub small { font-weight: 400; font-size: .78rem; }
-.fitxa-prof .fitxa-grup-cap strong { font-weight: 500; overflow-wrap: anywhere; }
 .fitxa-hores strong small { font-weight: 400; }
 /* Professor per a l'alumnat i les famílies: un clic mostra el correu del centre */
 button.lk { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
 button.lk:hover { color: var(--accent); text-decoration-color: currentColor; }
-.fitxa-prof .fitxa-grup-cap .ample { grid-column: 1 / -1; }
 
 /* ==========================================================================
    Portada de l'equip directiu: «Avui al centre» (js/portada.js)

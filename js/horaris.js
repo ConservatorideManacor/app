@@ -331,12 +331,23 @@ export function textos(s, tipus, M) {
 }
 
 // ---------- Graella setmanal ----------
+// Cap classe en tota la setmana perquè és no lectiva: un missatge i com anar a la primera que en té
+function senseClasse(sess, M, mon, motius) {
+  let n = 0;
+  for (let k = 1; !n && isoDia(diaDe(mon, 7 * k)) <= M.curs.fi; k++) if (sess.some(s => { const iso = isoDia(diaDe(mon, 7 * k + s.dia)); return actiu(s, iso, M) && !M.noLectius.has(iso); })) n = k;
+  const d = n && diaDe(mon, 7 * n);
+  return `<div class="card hg-buida"><strong>Aquesta setmana no hi ha classe</strong><p>${motius.map(esc).join(' · ')}</p>
+    ${n ? `<button type="button" class="link" data-setmana="${n}">Ves a la setmana del ${d.getDate()}/${d.getMonth() + 1}, la primera amb classe</button>` : '<p>Aquest curs ja no en queda cap més.</p>'}</div>`;
+}
 export function graella(sess, tipus, M, setmana, opcions = {}) {
   // Plantilla: l'horari assignat de dilluns a divendres, sense dates, festius ni avisos de la setmana
   const plantilla = !!opcions.plantilla;
   const mon = plantilla ? setmanaRef(M) : setmana;
   const avui = plantilla ? '' : isoDia(new Date());
-  const visibles = ajunta(sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M)));
+  const festaDe = i => plantilla ? '' : M.noLectius.get(isoDia(diaDe(mon, i))) || '';
+  const deLaSetmana = sess.filter(s => actiu(s, isoDia(diaDe(mon, s.dia)), M));
+  const visibles = ajunta(deLaSetmana.filter(s => !festaDe(s.dia)));
+  if (!visibles.length && (deLaSetmana.length || [0, 1, 2, 3, 4].every(festaDe))) return senseClasse(sess, M, mon, [...new Set([0, 1, 2, 3, 4, 5, 6].map(festaDe).filter(Boolean))]);
   // Dissabte i diumenge surten si hi ha classes o si són lectius a Configuració → Opcions
   const lectius = M.opcions?.diesLectius || [];
   const nDies = visibles.some(s => s.dia === 6) || lectius.includes('dg') ? 7 : visibles.some(s => s.dia === 5) || lectius.includes('ds') ? 6 : 5;
@@ -365,7 +376,10 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   const col = i => {
     const dt = diaDe(mon, i);
     const iso = isoDia(dt);
-    const festa = plantilla ? '' : M.noLectius.get(iso);
+    // Uns quants dies seguits amb el mateix motiu: el nom surt una vegada, damunt tots
+    const festa = festaDe(i), segueix = festa && i > 0 && festaDe(i - 1) === festa;
+    let seguits = 1;
+    while (festa && i + seguits < nDies && festaDe(i + seguits) === festa) seguits++;
     const l = visibles.filter(s => s.dia === i).sort((a, b) => a.ini - b.ini || b.fi - a.fi);
     // Carrils: les sessions que es trepitgen es posen una al costat de l'altra
     const blocs = [];
@@ -388,7 +402,7 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
     return `<div class="hg-col ${iso === avui ? 'avui' : ''} ${festa ? 'festa' : ''}" data-col="${i}" style="height:${y(fi)}px">
       ${plecs.map(([d, f]) => `<div class="hg-plec" style="top:${y(d)}px;height:${PLEC}px"></div>`).join('')}
       ${hores.filter(m => !plegada(m)).map(m => `<div class="hg-linia" style="top:${y(m)}px"></div>${m < fi && !plegada(m + 1) ? [15, 30, 45].map(q => `<div class="hg-linia ${q === 30 ? 'mitja' : 'quart'}" style="top:${y(m + q)}px"></div>`).join('') : ''}`).join('')}
-      ${festa ? `<div class="hg-festa">${esc(festa)}</div>` : ''}
+      ${festa ? `<div class="hg-festa${segueix ? ' segueix' : ''}" style="--seguits:${seguits}">${esc(festa)}</div>` : ''}
       ${blocs.map(({ s, k, n }) => {
         const { t, sub } = textos(s, tipus, M);
         const h = y(s.fi) - y(s.ini);
@@ -569,9 +583,9 @@ export async function vistaHoraris(main) {
 export const senseHorarisServidor = () => `<div class="card empty"><h2>Encara no hi ha horaris al servidor</h2>
         <p>L'equip directiu els ha de copiar del Gwido una vegada; després cadascú hi veu el seu horari.</p>`;
 
-function capcalera(M, titol, sub, extra = '') {
+function capcalera(M, titol, sub, extra = '', assig = '') {
   const c = new Date(M.copiat);
-  return `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a>${sub ? ` · ${esc(sub)}` : ''}</span><h1>${esc(titol)}</h1>
+  return `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a>${sub ? ` · ${esc(sub)}` : ''}${assig ? ` · ${assig}` : ''}</span><h1>${esc(titol)}</h1>
     <p class="muted" style="font-size:.85rem">Horaris actualitzats el ${c.toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })} · curs ${esc(M.curs.nom)}</p></div>
     <div class="hg-accions">${extra}<button class="btn btn-ghost btn-sm" data-copia data-admin>Actualitza del Gwido</button></div></div>`;
 }
@@ -638,7 +652,7 @@ function vistaUn(main, M, tipus, id, refresca) {
   } else if (tipus === 'grup') {
     const g = M.grups[id];
     nom = g ? (g.permanent ? g.mostra : `${g.nom} · ${assigCurta(g.assignatura)}`) : id;
-    sub = g ? `${g.permanent ? 'grup' : 'classe individual'} · ${g.assignatura}` : 'grup';
+    sub = g && !g.permanent ? 'classe individual' : 'grup';
     sess = g ? g.sessions : [];
   } else if (tipus === 'alumne') {
     const a = M.alumnes[id];
@@ -675,10 +689,10 @@ function vistaUn(main, M, tipus, id, refresca) {
   // Professorat i aules: l'horari assignat de dilluns a divendres (sense dates ni festius)
   const fixa = tipus === 'professor' || tipus === 'espai';
   const fora = tipus === 'professor' && M.profs[id]?.fora;
-  main.innerHTML = `${capcalera(M, nom, sub, `${fora ? '' : '<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>'}${tipus === 'professor' && !fora && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Si falta un dia…</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`)}
+  main.innerHTML = `${capcalera(M, nom, sub, `${fora ? '' : '<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>'}${tipus === 'professor' && !fora && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Si falta un dia…</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`, g?.assig ? fitxa('assignatura', g.assig, g.assignatura) : '')}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
-    ${g ? fitxaGrup(M, g) : ''}
-    ${membres.length ? quadreBloc(membres.length === 1 ? 'Alumne/a' : 'Alumnes', `<div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div>`, { programa: g.programa, dreta: `<small>${membres.length}</small>` }) : ''}
+    ${g ? fitxaGrup(M, g, nom) : ''}
+    ${membres.length ? quadreBloc(membres.length === 1 ? 'Alumne/a' : 'Alumnes', `<div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div>`, { programa: g.programa, dreta: g.permanent ? `<small>${membres.length}${g.places ? ` de ${g.places} ${g.places === 1 ? 'plaça' : 'places'}` : ''}</small>` : '' }) : ''}
     ${meus.length ? `<div class="note warn" style="margin-bottom:12px"><strong>${meus.length} solapament${meus.length > 1 ? 's' : ''}:</strong> ${meus.slice(0, 6).map(c => `${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))} · ${esc(titolSessio(c.a))} / ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})`).join(' · ')}</div>` : ''}
     ${fixa ? '' : navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: fixa }) + llegendaProgrames(sess) : fora ? classesCobertes(M, id) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
@@ -806,46 +820,68 @@ function avisos(M, s, espaiId, profId, nova = s) {
   if (p) av.push(`${M.profs[profId]?.nom || 'el professor'} ja té ${titolSessio(p)}`);
   return av;
 }
-function fitxaGrup(M, g) {
-  const edita = potEditar();
+// Què fa falta saber d'un grup: quan, on i qui. El títol de la pàgina ja diu l'assignatura; la seu, només si no és la principal
+function fitxaGrup(M, g, titol) {
+  const titular = M.profs[g.titularId], canviat = M.d.canvisApp?.[g.id];
+  const nomT = titular ? titular.complet || titular.nom : g.titular;
+  const aula = s => { const e = M.espais[s.espaiId]; return e ? fitxa('espai', s.espaiId, e.nom) + (e.edifici && e.edifici !== M.seuPrincipal ? ` · ${esc(e.edifici)}` : '') : 'Sense aula'; };
+  // Qui fa cada sessió; si no són tots el mateix, cada nom diu quins dies
+  const qui = new Map();
+  for (const s of g.sessions) {
+    const p = M.profs[s.profId], e = M.equips[s.equipId];
+    const nom = e ? fitxa('equip', s.equipId, e.nom) : p ? fitxa('professor', s.profId, p.complet || p.nom) : '';
+    if (nom) qui.set(nom, [...(qui.get(nom) || []), DIES[s.dia]]);
+  }
+  const nomTitular = titular ? fitxa('professor', titular.id, nomT) : esc(nomT || '');
+  if (nomTitular && !qui.has(nomTitular)) qui.set(nomTitular, qui.size ? ['titular del grup'] : []);
+  const mes = [g.assig && !normalitza(titol).includes(normalitza(g.assig)) && fitxa('assignatura', g.assig, g.assig), !(g.membres || []).length && g.places && `${g.alumnes} de ${g.places} ${g.places === 1 ? 'plaça' : 'places'}`].filter(Boolean);
+  return quadreBloc('Horari i professor', `<div data-grup-lectura>
+      <div class="gr-dades">
+        <ul>${g.sessions.map(s => `<li><strong>${DIES[s.dia]}, ${hhmm(s.ini)}–${hhmm(s.fi)}</strong><span>${aula(s)}</span></li>`).join('') || '<li><strong>Sense horari</strong></li>'}</ul>
+        <ul>${[...qui].map(([nom, dies]) => `<li><strong>${nom}</strong>${qui.size > 1 ? `<span>${[...new Set(dies)].join(' i ')}</span>` : ''}</li>`).join('') || '<li><strong>Sense professor</strong></li>'}${mes.length ? `<li><span>${mes.join(' · ')}</span></li>` : ''}</ul>
+      </div>
+      ${potEditar() && g.sessions.length ? `<p class="gr-peu">${canviat ? `<small>Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.</small>` : ''}<button type="button" class="link" data-edita-grup>Canvia l'horari</button></p>` : ''}
+    </div><div data-grup-edicio hidden></div>`, { programa: g.programa, classe: 'fitxa-grup', dreta: `<small>${esc(g.programa || '')}</small>` });
+}
+// El mateix quadre, amb els camps en lloc de les dades. Amb més d'una sessió, cada una diu quina és ara
+function editaGrup(M, g) {
   const profs = Object.values(M.profs).filter(p => p.origen).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
   const perEdifici = {};
   for (const e of Object.values(M.espais).filter(e => e.vigent !== false)) (perEdifici[e.edifici] ||= []).push(e);
   const optsAula = act => Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { numeric: true })).map(e => `<option value="${esc(e.id)}" ${e.id === act ? 'selected' : ''}>${esc(e.nom)}${e.capacitat ? ` · ${e.capacitat} places` : ''}</option>`).join('')}</optgroup>`).join('');
   const optsProf = act => profs.filter(p => !noHiEs(p) || p.id === act).map(p => `<option value="${esc(p.id)}" ${p.id === act ? 'selected' : ''}>${esc(p.complet || p.nom)}${noHiEs(p) ? ` (${marcaProf(p).toLowerCase()})` : ''}</option>`).join('');
-  const titular = M.profs[g.titularId];
-  const aules = [...new Set(g.sessions.map(s => s.espaiId).filter(Boolean))].map(id => M.espais[id]).filter(Boolean);
-  const n = (g.membres || []).length;
-  const canviat = M.d.canvisApp?.[g.id];
-  return quadreBloc('Professor, horari i aula', `
-    <div class="fitxa-grup-cap">
-      <div><span class="lbl">${segons(titular, 'Professor', 'Professora')}</span><strong>${titular ? `<a href="#/horaris/professor/${encodeURIComponent(titular.id)}">${esc(titular.complet || titular.nom)}</a>` : esc(g.titular || '—')}</strong></div>
-      <div><span class="lbl">Dia i hora</span><strong>${g.sessions.map(s => `${DIES[s.dia]} ${hhmm(s.ini)}–${hhmm(s.fi)}`).join('<br>') || '—'}</strong></div>
-      <div><span class="lbl">Aula</span><strong>${aules.map(e => `<a href="#/horaris/espai/${encodeURIComponent(e.id)}">${esc(e.nom)}</a> <small class="muted">${esc(e.edifici)}</small>`).join(', ') || '—'}</strong></div>
-      <div><span class="lbl">Alumnes</span><strong>${n}${g.places ? ` de ${g.places} ${g.places === 1 ? 'plaça' : 'places'}` : ''}</strong></div>
-      <div><span class="lbl">${g.cat === 'act' ? 'Activitat' : 'Assignatura'}</span><strong>${g.assig ? fitxa('assignatura', g.assig, g.assig) : '—'}</strong></div>
-    </div>
-    ${edita || g.sessions.length > 1 ? `<h3>${edita ? 'Canvia l\'horari' : 'Sessions'}</h3>
-    <div class="table-wrap"><table data-sessions-grup><thead><tr><th>Dia</th><th>Hora</th><th>Aula</th><th>Professor/a</th></tr></thead><tbody>
-    ${g.sessions.map(s => `<tr data-sessio="${esc(s.id.slice(1))}">
-      ${edita ? `<td><select data-dia>${DIES.slice(0, 6).map((d, i) => `<option value="${i}" ${i === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
-      <td class="hores-sessio"><input type="time" step="300" data-ini value="${hhmm(s.ini)}"> – <input type="time" step="300" data-fi value="${hhmm(s.fi)}"></td>`
-      : `<td>${esc(DIES[s.dia])}</td><td>${hhmm(s.ini)}–${hhmm(s.fi)}</td>`}
-      <td>${edita ? `<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select>` : M.espais[s.espaiId] ? fitxa('espai', s.espaiId, M.espais[s.espaiId].nom) : '—'}</td>
-      <td>${edita && !s.equipId ? `<select data-prof><option value="">—</option>${optsProf(s.profId)}</select>` : M.profs[s.profId] ? fitxa('professor', s.profId, M.profs[s.profId].complet || M.profs[s.profId].nom) : M.equips[s.equipId] ? fitxa('equip', s.equipId, M.equips[s.equipId].nom) : '—'}<div class="avis-sessio" data-avis></div></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sense horari.</td></tr>'}
-    </tbody></table></div>` : ''}
-    ${edita && g.sessions.length ? `<div class="actions" style="margin-top:10px"><button class="btn" data-desa-grup disabled>Desa els canvis</button>
-      <small class="muted" data-estat-grup>${canviat ? `Canviat des de l'aplicació el ${new Date(canviat.quan).toLocaleDateString('ca')}. Recordau fer el mateix canvi al Gwido.` : 'Canviau el dia, l\'hora, l\'aula o el professor d\'una sessió i desau.'}</small></div>` : ''}`, { programa: g.programa, classe: 'fitxa-grup', dreta: `<small>${esc(g.programa || '')}</small>` });
+  const diu = s => `${DIES[s.dia]}, ${hhmm(s.ini)}–${hhmm(s.fi)}`;
+  return `<div data-sessions-grup>${g.sessions.map((s, n) => `<fieldset class="gr-camps" data-sessio="${esc(s.id.slice(1))}">
+      ${g.sessions.length > 1 ? `<legend>Sessió ${n + 1} <small>· ara, ${diu(s)}</small></legend>` : `<legend class="sr-only">Sessió de ${diu(s)}</legend>`}
+      <label>Dia<select data-dia>${DIES.slice(0, Math.max(6, s.dia + 1)).map((d, i) => `<option value="${i}" ${i === s.dia ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+      <label>Comença<input type="time" step="300" data-ini value="${hhmm(s.ini)}"></label>
+      <label>Acaba<input type="time" step="300" data-fi value="${hhmm(s.fi)}"></label>
+      <label class="llarg">Aula<select data-aula><option value="">—</option>${optsAula(s.espaiId)}</select></label>
+      ${s.equipId ? '' : `<label class="llarg">Professor/a<select data-prof><option value="">—</option>${optsProf(s.profId)}</select></label>`}
+      <div class="avis-sessio" data-avis></div></fieldset>`).join('')}</div>
+    <div class="gr-accions"><button type="button" class="btn btn-sm" data-desa-grup disabled>Desa</button><button type="button" class="btn btn-ghost btn-sm" data-cancela-grup>Cancel·la</button><small data-estat-grup role="status"></small></div>`;
 }
 function lligaFitxaGrup(main, M, g, refresca) {
+  const lectura = $('[data-grup-lectura]', main), edicio = $('[data-grup-edicio]', main), obre = $('[data-edita-grup]', main);
+  if (!obre) return;
+  // Cancel·lar descarta el que s'hagi tocat: la pròxima vegada els camps es tornen a fer de nou
+  const tanca = () => { edicio.hidden = true; edicio.innerHTML = ''; lectura.hidden = false; obre.focus(); };
+  obre.onclick = () => {
+    edicio.innerHTML = editaGrup(M, g);
+    edicio.hidden = false; lectura.hidden = true;
+    lligaEdicioGrup(edicio, M, g, refresca, tanca);
+    $('[data-dia]', edicio).focus();
+  };
+}
+function lligaEdicioGrup(main, M, g, refresca, tanca) {
   const taula = $('[data-sessions-grup]', main), boto = $('[data-desa-grup]', main), estat = $('[data-estat-grup]', main);
-  if (!taula || !boto) return;
+  $('[data-cancela-grup]', main).onclick = tanca;
   const perId = Object.fromEntries(g.sessions.map(s => [s.id.slice(1), s]));
   let mal = false;
   const canvis = () => {
     const c = {};
     mal = false;
-    for (const tr of $$('tr[data-sessio]', taula)) {
+    for (const tr of $$('[data-sessio]', taula)) {
       const s = perId[tr.dataset.sessio], a = $('[data-aula]', tr)?.value, p = $('[data-prof]', tr)?.value;
       const dia = +($('[data-dia]', tr)?.value ?? s.dia), ini = $('[data-ini]', tr)?.value || hhmm(s.ini), fi = $('[data-fi]', tr)?.value || hhmm(s.fi);
       const x = {};
@@ -866,7 +902,7 @@ function lligaFitxaGrup(main, M, g, refresca) {
   for (const ini of $$('[data-ini]', taula)) {
     ini.dataset.abans = ini.value;
     ini.addEventListener('change', () => {
-      const fi = $('[data-fi]', ini.closest('tr'));
+      const fi = $('[data-fi]', ini.closest('[data-sessio]'));
       if (ini.value && ini.dataset.abans && fi.value) {
         const dur = minuts(fi.value) - minuts(ini.dataset.abans);
         if (dur > 0) fi.value = hhmm(Math.min(minuts(ini.value) + dur, 23 * 60 + 55));
@@ -874,7 +910,7 @@ function lligaFitxaGrup(main, M, g, refresca) {
       ini.dataset.abans = ini.value;
     }, true);
   }
-  taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n || mal; if (mal) { estat.textContent = 'Revisau les hores.'; return; } if (n) estat.textContent = `${n} sessi${n === 1 ? 'ó' : 'ons'} amb canvis per desar.`; };
+  taula.onchange = () => { const n = Object.keys(canvis()).length; boto.disabled = !n || mal; if (mal) { estat.textContent = 'Revisau les hores.'; return; } estat.textContent = n > 1 ? `${n} sessions amb canvis per desar.` : ''; };
   boto.onclick = async () => {
     const c = canvis();
     if (!Object.keys(c).length) return;
@@ -1064,7 +1100,7 @@ function vistaLliures(main, M, refresca) {
     const festa = M.noLectius.get(est.data);
     const aules = Object.values(M.espais).filter(e => e.edifici === est.edifici && e.id !== '28' && /Aula|Sala de prof/.test(e.tipus) || (e.edifici === est.edifici && /Auditori|Biblioteca|Dansa/.test(e.nom)))
       .filter((e, i, l) => l.indexOf(e) === i);
-    const del = e => M.sessions.filter(s => s.espaiId === e.id && s.dia === dia && actiu(s, est.data, M));
+    const del = e => festa ? [] : M.sessions.filter(s => s.espaiId === e.id && s.dia === dia && actiu(s, est.data, M));
     const files = aules.map(e => {
       const l = del(e).sort((a, b) => a.ini - b.ini);
       const ocup = l.filter(s => s.ini < fi && est.ini < s.fi);

@@ -183,6 +183,7 @@ export function botoLlista(s, iso, M) {
 }
 
 // ---------- «El meu horari» ----------
+let graellaOberta = false; // en canviar de setmana no s'ha de tornar a plegar
 let diaMeu = null;
 export async function vistaMeu(main) {
   const M = await carregaModel();
@@ -262,7 +263,7 @@ export async function vistaMeu(main) {
         <button type="button" class="sr-cap" data-vesdia="${iso}">${DIES_LLARGS[diaSet(iso)]} <small>${dataLocal(iso).getDate()}/${dataLocal(iso).getMonth() + 1}</small></button>
         ${f ? `<p class="muted sr-festa">${esc(f)}</p>` : !bl.length && !nls.length ? '<p class="muted sr-festa">—</p>' : `<ul>${[...bl.map(b => ({ ini: b.ini, h: `<li><b>${hhmm(b.ini)}</b> ${titolClasse(b, M)}${M.espais[b.espaiId] ? ` <small>${aula(M, b.espaiId)}</small>` : ''}</li>` })), ...nls.map(x => ({ ini: x.ini, h: `<li class="nl"><b>${hhmm(x.ini)}</b> ${esc(x.titol)}${M.espais[x.espaiId] ? ` <small>${aula(M, x.espaiId)}</small>` : ''}</li>` }))].sort((x, y) => x.ini - y.ini).map(x => x.h).join('')}</ul>`}
       </div>`).join('')}</div>
-      <details class="graella-plegada"><summary>Veure la graella completa</summary>
+      <details class="graella-plegada"${graellaOberta ? ' open' : ''}><summary>Veure la graella completa</summary>
         ${navSetmana()}
         ${graella(sess, 'professor', M, setmanaActual(M), { marca })}
         ${llegendaProgrames(sess)}
@@ -272,6 +273,7 @@ export async function vistaMeu(main) {
 
   lligaComuns(main, M, refresca, () => ({ nom: p.nom, sess }), 'professor');
   if (selector) $('[data-jo]', main).onchange = e => { store.set('jo', e.target.value); refresca(); };
+  $('.graella-plegada', main).ontoggle = e => { graellaOberta = e.target.open; };
   $$('[data-vesdia]', main).forEach(b => b.onclick = () => { diaMeu = b.dataset.vesdia; refresca(); });
   $$('[data-dia]', main).forEach(b => b.onclick = () => {
     const n = Number(b.dataset.dia);
