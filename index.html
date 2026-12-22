@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css?v=471c19d6">
-  <link rel="stylesheet" href="css/tema.css?v=90a4100f">
+  <link rel="stylesheet" href="css/app.css?v=ab17c0f2">
+  <link rel="stylesheet" href="css/tema.css?v=7de73e94">
 </head>
 <body class="tancat">
   <a class="skip" href="#main">Vés al contingut</a>
@@ -19,20 +19,16 @@
     <button class="icon-btn menu-btn" aria-label="Menú" aria-expanded="false" data-menu>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <a class="brand" href="#/">
+    <a class="brand" href="#/" aria-label="Conservatori de Manacor: Inici">
       <img class="brand-logo" src="img/logo.png" alt="" width="24" height="46">
-      <span><strong>Conservatori de Manacor</strong><small>Escola Municipal de Música i Dansa</small></span>
+      <strong>Conservatori de Manacor</strong>
     </a>
     <button type="button" class="cerca-btn" data-obre-cerca aria-label="Cerca (Ctrl K)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span>Cerca alumnes, professors, grups, aules…</span><kbd data-tecla-cerca>Ctrl K</kbd>
+      <span>Cerca un alumne<span class="no-mobil">, professor, grup o aula</span><span class="nomes-mobil"> o una aula</span></span>
     </button>
     <div class="topbar-actions">
       <span class="usuari" data-usuari hidden></span>
-      <a class="btn btn-ghost btn-sm hide-sm" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Gwido ↗</a>
-      <button class="icon-btn" data-theme-toggle aria-label="Canvia el tema clar/fosc">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      </button>
     </div>
   </header>
 
@@ -49,7 +45,7 @@
       <a href="#/alumnat" data-nav="alumnat" data-rols="admin" title="Alumnat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg><span>Alumnat</span></a>
       <a href="#/professorat" data-nav="professorat" title="Professorat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg><span>Professorat</span></a>
       <a href="#/tutors" data-nav="tutors" title="Tutors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21a7 7 0 0 1 14 0M16 8l2 2 4-4"/></svg><span>Tutors</span></a>
-      <a href="#/directori" data-nav="directori" data-rols="admin" data-servidor title="Directori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Directori</span></a>
+      <a href="#/directori" data-nav="directori" data-rols="admin" data-servidor title="Telèfons i dades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Telèfons i dades</span></a>
       <a href="#/usuaris" data-nav="usuaris" data-rols="admin" data-servidor title="Accessos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3a6 6 0 1 1-5.2 9L4 18v3h3v-2h2v-2h2l1.8-1.8A6 6 0 0 1 15 3zM16.5 7.5v.01"/></svg><span>Accessos</span></a>
       <p class="nav-sec">Organització</p>
       <a href="#/grups" data-nav="grups" title="Grups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Grups</span></a>
@@ -61,7 +57,12 @@
       <a href="#/centre" data-nav="centre" title="Seus i espais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V9l6-5 6 5v12M10 21v-5h4v5"/></svg><span>Seus i espais</span></a>
       <a href="#/drive" data-nav="drive" title="Documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l5 5v13H6zM14 3v6h6"/></svg><span>Documents</span></a>
       <a href="#/configuracio" data-nav="configuracio" data-rols="admin" title="Configuració"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"/></svg><span>Configuració</span></a>
-      <p class="sidebar-foot">Dades d'estructura del Gwido (02/12/2026).<br>Calendari sincronitzat: <span data-sync>—</span></p>
+      <div class="sidebar-foot">
+        <span class="usuari usuari-menu" data-usuari hidden></span>
+        <button type="button" class="nav-petit" data-theme-toggle>Canvia el tema clar o fosc</button>
+        <a class="nav-petit" href="https://conservatoridemanacor.gwido.cat/" target="_blank" rel="noopener">Obre el Gwido ↗</a>
+        <small>Calendari al dia: <span data-sync>—</span></small>
+      </div>
     </nav>
     <main id="main" tabindex="-1"></main>
   </div>
@@ -79,7 +80,7 @@
   </nav>
   <dialog id="modal"><div class="modal-body"></div></dialog>
   <div class="toast" role="status" aria-live="polite"></div>
-  <script type="importmap" data-versio>{"imports": {"./js/absencies.js": "./js/absencies.js?v=f5be3bcf", "./js/alumnat.js": "./js/alumnat.js?v=4a857570", "./js/app.js": "./js/app.js?v=b05257fa", "./js/assistencia.js": "./js/assistencia.js?v=09d85afe", "./js/calendari.js": "./js/calendari.js?v=371b4fed", "./js/calendaris.js": "./js/calendaris.js?v=6986df0d", "./js/canvisgrup.js": "./js/canvisgrup.js?v=58abdd9e", "./js/cerca.js": "./js/cerca.js?v=3aa7c7be", "./js/config.js": "./js/config.js?v=8f638fa6", "./js/configuracio.js": "./js/configuracio.js?v=779a8dee", "./js/directori.js": "./js/directori.js?v=5f157dc9", "./js/drive.js": "./js/drive.js?v=e3ccd5dc", "./js/editagrup.js": "./js/editagrup.js?v=4fbc50f1", "./js/google.js": "./js/google.js?v=858808f2", "./js/horaris.js": "./js/horaris.js?v=5bacf12d", "./js/ics.js": "./js/ics.js?v=04006e1d", "./js/portada.js": "./js/portada.js?v=989c6589", "./js/professorat.js": "./js/professorat.js?v=caddb288", "./js/revisio.js": "./js/revisio.js?v=13276402", "./js/servidor.js": "./js/servidor.js?v=a30b4f9b", "./js/setmanes.js": "./js/setmanes.js?v=7d7cc14b", "./js/usuaris.js": "./js/usuaris.js?v=3ec4a583", "./js/util.js": "./js/util.js?v=cd6d4d45"}}</script>
-  <script type="module" src="js/app.js?v=b05257fa"></script>
+  <script type="importmap" data-versio>{"imports": {"./js/absencies.js": "./js/absencies.js?v=1073f2e8", "./js/alumnat.js": "./js/alumnat.js?v=92feefa7", "./js/app.js": "./js/app.js?v=bdabc91b", "./js/assistencia.js": "./js/assistencia.js?v=fc0fc7cd", "./js/calendari.js": "./js/calendari.js?v=a48a8185", "./js/calendaris.js": "./js/calendaris.js?v=e489fb9e", "./js/canvisgrup.js": "./js/canvisgrup.js?v=58abdd9e", "./js/cerca.js": "./js/cerca.js?v=4774a5db", "./js/config.js": "./js/config.js?v=8f638fa6", "./js/configuracio.js": "./js/configuracio.js?v=3e167d82", "./js/directori.js": "./js/directori.js?v=ab087eaf", "./js/drive.js": "./js/drive.js?v=8d648141", "./js/editagrup.js": "./js/editagrup.js?v=4fbc50f1", "./js/fitxaalumne.js": "./js/fitxaalumne.js?v=32c072ed", "./js/google.js": "./js/google.js?v=858808f2", "./js/horaris.js": "./js/horaris.js?v=986ec5b0", "./js/ics.js": "./js/ics.js?v=04006e1d", "./js/portada.js": "./js/portada.js?v=c212e7a3", "./js/professorat.js": "./js/professorat.js?v=caddb288", "./js/revisio.js": "./js/revisio.js?v=2ae87227", "./js/servidor.js": "./js/servidor.js?v=a30b4f9b", "./js/setmanes.js": "./js/setmanes.js?v=7d7cc14b", "./js/usuaris.js": "./js/usuaris.js?v=526b9ff3", "./js/util.js": "./js/util.js?v=80f60d94"}}</script>
+  <script type="module" src="js/app.js?v=bdabc91b"></script>
 </body>
 </html>

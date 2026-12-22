@@ -1,5 +1,7 @@
 import { marcaProf } from './professorat.js';
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, grupsApp, ACTIVITATS, RODA, activitatsDe } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, grupsApp, quadreBloc, ACTIVITATS, RODA, activitatsDe } from './util.js';
+import { gestioAlumnat } from './alumnat.js';
+import { resumErrors } from './revisio.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
 import { carregaModel, GWIDO } from './horaris.js';
 
@@ -136,7 +138,7 @@ function taula(d, c, cols, { afegeix = 'Afegeix', nou = {}, cerca = false, orden
     ${llista.map((_, i) => `<tr>${cols.map(x => `<td>${input(d, `${c}.${i}.${x.k}`, x.t, x)}</td>`).join('')}
       <td class="num cfg-fila-acc">${ordena ? `<button type="button" class="btn btn-sm btn-ghost" data-mou="${esc(c)}.${i}" data-dir="-1" title="Puja" aria-label="Puja" ${i ? '' : 'disabled'}>↑</button><button type="button" class="btn btn-sm btn-ghost" data-mou="${esc(c)}.${i}" data-dir="1" title="Baixa" aria-label="Baixa" ${i < llista.length - 1 ? '' : 'disabled'}>↓</button>` : ''}<button type="button" class="btn btn-sm btn-ghost" data-treu="${esc(c)}.${i}" title="Treu aquesta fila" aria-label="Treu">✕</button></td></tr>`).join('')}
     </tbody></table></div>
-    <button type="button" class="btn btn-sm btn-ghost" data-afegeix="${esc(c)}" data-nou="${esc(JSON.stringify(nou))}">＋ ${afegeix}</button></div>`;
+    <button type="button" class="btn btn-sm btn-ghost" data-afegeix="${esc(c)}" data-nou="${esc(JSON.stringify(nou))}">+ ${afegeix}</button></div>`;
 }
 const targeta = (titol, cos, explica = '') => `<section class="card"><h2>${titol}</h2>${explica ? `<p class="muted" style="margin-top:-4px">${explica}</p>` : ''}${cos}</section>`;
 const suposicio = t => `<p class="cfg-suposicio"><b>Per confirmar:</b> ${t}</p>`;
@@ -233,7 +235,7 @@ function editorPlans(d, i) {
   const itins = Object.keys(f.plans || {});
   const I = itins.includes(itinTriat[f.clau]) ? itinTriat[f.clau] : itins[0];
   const chips = `<div class="chips cfg-itins" role="tablist" aria-label="Itineraris">${itins.map(k => `<button type="button" class="chip" role="tab" aria-pressed="${k === I}" data-itin="${esc(f.clau)}" data-v="${esc(k)}">${esc(nomItin(d, k))} <small>${Object.keys(f.plans[k]).length} cursos</small></button>`).join('')}
-    <button type="button" class="chip cfg-chip-nou" data-nou-itin="${i}">＋ Itinerari</button></div>`;
+    <button type="button" class="chip cfg-chip-nou" data-nou-itin="${i}">+ Itinerari</button></div>`;
   const cap = `<h3 class="cfg-h3">Pla d'estudis <small class="muted">· tria un itinerari i obre un curs per veure'n les assignatures</small></h3>${chips}`;
   if (!I) return cap + '<p class="muted">Encara no hi ha cap itinerari. Afegiu-ne un per posar-hi els cursos i les assignatures.</p>';
   const pI = `${c}.plans.${I}`, cursos = Object.keys(f.plans[I]).sort(perNum);
@@ -246,7 +248,7 @@ function editorPlans(d, i) {
         ${taula(d, `${pI}.${n}.apartats`, COLS_PLA, { afegeix: 'Afegeix una assignatura', nou: { nom: '', obligatori: true, minuts: 60 }, ordena: true })}
         <p class="cfg-botons"><button type="button" class="btn btn-sm btn-danger" data-treu-curs="${i}|${esc(I)}|${esc(n)}">Treu el ${esc(nomCurs(n))}</button></p></details>`;
     }).join('')}
-    <p class="cfg-botons cfg-peu"><span><button type="button" class="btn btn-sm btn-ghost" data-nou-curs="${i}|${esc(I)}">＋ Afegeix un curs</button>
+    <p class="cfg-botons cfg-peu"><span><button type="button" class="btn btn-sm btn-ghost" data-nou-curs="${i}|${esc(I)}">+ Afegeix un curs</button>
       <button type="button" class="btn btn-sm btn-ghost" data-duplica-itin="${i}|${esc(I)}">Duplica l'itinerari</button></span>
       <button type="button" class="btn btn-sm btn-danger" data-treu-itin="${i}|${esc(I)}">Treu l'itinerari «${esc(nomItin(d, I))}»</button></p>
     <p class="muted cfg-nota">Un curs nou copia les assignatures del darrer curs, per no haver-les d'escriure totes. «1a/2a especialitat» marca les assignatures que van lligades a l'instrument principal o al segon instrument.</p>
@@ -388,7 +390,7 @@ const EDITORS = {
         ${taula(d, `edificis.${i}.espais`, [{ k: 'nom', e: 'Espai' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-espai' }, { k: 'capacitat', e: 'Capacitat', t: 'num', min: 0, pas: 1, w: '6em' }, { k: 'superficie', e: 'm²', t: 'num', min: 0, w: '6em' }],
           { afegeix: 'Afegeix un espai', nou: { nom: '', tipus: 'Aula', id: '@' } })}
         <p style="margin:10px 0 0"><button type="button" class="btn btn-sm btn-danger" data-treu="edificis.${i}" data-confirma="Segur que voleu treure la seu «${esc(e.nom)}» i tots els seus espais?">Treu aquesta seu</button></p></details>`).join('')
-      + `<p style="margin:12px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="edificis" data-nou="${esc(JSON.stringify({ nom: 'Seu nova', lloc: '', espais: [] }))}">＋ Afegeix una seu</button></p>`,
+      + `<p style="margin:12px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="edificis" data-nou="${esc(JSON.stringify({ nom: 'Seu nova', lloc: '', espais: [] }))}">+ Afegeix una seu</button></p>`,
       'Les aules es fan servir als horaris. No canvieu el nom d\'una aula que ja té classes sense revisar després els horaris.')}
     ${targeta('Categories d\'alumnat', `<div class="form">${camp(d, 'categoriesAlumnat', 'Una per línia', 'linies', { full: true, files: 8 })}</div>`, 'Per a descomptes, seguiment i grups especials.')}
     ${targeta('Escales d\'avaluació', taula(d, 'escalesAvaluacio', [{ k: 'nom', e: 'Escala' }, { k: 'graons', e: 'Graons (de més a menys)', ph: 'p. ex. Assolit / En progrés / No assolit' }],
@@ -437,14 +439,14 @@ const EDITORS = {
           ${f.reglat || f.segonaEspecialitat != null ? camp(d, `${c}.segonaEspecialitat`, 'Preu segona especialitat', 'text', { ph: 'p. ex. 103,00 €' }) : ''}
           ${f.reglat || f.cursos != null ? camp(d, `${c}.cursos`, 'Nombre de cursos', 'num', { min: 1, pas: 1 }) : ''}</div>
         ${f.plans ? editorPlans(d, i) : f.reglat && !f.programes?.length
-          ? `<p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-crea-plans="${i}">＋ Organitza'l per itineraris i cursos</button> <span class="muted">o afegiu-hi programes solts a sota.</span></p>` : ''}
+          ? `<p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-crea-plans="${i}">+ Organitza'l per itineraris i cursos</button> <span class="muted">o afegiu-hi programes solts a sota.</span></p>` : ''}
         ${f.plans ? '' : `<h3 class="cfg-h3">Programes</h3>${(f.programes || []).map((p, j) => editorPrograma(d, i, j, p, (f.programes || []).length)).join('') || '<p class="muted">Encara no té cap programa.</p>'}
-          <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="${c}.programes" data-nou="${esc(JSON.stringify({ nom: 'Programa nou', preu: '', edat: '', apartats: [] }))}">＋ Afegeix un programa</button></p>`}
+          <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="${c}.programes" data-nou="${esc(JSON.stringify({ nom: 'Programa nou', preu: '', edat: '', apartats: [] }))}">+ Afegeix un programa</button></p>`}
         <p class="cfg-botons cfg-peu"><span>${botoMou(`families.${i}`, i, fams.length, 'la família')}</span>
           <button type="button" class="btn btn-sm btn-danger" data-treu="families.${i}" data-confirma="Segur que voleu treure tota la família «${esc(f.nom)}» i els seus programes?">Treu aquesta família</button></p>
       </details>`;
     }).join('')}
-    <p><button type="button" class="btn btn-sm btn-ghost" data-afegeix="families" data-nou="${esc(JSON.stringify({ clau: '@', nom: 'Família nova', entitat: '', reglat: false, descripcio: '', programes: [] }))}">＋ Afegeix una família d'ensenyaments</button></p>
+    <p><button type="button" class="btn btn-sm btn-ghost" data-afegeix="families" data-nou="${esc(JSON.stringify({ clau: '@', nom: 'Família nova', entitat: '', reglat: false, descripcio: '', programes: [] }))}">+ Afegeix una família d'ensenyaments</button></p>
     <datalist id="cfg-entitats">${[...new Set(fams.map(f => f.entitat).filter(Boolean))].map(e => `<option value="${esc(e)}">`).join('')}</datalist>`;
   },
 
@@ -492,7 +494,7 @@ const EDITORS = {
       ${seccions.map(([p, gs]) => `<tr class="programa-fila"><th colspan="6">${esc(p)} <small class="muted">${gs.length} grup${gs.length === 1 ? '' : 's'}</small></th></tr>`
         + gs.sort(([x], [y]) => nomGrup(x).nom.localeCompare(nomGrup(y).nom, 'ca', { numeric: true })).map(fila).join('')).join('')}
       </tbody></table></div>
-      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="grups" data-nou="${esc(JSON.stringify({ id: '@', nom: '', nomVisible: '', programa: filtre || 'Agrupacions', familia: filtre || '', alumnes: 0, places: 15, agrupacio: false }))}">＋ Afegeix un grup${filtre ? ' a ' + esc(filtre) : ''}</button>
+      <p class="cfg-botons"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="grups" data-nou="${esc(JSON.stringify({ id: '@', nom: '', nomVisible: '', programa: filtre || 'Agrupacions', familia: filtre || '', alumnes: 0, places: 15, agrupacio: false }))}">+ Afegeix un grup${filtre ? ' a ' + esc(filtre) : ''}</button>
         <span class="cfg-massiu">Places de tots els grups ${filtre ? 'de ' + esc(filtre) : ''}: <input type="number" min="0" step="1" style="width:6em" data-places-massiu aria-label="Places"> <button type="button" class="btn btn-sm btn-ghost" data-aplica-places>Aplica</button></span></p></div>`,
       `${l.length} grups · ${places} places · ${alumnes} alumnes${places ? ` (${Math.round(alumnes / places * 100)}% d'ocupació)` : ''}. Cada grup va dins el seu programa, sense el prefix del Gwido («EE - », «DA - »…). Els alumnes es porten a Alumnat i les classes a Horaris.`)}`;
   },
@@ -642,9 +644,8 @@ async function vistaResum(main, s, cap) {
       <span class="cfg-rajola-cap"><b>${x.nom}</b><small class="muted">${estatBloc(x.bloc)}</small></span>
       <span class="cfg-rajola-xifres">${xifres[k].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}</span>
       <small class="cfg-rajola-que">${x.que}</small></a>`).join('')}</div>
-    <section class="card"><div class="card-cap"><h2>Coses a revisar ${rev.length ? `<span class="tag">${rev.length}</span>` : ''}</h2></div>
-      ${rev.length ? `<ul class="cfg-revisa">${rev.map(x => `<li><a href="#/configuracio/${x.pest}${x.k ? '/' + encodeURIComponent(x.k) : ''}">${esc(x.text)}</a> <small class="muted">${PESTANYES[x.pest].nom}</small></li>`).join('')}</ul>`
-        : '<p class="muted">Tot en ordre: no hi ha res a revisar.</p>'}</section>
+    <div data-revisa></div>
+    <div data-gestio-alumnat></div>
     <section class="card"><h2>Per començar un centre nou</h2>
       <ol class="cfg-passos"><li><a href="#/configuracio/centre">Centre</a>: nom, color, curs actual, períodes d'avaluació i aules.</li>
         <li><a href="#/configuracio/ensenyaments">Ensenyaments</a>: famílies, programes i plans d'estudis amb les assignatures i els preus.</li>
@@ -652,6 +653,17 @@ async function vistaResum(main, s, cap) {
         <li><a href="#/configuracio/grups">Grups</a> amb les places de cadascun.</li>
         <li><a href="#/configuracio/opcions">Opcions</a>: dies lectius, franja horària i qui pot editar horaris.</li></ol>
       <p class="muted">Podeu copiar tota la configuració d'un altre centre amb «Importa…» i després només canviar el que sigui diferent.</p></section>`;
+  // El que falta: a la configuració, a les dades copiades del Gwido i al servidor
+  const avisos = rev.map(x => `<li><span class="fila-t"><a class="lk" href="#/configuracio/${x.pest}${x.k ? '/' + encodeURIComponent(x.k) : ''}">${esc(x.text)}</a><small>${PESTANYES[x.pest].nom}</small></span></li>`);
+  const pintaRevisa = () => {
+    $('[data-revisa]', main).innerHTML = quadreBloc('Coses per revisar', avisos.length ? `<ul class="files">${avisos.join('')}</ul>` : '<p class="muted">Tot en ordre.</p>', { dreta: avisos.length ? `<small>${avisos.length}</small>` : '' });
+  };
+  gestioAlumnat($('[data-gestio-alumnat]', main));
+  const [errors, publica] = await Promise.all([resumErrors().catch(() => null), carregaModel().then(M => M?.publica).catch(() => null)]);
+  if (errors?.total) avisos.unshift(`<li><span class="fila-t"><a class="lk" href="#/revisio">${errors.total} ${errors.total === 1 ? 'dada que no lliga' : 'dades que no lliguen'}</a><small>Errors de dades</small></span></li>`);
+  if (publica?.falta) avisos.push('<li><span class="fila-t"><strong>Les famílies encara veuen el titular i no qui el substitueix</strong><small>Falta executar el bloc «Substitucions» de supabase/esquema.sql al servidor.</small></span></li>');
+  if (publica?.error) avisos.push(`<li><span class="fila-t"><strong>No s'han pogut desar les substitucions per a les famílies</strong><small>${esc(publica.error)}</small></span></li>`);
+  if (main.isConnected && $('[data-revisa]', main)) pintaRevisa();
 }
 
 // ---------- Vista ----------
@@ -669,8 +681,8 @@ export async function vistaConfiguracio(main) {
   const [, , p2, p3] = location.hash.split('/');
   const pestanya = PESTANYES[p2] ? p2 : 'resum';
   const nom = PESTANYES[pestanya].bloc;
-  const cap = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Configuració</h1>
-      <p>Les dades pròpies del centre: com es diu, quins ensenyaments i programes fa, els grups, les especialitats i com funciona l'app. Així cada centre la pot adaptar sense tocar el programa.</p></div>
+  const cap = `<div class="page-head"><div><h1>Configuració</h1>
+      <p>Com es diu el centre, què s'hi ensenya i com funciona l'app.</p></div>
       <div class="cfg-accions-cap"><button type="button" class="btn btn-ghost btn-sm" data-exporta>Exporta-ho tot</button>
         <label class="btn btn-ghost btn-sm">Importa…<input type="file" accept=".json,application/json" data-importa hidden></label></div></div>
     <nav class="pestanyes-seccio" aria-label="Blocs de configuració">${Object.entries(PESTANYES).map(([k, x]) => `<a href="#/configuracio/${k}" ${k === pestanya ? 'aria-current="page"' : ''}>${x.nom}</a>`).join('')}</nav>`;

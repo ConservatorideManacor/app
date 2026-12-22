@@ -90,9 +90,9 @@ async function vistaEnsenyaments() {
     : Object.values(f.itineraris || {}).reduce((s, o) => s + Object.values(o).reduce((a, b) => a + b, 0), 0);
 
   main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Estudis</span><h1>Ensenyaments i programes</h1>
+    <div class="page-head"><div><h1>Ensenyaments</h1>
       <p>Programes, itineraris, cursos i assignatures, amb alumnes i preu.</p></div>
-      <div class="page-head-accions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${admin ? `<button type="button" class="btn btn-sm" data-afegeix-prog>＋ Afegeix programa</button>` : ''}${enllacosDrive(['programacions'])}</div></div>
+      <div class="page-head-accions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${admin ? `<button type="button" class="btn btn-sm" data-afegeix-prog>+ Afegeix programa</button>` : ''}${enllacosDrive(['programacions'])}</div></div>
     <div class="grid g4" style="margin-bottom:16px">
       ${ens.families.filter(f => f.clau !== 'acces').map(f => `<a class="card kpi" href="#/ensenyaments" data-salta="${f.clau}" style="text-decoration:none;color:inherit"><b>${total(f)}</b><span>${esc(f.nom)}</span></a>`).join('')}
     </div>
@@ -107,7 +107,7 @@ async function vistaEnsenyaments() {
             <summary><span class="ens-prog-nom">${esc(p.nom)}</span> ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</summary>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
             <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${activitatDe(a.nom) ? `${esc(activitatDe(a.nom))} <span class="tag">activitat puntual</span>` : esc(nomPropi(a.nom) || a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
-          ${f.programes && admin ? `<p style="margin:12px 0 0"><a class="btn btn-sm btn-ghost" href="#/configuracio/ensenyaments/nou-f${ens.families.indexOf(f)}">＋ Afegeix un programa a ${esc(f.nom)}</a></p>` : ''}
+          ${f.programes && admin ? `<p style="margin:12px 0 0"><a class="btn btn-sm btn-ghost" href="#/configuracio/ensenyaments/nou-f${ens.families.indexOf(f)}">+ Afegeix un programa a ${esc(f.nom)}</a></p>` : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
         <div class="grid g3">${ens.sistemesClassificacio.map(s => `<div><h3>${esc(s.nom)}</h3><ul style="margin:0;padding-left:18px;color:var(--ink-2)">${s.tipus.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
@@ -177,7 +177,7 @@ async function vistaGrups() {
   const fams = [...new Set(grups.map(familia))].sort((a, b) => (a === ACTIVITATS) - (b === ACTIVITATS)); // al final
   let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
+    <div class="page-head"><div><h1>Grups</h1>
       <p>Professor, horari, aula i places de cada grup.</p></div>
       ${enllacosDrive(['agrupacions'])}</div>
     <div class="toolbar">
@@ -327,7 +327,6 @@ async function vistaProfessorat() {
   const professors = () => `
     ${admin && M?.exprofessorsError ? `<p class="note warn">Els professors i les famílies encara poden veure exprofessors a la llista: no s'ha pogut desar quins s'han d'amagar (${esc(M.exprofessorsError)}).</p>` : ''}
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
-    ${admin ? '<div data-publica></div>' : ''}
     <section class="card pq-llista pq-profs" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
       const que = queEnsenya(x, M, esp, detectats, admin).map(a => a.replace(/ /g, '\u00a0')).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
       const ex = i >= llista.length, subs = ex && !x.p?.ex ? nomsSubstituts(M, x.id) : '';
@@ -381,11 +380,6 @@ async function vistaProfessorat() {
     <div class="pq-barra"><nav class="pestanyes-seccio" aria-label="Professorat">${Object.entries(PEST_PROF).map(([k, n]) => `<a href="#/professorat${k ? '/' + k : ''}" ${k === pest ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
       ${pest ? '' : `<input type="search" class="pq-cerca" data-cerca-prof placeholder="Cerca un professor" aria-label="Cerca un professor pel nom, l'especialitat o el correu">`}</div>
     ${{ '': professors, especialitats, equips }[pest]()}</div>`;
-  M?.publica?.then(r => {
-    const el = $('[data-publica]', main), text = r.error ? `Les famílies i el professorat encara poden veure el titular en lloc de qui el substitueix: no s'ha pogut desar (${r.error}).`
-      : r.falta ? "Les famílies i el professorat encara veuen el titular, i qui el substitueix no en té les llistes: falta executar el bloc «Substitucions» de supabase/esquema.sql." : '';
-    if (el && text) el.innerHTML = `<p class="note warn">${esc(text)}</p>`;
-  });
   const nou = $('[data-nou-prof]', main);
   if (nou) nou.onclick = () => formulariProfessor('', () => vistaProfessorat());
   const cerca = $('[data-cerca-prof]', main);
@@ -403,7 +397,7 @@ async function vistaProfessorat() {
 async function vistaCentre() {
   const c = await dades('centre');
   main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Arquitectura del centre</span><h1>Centre i espais</h1>
+    <div class="page-head"><div><h1>Seus i espais</h1>
       <p>Entitats, seus, espais i avaluació. L'ocupació de les aules és a <a href="#/horaris">Horaris i aules</a>.</p></div>
       ${enllacosDrive(['centre'])}</div>
     <div class="grid g2" style="margin-bottom:16px">${c.entitats.map(e => `<div class="card"><h2>${esc(e.nom)}</h2><p style="margin:0;color:var(--ink-2)">${esc(e.abast)}</p></div>`).join('')}</div>
@@ -413,8 +407,6 @@ async function vistaCentre() {
       <section class="card"><h2>Avaluació</h2>
         <div class="table-wrap"><table><tbody>${c.escalesAvaluacio.map(e => `<tr><td><strong>${esc(e.nom)}</strong></td><td><small>${esc(e.graons)}</small></td></tr>`).join('')}</tbody></table></div>
         <p class="muted" style="font-size:.85rem;margin-top:8px">64 models d'avaluació (un per assignatura i parell de cursos: «EP Harmonia 1r i 2n», «EER Instrument individual 3r i 4t»…).</p></section>
-      <section class="card"><h2>Mòduls del Gwido</h2>
-        <div class="table-wrap"><table><tbody>${c.modulsGwido.map(m => `<tr><td><strong>${esc(m.modul)}</strong></td><td><small>${esc(m.que)}</small></td></tr>`).join('')}</tbody></table></div></section>
       <section class="card"><h2>Categories d'alumnat</h2><div class="chips">${c.categoriesAlumnat.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
         <p class="muted" style="font-size:.85rem;margin-top:8px">Serveixen per a descomptes (família nombrosa, monoparental, empadronament), seguiment (pendents, alerta escolar) i grups especials (PEI, 6è EP).</p></section>
     </div>`;
@@ -422,7 +414,7 @@ async function vistaCentre() {
 
 // ---------- Rutes ----------
 const RUTES = { '': vistaInici, calendari: vistaCalendari, alumnat: vistaAlumnat, ensenyaments: vistaEnsenyaments, grups: vistaGrups, professorat: vistaProfessorat, centre: vistaCentre, drive: vistaDrive, horaris: vistaHoraris, meu: vistaMeu, avui: vistaAvui, alumnes: vistaMeusAlumnes, tutors: vistaTutors, llista: vistaLlista, llistes: vistaLlistes, assistencia: vistaAssistencia, usuaris: vistaUsuaris, directori: vistaDirectori, revisio: vistaRevisio, configuracio: vistaConfiguracio };
-const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat i matrícula', ensenyaments: 'Ensenyaments i preus', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', avui: 'Avui', alumnes: 'Els meus alumnes', tutors: 'Tutors', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos a l\'app', directori: 'Telèfons i dades', revisio: 'Errors de dades', configuracio: 'Configuració', entra: 'Entra', contrasenya: 'Contrasenya' };
+const TITOLS = { '': 'Inici', calendari: 'Calendari', alumnat: 'Alumnat', ensenyaments: 'Ensenyaments', grups: 'Grups', professorat: 'Professorat', centre: 'Seus i espais', drive: 'Documents', horaris: 'Horaris i aules', meu: 'El meu horari', avui: 'Avui', alumnes: 'Els meus alumnes', tutors: 'Tutors', llista: 'Passa llista', llistes: 'Assistència', assistencia: 'Informes d\'assistència', usuaris: 'Accessos', directori: 'Telèfons i dades', revisio: 'Errors de dades', configuracio: 'Configuració', entra: 'Entra', contrasenya: 'Contrasenya' };
 // Amb servidor l'aplicació és tancada: sense entrar només es veu l'entrada. Qui pot veure cada pàgina:
 // tutor-alumne, només informació; professorat, a més, passar llista i el que necessita per a la feina; equip directiu, tot.
 const TOTS = ['admin', 'professor', 'alumne'], DOCENTS = ['admin', 'professor'], ADMIN = ['admin'];
@@ -460,30 +452,56 @@ async function pintaComptadorJustificacions(P) {
   $$('[data-justif]').forEach(b => { b.textContent = n; b.hidden = !n; });
 }
 
-// Menú de l'equip directiu: primer la visió del centre (horaris i aules, alumnat, professorat) i
-// al final, com a «Docència», el que és del dia a dia d'un professor (passar llista, el meu horari).
+// Menú de l'equip directiu: a la vista, només el de cada dia; la resta, plegada dins «Administració».
+// Passar llista, els avisos de les famílies i els informes són pestanyes d'«Assistència» (js/assistencia.js).
 const SIDEBAR = $('.sidebar'), ORDRE_MENU = [...SIDEBAR.children];
-const MENU_ADMIN = [
-  ['Avui', 'inici', 'calendari', 'horaris', 'absencies'],
-  ['Persones', 'alumnat', 'professorat', 'tutors', 'directori', 'usuaris'],
-  ['Organització', 'grups', 'assistencia', 'revisio', 'ensenyaments'],
-  ['Docència', 'avui', 'llistes', 'meu'],
-  ['Centre', 'centre', 'drive', 'configuracio'],
-];
-function ordenaMenu(admin) {
+const MENU_DIARI = ['inici', 'calendari', 'horaris', 'alumnat', 'professorat', 'grups', 'llistes', 'revisio'];
+const MENU_ADMINISTRACIO = ['tutors', 'directori', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
+const enllacMenu = k => ORDRE_MENU.find(a => a.dataset?.nav === k);
+const plegable = document.createElement('div');
+plegable.className = 'nav-admin';
+plegable.innerHTML = `<button type="button" class="nav-plega" aria-expanded="false" aria-controls="nav-administracio">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"/></svg><span>Administració</span>
+  <svg class="nav-fletxa" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="nav-dins" id="nav-administracio" hidden></div><div class="nav-fora" aria-hidden="true"></div>`;
+const obreAdministracio = si => { $('.nav-plega', plegable).setAttribute('aria-expanded', si); $('.nav-dins', plegable).hidden = !si; };
+$('.nav-plega', plegable).onclick = () => { const si = $('.nav-dins', plegable).hidden; obreAdministracio(si); store.set('menu.admin', si); };
+let menuAdmin = false, menuRol = null;
+function ordenaMenu(rol) {
+  if (menuRol === rol) return;
+  menuRol = rol;
+  const admin = rol === 'admin', docent = admin || rol === 'professor';
+  menuAdmin = admin;
   document.body.classList.toggle('vista-admin', admin);
-  const docencia = $('.nav-sec[data-docencia]', SIDEBAR);
-  if (!admin) { docencia?.remove(); return SIDEBAR.append(...ORDRE_MENU); }
-  const secs = ORDRE_MENU.filter(n => n.classList.contains('nav-sec'));
-  const nou = [];
-  for (const [titol, ...navs] of MENU_ADMIN) {
-    let t = secs.find(x => x.textContent === titol) || (titol === 'Docència' ? docencia : null);
-    if (!t) { t = document.createElement('p'); t.className = 'nav-sec'; t.dataset.docencia = ''; t.textContent = titol; }
-    nou.push(t, ...navs.map(k => ORDRE_MENU.find(a => a.dataset?.nav === k)).filter(Boolean));
-  }
-  // El que no és a la llista (seccions noves i el peu) va al final, en el mateix ordre
-  nou.push(...ORDRE_MENU.filter(n => !nou.includes(n) && !n.classList.contains('nav-sec')));
-  SIDEBAR.append(...nou);
+  plegable.remove();
+  // Les justificacions per revisar: a qui passa llista, el comptador i la pestanya són a «Assistència»
+  document.body.classList.toggle('vista-docent', docent && !admin);
+  enllacMenu(docent ? 'llistes' : 'absencies').append($('[data-justif]'));
+  SIDEBAR.append(...ORDRE_MENU);
+  if (!admin) return;
+  $('.sidebar-foot', SIDEBAR).before(...MENU_DIARI.map(enllacMenu), plegable);
+  $('.nav-dins', plegable).append(...MENU_ADMINISTRACIO.map(enllacMenu));
+  // El que ja no és al menú (avui, absències, informes) continua sortint al cercador i a les dreceres
+  $('.nav-fora', plegable).append(...ORDRE_MENU.filter(a => a.dataset?.nav && ![...MENU_DIARI, ...MENU_ADMINISTRACIO].includes(a.dataset.nav)));
+  obreAdministracio(!!store.get('menu.admin', false));
+}
+// A quin apartat del menú pertany cada pàgina
+function apartatMenu(ruta, tipus) {
+  if (ruta === 'llista') return 'llistes';
+  if (ruta === 'alumnes') return 'meu';
+  if (menuAdmin && ['avui', 'absencies', 'assistencia'].includes(ruta)) return 'llistes';
+  if (menuRol === 'professor' && ruta === 'absencies') return 'llistes';
+  if (menuAdmin && ruta === 'horaris') return { alumne: 'alumnat', professor: 'professorat', grup: 'grups' }[tipus] || 'horaris';
+  return ruta || 'inici';
+}
+function marcaMenu(ruta) {
+  const actual = apartatMenu(ruta, location.hash.split('/')[2]);
+  $$('[data-nav]').forEach(a => {
+    const si = a.dataset.nav === actual;
+    a.classList.toggle('active', si);
+    if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (menuAdmin && MENU_ADMINISTRACIO.includes(actual)) obreAdministracio(true);
 }
 
 async function pintaSessio() {
@@ -494,17 +512,19 @@ async function pintaSessio() {
   document.body.classList.toggle('tancat', !P);
   for (const r of Object.keys(ROLS)) document.body.classList.toggle('rol-' + r, P?.rol === r);
   $$('[data-nav]').forEach(a => { a.hidden = !P?.rol || !(MENU[a.dataset.nav === 'inici' ? '' : a.dataset.nav] || []).includes(P.rol); });
-  ordenaMenu(P?.rol === 'admin');
+  ordenaMenu(P?.rol || '');
   amagaSeccionsBuides();
   if (P?.rol === 'admin') pintaComptadorErrors(); else posaComptadorErrors(0);
   pintaComptadorJustificacions(P);
-  const u = $('[data-usuari]');
-  u.hidden = false;
-  u.innerHTML = P
-    ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost btn-sm" data-surt>Surt</button>`
-    : '';
-  const b = $('[data-surt]', u);
-  if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
+  // A dalt i, al mòbil, dins el menú
+  for (const u of $$('[data-usuari]')) {
+    u.hidden = false;
+    u.innerHTML = P
+      ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>· ${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost" data-surt>Surt</button>`
+      : '';
+    const b = $('[data-surt]', u);
+    if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
+  }
   return P;
 }
 
@@ -512,7 +532,7 @@ async function encamina() {
   let ruta = location.hash.replace(/^#\/?/, '').split('/')[0];
   if (!RUTES[ruta] && ruta !== 'entra' && ruta !== 'contrasenya') ruta = '';
   const vista = RUTES[ruta] || vistaInici;
-  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === (({ llista: 'llistes', alumnes: 'meu' })[ruta] || ruta || 'inici')));
+  marcaMenu(ruta);
   document.body.classList.remove('menu-obert');
   document.title = `${TITOLS[ruta] ?? 'Inici'} · Conservatori de Manacor`;
   dades('centre').then(c => { if (c.nomCurt) document.title = `${TITOLS[ruta] ?? 'Inici'} · ${c.nomCurt}`; }).catch(() => {});
@@ -530,6 +550,7 @@ async function encamina() {
       // Contrasenya provisional: primer n'ha de posar una de seva
       if (P.canvia || ruta === 'contrasenya') return vistaContrasenya(main, P, () => { pintaSessio(); if (ruta === 'contrasenya' || ruta === 'entra') location.hash = '#/'; else encamina(); }, P.canvia);
       if (ruta === 'entra') { location.hash = '#/'; return; }
+      marcaMenu(ruta); // el menú depèn del rol, que ara ja se sap
       if (!P.rol || !PRIVADES[ruta]?.includes(P.rol)) return vistaSenseAcces(main, P);
     }
     await vista(main);

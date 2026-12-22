@@ -27,7 +27,7 @@ const MAX_TIPUS = 6;
  * «/» obre el cercador i «?» mostra la llista. Només les seccions que es veuen al menú. */
 const DRECERES = [
   ['i', '#/', 'Inici'], ['c', '#/calendari', 'Calendari'], ['a', '#/avui', 'Passa llista'], ['h', '#/meu', 'El meu horari'],
-  ['s', '#/llistes', 'Assistència'], ['b', '#/absencies', 'Absències'], ['l', '#/alumnat', 'Alumnat'], ['p', '#/professorat', 'Professorat'],
+  ['s', '#/llistes', 'Assistència'], ['b', '#/absencies', 'Avisos de famílies'], ['l', '#/alumnat', 'Alumnat'], ['p', '#/professorat', 'Professorat'],
   ['r', '#/grups', 'Grups'], ['o', '#/horaris', 'Horaris i aules'], ['n', '#/assistencia', 'Informes'], ['e', '#/revisio', 'Errors de dades'],
   ['d', '#/drive', 'Documents'], ['x', '#/configuracio', 'Configuració'],
 ];
@@ -187,7 +187,7 @@ export function iniciaCerca() {
   dlg.className = 'cerca-dlg';
   dlg.setAttribute('aria-label', 'Cerca');
   dlg.innerHTML = `<div class="cerca-camp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input type="search" placeholder="Cerca alumnes, professors, grups, aules o seccions…" aria-label="Cerca" role="combobox" aria-expanded="true" aria-controls="cerca-res" autocomplete="off" spellcheck="false">
+    <input type="search" placeholder="Nom, grup, aula o secció" aria-label="Cerca" role="combobox" aria-expanded="true" aria-controls="cerca-res" autocomplete="off" spellcheck="false">
     <button class="btn btn-ghost btn-sm" type="button" data-tanca>Tanca</button></div>
     <ul class="cerca-res" id="cerca-res" role="listbox" data-resultats></ul>
     <p class="cerca-peu muted"><kbd>↑</kbd><kbd>↓</kbd> per moure't · <kbd>Intro</kbd> per obrir · <kbd>Esc</kbd> per tancar<span class="cerca-peu-dreta"><kbd>?</kbd> dreceres</span></p>`;

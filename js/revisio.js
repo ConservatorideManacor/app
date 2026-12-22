@@ -184,7 +184,7 @@ export async function vistaRevisio(main) {
   const refresca = () => vistaRevisio(main);
   const M = await carregaModel();
   if (!M) {
-    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Errors de dades</h1></div></div>
+    main.innerHTML = `<div class="page-head"><div><h1>Errors de dades</h1></div></div>
       ${ambServidor ? senseHorarisServidor() : `<div class="card empty"><h2>Encara no hi ha cap còpia dels horaris en aquest navegador</h2>
       <p>Les comprovacions es fan sobre els horaris i l'alumnat que es copien del Gwido.</p><button class="btn" data-copia>Copia els horaris del Gwido</button></div>`}`;
     const b = main.querySelector('[data-copia]'); if (b) b.onclick = () => finestraCopia(null, refresca);
@@ -211,7 +211,7 @@ export async function vistaRevisio(main) {
     </details>`;
   };
   main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Errors de dades</h1>
+    <div class="page-head"><div><h1>Errors de dades</h1>
       <p>Dades que no lliguen. Clicau una línia per arreglar-ho.</p></div></div>
     <div class="grid g3" style="margin-bottom:16px">
       <div class="card kpi"><b>${total}</b><span>${total === 1 ? 'cosa' : 'coses'} per revisar</span></div>

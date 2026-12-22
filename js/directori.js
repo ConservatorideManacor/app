@@ -21,7 +21,7 @@ export async function vistaDirectori(main) {
   // Els correus del professorat ja són a Professorat
   if (P) { location.replace('#/professorat'); return; }
   const llista = await directoriProfessorat();
-  main.innerHTML = `<div class="page-head"><div><h1>Directori</h1><p>Correus del centre del professorat.</p></div></div>
+  main.innerHTML = `<div class="page-head"><div><h1>Telèfons i dades</h1><p>Correus del centre del professorat.</p></div></div>
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca un professor" data-cerca style="flex:1"></div>
     <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th></tr></thead><tbody>
       ${llista.map(p => `<tr data-fila="${esc(normalitza(p.nom + ' ' + p.correu))}"><td>${esc(natural(p.nom))}</td><td>${mail(p.correu)}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">Encara no hi ha cap correu.</td></tr>'}
@@ -53,7 +53,7 @@ async function vistaAdmin(main, tipus = 'professor') {
     : f.dades.correus || [];
   const pinta = () => {
     const ll = de(tipus);
-    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Directori</h1>
+    main.innerHTML = `<div class="page-head"><div><h1>Telèfons i dades</h1>
         <p>Dades del Gwido. <strong>Només les veu l'equip directiu.</strong></p></div>
         <div class="hg-accions"><button class="btn btn-sm" data-actualitza>Actualitza del Gwido</button></div></div>
       ${darrer ? `<p class="muted" style="font-size:.85rem">Copiat el ${new Date(darrer).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.</p>` : '<p class="note warn">Encara no hi ha dades. Copiau-les del Gwido amb el botó «Actualitza del Gwido».</p>'}
@@ -118,7 +118,7 @@ export async function vistaTutors(main) {
   const FILTRES = { '': ['Tots', tutors], tel: ['Sense telèfon', sense.tel], mail: ['Sense correu', sense.mail] };
   const pinta = () => {
     const ll = FILTRES[filtreTutors.f][1];
-    main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Tutors</h1>
+    main.innerHTML = `<div class="page-head"><div><h1>Tutors</h1>
         <p>Pares, mares i tutors legals de l'alumnat, amb el contacte i els fills que tenen al centre. Dades del Gwido: <strong>només les veu l'equip directiu.</strong></p></div>
         <div class="hg-accions"><button class="btn btn-sm btn-ghost" data-csv>Descarrega (CSV)</button></div></div>
       ${tutors.length ? '' : '<p class="note warn">Encara no hi ha dades dels tutors. Copiau-les del Gwido a <a href="#/directori">Telèfons i dades</a> → «Actualitza del Gwido».</p>'}

@@ -135,7 +135,7 @@ export async function vistaUsuaris(main) {
   const marques = f => (relligar(f) ? ' <span class="tag warn">ara és al Gwido: obriu-lo i tornau-lo a triar</span>' : '') + (noHiEs(M?.profs[f.prof_id]) ? ` <span class="tag">${marcaProf(M.profs[f.prof_id]).toLowerCase()}</span>` : '');
   const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id && (M.profs[f.prof_id]?.id || f.prof_id) === p.id));
 
-  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
+  main.innerHTML = `<div class="page-head"><div><h1>Accessos</h1>
       <p>Qui hi pot entrar i què hi veu. La primera contrasenya és provisional.</p></div>
       <div class="hg-accions"><button class="btn btn-ghost btn-sm" data-csv>Importa una llista…</button><button class="btn btn-sm" data-nou>Afegeix una persona</button></div></div>
     <div class="grid g4" style="margin-bottom:16px">
@@ -157,7 +157,7 @@ export async function vistaUsuaris(main) {
       <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
         <button class="btn btn-sm" data-tots>Dona'ls accés a tots</button></div>
       <p class="muted" style="font-size:.85rem">L'usuari de cadascú serà el seu correu del centre sense «@conservatoridemanacor.es» (p. ex. <strong>${esc(usuariProf(profsSenseCompte[0]))}</strong>). Es crearà una contrasenya provisional per a cadascú, que podreu copiar per repartir-les.</p>
-      <div class="table-wrap" style="max-height:260px"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${fitxa('professor', p.id, p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+      <div class="table-wrap"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${fitxa('professor', p.id, p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 
   $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
   $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista, nivells);

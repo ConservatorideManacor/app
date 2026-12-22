@@ -1,4 +1,5 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, llegeixCursos, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe, nomPropi } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, llegeixCursos, dataLocal, isoDia, confirma, avisa, demana, quadreBloc, ORDRE_PROGRAMES, ACTIVITATS, activitatDe, nomPropi } from './util.js';
+import { vistaAlumne, totAlumnat, registreDe, etiquetaPrograma, programaCurt } from './fitxaalumne.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
@@ -169,210 +170,175 @@ export function importaFiles(files) {
   }).filter(a => a.nom || a.llinatges);
 }
 
-const filtre = { q: '', familia: '', itinerari: '', curs: '', especialitat: '', professor: '', estat: 'actiu' };
+const filtre = { q: '', programa: '', instrument: '', professor: '', estat: 'actiu' };
+const TANDA = 50;
+let quants = TANDA, filtresOberts = false;
 
+/* Llista de l'alumnat: el dels horaris del Gwido i el que s'ha afegit a l'app, junts (js/fitxaalumne.js).
+ * El nom duu a la fitxa. Importar, còpies i esborrar són a Configuració. */
 export async function vistaAlumnat(main) {
-  const [esp, centre, ens] = await Promise.all([dades('especialitats'), dades('centre'), dades('ensenyaments')]);
-  let llista = [];
-  try { llista = await alumnes.tots(); }
+  const [, , regId] = location.hash.split('/');
+  const M = await carregaModel().catch(() => null);
+  if (regId) return vistaAlumne(main, M, { reg: decodeURIComponent(regId) }, () => vistaAlumnat(main));
+  let llista;
+  try { llista = await totAlumnat(M); }
   catch (e) {
     main.innerHTML = await onEsDesaAlumnat() === 'servidor'
       ? `<div class="card empty">No s'ha pogut llegir l'alumnat del servidor (${esc(e.message || String(e))}). Tornau a carregar la pàgina.</div>`
-      : '<div class="card empty">Aquest navegador no permet guardar dades locals (mode privat?). Obriu l\'aplicació en una finestra normal.</div>';
+      : '<div class="card empty">Aquest navegador no permet guardar dades (mode privat?). Obriu l\'aplicació en una finestra normal.</div>';
     return;
   }
-  llista.sort((a, b) => (a.llinatges + a.nom).localeCompare(b.llinatges + b.nom, 'ca'));
-  const profs = [...new Set(llista.map(a => a.professor).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ca'));
-  // Horaris del Gwido (si n'hi ha): el nom de l'alumne i del professor enllacen a la seva fitxa
-  const M = await carregaModel().catch(() => null);
-  const perNom = {};
-  if (M) {
-    for (const x of Object.values(M.alumnes)) perNom['a|' + normalitza(x.nom)] = x.id;
-    for (const x of Object.values(M.profs)) { perNom['p|' + normalitza(x.nom)] = x.id; if (x.complet) perNom['p|' + normalitza(x.complet)] = x.id; }
-  }
-  const idAlumne = a => perNom['a|' + normalitza(`${a.nom || ''} ${a.llinatges || ''}`.trim())] || '';
-  const idProf = nom => M?.quiFa(perNom['p|' + normalitza(nom)] || '') || '';
-  const nomProf = nom => { const id = perNom['p|' + normalitza(nom)]; return M?.profs[id]?.fora ? M.profs[M.quiFa(id)].complet : nom; }; // si és de baixa, qui el substitueix
-  const especs = [...new Set([...esp.especialitats.filter(e => e.alumnes > 0 && !activitatDe(e.nom)).map(e => e.nom), ...llista.map(a => a.especialitat).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ca'));
-
+  const actius = llista.filter(x => !x.baixa), baixes = llista.length - actius.length;
+  const distints = (l, f) => [...new Set(l.flatMap(f))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
+  const progs = [...new Set(llista.flatMap(x => x.programes))].sort((a, b) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99));
+  if (!progs.includes(filtre.programa)) filtre.programa = '';
+  const opcio = (l, k) => l.map(v => `<option ${filtre[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('');
   main.innerHTML = `
-    <div class="page-head">
-      <div><span class="eyebrow">Alumnat</span><h1>Base de dades d'alumnes</h1>
-      <p>Per programa, itinerari, curs i especialitat.</p></div>
-      <div class="toolbar" style="margin:0">
-        <button class="btn btn-ghost" data-importa>⤒ Importa CSV</button>
-        <button class="btn" data-nou>＋ Alumne/a</button>
-      </div>
-    </div>
-    ${await onEsDesaAlumnat() === 'servidor'
-      ? `<p class="note" style="margin-bottom:16px">🔒 Les dades de l'alumnat es desen al servidor del centre i només les veu l'equip directiu. Tots els admins veuen el mateix.</p>`
-      : `<p class="note warn" style="margin-bottom:16px">🔒 Les dades de l'alumnat es guarden <strong>només en aquest navegador</strong>. No es pugen a GitHub ni a cap servidor. Feis còpies de seguretat periòdiques i guardau-les al Drive del centre.</p>`}
-    ${llista.length ? `<div class="grid g4" style="margin-bottom:16px" data-stats></div>` : ''}
-    <div class="toolbar">
-      <input class="grow" type="search" placeholder="Cerca per nom, llinatges, tutor, correu…" value="${esc(filtre.q)}" data-q>
-      <select data-f="familia" aria-label="Filtra per ensenyament" style="width:auto"><option value="">Tots els ensenyaments</option>${Object.entries(FAMILIES).map(([k, v]) => `<option value="${k}" ${filtre.familia === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <select data-f="itinerari" aria-label="Filtra per itinerari" style="width:auto" hidden></select>
-      <select data-f="curs" aria-label="Filtra per curs" style="width:auto" hidden></select>
-      <select data-f="especialitat" aria-label="Filtra per especialitat" style="width:auto"><option value="">Totes les especialitats</option>${especs.map(e => `<option ${filtre.especialitat === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-      ${profs.length ? `<select data-f="professor" aria-label="Filtra per professor/a" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option value="${esc(p)}" ${filtre.professor === p ? 'selected' : ''}>${esc(nomProf(p))}${nomProf(p) === p ? '' : ` (substitueix ${esc(p)})`}</option>`).join('')}</select>` : ''}
-      <select data-f="estat" aria-label="Filtra per estat" style="width:auto"><option value="actiu" ${filtre.estat === 'actiu' ? 'selected' : ''}>Actius</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option><option value="" ${filtre.estat === '' ? 'selected' : ''}>Tots</option></select>
-    </div>
-    <div data-taula></div>
-    <div class="toolbar" style="margin-top:16px">
-      <button class="btn btn-ghost btn-sm" data-csv>⤓ Exporta CSV (filtrat)</button>
-      <button class="btn btn-ghost btn-sm" data-backup>⤓ Còpia de seguretat (JSON)</button>
-      <button class="btn btn-ghost btn-sm" data-restaura>⤒ Restaura còpia</button>
-      ${drive.configurat() ? '<button class="btn btn-ghost btn-sm" data-drive-backup>▲ Desa còpia al Drive</button>' : ''}
-      <button class="btn btn-danger btn-sm" data-buida style="margin-left:auto">Esborra-ho tot</button>
-    </div>
-    <input type="file" accept=".csv,.tsv,.txt" hidden data-file-csv>
-    <input type="file" accept=".json" hidden data-file-json>`;
+    <div class="page-head"><div><h1>Alumnat</h1>
+      <p>${actius.length} ${actius.length === 1 ? 'alumne' : 'alumnes'} aquest curs. Clicau un nom per veure'n la fitxa.</p></div>
+      <div class="hg-accions">${llista.length ? '<button type="button" class="btn btn-ghost" data-csv>Descarrega la llista</button>' : ''}<button type="button" class="btn" data-nou>+ Afegeix un alumne</button></div></div>
+    ${!llista.length ? `<div class="card empty"><h2>Encara no hi ha alumnes</h2><p>Surten sols quan es copien els horaris del Gwido (<a href="#/horaris">Horaris i aules</a>). També en podeu afegir un a un, o importar una llista a <a href="#/configuracio">Configuració</a>.</p></div>` : `
+    <div class="chips al-programes" role="group" aria-label="Ensenyament">${['', ...progs].map(p => `<button type="button" class="chip" data-programa="${esc(p)}">${esc(p ? programaCurt(p) : 'Tots')}</button>`).join('')}</div>
+    <details class="filtres" ${filtresOberts ? 'open' : ''}><summary>Més filtres</summary><div class="filtres-cos">
+      <label>Nom, família o telèfon<input type="search" value="${esc(filtre.q)}" data-q></label>
+      <label>Instrument<select data-f="instrument"><option value="">Tots</option>${opcio(distints(llista, x => x.instruments), 'instrument')}</select></label>
+      <label>Professorat<select data-f="professor"><option value="">Tothom</option>${opcio(distints(llista, x => x.profs), 'professor')}</select></label>
+      ${baixes ? `<label>Estat<select data-f="estat"><option value="actiu">Aquest curs</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option></select></label>` : ''}
+      <button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div></details>
+    <div data-taula aria-live="polite"></div>
+    <details class="filtres" data-resum hidden><summary>Resum per ensenyament i curs</summary><div data-stats></div></details>`}`;
+  const recarrega = () => vistaAlumnat(main);
+  $('[data-nou]', main).onclick = () => editaAlumne(null, recarrega);
+  if (!llista.length) return;
 
   const visibles = () => {
-    const q = normalitza(filtre.q);
-    return llista.filter(a => (!filtre.estat || (a.estat || 'actiu') === filtre.estat)
-      // Un alumne surt si QUALSEVOL de les seves matrícules compleix el filtre de programa, itinerari i curs
-      && (!(filtre.familia || filtre.itinerari || filtre.curs || filtre.especialitat) || matricules(a).some(m => (!filtre.familia || m.familia === filtre.familia)
-        && (!filtre.itinerari || m.itinerari === filtre.itinerari)
-        && (!filtre.curs || String(m.curs) === String(filtre.curs))
-        && (!filtre.especialitat || m.especialitat === filtre.especialitat || m.especialitat2 === filtre.especialitat)))
-      && (!filtre.professor || a.professor === filtre.professor)
-      && (!q || normalitza([a.nom, a.llinatges, a.emailAlumne, a.tutorNom, a.email, a.telefon, a.tutor2Nom, a.tutor2Email, a.tutor2Telefon, a.grups, a.observacions].join(' ')).includes(q)));
+    const q = normalitza(filtre.q).trim(), qt = q.replace(/\s/g, '');
+    return llista.filter(x => (filtre.estat === 'baixa') === x.baixa && (!filtre.programa || x.programes.includes(filtre.programa))
+      && (!filtre.instrument || x.instruments.includes(filtre.instrument)) && (!filtre.professor || x.profs.includes(filtre.professor))
+      && (!q || normalitza([x.nom, x.correu, ...x.familia.flatMap(t => [t.nom, ...t.correus])].join(' ')).includes(q)
+        || (/^\d{3,}$/.test(qt) && [x.mobil, ...x.familia.flatMap(t => t.telefons)].some(t => String(t).replace(/\s/g, '').includes(qt)))));
   };
-
+  const taula = $('[data-taula]', main);
   const pinta = () => {
-    const v = visibles();
-    const t = $('[data-taula]', main);
-    if (!llista.length) {
-      t.innerHTML = `<div class="card empty"><h3>Encara no hi ha alumnes</h3>
-        <p>Exportau la llista d'alumnes del Gwido (Alumnat → Cercador → exporta a CSV/Excel i desau-la com a CSV) i importau-la aquí, o afegiu-los un a un.</p>
-        <div class="drop" data-drop>Deixau anar aquí un fitxer CSV</div></div>`;
-      activaDrop($('[data-drop]', t));
-      return;
-    }
-    t.innerHTML = `<p class="muted">${v.length} de ${llista.length} alumnes</p>
-      <div class="table-wrap"><table><thead><tr><th>Alumne/a</th><th>Programa · itinerari · curs</th><th>Especialitat</th><th>Professor/a</th><th>Contacte</th><th></th></tr></thead><tbody>
-      ${v.map(a => `<tr data-id="${a.id}" style="cursor:pointer">
-        <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${idAlumne(a) ? ` <a class="lk-horari" href="#/horaris/alumne/${encodeURIComponent(idAlumne(a))}" title="Horari, grups i assistència">◷</a>` : ''}${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
-        <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? nomItinerari(m.itinerari) : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
-        <td>${[...new Set(matricules(a).flatMap(m => [m.especialitat, m.especialitat2 && '+ ' + m.especialitat2]).filter(Boolean))].map(esc).join('<br>') || '—'}</td>
-        <td>${a.professor ? enllacFitxa('professor', idProf(a.professor), nomProf(a.professor)) : '—'}</td>
-        <td><small>${[[a.tutorNom, a.telefon], [a.tutor2Nom, a.tutor2Telefon]].filter(([n, t]) => n || t).map(([n, t]) => esc([n, t].filter(Boolean).join(' · '))).join('<br>')}</small></td>
-        <td>${a.carpetaDrive ? `<a href="${esc(a.carpetaDrive)}" target="_blank" rel="noopener" title="Carpeta del Drive" onclick="event.stopPropagation()">▲</a>` : ''}</td>
-      </tr>`).join('')}</tbody></table></div>`;
-    pintaStats(v);
+    const v = visibles(), t = v.slice(0, quants);
+    $$('[data-programa]', main).forEach(b => { const si = b.dataset.programa === filtre.programa; b.classList.toggle('actiu', si); b.setAttribute('aria-pressed', si); });
+    const filtrat = filtre.q || filtre.instrument || filtre.professor || filtre.programa || filtre.estat === 'baixa';
+    taula.innerHTML = !v.length ? '<div class="card empty"><h2>Cap alumne amb aquests filtres</h2><button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div>'
+      : `${filtrat ? `<p class="muted al-n">${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}</p>` : ''}
+      <div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Instrument o grup</th><th>Altres classes</th><th>Família</th></tr></thead><tbody>
+      ${t.map(x => { const f = x.familia[0], tel = f?.telefons[0] || x.mobil; return `<tr><td><a class="lk" href="${x.href}"><strong>${esc(x.nom)}</strong></a></td>
+        <td>${x.programes.map(p => etiquetaPrograma(p, x.cursDe[p])).join(' ') || '<span class="muted">—</span>'}</td>
+        <td>${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · ')) || '<span class="muted">—</span>'}</td>
+        <td data-buit="${x.altres.length ? '' : 1}">${esc(x.altres.join(', ')) || '<span class="muted">—</span>'}</td>
+        <td data-buit="${f || tel ? '' : 1}">${f ? esc(f.nom) : ''}${tel ? `${f ? '<br>' : ''}<a class="al-tel" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${f || tel ? '' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>
+      ${v.length > t.length ? `<p class="al-mes"><button type="button" class="btn btn-ghost" data-mes>Mostra'n més</button><small class="muted">${t.length} de ${v.length}</small></p>` : ''}`;
+    pintaStats(v.map(x => x.reg).filter(Boolean));
   };
-
-  // Resum per programa → itinerari → curs (el «quants n'hi ha» d'un cop d'ull)
+  // Resum per programa → itinerari → curs, de les matrícules fetes a l'app
   const pintaStats = v => {
     const s = $('[data-stats]', main);
-    if (!s) return;
-    const reglats = ['ee', 'pei', 'ep'];
+    const amb = v.filter(a => matricules(a).some(m => m.familia));
+    $('[data-resum]', main).hidden = !amb.length;
+    if (!amb.length) return;
     const files = Object.keys(FAMILIES).map(k => {
-      const d = v.flatMap(a => matricules(a)).filter(m => m.familia === k);
+      const d = amb.flatMap(a => matricules(a)).filter(m => m.familia === k);
       if (!d.length) return '';
       const f = familiaEns(ens, k);
       const cursos = f?.cursos ? Array.from({ length: f.cursos }, (_, i) => String(i + 1)) : [];
-      const itins = Object.keys(f?.itineraris || {});
-      const cel = (llista, c, valid) => { if (valid && !valid.includes(c)) return '<td></td>'; const n = llista.filter(a => String(a.curs) === c).length; return `<td class="num">${n || '<span class="muted">·</span>'}</td>`; };
-      const fila = (nom, llista, cls = '', valid) => `<tr class="${cls}"><td>${nom}</td><td class="num"><strong>${llista.length}</strong></td>${cursos.length ? cursos.map(c => cel(llista, c, valid)).join('') + '<td></td>'.repeat(6 - cursos.length) : '<td colspan="6"></td>'}</tr>`;
-      return fila(`<button class="link" data-resum="${k}">${esc(FAMILIES[k])}</button>`, d, 'resum-fam')
-        + itins.map(i => { const l = d.filter(a => a.itinerari === i); return l.length ? fila(`<span class="resum-itin">${esc(nomItinerari(i))}</span>`, l, '', Object.keys(f.itineraris[i])) : ''; }).join('');
+      const cel = (l, c, valid) => { if (valid && !valid.includes(c)) return '<td></td>'; const n = l.filter(a => String(a.curs) === c).length; return `<td class="num">${n || '<span class="muted">·</span>'}</td>`; };
+      const fila = (nom, l, cls = '', valid) => `<tr class="${cls}"><td>${nom}</td><td class="num"><strong>${l.length}</strong></td>${cursos.length ? cursos.map(c => cel(l, c, valid)).join('') + '<td></td>'.repeat(6 - cursos.length) : '<td colspan="6"></td>'}</tr>`;
+      return fila(esc(FAMILIES[k]), d, 'resum-fam')
+        + Object.keys(f?.itineraris || {}).map(i => { const l = d.filter(a => a.itinerari === i); return l.length ? fila(`<span class="resum-itin">${esc(nomItinerari(i))}</span>`, l, '', Object.keys(f.itineraris[i])) : ''; }).join('');
     }).join('');
-    const nReg = v.filter(a => matricules(a).some(m => reglats.includes(m.familia))).length;
-    const nMulti = v.filter(a => matricules(a).length > 1).length;
-    s.innerHTML = `
-      <div class="card" style="grid-column:1/-1">
-        <h2 style="margin-bottom:4px">Resum per programa</h2>
-        <p class="muted" style="margin:0 0 10px;font-size:.85rem">${v.length} alumnes al filtre actual · ${nReg} en ensenyaments reglats (EE · PEI · EP) · ${v.length - nReg} només a l'Escola de Música i Dansa${nMulti ? ` · ${nMulti} amb més d'una matrícula (compten a cada programa)` : ''}</p>
-        <div class="table-wrap"><table class="resum"><thead><tr><th>Programa · itinerari</th><th class="num">Total</th>${[1, 2, 3, 4, 5, 6].map(c => `<th class="num">${ordinal(c)}</th>`).join('')}</tr></thead><tbody>${files}</tbody></table></div>
-      </div>`;
-    $$('[data-resum]', s).forEach(b => b.onclick = () => { filtre.familia = b.dataset.resum; $('[data-f="familia"]', main).value = filtre.familia; filtresDependents(); pinta(); });
+    s.innerHTML = `<p class="muted">Compta les matrícules fetes a l'app (${amb.length} ${amb.length === 1 ? 'alumne' : 'alumnes'}). Qui en té més d'una compta a cada ensenyament.</p>
+      <div class="table-wrap"><table class="resum"><thead><tr><th>Ensenyament</th><th class="num">Total</th>${[1, 2, 3, 4, 5, 6].map(c => `<th class="num">${ordinal(c)}</th>`).join('')}</tr></thead><tbody>${files}</tbody></table></div>`;
   };
-
-  const recarrega = () => vistaAlumnat(main);
-  $('[data-q]', main).oninput = e => { filtre.q = e.target.value; pinta(); };
-  // Filtres encadenats: programa → itinerari → curs
-  const filtresDependents = () => {
-    const f = familiaEns(ens, filtre.familia);
-    const itins = Object.keys(f?.itineraris || {});
-    const sI = $('[data-f="itinerari"]', main), sC = $('[data-f="curs"]', main);
-    if (!itins.includes(filtre.itinerari)) filtre.itinerari = '';
-    sI.hidden = !itins.length;
-    sI.innerHTML = `<option value="">Tots els itineraris</option>${itins.map(i => `<option value="${esc(i)}" ${filtre.itinerari === i ? 'selected' : ''}>${esc(nomItinerari(i))}</option>`).join('')}`;
-    const cursos = filtre.itinerari ? Object.keys(f.itineraris[filtre.itinerari]) : (f?.cursos ? Array.from({ length: f.cursos }, (_, i) => String(i + 1)) : []);
-    if (!cursos.includes(String(filtre.curs))) filtre.curs = '';
-    sC.hidden = !cursos.length;
-    sC.innerHTML = `<option value="">Tots els cursos</option>${cursos.map(c => `<option value="${c}" ${String(filtre.curs) === c ? 'selected' : ''}>${ordinal(c)}</option>`).join('')}`;
-  };
-  filtresDependents();
-  $$('[data-f]', main).forEach(s => s.onchange = () => { filtre[s.dataset.f] = s.value; if (s.dataset.f === 'familia' || s.dataset.f === 'itinerari') filtresDependents(); pinta(); });
-  $('[data-nou]', main).onclick = () => fitxa(null, esp, centre, recarrega, ens);
+  const ens = await dades('ensenyaments');
+  const deNou = () => { quants = TANDA; pinta(); };
+  const q = $('[data-q]', main);
+  q.oninput = () => { filtre.q = q.value; deNou(); };
+  $$('[data-f]', main).forEach(s => { s.onchange = () => { filtre[s.dataset.f] = s.value; deNou(); }; });
+  const det = $('.filtres', main);
+  det.ontoggle = () => { filtresOberts = det.open; };
   main.onclick = e => {
-    const tr = e.target.closest('tr[data-id]');
-    if (tr && !e.target.closest('a')) fitxa(llista.find(a => a.id === tr.dataset.id), esp, centre, recarrega, ens);
+    const p = e.target.closest('[data-programa]');
+    if (p) { filtre.programa = p.dataset.programa; deNou(); return; }
+    if (e.target.closest('[data-mes]')) { quants += TANDA; pinta(); return; }
+    if (e.target.closest('[data-neteja]')) { Object.assign(filtre, { q: '', programa: '', instrument: '', professor: '', estat: 'actiu' }); quants = TANDA; recarrega(); }
   };
-  const fCsv = $('[data-file-csv]', main), fJson = $('[data-file-json]', main);
-  const importaFitxer = async file => {
-    try {
-      const nous = importaFiles(llegeixCSV(await file.text()));
-      if (!nous.length) throw new Error('El fitxer no té files d\'alumnes.');
-      const ex = nous.slice(0, 3).map(a => `${a.llinatges}, ${a.nom} — ${FAMILIES[a.familia] || a.programa || '?'} ${a.curs || ''} ${a.especialitat || ''}`).join('\n');
-      if (!await confirma(`S'importaran ${nous.length} alumnes. Exemple:\n\n${ex}\n\nVols continuar?`)) return;
-      await alumnes.desaMolts(nous);
-      toast(`${nous.length} alumnes importats`);
-      recarrega();
-    } catch (err) { avisa(err.message); }
-  };
-  const activaDrop = el => {
-    if (!el) return;
-    el.ondragover = e => { e.preventDefault(); el.classList.add('over'); };
-    el.ondragleave = () => el.classList.remove('over');
-    el.ondrop = e => { e.preventDefault(); el.classList.remove('over'); if (e.dataTransfer.files[0]) importaFitxer(e.dataTransfer.files[0]); };
-  };
-  $('[data-importa]', main).onclick = () => fCsv.click();
-  fCsv.onchange = () => fCsv.files[0] && importaFitxer(fCsv.files[0]);
   $('[data-csv]', main).onclick = () => {
-    const v = visibles();
-    descarrega(`alumnat-${new Date().toISOString().slice(0, 10)}.csv`, escriuCSV([CAMPS.map(c => c[1]), ...v.map(a => CAMPS.map(([k]) => k === 'familia' ? FAMILIES[a[k]] || '' : a[k] ?? ''))]), 'text/csv');
-  };
-  const json = () => JSON.stringify({ tipus: 'alumnat-conservatori-manacor', data: new Date().toISOString(), alumnes: llista }, null, 1);
-  $('[data-backup]', main).onclick = () => descarrega(`alumnat-copia-${new Date().toISOString().slice(0, 10)}.json`, json(), 'application/json');
-  $('[data-restaura]', main).onclick = () => fJson.click();
-  fJson.onchange = async () => {
-    try {
-      const d = JSON.parse(await fJson.files[0].text());
-      if (d.tipus !== 'alumnat-conservatori-manacor' || !Array.isArray(d.alumnes)) throw new Error('No és una còpia d\'aquesta aplicació.');
-      if (!await confirma(`Restaurar ${d.alumnes.length} alumnes de la còpia del ${dataCurta(d.data.slice(0, 10))}? Els que tenen el mateix identificador se sobreescriuran.`)) return;
-      await alumnes.desaMolts(d.alumnes);
-      toast('Còpia restaurada');
-      recarrega();
-    } catch (err) { avisa(err.message); }
-  };
-  const db = $('[data-drive-backup]', main);
-  if (db) db.onclick = async () => {
-    try {
-      const f = await drive.pujaFitxer(`alumnat-copia-${new Date().toISOString().slice(0, 10)}.json`, json(), 'application/json', drive.carpeta('copies'));
-      toast('Còpia desada al Drive');
-      window.open(f.webViewLink, '_blank', 'noopener');
-    } catch (err) { avisa('Drive: ' + err.message); }
-  };
-  $('[data-buida]', main).onclick = async () => {
-    if (prompt(`Això esborrarà les ${llista.length} fitxes ${await onEsDesaAlumnat() === 'servidor' ? 'del servidor (per a tots els admins)' : "d'aquest navegador"} i no es pot desfer. Escriviu ESBORRA per confirmar.`) !== 'ESBORRA') return;
-    await alumnes.buida();
-    toast('Base de dades buidada');
-    recarrega();
+    const v = visibles().map(x => ({ ...registreDe(x, M), ensenyament: x.programes.join(', '), especialitat: x.instruments.join(', ') }));
+    descarrega(`alumnat-${isoDia(new Date())}.csv`, escriuCSV([CAMPS.map(c => c[1]), ...v.map(a => CAMPS.map(([k]) => (k === 'familia' ? a.ensenyament : a[k] ?? '')))]), 'text/csv');
+    toast(`Llista descarregada: ${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}.`);
   };
   pinta();
 }
 
-export const ordinal = n => n + ({ 1: 'r', 2: 'n', 3: 'r', 4: 't' }[n] || 'è');
-
-function edat(iso) {
-  const d = new Date(iso), a = new Date();
-  if (isNaN(d)) return '?';
-  return a.getFullYear() - d.getFullYear() - ((a.getMonth() < d.getMonth() || (a.getMonth() === d.getMonth() && a.getDate() < d.getDate())) ? 1 : 0);
+/* Configuració → Resum: importar una llista, còpies de seguretat i esborrar el que s'ha afegit a l'app */
+export async function gestioAlumnat(el) {
+  let llista = [];
+  try { llista = await alumnes.tots(); } catch (e) { console.warn(e); }
+  const srv = await onEsDesaAlumnat() === 'servidor', n = llista.length;
+  el.innerHTML = quadreBloc('Fitxes de l\'alumnat', `
+    <p>${n ? `A l'app hi ha ${n} ${n === 1 ? 'fitxa afegida o canviada' : 'fitxes afegides o canviades'}.` : 'A l\'app encara no s\'ha afegit ni canviat cap fitxa.'} La resta surt dels horaris copiats del Gwido.</p>
+    ${srv ? '<p class="muted">Es desen al servidor del centre i les veu tot l\'equip directiu.</p>'
+      : `<p class="note warn">${ambServidor ? 'Falta crear la taula «alumnat» al servidor (supabase/esquema.sql). Mentrestant, el que' : 'El que'} s'edita d'un alumne es desa <strong>només en aquest navegador</strong>. Feis-ne còpies.</p>`}
+    <div class="fa-botons"><button type="button" class="btn btn-ghost" data-importa>Importa una llista (CSV)</button>
+      ${n ? '<button type="button" class="btn btn-ghost" data-backup>Descarrega una còpia</button>' : ''}<button type="button" class="btn btn-ghost" data-restaura>Recupera una còpia</button>
+      ${n && drive.configurat() ? '<button type="button" class="btn btn-ghost" data-drive-backup>Desa una còpia al Drive</button>' : ''}
+      ${n ? '<button type="button" class="btn btn-danger" data-buida>Esborra totes les fitxes</button>' : ''}</div>
+    <input type="file" accept=".csv,.tsv,.txt" hidden data-file-csv><input type="file" accept=".json" hidden data-file-json>`);
+  const recarrega = () => gestioAlumnat(el);
+  const fCsv = $('[data-file-csv]', el), fJson = $('[data-file-json]', el);
+  $('[data-importa]', el).onclick = () => fCsv.click();
+  fCsv.onchange = async () => {
+    try {
+      const nous = importaFiles(llegeixCSV(await fCsv.files[0].text()));
+      if (!nous.length) throw new Error('El fitxer no té files d\'alumnes.');
+      const ex = nous.slice(0, 3).map(a => `${a.llinatges}, ${a.nom} (${[FAMILIES[a.familia] || a.programa, a.curs, a.especialitat].filter(Boolean).join(' ') || 'sense programa'})`).join('\n');
+      if (!await confirma(`S'importaran ${nous.length} alumnes. Exemple:\n\n${ex}\n\nVoleu continuar?`)) return;
+      await alumnes.desaMolts(nous);
+      toast(`${nous.length} alumnes importats`);
+      recarrega();
+    } catch (err) { avisa(err.message); } finally { fCsv.value = ''; }
+  };
+  const json = () => JSON.stringify({ tipus: 'alumnat-conservatori-manacor', data: new Date().toISOString(), alumnes: llista }, null, 1);
+  const fitxer = `alumnat-copia-${isoDia(new Date())}.json`;
+  $('[data-restaura]', el).onclick = () => fJson.click();
+  fJson.onchange = async () => {
+    try {
+      const d = JSON.parse(await fJson.files[0].text());
+      if (d.tipus !== 'alumnat-conservatori-manacor' || !Array.isArray(d.alumnes)) throw new Error('No és una còpia d\'aquesta aplicació.');
+      if (!await confirma(`Voleu recuperar ${d.alumnes.length} fitxes de la còpia del ${dataCurta(d.data.slice(0, 10))}? Les que ja hi són se sobreescriuran.`)) return;
+      await alumnes.desaMolts(d.alumnes);
+      toast('Còpia recuperada');
+      recarrega();
+    } catch (err) { avisa(err.message); } finally { fJson.value = ''; }
+  };
+  const bk = $('[data-backup]', el), db = $('[data-drive-backup]', el), bu = $('[data-buida]', el);
+  if (bk) bk.onclick = () => descarrega(fitxer, json(), 'application/json');
+  if (db) db.onclick = async () => {
+    try {
+      const f = await drive.pujaFitxer(fitxer, json(), 'application/json', drive.carpeta('copies'));
+      toast('Còpia desada al Drive');
+      window.open(f.webViewLink, '_blank', 'noopener');
+    } catch (err) { avisa('Drive: ' + err.message); }
+  };
+  if (bu) bu.onclick = async () => {
+    if (await demana(`S'esborraran ${n === 1 ? 'la fitxa' : `les ${n} fitxes`} ${srv ? 'del servidor, per a tot l\'equip directiu' : "d'aquest navegador"}, i no es pot desfer. Escriviu ESBORRA per confirmar-ho.`, { ok: 'Esborra' }) !== 'ESBORRA') return;
+    await alumnes.buida();
+    toast('Fitxes esborrades');
+    recarrega();
+  };
 }
+
+// Obre el formulari d'un alumne (null: un de nou). fet(esborrat) quan s'ha desat o esborrat
+export async function editaAlumne(a, fet) {
+  const [esp, centre, ens] = await Promise.all([dades('especialitats'), dades('centre'), dades('ensenyaments')]);
+  fitxa(a, esp, centre, fet, ens);
+}
+
+export const ordinal = n => n + ({ 1: 'r', 2: 'n', 3: 'r', 4: 't' }[n] || 'è');
 
 // ---------- Programa → itinerari → curs ----------
 // Opcions del desplegable de programa, a partir de data/ensenyaments.json
@@ -765,7 +731,9 @@ export const matricules = a => (a.matricules?.length ? a.matricules
   : (a.familia ? [{ familia: a.familia, programaNom: a.programaNom || '', itinerari: a.itinerari || '', curs: a.curs || '', especialitat: a.especialitat || '', especialitat2: a.especialitat2 || '', agrupacio: a.agrupacio || '', estil: a.estil || '', apartats: a.apartats || [] }] : []))
   .map(m => m.itinerari === 'PIANO/GUITARRA' ? { ...m, itinerari: itinerariReal(m.itinerari, m.especialitat) } : m);
 
-function fitxa(a, esp, centre, recarrega, ens) {
+function fitxa(dadesA, esp, centre, recarrega, ens) {
+  // «nova»: ja és als horaris del Gwido però a l'app encara no en té cap fitxa; el programa no és obligatori
+  const { nova, ...a0 } = dadesA || {}, a = dadesA ? a0 : null, delGwido = !!a?.gwidoId;
   const v = a || { id: nouId(), estat: 'actiu', seu: 'Manacor', creat: new Date().toISOString() };
   // Instruments (i cant): les especialitats dels departaments que no són teòrics, d'agrupacions ni de dansa
   const especs = esp.especialitats.filter(e => !['teorica', 'conjunt', 'dansa'].includes(e.departament)).map(e => e.nom);
@@ -778,9 +746,8 @@ function fitxa(a, esp, centre, recarrega, ens) {
       ${inp(kNom, 'Nom i llinatges')}${rel(kRel)}
       ${inp(kTel, 'Telèfon', 'tel')}${inp(kMail, 'Correu electrònic', 'email')}
       ${n === 2 ? '<p class="muted full" style="font-size:.85rem;margin:0">Només si l\'alumne té un segon tutor o tutora (pare i mare separats, etc.).</p>' : ''}</fieldset>`;
-  const correus = () => [v.emailAlumne, v.email, v.tutor2Email].filter(Boolean);
   modal(`
-    <h2>${a ? esc(`${v.nom} ${v.llinatges || ''}`) : 'Nou alumne/a'}</h2>
+    <h2>${a ? esc(`${v.nom} ${v.llinatges || ''}`) : 'Afegeix un alumne'}</h2>
     <form class="form" data-f>
       <ol class="passos-mat full" role="tablist">
         <li><button type="button" role="tab" data-tab="al"><b>1</b> Alumne/a</button></li>
@@ -802,7 +769,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
       </div>
       <div class="form full pestanya" data-pestanya="ma" hidden>
       <div class="full matricules" data-matricules></div>
-      <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>＋ Afegeix una altra matrícula</button></div>
+      <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>+ Afegeix una altra matrícula</button></div>
       ${inp('professor', 'Professor/a d\'instrument', 'text', 'list="prof-l" autocomplete="off"')}<datalist id="prof-l"></datalist>
       ${inp('grups', 'Grups / agrupacions')}
       </div>
@@ -815,12 +782,11 @@ function fitxa(a, esp, centre, recarrega, ens) {
       </div>
       <div class="actions full">
         <button type="button" class="btn btn-ghost" data-anterior>← Anterior</button>
-        <button type="button" class="btn" data-seguent>Següent →</button>
+        <button type="button" class="btn ${a ? 'btn-ghost' : ''}" data-seguent>Següent →</button>
         <button class="btn ${a ? '' : 'btn-ghost'}" data-desa>Desa</button>
         <button type="button" class="btn btn-ghost" data-imprimeix-mat hidden>Imprimeix</button>
-        ${drive.configurat() ? '<button type="button" class="btn btn-ghost" data-crea-carpeta>▲ Crea carpeta al Drive</button>' : ''}
-        ${a && correus().length ? `<a class="btn btn-ghost" href="mailto:${esc(correus().join(','))}">Correu</a>` : ''}
-        ${a ? '<button type="button" class="btn btn-danger" data-esborra>Esborra</button>' : ''}
+        ${drive.configurat() ? '<button type="button" class="btn btn-ghost" data-crea-carpeta>Crea carpeta al Drive</button>' : ''}
+        ${a && !nova ? `<button type="button" class="btn btn-danger" data-esborra>${delGwido ? 'Torna a les dades del Gwido' : 'Esborra'}</button>` : ''}
         <button type="button" class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
       </div>
     </form>`, dlg => {
@@ -905,6 +871,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
       cont.insertAdjacentHTML('beforeend', blocMatricula(ens, m, 0));
       const bloc = cont.lastElementChild;
       lligaPrograma(bloc, ens, m, especs, ofertaSempre);
+      if (delGwido) $('[data-programa]', bloc).required = false;
       $('[data-treu-mat]', bloc).onclick = () => { cont.removeChild(bloc); renumera(); };
       renumera();
     };
@@ -914,20 +881,20 @@ function fitxa(a, esp, centre, recarrega, ens) {
     form.onsubmit = async e => {
       e.preventDefault();
       const dadesForm = { ...Object.fromEntries(new FormData(form)), majorEdat: major() };
-      const mats = $$('[data-mat]', cont).map(b => llegeixBloc(b, ens));
+      const mats = $$('[data-mat]', cont).map(b => llegeixBloc(b, ens)).filter(m => m.familia);
       const p = mats[0] || {};
       // Els camps de dalt reflecteixen la primera matrícula (per a l'exportació CSV i les fitxes antigues)
-      await alumnes.desa({ ...v, ...dadesForm, matricules: mats, familia: p.familia || '', programaNom: p.programaNom || '', itinerari: p.itinerari || '', curs: p.curs || '', especialitat: p.especialitat || '', especialitat2: p.especialitat2 || '', agrupacio: p.agrupacio || '', estil: p.estil || '', apartats: p.apartats || [], modificat: new Date().toISOString() });
+      try { await alumnes.desa({ ...v, ...dadesForm, matricules: mats, familia: p.familia || '', programaNom: p.programaNom || '', itinerari: p.itinerari || '', curs: p.curs || '', especialitat: p.especialitat || '', especialitat2: p.especialitat2 || '', agrupacio: p.agrupacio || '', estil: p.estil || '', apartats: p.apartats || [], modificat: new Date().toISOString() }); } catch (err) { avisa(`No s'ha pogut desar: ${err.message}`); return; }
       dlg.close();
-      toast('Fitxa desada');
+      toast(ambServidor && await onEsDesaAlumnat() === 'local' ? 'Desat només en aquest navegador: el servidor encara no guarda les fitxes.' : 'Canvis desats');
       recarrega();
     };
     const es = $('[data-esborra]', dlg);
     if (es) es.onclick = async () => {
-      if (!await confirma('Esborrar definitivament aquesta fitxa? (Per a una baixa, canviau l\'estat a «Baixa».)', { ok: 'Sí, continua', perill: true })) return;
+      if (!await confirma(delGwido ? 'Es perdrà el que s\'ha canviat a l\'app d\'aquest alumne i tornaran a sortir les dades del Gwido.' : 'S\'esborrarà aquest alumne i no es pot desfer. Si només se\'n va, és millor posar-lo de «Baixa».', { ok: delGwido ? 'Torna a les del Gwido' : 'Esborra', perill: true })) return;
       await alumnes.esborra(v.id);
       dlg.close();
-      recarrega();
+      recarrega(true);
     };
     const cc = $('[data-crea-carpeta]', dlg);
     if (cc) cc.onclick = async () => {

@@ -62,7 +62,7 @@ export async function vistaDrive(main) {
   const c = conf();
   main.innerHTML = `
     <div class="page-head">
-      <div><span class="eyebrow">Google Drive</span><h1>Connexió amb el Drive del centre</h1>
+      <div><h1>Documents</h1>
       <p>Carpetes compartides de l'equip.</p></div>
     </div>
 
@@ -81,23 +81,23 @@ export async function vistaDrive(main) {
         </div>
         <div class="toolbar" style="margin-top:14px">
           <button class="btn" data-desa>Desa el mapa</button>
-          <button class="btn btn-ghost btn-sm" data-exporta>⤓ Exporta configuració</button>
-          <button class="btn btn-ghost btn-sm" data-importa>⤒ Importa configuració</button>
+          <button class="btn btn-ghost btn-sm" data-exporta>Exporta configuració</button>
+          <button class="btn btn-ghost btn-sm" data-importa>Importa configuració</button>
           <input type="file" accept=".json" hidden data-file>
         </div>
       </section>
 
       <section class="stack">
         <div class="card">
-          <h2>Connexió directa (API de Google Drive)</h2>
+          <h2>Connexió amb Google Drive</h2>
           ${drive.configurat()
             ? `<p><span class="tag accent">Configurada</span> ${drive.connectat() ? '<span class="tag">sessió iniciada</span>' : ''}</p>
                <div class="toolbar"><button class="btn" data-connecta>${drive.connectat() ? 'Reconnecta' : 'Inicia sessió amb Google'}</button>
                <button class="btn btn-ghost" data-estructura title="Crea totes les carpetes del mapa dins la carpeta principal">Crea l'estructura de carpetes</button></div>`
             : '<p>Permet veure el contingut de les carpetes, crear la carpeta d\'expedient de cada alumne amb un clic i desar-hi còpies de la base de dades.</p>'}
-          <label style="display:grid;gap:4px;margin-top:8px"><span>ID de client OAuth (Google Cloud)</span>
+          <details class="mes-info"><summary>Configuració tècnica</summary><label style="display:grid;gap:4px;margin-top:8px"><span>ID de client OAuth (Google Cloud)</span>
             <span class="sub-url"><input type="text" data-client value="${esc(c.clientId)}" placeholder="…googleusercontent.com"><button class="btn btn-ghost btn-sm" data-desa-client>Desa</button></span></label>
-          <details style="margin-top:12px"><summary style="cursor:pointer">Com s'obté (5 minuts, una sola vegada)</summary>
+          <p><strong>Com s'obté (5 minuts, una sola vegada)</strong></p>
             <ol style="font-size:.9rem;color:var(--ink-2)">
               <li>Entrau a <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> amb el compte del centre i creau un projecte.</li>
               <li><em>APIs i serveis → Biblioteca</em>: activau <strong>Google Drive API</strong>.</li>
@@ -172,7 +172,7 @@ export async function vistaDrive(main) {
 export function enllacosDrive(rols) {
   const c = conf();
   const fets = rols.filter(r => c.carpetes[r]);
-  if (!fets.length) return `<a class="btn btn-ghost btn-sm" href="#/drive">▲ Configura les carpetes del Drive</a>`;
-  return fets.map(r => `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${urlCarpeta(c.carpetes[r])}">▲ ${esc(ROLS.find(x => x.clau === r).nom)}</a>`).join(' ');
+  if (!fets.length) return `<a class="btn btn-ghost btn-sm" href="#/drive">Carpetes del Drive</a>`;
+  return fets.map(r => `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="${urlCarpeta(c.carpetes[r])}">${esc(ROLS.find(x => x.clau === r).nom)}</a>`).join(' ');
 }
 export { copia, modal };

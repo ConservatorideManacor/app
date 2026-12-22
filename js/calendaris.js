@@ -15,12 +15,12 @@ import { ambServidor, calendarisServidor, esdevenimentsServidor, perfil } from '
 // Colors suaus amb el mateix to que el Gwido, perquè el personal els reconegui
 export const CALENDARIS = {
   // rols: qui el veu amb el servidor (l'equip directiu ho veu tot)
-  2: { nom: 'Activitats', color: '#e5484d', public: true, rols: ['admin', 'professor', 'alumne'] },
-  3: { nom: 'Reunions, claustres, concerts i avaluacions', color: '#30a46c', rols: ['admin', 'professor'] },
-  5: { nom: "Reserva d'espais", color: '#0ea5b7', rols: ['admin', 'professor'] },
-  7: { nom: "Reserva d'espais - alumnat", color: '#d6409f', rols: ['admin', 'professor'] },
-  6: { nom: "Registre d'incidències", color: '#f08c3a', sensible: true, rols: ['admin'] },
-  8: { nom: 'PEI', color: '#8b8d98', rols: ['admin', 'professor', 'alumne'] },
+  2: { nom: 'Activitats', curt: 'Activitats', color: '#e5484d', public: true, rols: ['admin', 'professor', 'alumne'] },
+  3: { nom: 'Reunions, claustres, concerts i avaluacions', curt: 'Reunions', color: '#30a46c', rols: ['admin', 'professor'] },
+  5: { nom: "Reserva d'espais", curt: 'Espais', color: '#0ea5b7', rols: ['admin', 'professor'] },
+  7: { nom: "Reserva d'espais - alumnat", curt: 'Espais alumnat', color: '#d6409f', rols: ['admin', 'professor'] },
+  6: { nom: "Registre d'incidències", curt: 'Incidències', color: '#f08c3a', sensible: true, rols: ['admin'] },
+  8: { nom: 'PEI', curt: 'PEI', color: '#8b8d98', rols: ['admin', 'professor', 'alumne'] },
 };
 export const PREFIX_GOOGLE = 'Conservatori · ';
 // Etiquetes amb què arriben els esdeveniments del Gwido, segons el calendari

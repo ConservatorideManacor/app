@@ -1,8 +1,8 @@
-import { $, $$, esc, modal, toast, isoDia, dataLocal, avisa, fitxa } from './util.js';
+import { $, $$, esc, modal, toast, isoDia, dataLocal, avisa, fitxa, quadreBloc } from './util.js';
 import { carregaModel, hhmm, assigCurta } from './horaris.js';
 import { perfil } from './servidor.js';
 import {
-  carrega, MARQUES, MOTIUS, MOTIUS_LLISTA, desaPrevista, esborraPrevista, desaControl, finestraPrevista, qui, esJust, esFalta, dc,
+  carrega, MARQUES, MOTIUS, MOTIUS_LLISTA, desaPrevista, esborraPrevista, desaControl, finestraPrevista, qui, esJust, esFalta, dc, capAssistencia,
 } from './assistencia.js';
 
 /* Absències: el portal de les famílies i les justificacions
@@ -44,7 +44,7 @@ export async function vistaAbsencies(main) {
 async function vistaFamilia(main, M, P) {
   const refresca = () => vistaFamilia(main, M, P);
   const ids = (P.alumneIds || []).filter(id => M?.alumnes[id]);
-  const cap = `<div class="page-head"><div><span class="eyebrow">Famílies</span><h1>Absències</h1>
+  const cap = `<div class="page-head"><div><h1>Absències</h1>
     <p>Avisau de les absències i justificau les faltes.</p></div></div>`;
   if (!ids.length) {
     main.innerHTML = cap + `<div class="card empty"><h2>No trobam l'alumne</h2><p>El vostre compte (${esc(P.email)}) encara no està lligat a cap alumne. Demanau-ho a secretaria.</p></div>`;
@@ -142,26 +142,15 @@ async function vistaDocent(main, M, P) {
   const aAlumne = id => fitxa('alumne', M?.alumnes[id] ? id : '', nomA(id));
   // Avisos d'absència propers: el servidor ja només dona els dels alumnes de cadascú
   const avisos = A.previstes.filter(p => (p.fins || p.des) >= avui).sort((x, y) => x.des.localeCompare(y.des)).slice(0, 30);
-  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Absències</h1>
-      <p>Justificacions i avisos de les famílies.</p></div></div>
-    <div class="grid g2" style="align-items:start">
-      <section class="card"><div class="card-cap"><h2>Justificacions per revisar ${pend.length ? `<span class="tag warn">${pend.length}</span>` : ''}</h2></div>
-        ${pend.length ? `<ul class="list abs-llista">${pend.map(({ p, c, v }, k) => `<li>
-          <span class="tag m-${MARQUES[v.t]?.classe || 'i'}" title="${esc(MARQUES[v.t]?.nom || '')}">${esc(v.t)}</span>
-          <span style="min-width:0;flex:1"><strong>${aAlumne(p.alumneId)}</strong><br>
-            <small class="muted">${esc(quan(c))} · ${fitxa('grup', M?.grups[grupId(c, v)] ? grupId(c, v) : '', nomGrup(M, c, v))}</small><br>
-            <small>${esc(MOTIUS[p.motiu] || 'Sense motiu')}${p.descripcio ? ` · «${esc(p.descripcio)}»` : ''}</small>
-            ${p.per ? `<br><small class="muted">Enviada per ${esc(p.per)}${p.creat ? ` el ${new Date(p.creat).toLocaleDateString('ca')}` : ''}</small>` : ''}</span>
-          <span class="abs-botons"><button class="btn btn-sm" data-accepta="${k}">Accepta</button><button class="btn btn-ghost btn-sm" data-rebutja="${k}">No l'accept</button></span></li>`).join('')}</ul>`
-          : '<p class="muted">No hi ha cap justificació pendent.</p>'}
-      </section>
-      <section class="card"><div class="card-cap"><h2>Absències avisades</h2></div>
-        ${avisos.length ? `<ul class="list">${avisos.map(p => `<li><span style="min-width:0"><strong>${aAlumne(p.alumneId)}</strong><br>
-          <small class="muted">${p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des)}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''} · ${esc(MOTIUS[p.motiu] || 'Sense motiu')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</small></span></li>`).join('')}</ul>
-          <p class="muted" style="font-size:.8rem;margin:6px 0 0">Quan passau llista ja surten com a falta justificada.</p>`
-          : '<p class="muted">Cap família no ha avisat d\'absències properes.</p>'}
-      </section>
-    </div>`;
+  const dies = p => (p.fins && p.fins !== p.des ? `del ${dc(p.des)} al ${dc(p.fins)}` : dc(p.des));
+  main.innerHTML = `${capAssistencia('absencies', { avisos: pend.length })}
+    ${quadreBloc('Justificacions per revisar', pend.length ? `<ul class="files">${pend.map(({ p, c, v }, k) => `<li>
+        <span class="fila-t"><strong>${aAlumne(p.alumneId)}</strong><small>${esc(nomMarca(v.t))} · ${esc(quan(c))} · ${fitxa('grup', M?.grups[grupId(c, v)] ? grupId(c, v) : '', nomGrup(M, c, v))}<br>${esc(MOTIUS[p.motiu] || 'Sense motiu')}${p.descripcio ? `: «${esc(p.descripcio)}»` : ''}${p.per ? `<br>Enviada per ${esc(p.per)}${p.creat ? ` el ${new Date(p.creat).toLocaleDateString('ca')}` : ''}` : ''}</small></span>
+        <span class="fila-b"><button class="btn btn-ghost" data-rebutja="${k}">No l'accept</button><button class="btn" data-accepta="${k}">Accepta</button></span></li>`).join('')}</ul>`
+      : '<p class="muted">No n\'hi ha cap de pendent.</p>', { classe: 'cal-dia', dreta: pend.length ? `<small>${pend.length}</small>` : '' })}
+    ${quadreBloc('Absències avisades', avisos.length ? `<ul class="files">${avisos.map(p => `<li><span class="fila-h">${dies(p)}${p.ini != null ? `<br>${hhmm(p.ini)} – ${hhmm(p.fi)}` : ''}</span>
+        <span class="fila-t"><strong>${aAlumne(p.alumneId)}</strong><small>${esc([MOTIUS[p.motiu] || 'Sense motiu', p.descripcio].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>
+        <p class="muted">En passar llista ja surten com a falta justificada.</p>` : '<p class="muted">Cap família no ha avisat de cap absència dels pròxims dies.</p>', { classe: 'cal-dia', dreta: avisos.length ? `<small>${avisos.length}</small>` : '' })}`;
 
   $$('[data-accepta]', main).forEach(b => b.onclick = async () => {
     const { p, c, v } = pend[Number(b.dataset.accepta)];

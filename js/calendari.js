@@ -1,4 +1,4 @@
-import { $, $$, esc, MESOS, MESOS_CURTS, DIES, dades, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase, confirma, avisa } from './util.js';
+import { $, $$, esc, MESOS, MESOS_CURTS, DIES, dades, dataLocal, isoDia, hora, dataLlarga, de, modal, descarrega, copia, toast, normalitza, store, urlBase, confirma, avisa, quadreBloc } from './util.js';
 import { generaICS, enllacGoogle, subscripcioGoogle } from './ics.js';
 import { ambServidor, perfil, esdevenimentsServidor } from './servidor.js';
 // Amb servidor, només l'equip directiu copia els calendaris del Gwido
@@ -7,7 +7,9 @@ import { carregaTot, importaCopia, copiaLocal, google, codiMarcador, cursDe, CAL
 import { configurat, connectat, obteToken } from './google.js';
 
 const estat = {
-  vista: store.get('cal.vista', 'mes'),
+  vista: store.get('cal.vista2', 'agenda'), // la llista a partir d'avui; «cal.vista» era la d'abans, que obria el mes
+  abans: 0, despres: 1, // Llista: quants trams de 30 dies es veuen cap enrere i cap endavant
+  filtres: false,
   mes: null,
   ref: null, // dia de referència de les vistes Setmana i Dia
   ocults: store.get('cal.ocults', []), // calendaris desmarcats
@@ -34,12 +36,23 @@ export async function carregaEsdeveniments() {
 let colors = {};
 const colorEv = e => colors[e.cal] || '#8b8d98';
 
+// El mateix acte pot ser a més d'un calendari del Gwido: surt una sola vegada, amb totes les etiquetes
+export function senseRepetits(llista) {
+  const vists = new Map();
+  for (const e of llista) {
+    const k = [normalitza(e.titol).trim(), e.inici, e.fi].join('|'), ja = vists.get(k);
+    if (!ja) vists.set(k, { ...e, cals: [e.cal] });
+    else { if (!ja.cals.includes(e.cal)) ja.cals.push(e.cal); ja.lloc ||= e.lloc; }
+  }
+  return [...vists.values()];
+}
+
 function filtrats(d) {
   const q = normalitza(estat.cerca);
-  return d.tots.filter(e => !estat.ocults.includes(e.cal)
+  return senseRepetits(d.tots.filter(e => !estat.ocults.includes(e.cal)
     && (!estat.tipus || e.cal !== '2' || e.categoria === estat.tipus)
     && (estat.curs === 'tots' || e.curs === estat.curs)
-    && (!q || normalitza(e.titol + ' ' + e.lloc + ' ' + e.descripcio).includes(q)));
+    && (!q || normalitza(e.titol + ' ' + e.lloc + ' ' + e.descripcio).includes(q))));
 }
 
 // Un esdeveniment "toca" el dia si hi comença o hi continua (fi exclusiva als de tot el dia)
@@ -63,52 +76,39 @@ export async function vistaCalendari(main) {
   const visibles = () => d.calendaris.filter(c => !estat.ocults.includes(c.clau)).length;
 
   main.innerHTML = `
-    <div class="page-head">
-      <div><span class="eyebrow">Calendari</span><h1>Calendaris del centre</h1>
+    <div class="page-head"><div><h1>Calendari</h1><p data-sub></p></div>
+      <div class="hg-accions"><button class="btn" data-nou>+ Afegeix una activitat</button></div></div>
+    <div class="cal-barra">
+      <div class="seg" role="group" aria-label="Com es veu">
+        ${[['agenda', 'Llista'], ['dia', 'Dia'], ['setmana', 'Setmana'], ['mes', 'Mes'], ['any', 'Curs']].map(([k, n]) => `<button data-vista="${k}" aria-pressed="${estat.vista === k}">${n}</button>`).join('')}
       </div>
-      <div class="toolbar" style="margin:0">
-        <button class="btn btn-ghost" data-nou>＋ Activitat</button>
-        <button class="btn btn-ghost" data-subscriu>Subscripció</button>
-      </div>
+      <button class="btn btn-ghost" data-abans hidden>Veure dies anteriors</button>
     </div>
-    <div class="cal-layout">
-      <aside class="cal-side">
-        <div class="cal-side-head"><strong>Calendaris</strong><small data-comptador>${visibles()}/${d.calendaris.length}</small></div>
-        <div class="cal-side-tots"><button class="link" data-tots="1">Tots</button> · <button class="link" data-tots="0">Cap</button></div>
+    <details class="card cal-filtres" ${estat.filtres ? 'open' : ''}><summary><strong>Filtres</strong><span data-comptador></span></summary>
+      <div class="cal-filtres-cos">
+        <div class="filtres-camps">
+          <label>Cerca una activitat<input type="search" value="${esc(estat.cerca)}" data-cerca></label>
+          <label>Tipus d'activitat<select data-tipus><option value="">Tots</option>
+            ${d.categories.map(c => `<option value="${c.clau}" ${estat.tipus === c.clau ? 'selected' : ''}>${c.nom}</option>`).join('')}</select></label>
+          <label>Curs<select data-curs><option value="tots">Tots</option>${cursos.map(c => `<option ${c === estat.curs ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        </div>
+        <div class="cal-side-tots"><strong>Calendaris</strong> <button class="link" data-tots="1">Tots</button> <button class="link" data-tots="0">Cap</button></div>
         <ul class="cal-list">
           ${d.calendaris.map(c => `<li>
             <label><input type="checkbox" data-cal="${c.clau}" ${estat.ocults.includes(c.clau) ? '' : 'checked'} style="--c:${c.color}"><span>${esc(c.nom)}</span></label>
-            <small>${c.n}</small>
-            ${c.clau !== 'propi' ? `<button class="icon-btn icon-sm" data-comparteix="${c.clau}" title="Comparteix «${esc(c.nom)}»" aria-label="Comparteix ${esc(c.nom)}"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></svg></button>` : '<span></span>'}
+            ${c.clau !== 'propi' ? `<button class="icon-btn icon-sm" data-comparteix="${c.clau}" title="Comparteix «${esc(c.nom)}»" aria-label="Comparteix ${esc(c.nom)}"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/></svg></button>` : ''}
           </li>`).join('')}
         </ul>
-        <div class="cal-side-foot">
-          ${d.copia
-            ? `<small>Actualitzat del Gwido: ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}</small>${potCopiar() ? '<button class="btn btn-ghost btn-sm" data-actualitza>Actualitza des del Gwido</button>' : ''}`
-            : potCopiar() ? `<p class="note">Ara només es veu el calendari públic. Per veure'ls tots, copiau-los del Gwido.</p><button class="btn btn-sm" data-actualitza>Copia els calendaris del Gwido</button>`
-            : `<p class="note">Ara només es veu el calendari públic. Els altres hi sortiran quan l'equip directiu els copiï del Gwido.</p>`}
-          ${configurat() && !connectat() ? '<button class="btn btn-ghost btn-sm" data-google>Inicia sessió amb Google</button>' : ''}
+        <div class="fa-botons">
+          <button class="btn btn-ghost" data-subscriu>Posa'l al teu calendari</button>
+          <button class="btn btn-ghost" data-exporta>Descarrega el que es veu</button>
+          ${potCopiar() ? `<button class="btn btn-ghost" data-actualitza>${d.copia ? 'Actualitza del Gwido' : 'Copia els calendaris del Gwido'}</button>` : ''}
+          ${configurat() && !connectat() ? '<button class="btn btn-ghost" data-google>Inicia sessió amb Google</button>' : ''}
         </div>
-      </aside>
-      <section class="cal-main">
-        <div class="toolbar">
-          <input class="grow" type="search" placeholder="Cerca…" aria-label="Cerca activitats" value="${esc(estat.cerca)}" data-cerca>
-          <select data-tipus style="width:auto" title="Tipus d'activitat (calendari Activitats)">
-            <option value="">Tots els tipus</option>
-            ${d.categories.map(c => `<option value="${c.clau}" ${estat.tipus === c.clau ? 'selected' : ''}>${c.nom}</option>`).join('')}
-          </select>
-          <select data-curs aria-label="Curs" style="width:auto">
-            <option value="tots">Tots els cursos</option>
-            ${cursos.map(c => `<option ${c === estat.curs ? 'selected' : ''}>${c}</option>`).join('')}
-          </select>
-          <div class="seg" role="group" aria-label="Vista">
-            ${[['any', 'Any'], ['mes', 'Mes'], ['setmana', 'Setmana'], ['dia', 'Dia'], ['agenda', 'Agenda']].map(([k, n]) => `<button data-vista="${k}" aria-pressed="${estat.vista === k}">${n}</button>`).join('')}
-          </div>
-          <button class="icon-btn" data-exporta title="Descarrega un .ics amb el que es veu ara" aria-label="Exporta .ics"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
-        </div>
-        <div data-cos></div>
-      </section>
-    </div>`;
+        <p class="muted">${d.copia ? `Copiat del Gwido el ${new Date(d.copia.exportat).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.` : `Ara només es veu el calendari públic. ${potCopiar() ? "Per veure'ls tots, copiau-los del Gwido." : "Els altres hi sortiran quan l'equip directiu els copiï del Gwido."}`}</p>
+      </div>
+    </details>
+    <div data-cos></div>`;
 
   const pinta = () => {
     const llista = filtrats(d);
@@ -117,10 +117,16 @@ export async function vistaCalendari(main) {
     else if (estat.vista === 'mes') pintaMes(cos, llista, d);
     else if (estat.vista === 'setmana') (estat.modeSetmana === 'hores' ? pintaTemps : pintaSetmanaLlista)(cos, llista, d, 7);
     else if (estat.vista === 'dia') pintaTemps(cos, llista, d, 1);
-    else pintaAgenda(cos, llista);
-    $('[data-comptador]', main).textContent = `${visibles()}/${d.calendaris.length}`;
+    else pintaAgenda(cos, llista, d);
+    const n = visibles();
+    $('[data-comptador]', main).textContent = [n === d.calendaris.length ? 'tots els calendaris' : n ? `${n} de ${d.calendaris.length} calendaris` : 'cap calendari',
+      estat.tipus && d.categories.find(c => c.clau === estat.tipus)?.nom.toLowerCase(), estat.curs !== 'tots' && `curs ${estat.curs}`, estat.cerca && `«${estat.cerca}»`].filter(Boolean).join(' · ');
+    const enLlista = estat.vista === 'agenda' && !estat.cerca;
+    $('[data-abans]', main).hidden = !enLlista || estat.curs !== 'tots';
+    $('[data-sub]', main).textContent = estat.vista !== 'agenda' ? '' : estat.cerca ? 'Primer el que ha de venir i després el que ja ha passat'
+      : estat.curs !== 'tots' ? `Curs ${estat.curs}` : `${estat.abans ? `Del ${diaText(limits().des)}` : "D'avui"} ${finsAl(limits().fins)}`;
     store.set('cal.ocults', estat.ocults);
-    store.set('cal.vista', estat.vista);
+    store.set('cal.vista2', estat.vista);
   };
   const marcaVista = v => { estat.vista = v; $$('[data-vista]', main).forEach(x => x.setAttribute('aria-pressed', x.dataset.vista === v)); };
 
@@ -141,6 +147,8 @@ export async function vistaCalendari(main) {
     $$('[data-cal]', main).forEach(i => { i.checked = b.dataset.tots === '1'; });
     pinta();
   });
+  $('.cal-filtres', main).ontoggle = e => { estat.filtres = e.target.open; };
+  $('[data-abans]', main).onclick = () => { estat.abans++; pinta(); };
   $('[data-exporta]', main).onclick = () => {
     const l = filtrats(d);
     descarrega('conservatori-manacor.ics', generaICS(l), 'text/calendar');
@@ -153,6 +161,7 @@ export async function vistaCalendari(main) {
   const g = $('[data-google]', main);
   if (g) g.onclick = async () => { try { await obteToken(); refresca(); } catch (err) { avisa(err.message); } };
   main.onclick = e => {
+    if (e.target.closest('[data-despres]')) { estat.despres++; pinta(); return; }
     const sh = e.target.closest('[data-comparteix]');
     if (sh) { finestraComparteix(d.calendaris.find(c => c.clau === sh.dataset.comparteix), d, refresca); return; }
     const b = e.target.closest('[data-ev]');
@@ -232,7 +241,7 @@ function finestraComparteix(cal, d, refresca) {
     modal(`${capçalera}
       <p>Es comparteix a través de <strong>Google Calendar</strong> (compte del centre). Així decidiu exactament qui el pot veure o editar, i podeu retirar l'accés quan vulgueu.</p>
       <ol class="passos">
-        <li><button class="btn btn-sm" data-ics>⤓ Descarrega «${esc(cal.nom)}» (.ics, ${evs.length} esdeveniments)</button></li>
+        <li><button class="btn btn-sm" data-ics>Descarrega «${esc(cal.nom)}» (.ics, ${evs.length} esdeveniments)</button></li>
         <li>A <a href="https://calendar.google.com/calendar/r/settings/createcalendar" target="_blank" rel="noopener">Google Calendar</a>, amb el compte del centre, creau un calendari anomenat <code>Conservatori · ${esc(cal.nom)}</code>.</li>
         <li><a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">Importa i exporta</a> → triau el fitxer i el calendari que heu creat → <em>Importa</em>.</li>
         <li>A la configuració del calendari → <em>Comparteix amb persones o grups concrets</em> → afegiu els correus i triau si poden <em>veure</em> o <em>fer canvis</em>.</li>
@@ -245,7 +254,7 @@ function finestraComparteix(cal, d, refresca) {
   }
 
   modal(`${capçalera}<div data-cos><p class="muted">Connectant amb Google…</p></div>
-    <div class="actions"><button class="btn btn-ghost btn-sm" data-ics>⤓ .ics</button><button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button></div>`, async dlg => {
+    <div class="actions"><button class="btn btn-ghost btn-sm" data-ics>Descarrega (.ics)</button><button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button></div>`, async dlg => {
     $('[data-ics]', dlg).onclick = () => descarrega(nomFitxer, generaICS(evs, 'Conservatori · ' + cal.nom), 'text/calendar');
     const cos = $('[data-cos]', dlg);
     const pintaPermisos = async () => {
@@ -386,7 +395,7 @@ function pintaAny(cos, llista, d) {
     const m = new Date(a, 8 + k, 1);
     const buits = (m.getDay() + 6) % 7;
     const dies = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
-    html += `<div class="any-mes"><h3>${MESOS[m.getMonth()]} <small>${m.getFullYear()}</small></h3><div class="any-graella">${DIES.map(x => `<span class="any-dow">${x[0]}</span>`).join('')}${'<span></span>'.repeat(buits)}`;
+    html += `<div class="any-mes"><h3>${MESOS[m.getMonth()]} <small>${m.getFullYear()}</small></h3><div class="any-graella">${DIES.map(x => `<span class="any-dow">${x}</span>`).join('')}${'<span></span>'.repeat(buits)}`;
     for (let n = 1; n <= dies; n++) {
       const iso = isoDia(new Date(m.getFullYear(), m.getMonth(), n));
       const [t, titol] = tipusDia(iso);
@@ -600,29 +609,47 @@ function araLinia() {
   return `<span class="tg-ara" style="top:${posY(m)}"></span>`;
 }
 
-function pintaAgenda(cos, llista) {
-  if (!llista.length) { cos.innerHTML = '<div class="card empty">Cap activitat amb aquests filtres.</div>'; return; }
-  const avui = isoDia(new Date());
-  let html = '', diaActual = '';
-  for (const e of llista) {
-    const dia = e.inici.slice(0, 10);
-    if (dia !== diaActual) {
-      diaActual = dia;
-      html += `<div class="agenda-day" id="d-${dia}" ${dia >= avui && !html.includes('data-primer') ? 'data-primer' : ''}>${dataLlarga(dia)}</div>`;
-    }
-    const fi = e.fi.slice(0, 10);
-    const multi = e.totElDia ? (fi > dia && isoDia(new Date(dataLocal(fi) - 864e5)) !== dia) : fi !== dia;
-    html += `<div class="agenda-item" style="--c:${colorEv(e)}" data-ev="${e.id}" role="button" tabindex="0">
-      <time>${e.totElDia ? 'Tot el dia' : hora(e.inici) + '–' + hora(e.fi)}</time>
-      <div><strong>${esc(e.titol)}</strong>${e.propi ? ' <span class="tag">propi</span>' : ''}<br><small>${esc(e.lloc || '')}${multi ? (e.lloc ? ' · ' : '') + 'fins al ' + dataLlarga(e.totElDia ? isoDia(new Date(dataLocal(fi) - 864e5)) : fi) : ''}</small></div>
-      <span class="tag">${esc(e.cal === '2' ? e.categoriaNom : (CALENDARIS[e.cal]?.nom || e.categoriaNom))}</span>
-    </div>`;
+const TRAM = 30;
+const sumaDies = (iso, n) => { const x = dataLocal(iso); x.setDate(x.getDate() + n); return isoDia(x); };
+const limits = () => { const avui = isoDia(new Date()); return { des: sumaDies(avui, -TRAM * estat.abans), fins: sumaDies(avui, TRAM * estat.despres) }; };
+const diaText = iso => { const x = dataLocal(iso); return `${x.getDate()} ${de(MESOS[x.getMonth()])}`; };
+const finsAl = iso => `fins ${[1, 11].includes(dataLocal(iso).getDate()) ? "a l'" : 'al '}${diaText(iso)}`;
+const majuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const darrerDia = e => { const fi = e.fi.slice(0, 10); return e.totElDia && fi > e.inici.slice(0, 10) ? sumaDies(fi, -1) : fi; };
+const etiquetesCal = e => e.cals.map(c => `<span class="tag pinta" style="--pc:${colors[c] || '#8b8d98'}">${esc(c === 'propi' ? 'Meva' : CALENDARIS[c]?.curt || CALENDARIS[c]?.nom || e.categoriaNom)}</span>`).join('');
+// Vacances i festius, amb els trossos seguits ajuntats (el Gwido els parteix pel diumenge)
+function festius(d) {
+  const out = [];
+  for (const f of d.franges.filter(esFestiu).sort((a, b) => a.inici.localeCompare(b.inici))) {
+    const ant = out.findLast(x => x.titol === f.titol);
+    if (ant && f.inici <= sumaDies(ant.darrer, 3)) { if (f.fi > ant.darrer) ant.darrer = f.fi; } else out.push({ titol: f.titol, dia: f.inici, darrer: f.fi, festiu: true });
   }
-  cos.innerHTML = `<p class="muted">${llista.length} activitats</p>` + html;
-  const objectiu = estat.saltaA ? (cos.querySelector(`#d-${estat.saltaA}`) || cos.querySelector('[data-primer]')) : cos.querySelector('[data-primer]');
-  estat.saltaA = null;
-  objectiu?.scrollIntoView({ block: 'start' });
-  cos.onkeydown = ev => { if (ev.key === 'Enter' && ev.target.dataset.ev) ev.target.click(); };
+  return out;
+}
+
+// Llista: un quadre per dia a partir d'avui. El que ja ha començat i encara dura surt avui
+function pintaAgenda(cos, llista, d) {
+  const avui = isoDia(new Date()), dema = sumaDies(avui, 1);
+  const tot = llista.map(e => ({ e, dia: e.inici.slice(0, 10), darrer: darrerDia(e) }));
+  if (!estat.cerca && !estat.tipus) tot.push(...festius(d).filter(f => estat.curs === 'tots' || cursDe(f.dia) === estat.curs));
+  const { des, fins } = limits();
+  const lliure = estat.cerca || estat.curs !== 'tots';
+  let dins = lliure ? tot : tot.filter(x => x.darrer >= des && x.dia <= fins);
+  dins = dins.map(x => (x.dia < avui && x.darrer >= avui ? { ...x, dia: avui, continua: true } : x.dia < des && !lliure ? { ...x, dia: des } : x));
+  const dies = [...new Set(dins.map(x => x.dia))].sort();
+  const ordenats = estat.cerca ? [...dies.filter(x => x >= avui), ...dies.filter(x => x < avui).reverse()].slice(0, 60) : dies;
+  const fila = x => {
+    if (x.festiu) return `<li><span class="fila-h">Tot el dia</span><span class="fila-t"><strong>${esc(x.titol)}</strong>${x.darrer > x.dia ? `<small>${finsAl(x.darrer)}</small>` : ''}</span><span class="fila-b"><span class="tag pinta" style="--pc:var(--festiu)">Sense classe</span></span></li>`;
+    const { e } = x, multi = x.darrer > x.dia;
+    return `<li class="cal-fila" data-ev="${esc(String(e.id))}"><span class="fila-h">${e.totElDia || x.continua ? 'Tot el dia' : `${hora(e.inici)} – ${hora(e.fi)}`}</span>
+      <span class="fila-t"><button type="button" class="lk"><strong>${esc(e.titol)}</strong></button><small>${esc([e.lloc, multi ? finsAl(x.darrer) : ''].filter(Boolean).join(' · '))}</small></span><span class="fila-b">${etiquetesCal(e)}</span></li>`;
+  };
+  cos.innerHTML = ordenats.map(dia => {
+    const x = dataLocal(dia), nom = `${majuscula(dataLlarga(dia).split(' ')[0])}, ${diaText(dia)}${x.getFullYear() !== new Date().getFullYear() ? ` de ${x.getFullYear()}` : ''}`;
+    const files = dins.filter(y => y.dia === dia).sort((a, b) => !!b.festiu - !!a.festiu || (b.e?.totElDia || b.continua ? 1 : 0) - (a.e?.totElDia || a.continua ? 1 : 0) || (a.e?.inici || '').localeCompare(b.e?.inici || ''));
+    return quadreBloc(nom, `<ul class="files">${files.map(fila).join('')}</ul>`, { classe: 'cal-dia', dreta: dia === avui ? '<small>Avui</small>' : dia === dema ? '<small>Demà</small>' : '' });
+  }).join('') || `<div class="card empty"><h2>No hi ha cap activitat${lliure ? ' amb aquests filtres' : ' en aquests dies'}</h2></div>`;
+  if (!lliure) cos.insertAdjacentHTML('beforeend', '<p class="al-mes"><button type="button" class="btn btn-ghost" data-despres>Veure més dies</button></p>');
 }
 
 // ---------- Finestra d'un esdeveniment (estil Gwido: veure i editar al mateix lloc) ----------
@@ -639,8 +666,8 @@ export async function obreEsdeveniment(e, d, refresca) {
 const nomCal = e => CALENDARIS[e.cal]?.nom || (e.propi ? PROPI.nom : 'Calendari');
 const fiInclusiu = e => e.totElDia ? isoDia(new Date(dataLocal(e.fi) - 864e5)) : e.fi.slice(0, 10);
 const enllacsEv = e => `
-  <a class="btn btn-ghost btn-sm" href="${enllacGoogle(e)}" target="_blank" rel="noopener">＋ Google Calendar</a>
-  <button type="button" class="btn btn-ghost btn-sm" data-ics>⤓ .ics</button>
+  <a class="btn btn-ghost btn-sm" href="${enllacGoogle(e)}" target="_blank" rel="noopener">Afegeix a Google Calendar</a>
+  <button type="button" class="btn btn-ghost btn-sm" data-ics>Descarrega (.ics)</button>
   ${e.lloc ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(e.lloc + ', Manacor')}">Mapa</a>` : ''}`;
 const activaIcs = (dlg, e) => { const b = $('[data-ics]', dlg); if (b) b.onclick = () => descarrega(`${normalitza(e.titol).replace(/[^a-z0-9]+/g, '-').slice(0, 50)}.ics`, generaICS([e]), 'text/calendar'); };
 const fila = (et, cos, cls = '') => `<div class="fitxa-fila ${cls}"><span class="fitxa-et">${et}</span><div class="fitxa-val">${cos}</div></div>`;
@@ -788,7 +815,7 @@ function selectorEtiquetes(cont, inicials, noms) {
       <input type="search" placeholder="Grup, professor, alumne… o «tot»" aria-label="Afegeix qui ho veu" data-cerca-et autocomplete="off">
       <div class="sel-et-llista" data-llista hidden></div>
     </div>
-    <div class="chips" style="margin-top:6px">${Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => `<button type="button" class="chip" data-rapid="${id}">＋ ${esc(nom)}</button>`).join('')}</div>`;
+    <div class="chips" style="margin-top:6px">${Object.entries(NOMS_ETIQUETES_BASE).map(([id, nom]) => `<button type="button" class="chip" data-rapid="${id}">+ ${esc(nom)}</button>`).join('')}</div>`;
   const xips = $('[data-xips]', cont), inp = $('[data-cerca-et]', cont), ll = $('[data-llista]', cont);
   const pintaXips = () => { xips.innerHTML = [...triades].map(([t, n]) => xipEtiqueta(t, n, true)).join('') || '<small class="muted">Ningú etiquetat: només ho veurà l\'equip directiu.</small>'; };
   const afegeix = (id, nom) => { triades.set(id, nom); pintaXips(); inp.value = ''; ll.hidden = true; inp.focus(); };
@@ -824,7 +851,7 @@ function finestraSubscripcio(d, base) {
     <details><summary style="cursor:pointer;margin-bottom:10px">Calendaris per tipus</summary>
       ${d.categories.map(c => fila(c.nom, `${base}calendaris/${c.clau}.ics`)).join('')}
     </details>
-    <p class="muted" style="font-size:.85rem">A Google Calendar (ordinador): <em>Altres calendaris → ＋ → Des d'un URL</em> i enganxau-hi l'enllaç. També funciona a Apple Calendar i Outlook.</p>
+    <p class="muted" style="font-size:.85rem">A Google Calendar (ordinador): <em>Altres calendaris → + → Des d'un URL</em> i enganxau-hi l'enllaç. També funciona a Apple Calendar i Outlook.</p>
     <div class="actions"><button class="btn btn-ghost" data-close>Tanca</button></div>`, dlg => {
     $$('[data-copia]', dlg).forEach(b => b.onclick = () => copia(b.dataset.copia));
   });
@@ -832,6 +859,6 @@ function finestraSubscripcio(d, base) {
 
 export function properes(d, n = 6) {
   const avui = isoDia(new Date());
-  return d.tots.filter(e => e.fi.slice(0, 10) >= avui && (e.cal === '2' || e.cal === '3' || e.propi || e.font === 'app') && !/reuni[oó] horaris|atenci[oó] a les fam/i.test(e.titol)).slice(0, n);
+  return senseRepetits(d.tots.filter(e => e.fi.slice(0, 10) >= avui && (e.cal === '2' || e.cal === '3' || e.propi || e.font === 'app') && !/reuni[oó] horaris|atenci[oó] a les fam/i.test(e.titol))).slice(0, n);
 }
 export { de };

@@ -39,11 +39,12 @@ export async function dades(nom) {
 }
 
 // Color principal del centre (Configuració → Centre). Es recorda al navegador perquè no parpellegi en obrir l'app.
-export const COLOR_PER_DEFECTE = '#d2401f';
+export const COLOR_PER_DEFECTE = '#c23a1b';
+const COLOR_ANTIC = '#d2401f'; // el d'abans: qui el tenia desat sense triar-lo, també passa al nou
 export function aplicaColorCentre(color) {
   const ok = /^#[0-9a-f]{6}$/i.test(color || '');
   const st = document.documentElement.style;
-  if (ok && color.toLowerCase() !== COLOR_PER_DEFECTE) st.setProperty('--accent-centre', color); else st.removeProperty('--accent-centre');
+  if (ok && ![COLOR_PER_DEFECTE, COLOR_ANTIC].includes(color.toLowerCase())) st.setProperty('--accent-centre', color); else st.removeProperty('--accent-centre');
   try { ok ? localStorage.setItem('cm.colorCentre', color) : localStorage.removeItem('cm.colorCentre'); } catch { /* */ }
 }
 try { const c = localStorage.getItem('cm.colorCentre'); if (c) aplicaColorCentre(c); } catch { /* */ }
