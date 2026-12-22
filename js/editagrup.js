@@ -1,10 +1,11 @@
-/* Pàgina d'un grup → Edita (només equip directiu)
+/* Edita un grup, o una sessió sense grup (només equip directiu)
  * Els mateixos quadres de la pàgina, amb camps en lloc de dades i un sol «Desa». El que canvia es guarda a l'app damunt
  * el valor del Gwido (js/canvisgrup.js); cada camp diferent diu què hi ha al Gwido i permet tornar-hi. */
-import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, toast, grupsApp } from './util.js';
+import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, toast, activitatDe } from './util.js';
+import { clauNL, dadesNL } from './canvisgrup.js';
 import { ambServidor, fitxes } from './servidor.js';
 import { noHiEs, marcaProf, nomsSubstituts } from './professorat.js';
-import { canviaGrup, hhmm, minuts, solapen, titolSessio, DIES } from './horaris.js';
+import { canviaGrup, canviaSessions, hhmm, minuts, solapen, titolSessio, DIES } from './horaris.js';
 
 let pendent = false; // hi ha canvis sense desar?
 export const edicioPendent = () => pendent;
@@ -17,7 +18,31 @@ const dmyDe = t => t ? t.split('-').reverse().join('/') : '';
 const llista = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} i ${l.at(-1)}` : l[0] || '';
 const ordena = (a, b) => a.localeCompare(b, 'ca', { numeric: true });
 
-export async function editaGrup(main, M, g, surt) {
+// Desplegables i textos de les dues pantalles
+function opcions(M) {
+  const op = (val, text, act) => `<option value="${esc(val)}" ${val === act ? 'selected' : ''}>${esc(text)}</option>`;
+  const perEdifici = {};
+  for (const e of Object.values(M.espais)) (perEdifici[e.edifici] ||= []).push(e);
+  const optsAula = act => op('', 'Sense aula', act) + Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.filter(e => e.vigent !== false || e.id === act).sort((a, b) => ordena(a.nom, b.nom)).map(e => op(e.id, `${e.nom}${e.capacitat ? ` · ${e.capacitat} places` : ''}`, act)).join('')}</optgroup>`).join('');
+  const profs = Object.values(M.profs).filter(p => p.origen).sort((a, b) => ordena(a.complet || a.nom, b.complet || b.nom));
+  const equips = Object.values(M.equips).sort((a, b) => ordena(a.nom, b.nom));
+  const optsQui = act => op('', 'Sense professor', act)
+    + (act && act[0] !== 'g' && !profs.some(p => 'p:' + p.id === act) && !equips.some(e => 'e:' + e.id === act) ? op(act, nomQui(act), act) : '')
+    + profs.filter(p => !noHiEs(p) || 'p:' + p.id === act).map(p => op('p:' + p.id, `${p.complet || p.nom}${noHiEs(p) ? ` (${marcaProf(p).toLowerCase()})` : ''}`, act)).join('')
+    + (act?.[0] === 'g' ? op(act, nomQui(act), act) : '')
+    + (equips.length ? `<optgroup label="Equips">${equips.map(e => op('e:' + e.id, e.nom, act)).join('')}</optgroup>` : '');
+  const nomQui = q => !q ? 'sense professor' : q[0] === 'g' ? (M.d.noLectives || []).find(n => n.tipus === 'gestor' && n.id === q.slice(2))?.etiqueta.replace(/\s*\(.*\)$/, '') || q.slice(2) : q[0] === 'e' ? M.equips[q.slice(2)]?.nom || q.slice(2) : M.profs[q.slice(2)]?.complet || M.profs[q.slice(2)]?.nom || q.slice(2);
+  const nomAula = id => M.espais[id]?.nom || 'sense aula';
+  const quan = s => `${s.dia} ${s.inici}–${s.final}`;
+  const dates = s => [s.des && `des del ${dmyDe(s.des)}`, s.fins && `fins al ${dmyDe(s.fins)}`].filter(Boolean).join(' ');
+  return { op, optsAula, optsQui, nomQui, nomAula, quan, dates };
+}
+const nota = (l, err = []) => [...err.map(t => `<small class="gr-error">${esc(t)}</small>`), ...l.map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`)].join('');
+const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins });
+const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins'].filter(k => a[k] !== b[k]);
+
+// sessio: la que s'ha clicat a l'horari, per obrir-ho allà mateix
+export async function editaGrup(main, M, g, surt, sessio = '') {
   const cfg = (await dades('grups').catch(() => null))?.grups?.find(x => x.id === g.id);
   const cru = M.d.grups.find(x => x.id === g.id), canvi = M.d.canvisApp?.[g.id], cs = canvi?.sessions || {};
   // Els valors del Gwido. D'un canvi antic (d'abans que es guardassin) no se saben fins a la pròxima còpia: «vells»
@@ -36,23 +61,9 @@ export async function editaGrup(main, M, g, surt) {
   const gwAl = G.membres || [], hiEraAlGwido = new Set(gwAl.map(m => m.id));
   let nNova = 0, candidats = null;
 
-  // ---------- Opcions dels desplegables ----------
-  const op = (val, text, act) => `<option value="${esc(val)}" ${val === act ? 'selected' : ''}>${esc(text)}</option>`;
+  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates } = opcions(M);
   const assigs = [...new Set(M.d.grups.map(x => x.assignatura).concat(v.assignatura, gw.assignatura).filter(Boolean))].sort(ordena);
   const progs = [...new Set([...ORDRE_PROGRAMES, v.programa, gw.programa].filter(Boolean))];
-  const perEdifici = {};
-  for (const e of Object.values(M.espais)) (perEdifici[e.edifici] ||= []).push(e);
-  const optsAula = act => op('', 'Sense aula', act) + Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.filter(e => e.vigent !== false || e.id === act).sort((a, b) => ordena(a.nom, b.nom)).map(e => op(e.id, `${e.nom}${e.capacitat ? ` · ${e.capacitat} places` : ''}`, act)).join('')}</optgroup>`).join('');
-  const profs = Object.values(M.profs).filter(p => p.origen).sort((a, b) => ordena(a.complet || a.nom, b.complet || b.nom));
-  const equips = Object.values(M.equips).sort((a, b) => ordena(a.nom, b.nom));
-  const optsQui = act => op('', 'Sense professor', act)
-    + (act && !profs.some(p => 'p:' + p.id === act) && !equips.some(e => 'e:' + e.id === act) ? op(act, nomQui(act), act) : '')
-    + profs.filter(p => !noHiEs(p) || 'p:' + p.id === act).map(p => op('p:' + p.id, `${p.complet || p.nom}${noHiEs(p) ? ` (${marcaProf(p).toLowerCase()})` : ''}`, act)).join('')
-    + (equips.length ? `<optgroup label="Equips">${equips.map(e => op('e:' + e.id, e.nom, act)).join('')}</optgroup>` : '');
-  const nomQui = q => !q ? 'sense professor' : q[0] === 'e' ? M.equips[q.slice(2)]?.nom || q.slice(2) : M.profs[q.slice(2)]?.complet || M.profs[q.slice(2)]?.nom || q.slice(2);
-  const nomAula = id => M.espais[id]?.nom || 'sense aula';
-  const quan = s => `${s.dia} ${s.inici}–${s.final}`;
-  const dates = s => [s.des && `des del ${dmyDe(s.des)}`, s.fins && `fins al ${dmyDe(s.fins)}`].filter(Boolean).join(' ');
 
   // ---------- Pintat ----------
   const gwido = k => `<small class="gr-gw" data-gw="${k}" hidden></small>`;
@@ -102,7 +113,6 @@ export async function editaGrup(main, M, g, surt) {
   };
 
   // ---------- Què ha canviat ----------
-  const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins'].filter(k => a[k] !== b[k]);
   const perDesar = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId, des: dmyDe(s.des), fins: dmyDe(s.fins), ...quiFa(s.qui) });
   // Amb una substitució, aquí hi ha sempre el titular: el substitut només es posa si es tria
   function quiFa(q) {
@@ -127,8 +137,6 @@ export async function editaGrup(main, M, g, surt) {
   const nCanvis = c => [c.camps, c.sessions, c.noves, c.tretes, c.tornen, c.afegits, c.trets].reduce((n, x) => n + Object.keys(x).length, 0);
 
   // ---------- Avisos ----------
-  const nota = (l, err = []) => [...err.map(t => `<small class="gr-error">${esc(t)}</small>`), ...l.map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`)].join('');
-  const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins });
   const comprova = () => {
     let mal = false;
     // Dades
@@ -264,5 +272,127 @@ export async function editaGrup(main, M, g, surt) {
 
   pintaSessions(); pintaAlumnes(); comprova();
   scrollTo(0, 0);
-  f.elements.nomVisible.focus({ preventScroll: true });
+  const clicada = sessio && $(`[data-sessio="${CSS.escape(sessio)}"] select`, cont);
+  (clicada || f.elements.nomVisible).focus({ preventScroll: true });
+  clicada?.closest('fieldset').scrollIntoView({ block: 'center' });
+}
+
+/* Una sessió sense grup: tutoria, taller, assaig, reunió… Els mateixos quadres, només amb el que té.
+ * s: la sessió del model. Si la fa un substitut, el que s'edita és el que hi ha a nom del titular. */
+export function editaSessio(main, M, s, surt) {
+  const { op, optsAula, optsQui, nomQui, nomAula, quan, dates } = opcions(M);
+  // El Gwido pot tenir la mateixa a nom del titular i del substitut: es canvien totes dues i així continuen sent una
+  const base = [s.id, ...(s.fos || [])].map(id => M.base.find(x => x.id === id)).filter(x => x?.tipus === 'nl'), claus = base.map(x => x.clau);
+  const dos = base.length > 1, clau = claus.at(-1), canvi = M.d.canvisNL?.[clau];
+  const es = (n, x) => 'n' + (x.clau || clauNL(n, x)) + n.id === base.at(-1).id, on = M.d.noLectives.find(n => n.sessions.some(x => es(n, x)));
+  const { sessions, ...de } = on, crua = sessions.find(x => es(on, x));
+  const qui = o => o.tipus === 'gestor' ? 'g:' + o.id : M.equips[o.id] ? 'e:' + o.id : 'p:' + (M.profs[o.id]?.id || o.id);
+  const forma = x => ({ titol: x.titol, act: x.act ?? null, dia: x.dia, inici: x.inici, final: x.final, espaiId: x.espaiId, qui: qui(x.de), des: isoDe(x.des), fins: isoDe(x.fins) });
+  const ini = forma(dadesNL(de, crua, M.d)), gw = canvi ? forma(dadesNL(canvi.gwido.de, canvi.gwido.s, M.d)) : ini, v = { ...ini };
+  // Si és activitat puntual ho diu el títol (Configuració → Opcions), llevat que aquí es digui una altra cosa
+  const esAct = x => x.act ?? !!activitatDe(x.titol), tipus = x => esAct(x) ? 'act' : 'nl';
+  const TIPUS = { nl: 'Tutoria, assaig o reunió', act: 'Activitat puntual' };
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a> · sessió · edició</span><h1>${esc(s.titol)}</h1>
+      <p class="muted" style="font-size:.85rem">Els canvis es queden a l'app: no van al Gwido.</p></div></div>
+    <form class="gr-edita" data-f novalidate>
+    ${quadreBloc('Dades', `<div class="gr-camps gr-fitxa">
+      <label class="mig">Títol<input type="text" data-k="titol" value="${esc(v.titol)}" autocomplete="off" maxlength="120"><small class="gr-gw" data-gw="titol" hidden></small></label>
+      <label class="mig">Tipus<select data-k="tipus">${Object.entries(TIPUS).map(([k, n]) => op(k, n, tipus(v))).join('')}</select><small class="gr-gw" data-gw="tipus" hidden></small></label>
+      <div class="avis-sessio" data-avis-dades></div></div>`)}
+    ${quadreBloc('Professor i horari', `<div class="gr-camps">
+      <label>Dia<select data-k="dia">${DIES.map(d => op(d, d, v.dia)).join('')}</select></label>
+      <label>Comença<input type="time" step="300" data-k="inici" value="${esc(v.inici)}"></label>
+      <label>Acaba<input type="time" step="300" data-k="final" value="${esc(v.final)}"></label>
+      <label class="llarg">Aula<select data-k="espaiId">${optsAula(v.espaiId)}</select></label>
+      <label class="llarg">${v.qui[0] === 'g' ? 'Gestió' : 'Professor/a'}<select data-k="qui" ${dos ? 'disabled' : ''}>${optsQui(v.qui)}</select></label>
+      <div class="avis-sessio" data-avis></div>
+      <div class="gr-mes"><details><summary></summary>
+        <div class="gr-dates"><label>Des del<input type="date" data-k="des" value="${v.des}"></label><label>Fins al<input type="date" data-k="fins" value="${v.fins}"></label></div></details></div>
+      </div>`)}
+    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>Desa</button></span></div>
+    </form>`;
+  const f = $('[data-f]', main), camp = k => $(`[data-k="${k}"]`, f), boto = $('[data-desa]', f), estat = $('[data-estat]', f);
+  const pinta = () => { for (const k of ['titol', 'dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins']) camp(k).value = v[k]; camp('tipus').value = tipus(v); };
+  const canvis = () => {
+    const c = {};
+    for (const k in v) if (v[k] !== ini[k]) c[k === 'qui' ? 'de' : k] = v[k] === gw[k] ? null
+      : k === 'titol' ? v[k].trim() : k === 'des' || k === 'fins' ? dmyDe(v[k]) : k === 'qui' ? deQui(v[k]) : v[k];
+    return c;
+  };
+  function deQui(q) {
+    const id = q.slice(2);
+    return q[0] === 'g' ? { tipus: 'gestor', id, etiqueta: nomQui(q) } : { tipus: 'equip', id, etiqueta: `${nomQui(q)} (${id})` };
+  }
+  const gwido = (k, dif, text) => {
+    const el = $(`[data-gw="${k}"]`, f), html = dif ? `Al Gwido: ${esc(text)} <button type="button" class="link" data-torna="${k}">Torna-hi</button>` : '';
+    el.hidden = !dif; if (el.innerHTML !== html) el.innerHTML = html;
+  };
+  const comprova = () => {
+    const e = [], a = [], h = alesHores(v), sense = !v.titol.trim();
+    $('[data-avis-dades]', f).innerHTML = nota([], sense ? ['Falta el títol.'] : []);
+    camp('titol').setAttribute('aria-invalid', sense);
+    gwido('titol', v.titol !== gw.titol, gw.titol);
+    gwido('tipus', v.act !== gw.act && esAct(v) !== esAct(gw), TIPUS[tipus(gw)].toLowerCase());
+    if (!v.inici || !v.final) e.push('Falten les hores.');
+    else if (h.fi <= h.ini) e.push('L\'hora d\'acabar ha de ser després de la de començar.');
+    if (v.des && v.fins && v.fins < v.des) e.push('La data final ha de ser després de la inicial.');
+    if (!v.qui) e.push('Triau qui la fa: sense professor ni equip no sortiria a cap horari.');
+    const P = v.qui[0] === 'p' && M.profs[v.qui.slice(2)];
+    if (!e.length) {
+      const xocs = M.sessions.filter(x => x.id !== s.id && solapen(x, h)), aula = v.espaiId && xocs.find(x => x.espaiId === v.espaiId);
+      if (aula) a.push(`${nomAula(v.espaiId)}: a aquesta hora hi ha ${titolSessio(aula)}.`);
+      const ara = P && M.quiFa(P.id), x = xocs.find(x => ara ? x.profId === ara : x.equipId && x.equipId === v.qui.slice(2));
+      if (x) a.push(`${ara ? M.profs[ara]?.nom || nomQui(v.qui) : nomQui(v.qui)} ja té ${titolSessio(x)}.`);
+    }
+    if (P && P.substitueix && v.qui !== ini.qui) a.push(`${P.complet || P.nom} hi quedarà també quan acabi la substitució.`);
+    const extra = P?.fora ? `<small>Ara la fa ${esc(nomsSubstituts(M, P.id))}.${dos ? ' Al Gwido és a nom de tots dos: el professor no es pot canviar fins que acabi la substitució.' : ''}</small>` : '';
+    const dif = igual(v, gw);
+    const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(gw), dif.includes('espaiId') && nomAula(gw.espaiId), dif.includes('qui') && nomQui(gw.qui), (dif.includes('des') || dif.includes('fins')) && (dates(gw) || 'tot el curs')].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna="horari">Torna-hi</button></small>` : '';
+    // Sense número del Gwido no es pot assegurar que en una còpia nova es torni a trobar
+    const avis = clau[0] === '~' ? '<small class="gr-gw">El Gwido no dona cap número a aquesta sessió. Si allà en canvien el dia, l\'hora o el títol, l\'app no la reconeixerà i us ho dirà a «Errors de dades».</small>' : '';
+    $('[data-avis]', f).innerHTML = nota(a, e) + extra + diu + avis;
+    $('summary', f).textContent = dates(v) ? 'Es fa ' + dates(v) : 'Tot el curs';
+    pendent = Object.keys(canvis()).length > 0;
+    boto.disabled = !pendent || sense || e.length > 0;
+    estat.textContent = sense || e.length ? 'Hi ha dades per corregir.' : '';
+  };
+  const llegeix = el => {
+    const k = el.dataset.k;
+    if (k === 'tipus') { const act = el.value === 'act'; v.act = act === !!activitatDe(v.titol) ? null : act; return comprova(); }
+    // En canviar l'hora d'inici es manté la durada
+    if (k === 'inici' && el.value && v.inici && v.final) { const dur = minuts(v.final) - minuts(v.inici); if (dur > 0) camp('final').value = v.final = hhmm(Math.min(minuts(el.value) + dur, 23 * 60 + 55)); }
+    v[k] = el.value;
+    if (k === 'titol') camp('tipus').value = tipus(v);
+    comprova();
+  };
+  f.addEventListener('input', e => { if (e.target.dataset.k === 'titol') llegeix(e.target); });
+  f.addEventListener('change', e => { if (e.target.dataset.k) llegeix(e.target); });
+  f.onsubmit = e => e.preventDefault();
+  f.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('cancela' in b.dataset) { pendent = false; return surt(); }
+    if ('torna' in b.dataset) {
+      e.preventDefault();
+      const k = b.dataset.torna;
+      if (k === 'horari') for (const x of igual(v, gw)) v[x] = gw[x]; else if (k === 'tipus') v.act = gw.act; else v.titol = gw.titol;
+      pinta(); comprova(); camp(k === 'horari' ? 'dia' : k).focus();
+      return;
+    }
+    if (!('desa' in b.dataset)) return;
+    const tots = $$('input, select, button', f), abans = tots.map(x => x.disabled), c = canvis();
+    tots.forEach(x => { x.disabled = true; });
+    try {
+      await canviaSessions(claus, c, t => { estat.textContent = t; });
+      pendent = false;
+      toast('Sessió desada');
+      await surt();
+    } catch (err) {
+      console.error(err);
+      tots.forEach((x, i) => { x.disabled = abans[i]; });
+      estat.textContent = `No s'ha pogut desar: ${err.message}. Tornau-ho a provar.`;
+    }
+  };
+  comprova();
+  scrollTo(0, 0);
+  camp('titol').focus({ preventScroll: true });
 }

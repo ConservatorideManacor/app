@@ -1,7 +1,7 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, RODA, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
-import { canviaUnGrup, posaCanvis, perATothom, teCanvis } from './canvisgrup.js';
-import { editaGrup } from './editagrup.js';
+import { canviaUnGrup, posaCanvis, perATothom, teCanvis, canviaNoLectives, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
+import { editaGrup, editaSessio } from './editagrup.js';
 import { desaGrupsApp } from './configuracio.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
@@ -74,11 +74,14 @@ export const copiaHoraris = {
 
 // Canvis fets des de l'aplicació (pàgina del grup → Edita): vegeu js/canvisgrup.js.
 // Només equip directiu. Es parteix de la còpia acabada de llegir, per no trepitjar el que hagi desat un altre mentrestant
-export async function canviaGrup(grupId, canvis, progres = () => {}) {
-  if (ambServidor && (await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot canviar grups.');
+export const canviaGrup = (grupId, canvis, progres) => canviaCopia(d => canviaUnGrup(d, grupId, canvis), progres);
+export const canviaSessions = (claus, camps, progres) => canviaCopia(d => canviaNoLectives(d, claus, camps), progres);
+export const oblidaUnCanvi = (clau, sessio) => canviaCopia(d => oblidaCanvi(d, clau, sessio));
+async function canviaCopia(canvia, progres = () => {}) {
+  if (ambServidor && (await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot canviar els horaris.');
   const abans = await copiaHoraris.llegeix();
   if (!abans) throw new Error('No hi ha còpia dels horaris.');
-  const d = canviaUnGrup(structuredClone(abans), grupId, canvis);
+  const d = canvia(structuredClone(abans));
   if (ambServidor) await horarisServidor.canvia(abans, d, progres); else await escriu(d);
   await desaGrupsApp(perATothom(d));
   await tornaACarregar(progres);
@@ -95,9 +98,10 @@ export async function importaHoraris(text, progres) {
   let d = JSON.parse(text);
   if (!Array.isArray(d.grups) || !Array.isArray(d.espais)) throw new Error('Aquest fitxer no és una còpia d\'horaris del Gwido.');
   // Si no es poden llegir els canvis fets a l'app no es continua: la còpia nova els esborraria
-  const abans = (await copiaHoraris.llegeix())?.canvisApp;
-  delete d.canvisApp;
-  if (abans) d = posaCanvis(d, abans);
+  const abans = await copiaHoraris.llegeix();
+  delete d.canvisApp; delete d.canvisNL;
+  if (abans?.canvisApp) d = posaCanvis(d, abans.canvisApp);
+  if (abans?.canvisNL) d = posaCanvisNL(d, abans.canvisNL);
   if (ambServidor) {
     if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els horaris.');
     await horarisServidor.puja(d, progres);
@@ -191,7 +195,7 @@ export async function carregaModel() {
     if (millor) { g.senseApp.programa = millor[0]; if (!g.app?.programa) g.programa = millor[0]; }
     delete g.senseProg;
   }
-  // Sessions no lectives: la cel·la amb el títol no té posició fixa
+  // Sessions no lectives (js/canvisgrup.js en sap llegir les cel·les)
   for (const n of d.noLectives || []) {
     for (const s of n.sessions) {
       const c = s.cel;
@@ -199,12 +203,10 @@ export async function carregaModel() {
       const [hi, hf] = (c[1] || '').split(' - ');
       if (dia < 0 || !hi) continue;
       const esp = espais[s.espaiId];
-      const espText = esp ? `${esp.edifici} ${esp.nom}` : '';
-      const titol = (c.slice(2).find(x => !/^des del|^fins|^cada |^en |^A determinar$/.test(x) && x !== espText && !(esp && x.endsWith(esp.nom))) || 'Gestió')
-        .replace(/\s*\(Programable\)\s*$/, '').trim() || 'Sessió no lectiva';
+      const titol = titolNL(s, esp);
       const esEquip = !!equips[n.id];
       sessions.push({
-        id: 'n' + s.sessio + n.id, tipus: 'nl', cat: 'nl', titol, dia, ini: minuts(hi), fi: minuts(hf),
+        id: 'n' + (s.clau || clauNL(n, s)) + n.id, tipus: 'nl', cat: 'nl', titol, clau: s.clau || clauNL(n, s), esAct: s.act ?? !!activitatDe(titol), periodicitat: c.find(x => /^cada /.test(x)) || '', dia, ini: minuts(hi), fi: minuts(hf),
         espaiId: s.espaiId && s.espaiId !== '28' ? s.espaiId : '',
         profId: !esEquip && n.tipus === 'equip' ? n.id : '', equipId: esEquip ? n.id : '',
         gestor: n.tipus === 'gestor' ? n.etiqueta.replace(/\s*\(.*\)$/, '') : '',
@@ -463,9 +465,9 @@ export function obreSessio(s, tipus, M, iso = '') {
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
-    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>`}</div>
+    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.esAct ? 'act' : s.cat])}</span>`}</div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
-    <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
+    <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · ${esc(s.periodicitat || 'cada setmana')}${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>
       ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
       <tr><th>${s.cat === 'act' ? 'Activitat' : 'Assignatura'}</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
@@ -475,11 +477,23 @@ export function obreSessio(s, tipus, M, iso = '') {
     </tbody></table></div>
     ${alumnes.length ? `<h3 class="nomes-prof" style="margin-top:14px">Alumnat (${alumnes.length})</h3><div class="chips nomes-prof">${alumnes.map(a => fitxa('alumne', a.id, a.nom, { cls: 'chip', tanca: true })).join('')}</div>` : ''}
     <div class="actions">
+      ${potEditar() ? (g ? [s, ...junts] : [s]).map(x => `<button type="button" class="btn btn-sm" data-edita-ses="${esc(x.id)}">Edita${junts.length ? ` ${esc(x.grup.mostra)}${junts.some(y => y.grup.programa !== s.grup.programa) ? ` · ${esc(x.grup.programa)}` : ''}` : ''}</button>`).join('') : ''}
       ${g && iso ? botoLlista(s, iso, M) : ''}
       ${g ? `<a class="btn btn-ghost btn-sm nomes-prof" href="${GWIDO}/gestio/grups/${encodeURIComponent(g.id)}/edit" target="_blank" rel="noopener">Obre al Gwido ↗</a>` : ''}
       ${g2 ? `<a class="btn btn-ghost btn-sm" href="${esc(g2)}" target="_blank" rel="noopener">Afegeix a Google Calendar ↗</a>` : ''}
       <button class="btn btn-ghost" data-close style="margin-left:auto">Tanca</button>
-    </div>`);
+    </div>`, dlg => $$('[data-edita-ses]', dlg).forEach(b => b.onclick = () => {
+    const x = [s, ...junts].find(y => y.id === b.dataset.editaSes), main = $('main'), y = scrollY;
+    dlg.close();
+    const torna = () => tornaAlLloc(y);
+    if (x.grup) editaGrup(main, M, x.grup, torna, x.id.slice(1)); else editaSessio(main, M, x, torna);
+  }));
+}
+// En acabar d'editar des d'un horari, es torna a pintar la mateixa pàgina i al mateix punt
+async function tornaAlLloc(y) {
+  dispatchEvent(new HashChangeEvent('hashchange'));
+  for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 100)); if (!$('main .carregant')) break; }
+  scrollTo(0, y);
 }
 
 // ---------- Finestra per copiar del Gwido ----------
@@ -509,6 +523,8 @@ export function finestraCopia(M, refresca) {
         toast(`Horaris copiats: ${c.grups.length} grups i ${c.grups.reduce((s, g) => s + g.sessions.length, 0)} sessions`);
         dlg.close();
         refresca();
+        const n = canvisPerduts(c).length;
+        if (n) avisa(`${n === 1 ? 'Un canvi fet' : `${n} canvis fets`} a l'app ja no ${n === 1 ? 'troba' : 'troben'} el grup o la sessió al Gwido. No ${n === 1 ? "s'ha" : "s'han"} perdut: ${n === 1 ? 'el' : 'els'} trobareu a «Errors de dades».`);
       } catch (err) { drop.innerHTML = html0; $('[data-tria]', dlg).onclick = () => f.click(); avisa(err.message); }
     };
     $('[data-tria]', dlg).onclick = () => f.click();
@@ -743,7 +759,7 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
   // Cada assignatura una sola vegada, encara que la faci a diversos programes (Clarinet a EE, EP, Música a mida…)
   const assig = [...new Set(sess.filter(s => s.tipus === 'l' && s.grup?.assig && s.cat !== 'act').map(s => s.grup.assig))].sort((a, b) => a.localeCompare(b, 'ca'));
   // A part, les activitats puntuals: les que fa a l'horari (grups o sessions) i les que té a la seva fitxa
-  const acts = [...new Set([...sess.map(s => s.tipus === 'nl' ? activitatDe(s.titol) : s.cat === 'act' ? activitatDe(s.grup.assig) || s.grup.assig : ''), ...(p?.especialitats || []).map(activitatDe)].filter(Boolean))];
+  const acts = [...new Set([...sess.map(s => s.tipus === 'nl' ? s.esAct && (activitatDe(s.titol) || s.titol) : s.cat === 'act' ? activitatDe(s.grup.assig) || s.grup.assig : ''), ...(p?.especialitats || []).map(activitatDe)].filter(Boolean))];
   const progsDe = a => programesDe(sess.filter(s => s.tipus === 'l' && s.grup?.assig === a));
   const equips = Object.values(M.equips).filter(e => p?.complet && (e.membres || '').split(',').some(m => normalitza(m.trim()) === normalitza(p.complet)));
   const adreca = [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), d.provincia].filter(Boolean).join(', ');

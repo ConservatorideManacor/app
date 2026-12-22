@@ -71,7 +71,7 @@ function poda(c, g0) {
     // Una de «vells» no es pot comparar encara: el grup guardat ja porta el canvi
     if (x.nova || (c.vells?.includes(id) && !x.treta)) { sessions[id] = x; continue; }
     const s = perId[id];
-    if (!s) continue;
+    if (!s) { if (!x.treta) sessions[id] = x; continue; } // al Gwido ja no hi és: es guarda i s'avisa (canvisPerduts)
     if (x.treta) { sessions[id] = { treta: true }; continue; }
     const y = { ...x };
     if ('profId' in y && y.profId === dada(s, 'profId') && (y.profTipus || 'professor') === dada(s, 'profTipus')) { delete y.profId; delete y.profTipus; delete y.profNom; }
@@ -156,4 +156,98 @@ export function perATothom(d) {
     out[gid] = JSON.parse(JSON.stringify({ nom: g.nom, nomVisible, programa, agrupacio, nivell, places, alumnes: c.afegits?.length || c.trets?.length ? g.membres.length : undefined }));
   }
   return out;
+}
+
+/* ---------- Sessions sense grup (tutories, tallers, assajos, reunions) ----------
+ * Al Gwido no són de cap grup: pengen d'un professor, d'un equip o d'un gestor (d.noLectives) i el seu contingut són les
+ * cel·les d'una taula. Els canvis van a «canvisNL», per número de sessió:
+ *   { gwido: { de: { tipus, id, etiqueta }, s }, camps: { titol, act, dia, inici, final, espaiId, de, des, fins }, quan } */
+const CEL_ALTRES = /^des del|^fins|^cada |^en |^A determinar$/;
+// La posició del títol no és fixa: el que no és ni aula, ni dates, ni periodicitat. En una d'editada, titolA diu on és
+export function titolNL(s, espai) {
+  const t = s.titolA != null ? s.cel[s.titolA] : s.cel.slice(2).find(x => !CEL_ALTRES.test(x) && !(espai && x.endsWith(espai.nom)));
+  return (t || 'Gestió').replace(/\s*\(Programable\)\s*$/, '').trim() || 'Sessió no lectiva';
+}
+// El número de la sessió al Gwido; si no en té, qui, quan i què és
+export const clauNL = (n, s) => s.sessio ? String(s.sessio) : `~${n.id}|${s.cel[0]}|${s.cel[1]}|${titolNL(s)}`;
+const dataDe = (s, re) => /\d{2}\/\d{2}\/\d{4}/.exec(s.cel.find(x => re.test(x)) || '')?.[0] || '';
+export function dadesNL(de, s, d) {
+  const [inici = '', final = ''] = (s.cel[1] || '').split(' - ');
+  return { titol: titolNL(s, d.espais.find(e => e.id === s.espaiId)), act: s.act, dia: s.cel[0], inici, final, espaiId: s.espaiId === '28' ? '' : s.espaiId || '', de, des: dataDe(s, /^des del/), fins: dataDe(s, /^fins/) };
+}
+const igualNL = (a, b) => (a && typeof a === 'object' ? a.tipus + a.id : a ?? '') === (b && typeof b === 'object' ? b.tipus + b.id : b ?? '');
+function treuNL(d, clau) {
+  for (const n of d.noLectives || []) {
+    const i = n.sessions.findIndex(s => (s.clau || clauNL(n, s)) === clau);
+    if (i < 0) continue;
+    const { sessions, ...de } = n, [s] = sessions.splice(i, 1);
+    if (!sessions.length) d.noLectives = d.noLectives.filter(x => x !== n);
+    return { de, s };
+  }
+  return null;
+}
+function posaNL(d, { de, s }) {
+  let n = (d.noLectives ||= []).find(x => x.id === de.id && x.tipus === de.tipus);
+  if (!n) d.noLectives.push(n = { ...de, sessions: [] });
+  n.sessions.push(s);
+}
+function editaNL(clau, { gwido, camps }, d) {
+  const v = { ...dadesNL(gwido.de, gwido.s, d), ...camps }, s = gwido.s;
+  const cel = [v.dia, `${v.inici} - ${v.final}`, v.titol, s.cel.find(x => /^cada /.test(x)) || 'cada setmana', ...(v.des ? [`des del dia ${v.des}`] : []), v.fins ? `fins al dia ${v.fins}` : 'fins a final de curs'];
+  return { de: v.de, s: { sessio: s.sessio, espaiId: v.espaiId, cel, titolA: 2, clau, ...(v.act == null ? {} : { act: v.act }) } };
+}
+// Els canvis damunt el que diu el Gwido ara; el que ja és igual s'oblida
+function aplicaNL(d, clau, c, gwido) {
+  const g = dadesNL(gwido.de, gwido.s, d), camps = Object.fromEntries(Object.entries(c.camps).filter(([k, x]) => !igualNL(x, g[k])));
+  if (buit(camps)) { posaNL(d, gwido); return null; }
+  const n = { ...c, camps, gwido };
+  posaNL(d, editaNL(clau, n, d));
+  return n;
+}
+export function posaCanvisNL(d, canvis) {
+  const tots = {};
+  for (const [clau, c] of Object.entries(canvis || {})) {
+    const gwido = treuNL(d, clau), n = gwido ? aplicaNL(d, clau, c, gwido) : c; // si no hi és, es guarda i s'avisa
+    if (n) tots[clau] = n;
+  }
+  if (!buit(tots)) d.canvisNL = tots;
+  return d;
+}
+// camps: { clau: valor, o null per tornar al del Gwido }. claus: més d'una si el Gwido té la mateixa sessió a nom del titular i del substitut
+export function canviaNoLectives(d, claus, camps) {
+  const tots = { ...(d.canvisNL || {}) };
+  for (const clau of claus) {
+    const ara = treuNL(d, clau);
+    if (!ara) throw new Error('Aquesta sessió ja no hi és.');
+    const c = tots[clau] || { camps: {} }, nous = { ...c.camps };
+    for (const [k, v] of Object.entries(camps)) if (v === null) delete nous[k]; else nous[k] = v;
+    const n = aplicaNL(d, clau, { camps: nous, quan: new Date().toISOString() }, c.gwido || ara);
+    if (n) tots[clau] = n; else delete tots[clau];
+  }
+  if (buit(tots)) delete d.canvisNL; else d.canvisNL = tots;
+  return d;
+}
+
+/* Canvis de l'app que, després de copiar del Gwido, no troben on anar perquè allà el grup o la sessió ja no hi és
+ * (o s'ha esborrat i tornat a crear amb un altre número). No es perden: es mostren a «Errors de dades». */
+export function canvisPerduts(d) {
+  const out = [], quan = x => [x.dia, x.inici && `${x.inici}${x.final ? '–' + x.final : ''}`].filter(Boolean).join(' ');
+  const hiSon = new Set((d.noLectives || []).flatMap(n => n.sessions.map(s => s.clau || clauNL(n, s))));
+  for (const [clau, c] of Object.entries(d.canvisNL || {})) if (!hiSon.has(clau)) {
+    const v = { ...dadesNL(c.gwido.de, c.gwido.s, d), ...c.camps };
+    out.push({ clau, tipus: 'nl', nom: v.titol, quan: quan(v) });
+  }
+  for (const [gid, c] of Object.entries(d.canvisApp || {})) {
+    const g = d.grups.find(x => x.id === gid);
+    if (!g) { out.push({ clau: gid, tipus: 'grup', nom: c.camps?.nomVisible || c.gwido?.nom || gid, quan: '' }); continue; }
+    if (!c.gwido) continue;
+    const ids = new Set(c.gwido.sessions.map(s => s.sessio));
+    for (const [id, x] of Object.entries(c.sessions || {})) if (!x.nova && !x.treta && !ids.has(id)) out.push({ clau: gid, sessio: id, tipus: 'sessio', grup: gid, nom: g.nom, quan: quan(x) });
+  }
+  return out;
+}
+export function oblidaCanvi(d, clau, sessio) {
+  if (sessio) { delete d.canvisApp[clau].sessions[sessio]; if (!teCanvis(d.canvisApp[clau])) delete d.canvisApp[clau]; }
+  else if (d.canvisNL?.[clau]) delete d.canvisNL[clau]; else delete d.canvisApp?.[clau];
+  return d;
 }

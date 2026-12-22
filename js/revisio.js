@@ -1,5 +1,6 @@
-import { esc, isoDia, dataLocal, dataCurta } from './util.js';
-import { carregaModel, conflictes, DIES, hhmm, senseHorarisServidor, finestraCopia } from './horaris.js';
+import { esc, isoDia, dataLocal, dataCurta, confirma, toast, avisa, nomGrup } from './util.js';
+import { carregaModel, conflictes, DIES, hhmm, senseHorarisServidor, finestraCopia, oblidaUnCanvi } from './horaris.js';
+import { canvisPerduts } from './canvisgrup.js';
 import { carrega as carregaAssistencia, MARQUES } from './assistencia.js';
 import { ambServidor, perfil, fitxes } from './servidor.js';
 
@@ -59,6 +60,9 @@ function delsGrups(M) {
     { clau: 'solapaments', apartat: 'Horaris', titol: 'Solapaments d\'aula, professor o alumne',
       explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne. No compten les classes conjuntes. Mentre dura una substitució, les classes del titular compten com a classes del substitut.',
       files: confs.map(c => `<span class="tag">${TIPUS_CONF[c.tipus]}</span> <b>${c.tipus === 'professor' ? aProf(M, c.clau) : c.tipus === 'alumne' ? aAlumne(c.clau, c.nom) : esc(c.nom)}</b> · ${quan(c.a)}: ${nomSessio(c.a)} i ${nomSessio(c.b)}`) },
+    { clau: 'canvis-perduts', apartat: 'Horaris', titol: 'Canvis fets a l\'app que ja no són al Gwido',
+      explica: 'Es va editar un grup o una sessió que, a la darrera còpia del Gwido, ja no hi és o té un altre número. El canvi es guarda per si torna; si ja no fa falta, es pot oblidar.',
+      files: canvisPerduts(M.d).map(c => `${c.grup ? aGrup(M.grups[c.grup]) : `<b>${esc(c.tipus === 'grup' ? nomGrup(c.nom).nom : c.nom)}</b>`}${c.quan ? ` · ${esc(c.quan)}` : ''} · <button type="button" class="link" data-oblida="${esc(c.clau)}" data-oblida-ses="${esc(c.sessio || '')}">Oblida el canvi</button>`) },
     { clau: 'diumenge', apartat: 'Horaris', titol: 'Classes en diumenge',
       explica: 'Classes de l\'horari que cauen en diumenge.',
       files: M.sessions.filter(s => s.tipus === 'l' && s.dia === 6).map(s => `${nomSessio(s)} · ${quan(s)}`) },
@@ -225,5 +229,10 @@ export async function vistaRevisio(main) {
   };
   main.querySelector('[data-nomes-errors]').onchange = amaga;
   main.querySelectorAll('.revisio-item[data-clau]').forEach(d => d.ontoggle = () => { d.open ? obert.add(d.dataset.clau) : obert.delete(d.dataset.clau); });
+  main.querySelectorAll('[data-oblida]').forEach(b => b.onclick = async () => {
+    if (!await confirma('Aquest canvi s\'esborrarà i no es podrà recuperar.', { ok: 'Oblida el canvi', perill: true })) return;
+    b.disabled = true;
+    try { await oblidaUnCanvi(b.dataset.oblida, b.dataset.oblidaSes); toast('Canvi oblidat'); refresca(); } catch (e) { b.disabled = false; avisa('No s\'ha pogut desar: ' + e.message); }
+  });
   amaga();
 }

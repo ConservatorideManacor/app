@@ -732,6 +732,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .gr-trobats button:hover, .gr-trobats button:focus-visible { background: var(--surface-2); }
 .gr-trobats small { padding: 8px 12px; }
 .gr-cerca + .avis-sessio { margin-top: 14px; }
+.gr-barra .btn:disabled { opacity: .45; cursor: default; }
 @media (max-width: 860px) { .gr-barra { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* damunt la barra de baix */
 @media (max-width: 900px) { .gr-camps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps label { grid-column: span 2; } .gr-camps .llarg { grid-column: span 3; } .gr-fitxa > label { grid-column: span 3; } .gr-fitxa > .mig { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .gr-dades { grid-template-columns: minmax(0, 1fr); } .gr-camps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps label { grid-column: span 1; } .gr-camps label:first-of-type, .gr-camps .llarg { grid-column: 1 / -1; } }

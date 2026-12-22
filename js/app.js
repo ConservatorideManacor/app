@@ -553,7 +553,7 @@ addEventListener('hashchange', async () => {
   const nou = location.hash;
   if (edicioPendent() && nou !== hashActual) {
     history.replaceState(null, '', hashActual);
-    if (!await confirma('Hi ha canvis al grup que encara no heu desat. Si sortiu ara, es perdran.', { ok: 'Surt sense desar', cancel: 'Continua editant', perill: true })) return;
+    if (!await confirma('Hi ha canvis que encara no heu desat. Si sortiu ara, es perdran.', { ok: 'Surt sense desar', cancel: 'Continua editant', perill: true })) return;
     history.replaceState(null, '', nou);
   }
   descartaEdicio();
