@@ -167,7 +167,8 @@ function ocurrencies(M, sess, des, fins) {
 // Ha passat (o està passant) la sessió?
 const minAra = () => { const a = new Date(); return a.getHours() * 60 + a.getMinutes(); };
 const jaHaComencat = (b, iso) => iso < isoDia(new Date()) || (iso === isoDia(new Date()) && b.ini <= minAra());
-const controlDe = (A, b, iso) => idsBloc(b).map(id => A.perSessio.get(`${id}|${iso}`)).find(Boolean) || null;
+// (també la que es va passar a la sessió igual del titular, si ara la fa un substitut)
+const controlDe = (A, b, iso) => [...idsBloc(b), ...(b.junts || [b]).flatMap(x => x.fos || [])].map(id => A.perSessio.get(`${id}|${iso}`)).find(Boolean) || null;
 
 // Absència prevista que cobreix un alumne en una sessió
 function previstaDe(A, alumneId, iso, ini, fi) {
@@ -192,7 +193,7 @@ export async function vistaMeu(main) {
   const A = await carrega();
   setmanaActual(M);
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
-  if (jo && !M.profs[jo]) jo = '';
+  jo = M.profs[jo] ? M.quiFa(jo) : '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
 
@@ -319,11 +320,11 @@ export async function vistaLlista(main) {
   if (!M) return senseCopia(main, 'Passa llista', refresca);
   const A = await carrega();
   const id = decodeURIComponent(idRaw || '');
-  const s0 = M.sessions.find(s => s.id === id);
+  const s0 = M.sessions.find(s => s.id === id) || M.sessions.find(s => s.fos?.includes(id));
   if (!s0 || s0.tipus !== 'l') { main.innerHTML = '<div class="card empty"><h2>No trob aquesta sessió</h2><p>Potser els horaris han canviat des que es va fer l\'enllaç. <a href="#/meu">Tornau a El meu horari</a>.</p></div>'; return; }
   // La sessió amb les classes conjuntes del mateix professor, aula i hora
   const b = ajunta(M.sessions.filter(s => s.tipus === 'l' && s.dia === s0.dia && s.ini === s0.ini && s.espaiId === s0.espaiId && s.profId === s0.profId))
-    .find(x => idsBloc(x).includes(id)) || s0;
+    .find(x => idsBloc(x).includes(s0.id)) || s0;
   const avui = isoDia(new Date());
   // Dates en què es fa aquesta sessió (fins avui)
   const dates = ocurrencies(M, b.junts || [b], M.curs.inici, M.curs.fi).map(o => o.iso);
@@ -342,7 +343,7 @@ export async function vistaLlista(main) {
     return p ? { t: 'FJ', motiu: String(p.motiu), obs: p.descripcio || '', prevista: true } : { t: 'A' };
   })();
   const fora = M.noLectius.get(iso);
-  const prof = M.profs[b.profId];
+  const prof = M.profs[control?.profId] || M.profs[b.profId]; // la llista ja passada conserva qui la va passar
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="${torna}">${origen === 'avui' ? 'Avui' : 'Assistència'}</a> · passa llista</span>
       <h1>${grups.length > 1 ? titolClasse(b, M) : enllacGrup(grups[0], titolSessio(b))}</h1>
@@ -432,8 +433,8 @@ export async function vistaLlista(main) {
     if (boto) boto.disabled = true;
     try {
       await desaControl({
-        clau: `${clauBloc(b)}|${iso}`, sessions: idsBloc(b), data: iso, ini: b.ini, fi: b.fi, espaiId: b.espaiId,
-        profId: b.profId, grups: grups.map(g => g.id), alumnes: dades, desat: new Date().toISOString(), per: await qui(),
+        ...(control && !control.sessions.some(x => idsBloc(b).includes(x)) ? { clau: control.clau, sessions: control.sessions } : { clau: `${clauBloc(b)}|${iso}`, sessions: idsBloc(b) }), data: iso, ini: b.ini, fi: b.fi, espaiId: b.espaiId,
+        profId: control?.profId || b.profId, grups: grups.map(g => g.id), alumnes: dades, desat: new Date().toISOString(), per: await qui(),
         creat: control?.creat || new Date().toISOString(),
       });
     } catch (err) {
@@ -764,7 +765,7 @@ export async function vistaMeusAlumnes(main) {
   if (!M) return senseCopia(main, 'Els meus alumnes', refresca);
   const P = await perfil();
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
-  if (jo && !M.profs[jo]) jo = '';
+  jo = M.profs[jo] ? M.quiFa(jo) : '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>Els meus alumnes</h1>
@@ -850,7 +851,7 @@ async function carregaEntrevistes() {
 async function seccioTutorats(M, A, jo, perAlumne, refresca, titol = 'Els meus tutorats') {
   const T = await dades('tutories').catch(() => ({ tutors: {} }));
   const t = T?.tutors || {};
-  const ids = new Set(Object.keys(t).filter(id => t[id] === jo && M.alumnes[id]));
+  const ids = new Set(Object.keys(t).filter(id => M.quiFa(t[id]) === jo && M.alumnes[id]));
   const proposats = new Set([...perAlumne.values()].filter(x => !t[x.a.id] && [...x.grups.values()].some(g => !g.permanent)).map(x => x.a.id));
   proposats.forEach(id => ids.add(id));
   if (!ids.size) return { html: '', lliga: () => {} };
@@ -1031,7 +1032,7 @@ export async function vistaLlistes(main) {
   const P = await perfil();
   const A = await carrega();
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
-  if (jo && !M.profs[jo]) jo = '';
+  jo = M.profs[jo] ? M.quiFa(jo) : '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Assistència</h1>
@@ -1123,7 +1124,7 @@ export async function vistaAvui(main) {
   const P = await perfil();
   const A = await carrega();
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
-  if (jo && !M.profs[jo]) jo = '';
+  jo = M.profs[jo] ? M.quiFa(jo) : '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
   const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const avui = isoDia(new Date());

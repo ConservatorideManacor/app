@@ -772,7 +772,7 @@ async function opcionsEtiquetes() {
     const { carregaModel } = await import('./horaris.js');
     const M = await carregaModel();
     if (M) {
-      for (const p of Object.values(M.profs).filter(p => p.complet && !p.ex).sort((a, b) => a.complet.localeCompare(b.complet, 'ca'))) op.push({ id: 'prof:' + p.id, nom: p.complet, sub: 'professor/a' });
+      for (const p of Object.values(M.profs).filter(p => p.complet && !p.ex && !p.fora).sort((a, b) => a.complet.localeCompare(b.complet, 'ca'))) op.push({ id: 'prof:' + p.id, nom: p.complet, sub: 'professor/a' });
       for (const g of Object.values(M.grups).filter(g => g.permanent).sort((a, b) => a.mostra.localeCompare(b.mostra, 'ca', { numeric: true }))) op.push({ id: 'grup:' + g.id, nom: g.mostra, sub: `grup · ${g.programa}` });
       for (const a of Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'))) op.push({ id: 'alumne:' + a.id, nom: a.nom, sub: 'alumne/a' });
     }

@@ -1,3 +1,4 @@
+import { marcaProf } from './professorat.js';
 import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, ACTIVITATS, ACTIVITATS_PER_DEFECTE } from './util.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
 import { carregaModel, GWIDO } from './horaris.js';
@@ -206,7 +207,7 @@ const potSerTutor = (M, id) => !!M.profs[id] && !M.profs[id].ex;
 function profInstrument(M, a) {
   const min = {};
   for (const g of (a.grups || []).map(x => M.grups[x]).filter(g => g && !g.permanent))
-    for (const s of g.sessions || []) if (s.profId) min[s.profId] = (min[s.profId] || 0) + (s.fi - s.ini);
+    for (const s of g.sessions || []) { const p = s.deProf || s.profId; if (p) min[p] = (min[p] || 0) + (s.fi - s.ini); } // el titular, encara que ara el substitueixin
   return Object.entries(min).sort((x, y) => y[1] - x[1])[0]?.[0] || '';
 }
 async function carregaCtxTutories() {
@@ -491,7 +492,8 @@ const EDITORS = {
     const { M, gwido } = c, t = d.tutors || {};
     for (const k in t) if (M.profs[t[k]]) t[k] = M.profs[t[k]].id; // professor afegit a mà que després ha sortit al Gwido
     const profs = Object.values(M.profs).filter(p => p.app || M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
-    const nomP = id => M.profs[id]?.nom || '';
+    // Es desa el titular, però mentre és de baixa es mostra qui el substitueix
+    const nomP = id => { const p = M.profs[id]; return !p ? '' : p.fora && !p.ex ? `${M.profs[M.quiFa(id)].nom} (substitueix ${p.nom})` : p.nom; };
     const al = Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
     const instr = Object.fromEntries(al.map(a => [a.id, profInstrument(M, a)]));
     const f = tutoriesFiltre.f;
@@ -499,9 +501,9 @@ const EDITORS = {
     const nSense = al.filter(a => !t[a.id]).length, nDif = al.filter(a => gwido[a.id] && t[a.id] && t[a.id] !== gwido[a.id]).length;
     const perTutor = agrupa(al.filter(a => t[a.id]), a => t[a.id]);
     const buitsG = al.filter(a => !t[a.id] && potSerTutor(M, gwido[a.id])).length, buitsI = al.filter(a => !t[a.id] && potSerTutor(M, instr[a.id])).length;
-    const opts = `<option value="">— sense tutor —</option>${profs.filter(p => !p.ex).map(p => `<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join('')}`;
+    const opts = `<option value="">— sense tutor —</option>${profs.filter(p => !p.ex && !p.fora).map(p => `<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join('')}`;
     // Un exprofessor només surt a l'alumne que encara el té de tutor: no es perd fins que se'n tria un altre
-    const optsDe = id => (id && !profs.some(p => p.id === id && !p.ex) ? opts + `<option value="${esc(id)}">${esc(nomP(id) || id)}${M.profs[id]?.ex ? ' (exprofessor/a)' : ''}</option>` : opts)
+    const optsDe = id => (id && !profs.some(p => p.id === id && !p.ex && !p.fora) ? opts + `<option value="${esc(id)}">${esc(nomP(id) || id)}${M.profs[id]?.ex ? ` (${marcaProf(M.profs[id]).toLowerCase()})` : ''}</option>` : opts)
       .replace(`value="${esc(id)}"`, `value="${esc(id)}" selected`);
     return `${targeta('Tutories', `
       <div class="chips cfg-filtre">

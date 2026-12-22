@@ -2,7 +2,7 @@ import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, nor
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
-import { fanEspecialitat } from './professorat.js';
+import { fanEspecialitat, noHiEs, marcaProf } from './professorat.js';
 
 /* Base de dades d'alumnat
  * ---------------------------------------------------------------
@@ -191,7 +191,8 @@ export async function vistaAlumnat(main) {
     for (const x of Object.values(M.profs)) { perNom['p|' + normalitza(x.nom)] = x.id; if (x.complet) perNom['p|' + normalitza(x.complet)] = x.id; }
   }
   const idAlumne = a => perNom['a|' + normalitza(`${a.nom || ''} ${a.llinatges || ''}`.trim())] || '';
-  const idProf = nom => perNom['p|' + normalitza(nom)] || '';
+  const idProf = nom => M?.quiFa(perNom['p|' + normalitza(nom)] || '') || '';
+  const nomProf = nom => { const id = perNom['p|' + normalitza(nom)]; return M?.profs[id]?.fora ? M.profs[M.quiFa(id)].complet : nom; }; // si és de baixa, qui el substitueix
   const especs = [...new Set([...esp.especialitats.filter(e => e.alumnes > 0 && !activitatDe(e.nom)).map(e => e.nom), ...llista.map(a => a.especialitat).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ca'));
 
   main.innerHTML = `
@@ -213,7 +214,7 @@ export async function vistaAlumnat(main) {
       <select data-f="itinerari" aria-label="Filtra per itinerari" style="width:auto" hidden></select>
       <select data-f="curs" aria-label="Filtra per curs" style="width:auto" hidden></select>
       <select data-f="especialitat" aria-label="Filtra per especialitat" style="width:auto"><option value="">Totes les especialitats</option>${especs.map(e => `<option ${filtre.especialitat === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-      ${profs.length ? `<select data-f="professor" aria-label="Filtra per professor/a" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option ${filtre.professor === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
+      ${profs.length ? `<select data-f="professor" aria-label="Filtra per professor/a" style="width:auto"><option value="">Tot el professorat</option>${profs.map(p => `<option value="${esc(p)}" ${filtre.professor === p ? 'selected' : ''}>${esc(nomProf(p))}${nomProf(p) === p ? '' : ` (substitueix ${esc(p)})`}</option>`).join('')}</select>` : ''}
       <select data-f="estat" aria-label="Filtra per estat" style="width:auto"><option value="actiu" ${filtre.estat === 'actiu' ? 'selected' : ''}>Actius</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option><option value="" ${filtre.estat === '' ? 'selected' : ''}>Tots</option></select>
     </div>
     <div data-taula></div>
@@ -255,7 +256,7 @@ export async function vistaAlumnat(main) {
         <td><strong>${esc(a.llinatges)}${a.llinatges ? ', ' : ''}${esc(a.nom)}</strong>${idAlumne(a) ? ` <a class="lk-horari" href="#/horaris/alumne/${encodeURIComponent(idAlumne(a))}" title="Horari, grups i assistència">◷</a>` : ''}${a.dataNaixement ? `<br><small>${dataCurta(a.dataNaixement)} · ${edat(a.dataNaixement)} anys</small>` : ''}</td>
         <td>${matricules(a).map(m => `<div class="mat-linia">${esc(m.familia === 'agr' ? 'Només agrupació: ' + (m.agrupacio || '?') : (m.programaNom || FAMILIES[m.familia] || a.programa || '—'))}${m.itinerari || m.curs ? ` <small>${[m.itinerari ? nomItinerari(m.itinerari) : '', m.curs ? etiquetaCurs(ens, m) : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div>`).join('') || '—'}</td>
         <td>${[...new Set(matricules(a).flatMap(m => [m.especialitat, m.especialitat2 && '+ ' + m.especialitat2]).filter(Boolean))].map(esc).join('<br>') || '—'}</td>
-        <td>${a.professor ? enllacFitxa('professor', idProf(a.professor), a.professor) : '—'}</td>
+        <td>${a.professor ? enllacFitxa('professor', idProf(a.professor), nomProf(a.professor)) : '—'}</td>
         <td><small>${[[a.tutorNom, a.telefon], [a.tutor2Nom, a.tutor2Telefon]].filter(([n, t]) => n || t).map(([n, t]) => esc([n, t].filter(Boolean).join(' · '))).join('<br>')}</small></td>
         <td>${a.carpetaDrive ? `<a href="${esc(a.carpetaDrive)}" target="_blank" rel="noopener" title="Carpeta del Drive" onclick="event.stopPropagation()">▲</a>` : ''}</td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -438,20 +439,26 @@ const INST_MIDA = /^Instrument individual (\d)\s*(\d+)?'?$/;
 const vigent = (M, g, act) => !M.profs[g.titularId]?.ex || act === 'prof:' + g.titularId;
 const idDe = act => String(act || '').replace(/^prof:/, '');
 // El que ja estava triat hi ha de ser encara que el Gwido n'hagi passat les classes a un altre: si no, en desar es perdria
-const afegeixTriat = (M, per, act) => { const p = M.profs[idDe(act)]; if (p?.ex) per[p.id] ||= { valor: 'prof:' + p.id, nom: p.complet || p.nom, n: 0, mida: 0 }; };
-const marcaEx = (M, valor) => M.profs[idDe(valor)]?.ex ? ' · exprofessor/a' : '';
+const afegeixTriat = (M, per, act) => { const p = M.profs[idDe(act)]; if (p?.ex || p?.fora) per[p.id] ||= { valor: 'prof:' + p.id, nom: nomMat(M, p.id), n: 0, mida: 0 }; };
+/* Titular de baixa: la matrícula continua sent seva (es desa el titular i, en acabar la substitució, no s'ha de canviar res),
+ * però es mostra qui li fa ara les classes. */
+const titularDe = (M, g) => g.deTitular && !M.profs[g.deTitular].ex ? g.deTitular : g.titularId;
+const nomMat = (M, id) => { const p = M.profs[id]; return !p ? '' : p.fora && !p.ex ? `${M.profs[M.quiFa(id)].complet} · substitueix ${p.complet || p.nom}` : p.complet || p.nom; };
+// Nom que es posa a «Professor/a d'instrument» quan es tria una opció
+const nomTriat = (M, valor, text) => { const p = M?.profs[idDe(valor)]; return p?.fora ? p.complet || p.nom : text.split(' · ')[0]; };
+const marcaEx = (M, valor) => M.profs[idDe(valor)]?.ex ? ' · ' + marcaProf(M.profs[idDe(valor)]).toLowerCase() : '';
 function profsInstrument(M, inst, fam, seu = '', act = '') {
   if (!M) return [];
   let gs = Object.values(M.grups).filter(g => !g.permanent && net(g.assignatura).startsWith(net(inst) + ' ') && !/pendent/i.test(g.assignatura));
   if (seu) { const d = gs.filter(g => { const ss = seusDeGrup(M, g); return !ss.size || ss.has(net(seu)); }); if (d.length) gs = d; }
   const per = {};
   for (const g of gs.filter(g => vigent(M, g, act))) {
-    const k = g.titularId || g.titular || '?';
-    const o = (per[k] ||= { valor: 'prof:' + k, nom: M.profs[g.titularId]?.complet || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor', n: 0, mida: 0 });
+    const k = titularDe(M, g) || g.titular || '?';
+    const o = (per[k] ||= { valor: 'prof:' + k, nom: nomMat(M, k) || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor', n: 0, mida: 0 });
     o.n++; if (/a mida/i.test(g.assignatura)) o.mida++;
   }
   // Professorat amb aquesta especialitat a Professorat, encara que no hi tengui cap alumne
-  for (const p of fanEspecialitat(M, inst, idDe(act))) per[p.id] ||= { valor: 'prof:' + p.id, nom: p.complet || p.nom, n: 0, mida: 0 };
+  for (const p of fanEspecialitat(M, inst, idDe(act))) per[p.id] ||= { valor: 'prof:' + p.id, nom: nomMat(M, p.id), n: 0, mida: 0 };
   afegeixTriat(M, per, act);
   return Object.values(per).sort((x, y) => y.mida - x.mida || x.nom.localeCompare(y.nom, 'ca'))
     .map(o => ({ valor: o.valor, text: (!o.n ? o.nom + (marcaEx(M, o.valor) ? '' : ' · encara sense alumnes') : `${o.nom} · ${o.n} alumne${o.n === 1 ? '' : 's'} ${/^[aeiouàèéíòóúh]/i.test(inst) ? "d'" : 'de '}${inst.toLowerCase()}`) + marcaEx(M, o.valor) }));
@@ -469,12 +476,12 @@ function opcionsAssignatura(M, a, fam, curs, esp, seu = '', act = '') {
   // Només els grups de la seu de l'alumne (els que no tenen aula assignada, també)
   if (seu) gs = gs.filter(g => { const ss = seusDeGrup(M, g); return !ss.size || ss.has(net(seu)); });
   const nous = /individual/i.test(a.nom) && esp ? fanEspecialitat(M, esp, idDe(act)) : [];
-  if (!gs.length && !nous.length && !M.profs[idDe(act)]?.ex) return { tipus: 'cap', opcions: [] };
+  if (!gs.length && !nous.length && !noHiEs(M.profs[idDe(act)])) return { tipus: 'cap', opcions: [] };
   const prof = g => M.profs[g.titularId]?.complet || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor';
   if (gs.every(g => (g.places || 0) <= 1)) {
     const per = {};
-    for (const g of gs.filter(g => vigent(M, g, act))) { const k = g.titularId || g.titular || '?'; (per[k] ||= { valor: 'prof:' + k, nom: prof(g), n: 0 }).n++; }
-    for (const p of nous) per[p.id] ||= { valor: 'prof:' + p.id, nom: p.complet || p.nom, n: 0 };
+    for (const g of gs.filter(g => vigent(M, g, act))) { const k = titularDe(M, g) || g.titular || '?'; (per[k] ||= { valor: 'prof:' + k, nom: nomMat(M, k) || prof(g), n: 0 }).n++; }
+    for (const p of nous) per[p.id] ||= { valor: 'prof:' + p.id, nom: nomMat(M, p.id), n: 0 };
     afegeixTriat(M, per, act);
     return { tipus: 'prof', opcions: Object.values(per).sort((x, y) => x.nom.localeCompare(y.nom, 'ca')).map(o => ({ valor: o.valor, text: o.nom + (o.n ? ` · ${o.n} alumne${o.n === 1 ? '' : 's'}` : marcaEx(M, o.valor) ? '' : ' · encara sense alumnes') + marcaEx(M, o.valor), prof: o.nom })) };
   }
@@ -511,7 +518,7 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
   const carregaM = (intent = 1) => carregaModel().then(x => {
     M = x; estatM = x ? 'ok' : 'buit'; motiuM = errorModel;
     const dl = form.closest('form')?.querySelector('#prof-l');
-    if (dl && x) dl.innerHTML = Object.values(x.profs).filter(p => !p.ex).map(p => p.complet || p.nom).sort((a, b) => a.localeCompare(b, 'ca')).map(n => `<option value="${esc(n)}">`).join('');
+    if (dl && x) dl.innerHTML = Object.values(x.profs).filter(p => !noHiEs(p)).map(p => p.complet || p.nom).sort((a, b) => a.localeCompare(b, 'ca')).map(n => `<option value="${esc(n)}">`).join('');
     if (!x && errorModel && intent < 3) { estatM = 'carregant'; setTimeout(() => carregaM(intent + 1), 1500); }
     pintaEspecialitats(); // amb el professorat, ja es pot filtrar l'oferta d'instruments
   }).catch(e => { console.error(e); estatM = 'error'; motiuM = e.message || String(e); resum(); });
@@ -617,12 +624,12 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
     // Si l'instrument individual només té un professor, ja omple el professor d'instrument de la fitxa
     const unic = box.querySelector('input[data-grup-ap="Instrument individual"]');
     const prF = form.closest('form')?.querySelector('[name=professor]');
-    if (unic?.value && prF && !prF.value) prF.value = unic.previousElementSibling.textContent.split(' · ')[0];
+    if (unic?.value && prF && !prF.value) prF.value = nomTriat(M, unic.value, unic.previousElementSibling.textContent);
     box.querySelectorAll('select[data-grup-ap]').forEach(sel => sel.onchange = () => {
       v = { ...v, grups: { ...(v.grups || {}), [sel.dataset.grupAp]: sel.value } };
       // El professor d'instrument de la fitxa surt del que es tria per a l'instrument individual
       const pr = form.closest('form')?.querySelector('[name=professor]');
-      if (pr && /^Instrument individual$/.test(sel.dataset.grupAp) && sel.value) pr.value = sel.selectedOptions[0].text.split(' · ')[0];
+      if (pr && /^Instrument individual$/.test(sel.dataset.grupAp) && sel.value) pr.value = nomTriat(M, sel.value, sel.selectedOptions[0].text);
       resum(); // actualitza la durada del grup triat
     });
   };
@@ -670,7 +677,7 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
       llegeix();
       // El professor d'instrument de la fitxa és el que es tria per al primer instrument
       const pr = form.closest('form')?.querySelector('[name=professor]');
-      if (pr && x.dataset.grupAp && INST_MIDA.exec(x.dataset.grupAp)?.[1] === '1' && x.value) pr.value = x.selectedOptions[0].text.split(' · ')[0];
+      if (pr && x.dataset.grupAp && INST_MIDA.exec(x.dataset.grupAp)?.[1] === '1' && x.value) pr.value = nomTriat(M, x.value, x.selectedOptions[0].text);
       resum();
     });
     const sel = tots.filter(a => marcats.has(a.nom));

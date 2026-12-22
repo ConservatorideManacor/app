@@ -57,7 +57,7 @@ function delsGrups(M) {
       files: grups.filter(g => g.sessions.some(s => !s.espaiId)).sort(per)
         .map(g => `${aGrup(g)} · ${g.sessions.filter(s => !s.espaiId).map(quan).join(', ')}`) },
     { clau: 'solapaments', apartat: 'Horaris', titol: 'Solapaments d\'aula, professor o alumne',
-      explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne. No compten les classes conjuntes ni les d\'un substitut amb el professor que substitueix (es marca a la fitxa del professor → Edita).',
+      explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne. No compten les classes conjuntes. Mentre dura una substitució, les classes del titular compten com a classes del substitut.',
       files: confs.map(c => `<span class="tag">${TIPUS_CONF[c.tipus]}</span> <b>${c.tipus === 'professor' ? aProf(M, c.clau) : c.tipus === 'alumne' ? aAlumne(c.clau, c.nom) : esc(c.nom)}</b> · ${quan(c.a)}: ${nomSessio(c.a)} i ${nomSessio(c.b)}`) },
     { clau: 'diumenge', apartat: 'Horaris', titol: 'Classes en diumenge',
       explica: 'Classes de l\'horari que cauen en diumenge.',
@@ -96,7 +96,7 @@ function delAlumnat(M, F) {
       ? { clau: 'tutor-no-fa-classe', apartat, titol: TITOLS_ALUMNAT['tutor-no-fa-classe'],
         explica: 'El professor tutor de la fitxa no fa classe a cap grup de l\'alumne.',
         suposicio: 'Les classes fetes per un equip docent no compten: si el tutor hi és només com a membre de l\'equip, pot sortir aquí sense ser un error.',
-        files: amb.filter(id => tutorDe(id) && !profsDe(id).has(tutorDe(id))).sort(perNom).map(id => `${aAlumne(id, nom(id))} · tutor: ${aProf(M, tutorDe(id))}`) }
+        files: amb.filter(id => tutorDe(id) && !profsDe(id).has(M.quiFa(tutorDe(id)))).sort(perNom).map(id => `${aAlumne(id, nom(id))} · tutor: ${aProf(M, M.quiFa(tutorDe(id)))}`) }
       : { clau: 'tutor-no-fa-classe', apartat, titol: TITOLS_ALUMNAT['tutor-no-fa-classe'], explica: '', files: [],
         noDisponible: tutors.length ? 'Els números de professor de les fitxes no són els dels horaris.' : 'Cap fitxa no té professor tutor.' },
     { clau: 'menors-sense-familia', apartat, titol: TITOLS_ALUMNAT['menors-sense-familia'],

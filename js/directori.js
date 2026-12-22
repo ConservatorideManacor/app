@@ -1,3 +1,4 @@
+import { noHiEs, elSubstitueix, marcaProf, nomsSubstituts } from './professorat.js';
 import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa, descarrega, escriuCSV, dataCurta } from './util.js';
 import { carregaModel } from './horaris.js';
 import { perfil, fitxes, directoriProfessorat } from './servidor.js';
@@ -40,8 +41,8 @@ async function vistaAdmin(main, tipus = 'professor') {
     if (a.correuPersonal != null) d.correus = [p.correu, a.correuPersonal].filter(Boolean);
   }
   const per = Object.fromEntries(totes.map(f => [f.clau, f]));
-  // Exprofessors: només surten en cercar-los, al final
-  const ex = f => f.tipus === 'professor' && !!M?.profs[f.clau.slice('professor:'.length)]?.ex;
+  // Exprofessors i titulars de baixa: només surten en cercar-los, al final
+  const ex = f => f.tipus === 'professor' && noHiEs(M?.profs[f.clau.slice('professor:'.length)]);
   const de = t => totes.filter(f => f.tipus === t).sort((a, b) => ex(a) - ex(b) || a.nom.localeCompare(b.nom));
   const darrer = totes.reduce((m, f) => f.actualitzat > m ? f.actualitzat : m, '');
   const telefonsDe = f => f.tipus === 'alumne'
@@ -62,7 +63,7 @@ async function vistaAdmin(main, tipus = 'professor') {
         ${ll.map(f => {
           const extra = tipus === 'tutor' ? (f.dades.alumnes || []).map(id => aHorari('alumne', id, per['alumne:' + id]?.nom || id)).join(', ') : esc([f.dades.nif, f.dades.naixement].filter(Boolean).join(' · '));
           return `<tr data-fila="${esc(normalitza([f.nom, ...telefonsDe(f), ...correusDe(f), f.dades.nif].join(' ')))}" data-clau="${esc(f.clau)}" class="clicable${ex(f) ? ' fila-ex' : ''}" ${ex(f) ? 'data-ex hidden' : ''}>
-            <td><strong>${esc(f.nom)}</strong>${ex(f) ? ' <small class="pq-marca">Exprofessor/a</small>' : ''}</td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${extra}</td></tr>`;
+            <td><strong>${esc(f.nom)}</strong>${ex(f) ? ` <small class="pq-marca">${marcaProf(M.profs[f.clau.slice('professor:'.length)])}</small>` : ''}</td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${extra}</td></tr>`;
         }).join('') || '<tr><td colspan="4" class="muted">Cap fitxa.</td></tr>'}
       </tbody></table></div></div>`;
     $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value).replace(/\s+/g, ' ').trim(); $$('[data-fila]', main).forEach(tr => { tr.hidden = q ? !tr.dataset.fila.includes(q) : tr.hasAttribute('data-ex'); }); };
@@ -82,7 +83,7 @@ function fitxa(f, per, aHorari, M) {
   const tutors = (d.tutors || []).map(id => per['tutor:' + id]).filter(Boolean);
   const alumnes = (d.alumnes || []).map(id => per['alumne:' + id]).filter(Boolean);
   const p = f.tipus === 'professor' ? M?.profs[f.clau.slice('professor:'.length)] : null;
-  modal(`<span class="eyebrow">${p?.ex ? `Exprofessor/a · baixa el ${dataCurta(p.baixa)}` : esc(TIPUS[f.tipus])}</span><h2>${esc(f.nom)}</h2>
+  modal(`<span class="eyebrow">${p?.ex ? `${marcaProf(p)} · baixa el ${dataCurta(p.baixa)}` : p?.fora ? `De baixa · ${elSubstitueix(M, p)} ${esc(nomsSubstituts(M, p.id))}` : esc(TIPUS[f.tipus])}</span><h2>${esc(f.nom)}</h2>
     <div class="table-wrap"><table class="fitxa"><tbody>
       ${fila('Telèfons', (d.telefons || []).map(tel))}${fila('Mòbil', d.mobil && tel(d.mobil))}
       ${fila('Correus', (d.correus || []).map(mail))}${fila('Correu', d.correu && mail(d.correu))}

@@ -535,6 +535,14 @@ details.card[open] summary { margin-bottom: 8px; }
 .pf .pf-subs label.chk small { font-weight: 400; color: var(--ink-3); }
 .pf-dup:not([hidden]) { display: grid; gap: 8px; }
 .pf-dup > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.pf .pf-tracte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 380px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pf .pf-tracte legend { padding: 0; margin-bottom: 4px; font-size: .8rem; font-weight: 500; color: var(--ink-2); }
+.pf .pf-tracte label { display: block; position: relative; cursor: pointer; }
+.pf .pf-tracte input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pf .pf-tracte span { display: grid; place-items: center; min-height: 40px; padding: 0 4px; white-space: nowrap; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .8rem; font-weight: 500; color: var(--ink-2); }
+.pf .pf-tracte input:checked + span { border-color: var(--ink-3); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ink-3); }
+.pf .pf-tracte input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pf .pf-subs .pf-tracte { grid-column: 1 / -1; }
 .pf .pf-error { margin: 0; color: var(--festiu); font-weight: 600; font-size: .86rem; }
 @media (max-width: 560px) {
   .fp-cap { flex-wrap: wrap; }

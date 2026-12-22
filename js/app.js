@@ -15,7 +15,7 @@ import { vistaPortadaAdmin } from './portada.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
-import { formulariProfessor, fanEspecialitat, exprofessorsAmagats } from './professorat.js';
+import { formulariProfessor, fanEspecialitat, exprofessorsAmagats, noHiEs, substitutA, elSubstitueix, marcaProf, nomsSubstituts, cobreix } from './professorat.js';
 
 const main = $('#main');
 
@@ -233,12 +233,12 @@ async function professorsDelCentre() {
   const per = {};
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
-    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id), p };
+    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app || p.fora) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id) || p.fora, p };
   }
   for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
   const tots = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
-  const ex = x => admin ? !!M?.profs[x.id]?.ex : amagats.has(x.id);
-  return { M, admin, llista: tots.filter(x => !ex(x)), exs: tots.filter(ex) };
+  const ex = x => admin ? noHiEs(M?.profs[x.id]) : amagats.has(x.id);
+  return { M, admin, llista: tots.filter(x => !ex(x)), exs: tots.filter(ex).sort((a, b) => !!a.p?.ex - !!b.p?.ex) };
 }
 
 /* Què ensenya: les especialitats de la seva fitxa i totes les assignatures de les classes que l'horari posa al seu
@@ -255,49 +255,58 @@ function queEnsenya(x, M, esp, detectats, tot) {
   const noms = detectats.filter(d => mateixaPersona(d.nom, x.nom)).flatMap(d => d.especialitats.flatMap(e => e.split('/'))).map(e => nomAssig(e, esp));
   const equips = new Set(Object.values(M?.equips || {}).filter(e => String(e.membres || '').split(',').some(m => m.trim() && mateixaPersona(m, x.nom))).map(e => e.id));
   const n = {}, suma = a => { if (a) n[a] = (n[a] || 0) + 1; };
-  for (const s of M?.sessions || []) if (s.tipus === 'l' && s.cat !== 'act' && (s.profId === x.id || equips.has(s.equipId))) {
+  const seves = [...(x.p?.especialitats || []), ...(M && x.p && !x.p.fora ? cobreix(M, x.id).flatMap(t => t.especialitats || []) : [])]; // i les del titular que substitueix
+  for (const s of (x.p?.fora ? M.base : M?.sessions) || []) if (s.tipus === 'l' && s.cat !== 'act' && (s.profId === x.id || equips.has(s.equipId))) {
     suma(nomAssig(s.grup.assig, esp));
     if (s.grup.permanent && /^Iniciació/.test(s.grup.programa)) suma(/dansa/i.test(s.grup.programa + s.grup.assig) ? 'Iniciació a la dansa' : 'Iniciació a la música');
   }
   const instrument = a => { const d = esp.especialitats.find(e => e.nom === a)?.departament; return !!d && !['teorica', 'conjunt'].includes(d); };
   const fa = Object.keys(n).sort((a, b) => noms.includes(b) - noms.includes(a) || instrument(b) - instrument(a) || n[b] - n[a] || a.localeCompare(b, 'ca'));
-  const totes = [...new Set([...(x.p?.especialitats || []).filter(e => !activitatDe(e)).map(e => nomAssig(e, esp)), ...(tot && fa.length ? [] : noms), ...fa])];
+  const totes = [...new Set([...seves.filter(e => !activitatDe(e)).map(e => nomAssig(e, esp)), ...(tot && fa.length ? [] : noms), ...fa])];
   return totes.filter(a => a !== 'Dansa' || !totes.some(b => /^Dansa ./.test(b))); // «Dansa» ja ho diu «Dansa moderna»
 }
 
+// Especialitats del centre que el Gwido anomena d'una altra manera a l'horari
+const ESP_ASSIG = [[/composició/i, 'Composició'], [/^(cant coral|coral)/i, 'Conjunt vocal'], [/^(col·lectiva|conjunt$|percussió ensemble)/i, 'Conjunt instrumental'],
+  [/^orquestra/i, 'Orquestra'], [/dansa/i, 'Dansa'], [/^sensibilització$/i, 'Música i moviment']];
+const espDeAssig = a => ESP_ASSIG.filter(([r]) => r.test(a)).map(([, e]) => e);
 async function vistaProfessorat() {
   const [, , p2] = location.hash.split('/'), pest = PEST_PROF[p2] ? p2 : '';
   const [esp, cal, centre, { M, admin, llista, exs }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
   const detectats = cal.professoratDetectat.professors;
   const alumnes = n => n ? `${n} ${n === 1 ? 'alumne' : 'alumnes'}` : 'sense alumnes';
 
-  // Els exprofessors no surten fins que se'n cerca un (i només a l'equip directiu): al final i en gris
+  // Els exprofessors i els titulars de baixa no surten fins que se'n cerca un (i només a l'equip directiu): al final i en gris
   const professors = () => `
     ${admin && M?.exprofessorsError ? `<p class="note warn">Els professors i les famílies encara poden veure exprofessors a la llista: no s'ha pogut desar quins s'han d'amagar (${esc(M.exprofessorsError)}).</p>` : ''}
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
     <section class="card pq-llista pq-profs" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
       const que = queEnsenya(x, M, esp, detectats, admin).map(a => a.replace(/ /g, '\u00a0')).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
-      const ex = i >= llista.length;
+      const ex = i >= llista.length, subs = ex && !x.p?.ex ? nomsSubstituts(M, x.id) : '';
       // Davant de les assignatures: no ocupa cap línia més, per llarg que sigui el nom
-      const etiqueta = t ? `<b class="pq-subs" title="Substitueix a ${esc(nomT)}">substitut/a</b> ` : '';
-      return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ').replace(/\u00a0/g, ' ')))}">
-        <span class="pq-nom">${enllacProf(x, admin)}${ex ? '<small class="pq-marca">Exprofessor/a</small>' : ''}</span>
-        ${que || t ? `<small>${etiqueta}${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
+      const etiqueta = t ? `<b class="pq-subs" title="Substitueix a ${esc(nomT)}">${substitutA(x.p)}</b> ` : '';
+      return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, subs, t || x.p?.substitut ? 'substitut substituta ' + nomT : ''].join(' ').replace(/\u00a0/g, ' ')))}">
+        <span class="pq-nom">${enllacProf(x, admin)}${ex ? `<small class="pq-marca">${marcaProf(x.p)}</small>` : ''}</span>
+        ${subs || que || t ? `<small>${subs ? elSubstitueix(M, x.p).replace(/^e/, 'E').replace(/^l/, 'L') + ' ' + esc(subs) : etiqueta + esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
       <p class="pq-buit" data-buit role="status" ${llista.length ? 'hidden' : ''}>Encara no hi ha cap professor.</p></section>`;
 
-  // Cada especialitat amb qui la fa: els detectats al calendari públic i els que la tenen a la seva fitxa
+  /* Cada especialitat amb qui la fa: els detectats al calendari públic, els que la tenen a la seva fitxa i els que en fan
+   * classe a l'horari; si el titular és de baixa, qui el substitueix. Les que no té ningú no surten (hi tornen totes soles
+   * quan algú la té). Qui no veu tot l'horari no pot saber si una amb alumnes no té ningú: aquestes es deixen. */
   const esEx = nom => exs.some(x => mateixaPersona(nom, x.nom)) && !llista.some(x => mateixaPersona(nom, x.nom));
   const especialitats = () => {
-    const per = {};
-    for (const e of esp.especialitats) if (!activitatDe(e.nom)) (per[e.departament] ||= []).push(e);
+    const per = {}, ensenya = llista.map(x => [x, new Set(queEnsenya(x, M, esp, [], admin).flatMap(a => [a, ...espDeAssig(a)]))]);
     const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
-    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
-      const nom = e.nom.toLowerCase();
-      const qui = detectats.filter(p => !esEx(p.nom) && p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0])));
-      const altres = fanEspecialitat(M, e.nom).filter(p => !qui.some(q => mateixaPersona(q.nom, `${p.complet} ${p.nom}`)));
-      const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(p => fitxa('professor', p.id, p.nom))];
-      return `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${noms.length ? `<small>${noms.join('\u00a0· ')}</small>` : ''}</li>`;
-    }).join('')}</ul></div>`).join('')}</section>`;
+    for (const e of esp.especialitats) if (!activitatDe(e.nom)) {
+      const nom = e.nom.toLowerCase(), laFa = p => p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0]));
+      const qui = detectats.filter(p => !esEx(p.nom) && laFa(p)), hiEs = x => qui.some(q => mateixaPersona(q.nom, x.nom) || (x.p && mateixaPersona(q.nom, `${x.p.complet} ${x.p.nom}`)));
+      const deBaixa = exs.filter(x => x.p?.fora && detectats.some(p => mateixaPersona(p.nom, x.nom) && laFa(p))).map(x => M.quiFa(x.id));
+      const altres = ensenya.filter(([x, a]) => (a.has(e.nom) || deBaixa.includes(x.id)) && !hiEs(x)).map(([x]) => x);
+      const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(x => x.p ? fitxa('professor', x.id, x.p.nom) : enllac(x.nom))];
+      if (noms.length || (!admin && e.alumnes)) (per[e.departament] ||= []).push({ ...e, noms });
+    }
+    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e =>
+      `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${e.noms.length ? `<small>${e.noms.join('\u00a0· ')}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>`;
   };
 
   const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>

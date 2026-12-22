@@ -46,11 +46,11 @@ export async function publicaExprofessors(profs, files) {
 }
 // Identificadors que no han de sortir a qui no és de l'equip directiu
 export const exprofessorsAmagats = async () => ambServidor ? new Set(await exprofessorsServidor.llegeix().catch(e => { console.error('Exprofessors:', e); return []; })) : new Set();
-// Opcions d'un desplegable per consultar: els exprofessors que encara tenen classes a l'horari, al final i a part
+// Opcions d'un desplegable per consultar: sense els titulars de baixa (tot el seu surt al substitut) i els exprofessors que encara tenen classes a l'horari, al final i a part
 export function opcionsProfessorat(llista, triat = '') {
   const o = l => l.map(p => `<option value="${esc(p.id)}" ${p.id === triat ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('');
   const ex = llista.filter(p => p.ex);
-  return o(llista.filter(p => !p.ex)) + (ex.length ? `<optgroup label="Exprofessorat">${o(ex)}</optgroup>` : '');
+  return o(llista.filter(p => !noHiEs(p))) + (ex.length ? `<optgroup label="Exprofessorat">${o(ex)}</optgroup>` : '');
 }
 
 async function desa(f) {
@@ -115,6 +115,15 @@ export function fusionaProfessorat(profs, files) {
   }
 }
 
+/* Com es concorda el que es diu d'una persona. El tractament es tria a la seva fitxa («Edita») i mai no es dedueix
+ * del nom: si no s'ha indicat, es fa servir la forma doble. */
+export const segons = (p, m, f, tots = m + '/a') => ({ m, f })[p?.app?.tractament || p?.tractament] || tots;
+export const substitutA = p => segons(p, 'substitut', 'substituta');
+export const elSubstitueix = (M, p, mes = 'substitueix') => `${segons(p, 'el', 'la', 'el/la')} ${substitutsDe(M, p.id).length > 1 ? mes.replace(/eix$/, 'eixen') : mes}`;
+export const deNom = nom => (/^h?[aeiouàèéíòóúïü]/i.test(nom) ? "d'" : 'de ') + nom; // «d'Aina», «de Marc»
+const majuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+const exprof = p => segons(p, 'exprofessor', 'exprofessora');
+
 // ---------- Substitucions ----------
 export const substitutsDe = (M, id) => Object.values(M.profs).filter(p => p.substitueix === id);
 // Substitucions ja acabades d'un professor: [{ id, nom, fins, titular }], la més recent primer
@@ -131,11 +140,11 @@ export async function tancaSubstitucio(M, id, enFet = () => {}) {
   const p = M.profs[id], t = M.profs[p?.substitueix];
   if (!potEditarProfessorat() || !p?.app || !t) return;
   const nom = x => x.complet || x.nom, avui = isoDia(new Date());
-  // Solapaments entre tots dos que ara no compten i que tornaran a sortir
-  const despres = { ...M, profs: { ...M.profs, [p.id]: { ...p, substitueix: '' } } };
-  const n = conflictes(despres).length - conflictes(M).length;
-  const text = [`${nom(p)} deixarà de substituir ${nom(t)} avui, ${dataCurta(avui)}. Les seves dades es conserven.`,
-    n > 0 && `A l'horari encara hi ha ${n} ${n === 1 ? 'solapament' : 'solapaments'} entre tots dos: ${n === 1 ? 'tornarà' : 'tornaran'} a sortir a «Errors de dades» fins que canvieu l'horari al Gwido i el torneu a copiar.`,
+  // Solapaments que ara no hi són i que tornaran a sortir quan cadascú recuperi les seves classes
+  const despres = reparteix(M.base, { ...M.profs, [p.id]: { ...p, substitueix: '' } });
+  const n = conflictes({ ...M, sessions: despres }).length - conflictes(M).length;
+  const text = [`${nom(p)} deixarà de substituir ${nom(t)} avui, ${dataCurta(avui)}. ${substitutsDe(M, t.id).length > 1 ? 'Les seves dades es conserven.' : `Les classes i tutories ${deNom(nom(t))} li tornen de seguida.`}`,
+    n > 0 && `A l'horari encara hi ha ${n} ${n === 1 ? 'solapament' : 'solapaments'} més: ${n === 1 ? 'tornarà' : 'tornaran'} a sortir a «Errors de dades» fins que canvieu l'horari al Gwido i el torneu a copiar.`,
     'La podeu tornar a obrir des de «Edita».'].filter(Boolean).join('\n');
   if (!await confirma(text, { titol: 'Fi de la substitució', ok: 'Acaba la substitució' })) return;
   try {
@@ -144,7 +153,7 @@ export async function tancaSubstitucio(M, id, enFet = () => {}) {
     enFet(p.id);
   } catch (e) { avisa('No s\'ha pogut desar: ' + e.message); }
 }
-// Sense exprofessors, llevat del que ja estigui triat (id)
+// Sense exprofessors, llevat del que ja estigui triat (id). Un titular de baixa hi és: M.quiFa diu qui el substitueix
 export const fanEspecialitat = (M, nom, triat = '') => Object.values(M?.profs || {}).filter(p => (!p.ex || p.id === triat) && (p.especialitats || []).some(e => normalitza(e) === normalitza(nom)));
 
 // Professor que surt al títol d'una sessió («Tutoria - Nom», «Tutoria / Nom», «Nom/ tutoria»…), si només n'hi encaixa un
@@ -154,25 +163,122 @@ function profDelTitol(M, titol) {
   const c = Object.values(M.profs).filter(p => conte(t, mots(p.nom)) || conte(mots(p.complet), t));
   return c.length === 1 ? c[0].id : '';
 }
-/* Dues sessions d'un substitut i del professor que substitueix? Al Gwido hi ha les classes de tots dos a la
- * mateixa hora, però només en fa una dels dos: no és cap solapament. Amb un tercer professor, sí que ho és. */
-export function sonSubstitucio(M, a, b) {
-  const titol = s => s.tipus === 'nl' ? profDelTitol(M, s.titol) : '';
-  let x = a.profId || titol(a), y = b.profId || titol(b);
-  if (x && x === y) { x = titol(a) || x; y = titol(b) || y; }
-  return !!x && !!y && x !== y && (M.profs[x]?.substitueix === y || M.profs[y]?.substitueix === x);
+
+/* ---------- Mentre dura una substitució ----------
+ * Tot el que toca al titular (classes, tutories, grups, alumnes de tutoria…) es mostra a nom de qui el substitueix.
+ * Es fa aquí i un sol cop, en carregar els horaris: les pantalles només llegeixen M.sessions, M.grups i M.quiFa(id).
+ * És només de presentació: no es canvia res del que hi ha desat, i en acabar la substitució tot torna al titular.
+ *   p.fora        té un substitut actiu (absència temporal: no és cap baixa definitiva, que és p.ex)
+ *   s.deProf      el titular d'una sessió que ara fa un altre   ·   g.deTitular   el mateix, d'un grup
+ *   s.fos         sessions iguals del titular que aquesta ja representa
+ *   M.base        les sessions tal com són a la còpia del Gwido */
+export const noHiEs = p => !!p && !!(p.ex || p.fora);
+export const marcaProf = p => p?.ex ? majuscula(exprof(p)) : p?.fora ? 'De baixa' : '';
+export const nomsSubstituts = (M, id) => substitutsDe(M, id).map(s => s.complet || s.nom).join(' i ');
+// Titulars que ara cobreix aquest professor (també els d'un titular que alhora era substitut)
+export const cobreix = (M, id) => Object.values(M.profs).filter(p => p.fora && M.quiFa(p.id) === id);
+
+// quiFa(id, sessió): qui ho fa ara. Si s'encadenen, el darrer; si fessin una volta, es deixa com estava
+function quiFaAmb(profs, sessions = []) {
+  const subs = {};
+  for (const p of Object.values(profs)) if (p.substitueix) (subs[p.substitueix] ||= []).push(p);
+  for (const l of Object.values(subs)) l.sort((a, b) => String(a.app?.creat || a.app?.editat || '').localeCompare(String(b.app?.creat || b.app?.editat || '')) || a.id.localeCompare(b.id));
+  // Amb dos substituts: el que ja té aquella mateixa sessió, o l'únic que fa aquella assignatura; si no, el primer que hi va haver
+  const tria = (l, s) => {
+    if (l.length < 2 || !s) return l[0];
+    const mateixa = l.filter(p => sessions.some(x => x.profId === p.id && mateixLloc(x, s)));
+    const assig = s.grup ? l.filter(p => (p.especialitats || []).some(e => normalitza(e) === normalitza(s.grup.assig))) : [];
+    return mateixa[0] || (assig.length === 1 ? assig[0] : l[0]);
+  };
+  return (id, s) => {
+    const inici = profs[id]?.id || id, vist = new Set([inici]);
+    let ara = inici;
+    while (subs[ara]) {
+      ara = tria(subs[ara], s).id;
+      if (vist.has(ara)) return inici;
+      vist.add(ara);
+    }
+    return ara;
+  };
 }
+const mateixLloc = (a, b) => a.tipus === b.tipus && a.dia === b.dia && a.ini === b.ini && a.fi === b.fi && a.espaiId === b.espaiId;
+const mateixesDates = (a, b) => (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
+// El nom del titular dins un títol («Tutoria / Marc Vidal») canviat pel del substitut. seva: la sessió és del titular
+function canviaNom(titol, t, nou, profs, seva) {
+  const meus = new Set([...mots(t.complet), ...mots(t.nom)]), l = [...titol.matchAll(/[\p{L}\p{M}·'’]+/gu)];
+  for (let i = 0; i < l.length; i++) {
+    let j = i;
+    const junts = k => /^\s+$/.test(titol.slice(l[k].index + l[k][0].length, l[k + 1]?.index ?? 0));
+    if (!meus.has(normalitza(l[i][0]))) continue;
+    while (j + 1 < l.length && junts(j) && meus.has(normalitza(l[j + 1][0]))) j++;
+    const tros = l.slice(i, j + 1).map(x => normalitza(x[0]));
+    // «Maria Antònia Vidal» no és cap altra Maria Antònia
+    const altre = j + 1 < l.length && junts(j) && /^\p{Lu}/u.test(l[j + 1][0]);
+    const unic = tros.length > 1 && Object.values(profs).filter(p => conte(mots(p.complet || p.nom), tros)).length <= 1;
+    if (!altre && (unic || (seva && (tros.length > 1 || tros[0] === mots(t.nom)[0])))) return titol.slice(0, l[i].index) + nou + titol.slice(l[j].index + l[j][0].length);
+    i = j;
+  }
+  return titol;
+}
+// Què és una sessió no lectiva sense dir de qui («Tutoria - Joan» i «Tutoria / Joan Pascual» són la mateixa)
+const queEs = (titol, p) => { const n = new Set([...mots(p?.complet), ...mots(p?.nom), 'de', 'd', 'del', 'amb', 'i']); return mots(titol).map(m => m.replace(/^tutories$/, 'tutoria')).filter(m => !n.has(m)).join(' '); };
+const mateixaClasse = (a, b, p) => a.tipus === 'nl' ? queEs(a.titol, p) === queEs(b.titol, p)
+  : a.grup === b.grup || (a.grup.assignatura === b.grup.assignatura && a.alumnes.length > 0 && a.alumnes.length === b.alumnes.length && a.alumnes.every(x => b.alumnes.includes(x)));
+
+// Les sessions, cadascuna a nom de qui la fa ara. No modifica les que rep
+function reparteix(base, profs) {
+  const quiFa = quiFaAmb(profs, base), fora = Object.values(profs).filter(p => quiFa(p.id) !== p.id), out = [], seves = [];
+  if (!fora.length) return base;
+  for (const s of base) {
+    const de = s.profId || (s.tipus === 'nl' && !s.equipId ? profDelTitol({ profs }, s.titol) : ''), a = de && quiFa(de, s);
+    let titol = s.titol;
+    if (s.tipus === 'nl') for (const t of fora) titol = canviaNom(titol, t, profs[quiFa(t.id, s)].nom, profs, t.id === de);
+    if (!a || a === de) out.push(titol === s.titol ? s : { ...s, titol });
+    else seves.push({ x: { ...s, titol, profId: s.profId ? a : '', deProf: de }, a });
+  }
+  // El Gwido pot tenir la mateixa sessió a nom de tots dos: surt una vegada, a nom del substitut
+  for (const { x, a } of seves) {
+    const i = out.findIndex(y => mateixLloc(x, y) && mateixesDates(x, y) && mateixaClasse(x, y, profs[a]) && (y.profId || profDelTitol({ profs }, y.titol || '')) === a && y.deProf !== x.deProf);
+    if (i < 0) { out.push(x); continue; }
+    const y = out[i];
+    out[i] = { ...y, fos: [...(y.fos || []), x.id], des: !x.des || !y.des ? null : x.des < y.des ? x.des : y.des, fins: !x.fins || !y.fins ? null : x.fins > y.fins ? x.fins : y.fins };
+  }
+  return out;
+}
+
+// Aplica les substitucions actives al model acabat de llegir (js/horaris.js, carregaModel)
+export function aplicaSubstitucions(M) {
+  M.base = M.sessions;
+  M.quiFa = quiFaAmb(M.profs, M.base);
+  for (const p of Object.values(M.profs)) p.fora = M.quiFa(p.id) !== p.id;
+  if (!Object.values(M.profs).some(p => p.fora)) return M;
+  M.sessions = reparteix(M.base, M.profs);
+  const per = new Map(M.sessions.flatMap(s => [s.id, ...(s.fos || [])].map(id => [id, s])));
+  for (const g of Object.values(M.grups)) {
+    g.sessions = [...new Set(g.sessions.map(s => { const n = per.get(s.id); return !n || n === s ? s : n.grup === g ? n : { ...s, profId: n.profId, deProf: s.profId }; }))];
+    const a = g.titularId && M.quiFa(g.titularId, g.sessions[0] && M.base.find(s => s.id === g.sessions[0].id));
+    if (a && a !== g.titularId) Object.assign(g, { deTitular: g.titularId, titularId: a, titular: M.profs[a].complet || M.profs[a].nom });
+  }
+  for (const e of Object.values(M.equips)) {
+    const l = String(e.membres || '').split(',').map(m => m.trim());
+    const nous = l.map(m => { const p = Object.values(M.profs).find(x => x.fora && normalitza(x.complet) === normalitza(m)); return p ? M.profs[M.quiFa(p.id)].complet : m; });
+    if (nous.join() !== l.join()) e.membres = nous.filter((m, i) => nous.findIndex(x => normalitza(x) === normalitza(m)) === i).join(', ');
+  }
+  return M;
+}
+// Les sessions que el Gwido té a nom d'un professor, encara que ara les faci un altre
+export const sessionsPropies = (M, id) => M.base.filter(s => s.profId === id);
 
 // El que encara té assignat qui es dona de baixa, en frases curtes
 async function queTeAssignat(M, p) {
-  const n = (x, un, mes) => `${x} ${x === 1 ? un : mes}`, sess = M.sessions.filter(s => s.profId === p.id), cl = sess.filter(s => s.tipus === 'l');
+  const n = (x, un, mes) => `${x} ${x === 1 ? un : mes}`, sess = sessionsPropies(M, p.id), cl = sess.filter(s => s.tipus === 'l');
   const [T, A] = await Promise.all([dades('tutories').catch(() => null), ambServidor ? acces.tots().catch(() => []) : []]);
   const al = new Set(cl.flatMap(s => s.alumnes)).size, nl = sess.length - cl.length;
   const nT = Object.values(T?.tutors || {}).filter(t => (M.profs[t]?.id || t) === p.id).length;
   const te = [cl.length && n(cl.length, 'classe', 'classes') + ` a l'horari${al ? ` (${n(al, 'alumne', 'alumnes')})` : ''}`, nl && n(nl, 'tutoria o reunió', 'tutories o reunions'), nT && `${n(nT, 'alumne', 'alumnes')} de tutoria`].filter(Boolean);
   const subs = substitutsDe(M, p.id).map(s => s.complet || s.nom);
   return [te.length && `Encara té ${te.length > 1 ? te.slice(0, -1).join(', ') + ' i ' + te.at(-1) : te[0]}.`,
-    subs.length && `${subs.join(' i ')} ${subs.length === 1 ? 'el continua' : 'el continuen'} substituint.`,
+    subs.length && `${subs.join(' i ')} ${segons(p, 'el', 'la', 'el/la')} ${subs.length === 1 ? 'continua' : 'continuen'} substituint.`,
     A.some(x => x.prof_id && (M.profs[x.prof_id]?.id || x.prof_id) === p.id) && 'Encara podrà entrar a l\'app: l\'accés es treu a «Accessos».'].filter(Boolean);
 }
 
@@ -196,11 +302,11 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
   const base = { telefon: (G.telefons || [])[0] || '', correuPersonal: (G.correus || []).find(c => c !== (p?.correu || '')) || '' };
   // Primera vegada que s'edita: es proposen les especialitats del Gwido i les de les classes que fa
   const noms = esp.especialitats.map(e => e.nom).filter(n => !activitatDe(n)); // les activitats puntuals no són cap especialitat
-  const proposades = p && !p.app ? [...new Set([...(G.especialitats || []).map(x => x.nom), ...M.sessions.filter(s => s.profId === p.id && s.grup).map(s => s.grup.assig)])].filter(n => noms.includes(n)) : [];
+  const proposades = p && !p.app ? [...new Set([...(G.especialitats || []).map(x => x.nom), ...sessionsPropies(M, p.id).filter(s => s.grup).map(s => s.grup.assig)])].filter(n => noms.includes(n)) : [];
   const v = {
     nom: delGwido ? nomG : app.nom || '', llinatges: delGwido ? llinG : app.llinatges || '',
     correu: correuG || app.correu || '', correuPersonal: app.correuPersonal ?? base.correuPersonal, telefon: app.telefon ?? base.telefon,
-    especialitats: [...(app.especialitats || proposades)], departament: app.departament || '', substitueix: p?.substitueix || '',
+    especialitats: [...(app.especialitats || proposades)], departament: app.departament || '', substitueix: p?.substitueix || '', tractament: app.tractament || '',
   };
   for (const [k, x] of Object.entries(inicial)) if (x?.length && !(delGwido && (k === 'nom' || k === 'llinatges')) && !(k === 'correu' && correuG)) v[k] = x;
   // Substitut que ara mateix no substitueix ningú (la substitució s'ha acabat)
@@ -213,20 +319,21 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
   const altres = Object.values(M.profs).filter(x => x.id !== p?.id && (!x.ex || x.id === v.substitueix)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k])}" autocomplete="off" ${extra}></label>`;
   const fix = 'readonly tabindex="-1"';
-  modal(`<h2>${p ? 'Edita el professor/a' : 'Afegeix un professor/a'}</h2>
+  modal(`<h2>${p ? segons(p, 'Edita el professor', 'Edita la professora', 'Edita el professor/a') : 'Afegeix un professor/a'}</h2>
     <form class="form pf" data-f novalidate>
       ${inp('nom', 'Nom', 'text', delGwido ? fix : 'required')}${inp('llinatges', 'Llinatges', 'text', delGwido ? fix : 'required')}
       <div class="full pf-dup note warn" data-dup hidden></div>
       ${inp('correu', 'Correu del centre', 'email', correuG ? fix : '')}${inp('correuPersonal', 'Correu personal', 'email')}
       ${inp('telefon', 'Telèfon', 'tel')}
-      ${delGwido ? `<p class="pf-nota pf-costat">El nom${correuG ? ' i el correu del centre venen' : ' ve'} del Gwido: si no ${correuG ? 'són correctes, canviau‑los' : 'és correcte, canviau‑lo'} allà.</p>` : '<p class="pf-nota pf-costat">Aquestes dades només les veu l\'equip directiu. No es crea cap accés a l\'app ni s\'envia cap correu.</p>'}
+      <div data-lloc-tracte><fieldset class="pf-tracte" data-tracte><legend>Tractament</legend>${[['m', 'Professor'], ['f', 'Professora'], ['', 'Sense indicar']].map(([k, n]) => `<label><input type="radio" name="tractament" value="${k}" ${v.tractament === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset></div>
+      ${delGwido ? `<p class="pf-nota full">El nom${correuG ? ' i el correu del centre venen' : ' ve'} del Gwido: si no ${correuG ? 'són correctes, canviau‑los' : 'és correcte, canviau‑lo'} allà.</p>` : '<p class="pf-nota full">Aquestes dades només les veu l\'equip directiu. No es crea cap accés a l\'app ni s\'envia cap correu.</p>'}
       <h3 class="full">Què farà</h3>
       <label>Especialitats<select data-esp></select></label>
       <label>Departament<select name="departament"><option value="">—</option>${deps.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select></label>
       <div class="full pf-triades" data-triades></div>
       <div class="full pf-subs">
-        <label class="chk"><input type="checkbox" name="substitut" ${v.substitueix || p?.substitut ? 'checked' : ''}><span><b>Substitut/a</b><small>${lliure && darrera ? `Va substituir ${esc(darrera.titular?.nom || darrera.nom)} fins al ${dataCurta(darrera.fins)}. ` : ''}Sense marcar, és un professor permanent.</small></span></label>
-        <label data-titular hidden>Substitueix a<select name="substitueix"><option value="">${lliure ? 'Ara no substitueix ningú' : '— Triau el professor —'}</option>${altres.map(x => `<option value="${esc(x.id)}" ${x.id === v.substitueix ? 'selected' : ''}>${esc(x.complet || x.nom)}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" name="substitut" ${v.substitueix || p?.substitut ? 'checked' : ''}><span><b data-mot-subs>${majuscula(substitutA(v))}</b><small>${lliure && darrera ? `Va substituir ${esc(darrera.titular?.nom || darrera.nom)} fins al ${dataCurta(darrera.fins)}. ` : ''}Sense marcar, és professorat permanent.</small></span></label>
+        <label data-titular hidden>Substitueix a<select name="substitueix"><option value="">${lliure ? 'Ara no substitueix ningú' : '— Triau el professor —'}</option>${altres.map(x => `<option value="${esc(x.id)}" ${x.id === v.substitueix ? 'selected' : ''}>${esc(x.complet || x.nom)}${x.fora && x.id !== v.substitueix ? ' (de baixa)' : ''}</option>`).join('')}</select></label>
       </div>
       ${p ? `<div class="full pf-subs">
         <label class="chk"><input type="checkbox" name="baixa" ${app.baixa && !inicial.reactiva ? 'checked' : ''}><span><b>Donar de baixa</b><small>Ja no treballa al centre. Les dades es guarden.</small></span></label>
@@ -252,7 +359,15 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     pintaEsp();
     $('[data-esp]', f).onchange = e => { if (e.target.value) { triades = [...triades, e.target.value]; pintaEsp(); error(''); } };
     $('[data-triades]', f).onclick = e => { const b = e.target.closest('[data-treu]'); if (b) { triades = triades.filter(n => n !== b.dataset.treu); pintaEsp(); $('[data-esp]', f).focus(); } };
-    const mostraTitular = () => { $('[data-titular]', f).hidden = !f.elements.substitut.checked; if (!f.elements.substitut.checked) f.elements.substitueix.value = ''; error(''); };
+    // Tractament: si falta i es marca «Substitut/a» o «Donar de baixa», el camp es posa allà mateix (és opcional)
+    const qui = () => ({ tractament: val('tractament') }), tracte = $('[data-tracte]', f);
+    const posaTracte = () => {
+      const on = qui().tractament ? null : ['baixa', 'substitut'].map(k => f.elements[k]).find(x => x?.checked);
+      const lloc = on ? on.closest('.pf-subs') : $('[data-lloc-tracte]', f);
+      if (tracte.parentNode !== lloc) lloc.append(tracte);
+    };
+    tracte.onchange = () => { $('[data-mot-subs]', f).textContent = majuscula(substitutA(qui())); if (f.elements.baixa) pintaBaixa(); };
+    const mostraTitular = () => { $('[data-titular]', f).hidden = !f.elements.substitut.checked; if (!f.elements.substitut.checked) f.elements.substitueix.value = ''; posaTracte(); error(''); };
     f.elements.substitut.onchange = mostraTitular;
     mostraTitular();
 
@@ -262,13 +377,14 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     const pintaBaixa = async () => {
       const box = $('[data-avis-baixa]', f);
       $('[data-dia-baixa]', f).hidden = box.hidden = !cb.checked;
+      posaTracte();
       error('');
       if (!cb.checked) return;
       const dia = dataB.value, efectiva = !!dia && dia <= isoDia(new Date());
       feina ||= queTeAssignat(M, p);
-      const linies = [dia && (efectiva ? `Des del ${dataCurta(dia)}, inclòs, consta com a exprofessor/a.` : `Continua actiu fins al dia abans. El ${dataCurta(dia)} passa a exprofessor/a tot sol.`), ...await feina];
+      const linies = [dia && (efectiva ? `Des del ${dataCurta(dia)}, inclòs, consta com a ${exprof(qui())}.` : `Continua actiu fins al dia abans. El ${dataCurta(dia)} passa a ${exprof(qui())} automàticament.`), ...await feina];
       const titular = f.elements.substitut.checked && f.elements.substitueix.selectedOptions[0]?.value ? f.elements.substitueix.selectedOptions[0].text : '';
-      if (titular) linies.push(`La substitució de ${titular} s'acaba el mateix dia.`);
+      if (titular) linies.push(`La substitució ${deNom(titular)} s'acaba el mateix dia.`);
       if (cb.checked && dia === dataB.value) box.innerHTML = linies.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     };
     if (cb) {
@@ -285,7 +401,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     const pintaDup = () => {
       const { iguals, semblants } = com(), l = [...iguals, ...semblants].slice(0, 3), box = $('[data-dup]', f);
       box.hidden = !l.length;
-      box.innerHTML = l.map(x => `<div><span>${x.ex ? (iguals.includes(x) ? 'És exprofessor/a' : 'Hi ha un exprofessor/a semblant') : iguals.includes(x) ? 'Ja és al professorat' : 'N\'hi ha un de semblant'}: <b>${esc(x.complet || x.nom)}</b>${x.ex ? `, baixa el ${dataCurta(x.baixa)}` : ''}</span><button type="button" class="btn btn-sm btn-ghost" data-edita-dup="${esc(x.id)}">${x.ex ? 'Torna a donar-lo d\'alta' : 'Edita la seva fitxa'}</button></div>`).join('');
+      box.innerHTML = l.map(x => `<div><span>${x.ex ? (iguals.includes(x) ? `És ${exprof(x)}` : `Hi ha ${segons(x, 'un exprofessor', 'una exprofessora', 'un exprofessor/a')} semblant`) : iguals.includes(x) ? 'Ja és al professorat' : 'N\'hi ha un de semblant'}: <b>${esc(x.complet || x.nom)}</b>${x.ex ? `, baixa el ${dataCurta(x.baixa)}` : ''}</span><button type="button" class="btn btn-sm btn-ghost" data-edita-dup="${esc(x.id)}">${x.ex ? segons(x, 'Torna a donar-lo d\'alta', 'Torna a donar-la d\'alta', 'Torna a donar d\'alta') : 'Edita la seva fitxa'}</button></div>`).join('');
     };
     f.elements.nom.oninput = f.elements.llinatges.oninput = () => { pintaDup(); error(''); };
     $('[data-dup]', f).onclick = e => { const b = e.target.closest('[data-edita-dup]'); if (b) formulariProfessor(b.dataset.editaDup, enFet, { ...escrit(), reactiva: !!M.profs[b.dataset.editaDup]?.ex }); };
@@ -299,9 +415,9 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       if (!delGwido && !triades.length) return error('Triau almenys una especialitat.', $('[data-esp]', f));
       const titular = f.elements.substitut.checked ? val('substitueix') : '';
       if (f.elements.substitut.checked && !titular && !lliure) return error('Triau a quin professor substitueix.', f.elements.substitueix);
-      if (titular && p && M.profs[titular]?.substitueix === p.id) return error(`${M.profs[titular].complet || M.profs[titular].nom} ja consta com a substitut d'aquest professor.`, f.elements.substitueix);
+      if (titular && p && M.profs[titular]?.substitueix === p.id) return error(`${M.profs[titular].complet || M.profs[titular].nom} ja consta com a ${substitutA(M.profs[titular])} ${deNom(p.complet || p.nom)}.`, f.elements.substitueix);
       const { iguals, semblants } = com();
-      if (iguals.length) return error(iguals[0].ex ? `${iguals[0].complet || iguals[0].nom} és exprofessor/a. Tornau-lo a donar d'alta en lloc d'afegir-lo un altre pic.` : `${iguals[0].complet || iguals[0].nom} ja és al professorat. Editau la seva fitxa en lloc d'afegir-lo un altre pic.`, f.elements.llinatges);
+      if (iguals.length) return error(iguals[0].ex ? `${iguals[0].complet || iguals[0].nom} és ${exprof(iguals[0])}. ${segons(iguals[0], "Tornau-lo a donar d'alta en lloc d'afegir-lo", "Tornau-la a donar d'alta en lloc d'afegir-la", "Tornau-ne a donar d'alta la fitxa en lloc d'afegir-la")} un altre pic.` : `${iguals[0].complet || iguals[0].nom} ja és al professorat. Editau la seva fitxa en lloc d'afegir-ne una altra.`, f.elements.llinatges);
       if (cb?.checked && (!dataB.value || !dataB.checkValidity())) return error('Posau la data de la baixa.', dataB);
       const baixa = cb?.checked ? dataB.value : '', efectiva = esBaixa({ baixa });
       const nous = semblants.filter(x => !(app.noEs || []).includes(x.id));
@@ -311,6 +427,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       const x = { ...app, id: app.id || p?.id || 'app-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         nom: val('nom'), llinatges: val('llinatges'), correu: correuG ? '' : val('correu'), correuPersonal: val('correuPersonal'), telefon: val('telefon'),
         especialitats: triades, departament: val('departament'), substitut: f.elements.substitut.checked, substitueix: titular, editat: ara };
+      if (val('tractament')) x.tractament = val('tractament'); else delete x.tractament;
       // Es torna a obrir la darrera substitució: ja no consta com a acabada
       let acabades = llistaAcabades(M, p);
       if (titular && lliure && darrera && (darrera.titular?.id || darrera.id) === titular) acabades = acabades.slice(0, -1);
@@ -329,16 +446,16 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       else if (delGwido) { delete x.dadesGwido; for (const k of ['telefon', 'correuPersonal']) if (x[k] === base[k]) delete x[k]; }
       const b = $('[data-desa]', f);
       b.disabled = true;
-      try { await desa(x); dlg.close(); toast(!p ? 'Professor/a afegit' : baixa && baixa !== app.baixa ? (efectiva ? 'Donat de baixa' : 'Baixa programada') : !baixa && app.baixa ? 'Tornat a donar d\'alta' : 'Professor/a desat'); enFet(p?.id || x.id); }
+      try { await desa(x); dlg.close(); toast(!p ? segons(x, 'Professor afegit', 'Professora afegida', 'Fitxa afegida') : baixa && baixa !== app.baixa ? (efectiva ? segons(x, 'Donat de baixa', 'Donada de baixa', 'Baixa desada') : 'Baixa programada') : !baixa && app.baixa ? segons(x, 'Tornat a donar d\'alta', 'Tornada a donar d\'alta', 'Alta desada') : 'Fitxa desada'); enFet(p?.id || x.id); }
       catch (e2) { b.disabled = false; error('No s\'ha pogut desar: ' + e2.message); }
     };
     const es = $('[data-esborra]', f);
     if (es) es.onclick = async () => {
       const T = await dades('tutories').catch(() => null);
-      const nT = Object.values(T?.tutors || {}).filter(t => t === p.id).length, nS = M.sessions.filter(s => s.profId === p.id).length, subs = substitutsDe(M, p.id);
-      const us = [nS && `fa ${nS} ${nS === 1 ? 'classe' : 'classes'} a l'horari`, nT && `és tutor de ${nT} ${nT === 1 ? 'alumne' : 'alumnes'}`, subs.length && `té de substitut/a ${subs.map(s => s.complet || s.nom).join(' i ')}`].filter(Boolean);
-      if (!await confirma(`S'esborraran les dades de ${p.complet || p.nom} desades a l'app. No es pot desfer.${us.length ? `\nAtenció: ${us.join(', ')}.` : ''}`, { titol: 'Esborrar el professor/a?', ok: 'Esborra', perill: true })) return;
-      try { await esborra(p.app.id); dlg.close(); toast('Professor/a esborrat'); enFet(''); }
+      const nT = Object.values(T?.tutors || {}).filter(t => t === p.id).length, nS = sessionsPropies(M, p.id).length, subs = substitutsDe(M, p.id);
+      const us = [nS && `fa ${nS} ${nS === 1 ? 'classe' : 'classes'} a l'horari`, nT && `és ${segons(p, 'tutor', 'tutora')} de ${nT} ${nT === 1 ? 'alumne' : 'alumnes'}`, subs.length && `té de ${subs.length > 1 ? (subs.every(s => s.app?.tractament === 'f') ? 'substitutes' : 'substituts') : substitutA(subs[0])} ${subs.map(s => s.complet || s.nom).join(' i ')}`].filter(Boolean);
+      if (!await confirma(`S'esborraran les dades de ${p.complet || p.nom} desades a l'app. No es pot desfer.${us.length ? `\nAtenció: ${us.join(', ')}.` : ''}`, { titol: 'Esborrar la fitxa?', ok: 'Esborra', perill: true })) return;
+      try { await esborra(p.app.id); dlg.close(); toast('Fitxa esborrada'); enFet(''); }
       catch (e2) { error('No s\'ha pogut esborrar: ' + e2.message); }
     };
     if (!p) f.elements.nom.focus();
