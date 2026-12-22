@@ -239,18 +239,27 @@ async function professorsDelCentre() {
   return { M, admin, llista: tots.filter(x => !ex(x)), exs: tots.filter(ex) };
 }
 
-/* Què ensenya: el que diu la seva fitxa; si no s'hi ha posat res, l'instrument del calendari i les dues
- * assignatures que més fa (els conjunts i les agrupacions, només si no fa res més). */
-function queEnsenya(x, M, esp, detectats) {
-  if (x.p?.especialitats?.length) return x.p.especialitats;
-  const noms = detectats.filter(d => mateixaPersona(d.nom, x.nom)).flatMap(d => d.especialitats.flatMap(e => e.split('/')))
-    .map(e => esp.especialitats.find(y => y.nom.toLowerCase() === nomEsp(e.trim()))?.nom || e.trim());
-  const n = {};
-  for (const s of M?.sessions || []) if (s.profId === x.id && s.grup?.assig) n[s.grup.assig] = (n[s.grup.assig] || 0) + 1;
-  const fa = Object.keys(n).sort((a, b) => n[b] - n[a]);
-  const dep = a => esp.especialitats.find(e => e.nom === a)?.departament;
-  const propies = [...new Set([...noms, ...fa.filter(a => dep(a) && dep(a) !== 'conjunt')])];
-  return propies.length ? propies.slice(0, 2) : fa.slice(0, 1);
+/* Què ensenya: les especialitats de la seva fitxa i totes les assignatures de les classes que l'horari posa al seu
+ * nom (o al d'un equip docent on és), sense repetir-ne cap i amb l'instrument primer. Una assignatura és una sola
+ * encara que el Gwido en faci una per programa o per grup («Banda jove» i «Banda elemental» són «Banda»); els grups
+ * d'iniciació afegeixen «Iniciació a la música» o «a la dansa». Les reunions i tutories no hi compten.
+ * L'instrument del calendari públic només s'hi afegeix si no se'n veu tot l'horari (tot: el veu l'equip directiu). */
+const nomAssig = (a, esp) => {
+  const n = String(a || '').replace(/ jove$/i, '').trim(), net = normalitza(nomEsp(n));
+  return esp.especialitats.find(e => normalitza(e.nom) === net)?.nom || n.charAt(0).toUpperCase() + n.slice(1);
+};
+function queEnsenya(x, M, esp, detectats, tot) {
+  const noms = detectats.filter(d => mateixaPersona(d.nom, x.nom)).flatMap(d => d.especialitats.flatMap(e => e.split('/'))).map(e => nomAssig(e, esp));
+  const equips = new Set(Object.values(M?.equips || {}).filter(e => String(e.membres || '').split(',').some(m => m.trim() && mateixaPersona(m, x.nom))).map(e => e.id));
+  const n = {}, suma = a => { if (a) n[a] = (n[a] || 0) + 1; };
+  for (const s of M?.sessions || []) if (s.tipus === 'l' && (s.profId === x.id || equips.has(s.equipId))) {
+    suma(nomAssig(s.grup.assig, esp));
+    if (s.grup.permanent && /^Iniciació/.test(s.grup.programa)) suma(/dansa/i.test(s.grup.programa + s.grup.assig) ? 'Iniciació a la dansa' : 'Iniciació a la música');
+  }
+  const instrument = a => { const d = esp.especialitats.find(e => e.nom === a)?.departament; return !!d && !['teorica', 'conjunt'].includes(d); };
+  const fa = Object.keys(n).sort((a, b) => noms.includes(b) - noms.includes(a) || instrument(b) - instrument(a) || n[b] - n[a] || a.localeCompare(b, 'ca'));
+  const totes = [...new Set([...(x.p?.especialitats || []).map(e => nomAssig(e, esp)), ...(tot && fa.length ? [] : noms), ...fa])];
+  return totes.filter(a => a !== 'Dansa' || !totes.some(b => /^Dansa ./.test(b))); // «Dansa» ja ho diu «Dansa moderna»
 }
 
 async function vistaProfessorat() {
@@ -263,10 +272,10 @@ async function vistaProfessorat() {
   const professors = () => `
     ${admin && M?.exprofessorsError ? `<p class="note warn">Els professors i les famílies encara poden veure exprofessors a la llista: no s'ha pogut desar quins s'han d'amagar (${esc(M.exprofessorsError)}).</p>` : ''}
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
-    <section class="card pq-llista" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
-      const que = queEnsenya(x, M, esp, detectats).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
+    <section class="card pq-llista pq-profs" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
+      const que = queEnsenya(x, M, esp, detectats, admin).map(a => a.replace(/ /g, '\u00a0')).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
       const ex = i >= llista.length;
-      return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ')))}">
+      return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ').replace(/\u00a0/g, ' ')))}">
         <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}${ex ? '<small class="pq-marca">Exprofessor/a</small>' : ''}</span>
         ${que ? `<small>${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
       <p class="pq-buit" data-buit role="status" ${llista.length ? 'hidden' : ''}>Encara no hi ha cap professor.</p></section>`;
