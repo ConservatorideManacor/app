@@ -700,7 +700,11 @@ export async function vistaConfiguracio(main) {
   if (mk && d.families?.[+mk[1]]) itinTriat[d.families[+mk[1]].clau] = mk[2];
   pinta();
   if (esborrany) marca();
-  if (p3) setTimeout(() => obre(decodeURIComponent(p3)));
+  // «#/configuracio/ensenyaments/nou-f3»: afegeix ja un programa nou a la família 3 (des d'Ensenyaments i programes)
+  const nouP = p3 && /^nou-f(\d+)$/.exec(p3);
+  if (nouP) setTimeout(() => { history.replaceState(null, '', '#/configuracio/ensenyaments'); obre('f' + nouP[1]); $(`[data-afegeix="families.${nouP[1]}.programes"]`, form)?.click();
+    const n = (d.families[+nouP[1]]?.programes || []).length - 1; $(`[data-c="families.${nouP[1]}.programes.${n}.nom"]`, form)?.select(); });
+  else if (p3) setTimeout(() => obre(decodeURIComponent(p3)));
   // Obri un apartat (i els que el contenen), hi porta la vista i hi posa el cursor
   const obre = k => {
     const det = k && $(`details[data-k="${CSS.escape(k)}"]`, form);

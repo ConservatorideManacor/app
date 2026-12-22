@@ -48,8 +48,24 @@ async function vistaInici() {
   return vistaPortadaAdmin(main, P);
 }
 
+// Petit diàleg per triar la família on va el programa nou
+function triaFamilia(fs) {
+  return new Promise(res => {
+    const dlg = document.createElement('dialog');
+    dlg.style.width = "min(460px, calc(100vw - 32px))";
+    dlg.innerHTML = `<form method="dialog" style="padding:20px"><h2 style="margin-top:0">Afegeix programa</h2>
+      <p class="muted">On va el programa nou? Després en posareu el nom, el preu i les assignatures.</p>
+      <div class="stack" style="gap:8px">${fs.map(x => `<button class="btn btn-ghost" style="justify-content:flex-start" value="${x.i}">${esc(x.f.nom)} <small class="muted">· ${x.f.programes.length} programes</small></button>`).join('')}</div>
+      <p style="margin:14px 0 0;text-align:right"><button class="btn btn-ghost" value="">Cancel·la</button></p></form>`;
+    document.body.append(dlg);
+    dlg.onclose = () => { const v = dlg.returnValue; dlg.remove(); res(v === '' || v == null ? null : +v); };
+    dlg.showModal();
+  });
+}
+
 async function vistaEnsenyaments() {
   const ens = await dades('ensenyaments');
+  const admin = !ambServidor || document.body.classList.contains('rol-admin');
   const euros = n => n.toLocaleString('ca', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const itinNom = nomItinerari;
   // Un curs d'un itinerari: assignatures obligatòries, opcionals i què afegeix la segona especialitat
@@ -75,7 +91,7 @@ async function vistaEnsenyaments() {
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Estudis</span><h1>Ensenyaments i programes</h1>
       <p>Programes, itineraris, cursos i assignatures, amb alumnes i preu.</p></div>
-      ${enllacosDrive(['programacions'])}</div>
+      <div class="page-head-accions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${admin ? `<button type="button" class="btn btn-sm" data-afegeix-prog>＋ Afegeix programa</button>` : ''}${enllacosDrive(['programacions'])}</div></div>
     <div class="grid g4" style="margin-bottom:16px">
       ${ens.families.filter(f => f.clau !== 'acces').map(f => `<a class="card kpi" href="#/ensenyaments" data-salta="${f.clau}" style="text-decoration:none;color:inherit"><b>${total(f)}</b><span>${esc(f.nom)}</span></a>`).join('')}
     </div>
@@ -90,13 +106,21 @@ async function vistaEnsenyaments() {
             <summary><span class="ens-prog-nom">${esc(p.nom)}</span> ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</summary>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
             <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
+          ${f.programes && admin ? `<p style="margin:12px 0 0"><a class="btn btn-sm btn-ghost" href="#/configuracio/ensenyaments/nou-f${ens.families.indexOf(f)}">＋ Afegeix un programa a ${esc(f.nom)}</a></p>` : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
         <div class="grid g3">${ens.sistemesClassificacio.map(s => `<div><h3>${esc(s.nom)}</h3><ul style="margin:0;padding-left:18px;color:var(--ink-2)">${s.tipus.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
         <p class="note" style="margin-top:12px"><strong>SAC</strong>: ${esc(ens.variants.SAC)}</p>
       </div>
     </div>`;
-  main.onclick = e => {
+  main.onclick = async e => {
+    if (e.target.closest('[data-afegeix-prog]')) {
+      // A quina família (les que tenen programes: Sensibilització, Iniciació, Música a mida, Dansa…)
+      const fs = ens.families.map((f, i) => ({ f, i })).filter(x => x.f.programes);
+      const i = await triaFamilia(fs);
+      if (i != null) location.hash = `#/configuracio/ensenyaments/nou-f${i}`;
+      return;
+    }
     const t = e.target.closest('[data-itin]');
     if (t) {
       const [fam] = t.dataset.itin.split('|');
@@ -407,7 +431,9 @@ async function encamina() {
   main.focus({ preventScroll: true });
 }
 // Si es surt de Configuració amb canvis sense desar, es demana abans
-let hashActual = location.hash;
+// (sense «/nou-fN», que només serveix per afegir un programa en entrar-hi)
+const senseNou = h => h.replace(/\/nou-f\d+$/, '');
+let hashActual = senseNou(location.hash);
 addEventListener('hashchange', async () => {
   const nou = location.hash;
   if (canvisPendents(nou) && hashActual.startsWith('#/configuracio') && nou !== hashActual) {
@@ -416,7 +442,7 @@ addEventListener('hashchange', async () => {
     descartaCanvis();
     history.replaceState(null, '', nou);
   }
-  hashActual = nou;
+  hashActual = senseNou(nou);
   encamina();
 });
 if (ambServidor) {
