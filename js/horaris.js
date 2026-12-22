@@ -613,7 +613,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions · ${(n => `${n} grup${n === 1 ? '' : 's'}`)(new Set(lect.map(s => s.grup.id)).size)} · ${al.size} alumne${al.size === 1 ? '' : 's'}`;
     const p = M.profs[id], aProf = x => fitxa('professor', x, M.profs[x].complet || M.profs[x].nom), subs = substitutsDe(M, id);
     const fi = x => potEditarProfessorat() ? `<button type="button" class="btn btn-sm" data-fi-substitucio="${esc(x.id)}">Fi de la substitució${subs.length > 1 ? ` de ${esc(x.nom)}` : ''}</button>` : '';
-    if (p?.substitueix) resum = `<span class="hg-subs"><span><strong>Substitueix a</strong> ${aProf(p.substitueix)}</span>${fi(p)}</span>${resum}`;
+    if (p?.substitueix) resum = `<span class="hg-subs"><span><small class="pq-subs">substitut/a</small> <strong>de</strong> ${aProf(p.substitueix)}</span>${fi(p)}</span>${resum}`;
     else if (p?.substitut && !p.ex) resum = `<span class="hg-subs"><span><strong>Substitut/a</strong> · ara no substitueix ningú</span></span>${resum}`;
     if (subs.length) resum = `<span class="hg-subs"><span><strong>${subs.length === 1 ? 'Substitut/a' : 'Substituts'}:</strong> ${subs.map(x => aProf(x.id)).join(' i ')}</span>${subs.map(fi).join('')}</span>${resum}`;
     if (p?.baixa) resum = `<span class="hg-subs"><span>${p.ex ? `<strong>Exprofessor/a</strong> · baixa el ${dataCurta(p.baixa)}` : `<strong>Serà baixa</strong> el ${dataCurta(p.baixa)}`}</span></span>${resum}`;

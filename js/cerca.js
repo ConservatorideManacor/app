@@ -80,7 +80,7 @@ async function index() {
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
     for (const a of Object.values(M.alumnes)) l.push({ tipus: 'alumne', nom: a.nom, sub: a.grups.map(g => M.grups[g]?.permanent ? M.grups[g].mostra : '').filter(Boolean).slice(0, 3).join(' · '), href: h('alumne', a.id) });
-    for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app) && (!p.ex || admin)) l.push({ tipus: p.ex ? 'ex' : 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
+    for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app) && (!p.ex || admin)) l.push({ tipus: p.ex ? 'ex' : 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, subs: !!p.substitueix, href: h('professor', p.id) });
     for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, admin || !M.profs[g.titularId]?.ex ? g.titular : ''].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
     const assig = {};
     for (const g of Object.values(M.grups)) if (g.assig && g.cat !== 'act') (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes
@@ -131,7 +131,7 @@ function pinta() {
     const cap = x.tipus !== tipus ? `<li class="cerca-cap" role="presentation">${TIPUS[(tipus = x.tipus)]}</li>` : '';
     return `${cap}<li role="option" ${x.tipus === 'ex' ? 'class="cerca-ex" ' : ''}id="cerca-${i}" aria-selected="${i === sel}"><a href="${esc(x.href || '#')}" data-i="${i}" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[x.tipus === 'recent' ? x.orig : x.tipus] || ICONES.recent}"/></svg>
-      <span><strong>${esc(x.nom)}</strong>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.tipus === 'ex' ? '<small class="pq-marca">Exprofessor/a</small>' : ''}${x.tecla ? `<span class="cerca-k">${x.tecla.split(' ').map(t => `<kbd>${esc(t)}</kbd>`).join('')}</span>` : ''}</a></li>`;
+      <span><strong>${esc(x.nom)}</strong>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.tipus === 'ex' ? '<small class="pq-marca">Exprofessor/a</small>' : x.subs ? '<small class="pq-marca pq-subs">substitut/a</small>' : ''}${x.tecla ? `<span class="cerca-k">${x.tecla.split(' ').map(t => `<kbd>${esc(t)}</kbd>`).join('')}</span>` : ''}</a></li>`;
   }).join('');
   $('input', dlg).setAttribute('aria-activedescendant', 'cerca-' + sel);
 }

@@ -603,6 +603,9 @@ details.card[open] summary { margin-bottom: 8px; }
 .pq-llista .lk { color: inherit; font-weight: inherit; text-decoration-color: transparent; text-align: start; }
 .pq-llista .lk:hover, .pq-llista .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
 .pq-llista .pq-marca, .cerca-res .pq-marca, .fila-ex .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .74rem; white-space: nowrap; }
+/* Substitució activa: l'única etiqueta amb color */
+.pq-llista .pq-subs, .cerca-res .pq-subs, .hg-subs .pq-subs { padding: 1px 9px; border-radius: 999px; background: var(--t2); color: var(--t2i); font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.pq-llista .pq-subs { display: inline-block; margin-right: 4px; padding-block: 0; }
 .pq-llista .pq-num { margin-left: auto; white-space: nowrap; }
 .pq-buit { margin: 0; padding: 22px 12px; text-align: center; color: var(--ink-3); }
 /* Portàtils baixos: tota la llista sense scroll */

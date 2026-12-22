@@ -278,9 +278,11 @@ async function vistaProfessorat() {
     <section class="card pq-llista pq-profs" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
       const que = queEnsenya(x, M, esp, detectats, admin).map(a => a.replace(/ /g, '\u00a0')).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
       const ex = i >= llista.length;
+      // Davant de les assignatures: no ocupa cap línia més, per llarg que sigui el nom
+      const etiqueta = t ? `<b class="pq-subs" title="Substitueix a ${esc(nomT)}">substitut/a</b> ` : '';
       return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ').replace(/\u00a0/g, ' ')))}">
-        <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}${ex ? '<small class="pq-marca">Exprofessor/a</small>' : ''}</span>
-        ${que ? `<small>${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
+        <span class="pq-nom">${enllacProf(x, admin)}${ex ? '<small class="pq-marca">Exprofessor/a</small>' : ''}</span>
+        ${que || t ? `<small>${etiqueta}${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
       <p class="pq-buit" data-buit role="status" ${llista.length ? 'hidden' : ''}>Encara no hi ha cap professor.</p></section>`;
 
   // Cada especialitat amb qui la fa: els detectats al calendari públic i els que la tenen a la seva fitxa
