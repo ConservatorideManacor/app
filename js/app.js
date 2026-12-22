@@ -305,8 +305,15 @@ async function vistaProfessorat() {
       const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(x => x.p ? fitxa('professor', x.id, x.p.nom) : enllac(x.nom))];
       if (noms.length || (!admin && e.alumnes)) (per[e.departament] ||= []).push({ ...e, noms });
     }
-    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e =>
-      `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${e.noms.length ? `<small>${e.noms.join('\u00a0· ')}</small>` : ''}</li>`).join('')}</ul></div>`).join('')}</section>`;
+    // Un quadre per secció. Si només té una especialitat i es diu igual («Cant»), no es repeteix el nom
+    const profes = l => l.length ? `<p class="esp-profs">${l.map((n, i) => `<span>${n}${i < l.length - 1 ? '\u00a0·' : ''}</span>`).join(' ')}</p>` : '';
+    const num = e => `<small>${alumnes(e.alumnes)}</small>`;
+    return `<div class="esp-seccions">${Object.entries(per).map(([dep, l]) => {
+      const titol = esp.departaments[dep] || 'Altres';
+      if (l.length === 1 && normalitza(l[0].nom) === normalitza(titol)) return `<section class="card esp-seccio"><div class="esp-cap"><h2>${esc(titol)}</h2>${num(l[0])}</div>${profes(l[0].noms)}</section>`;
+      return `<section class="card esp-seccio"><h2>${esc(titol)}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e =>
+        `<li><div class="esp-cap"><h3>${esc(e.nom)}</h3>${num(e)}</div>${profes(e.noms)}</li>`).join('')}</ul></section>`;
+    }).join('')}</div>`;
   };
 
   const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>
