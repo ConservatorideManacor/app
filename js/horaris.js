@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, activitatDe, nomEquip } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, RODA, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
@@ -23,6 +23,7 @@ export const CATS = {
   teoria: 'Llenguatge i teoria',
   rep: 'Repertori amb pianista',
   dansa: 'Dansa',
+  roda: RODA,
   act: 'Activitat puntual',
   nl: 'Tutories, assajos i reunions',
 };
@@ -146,7 +147,9 @@ const NO_LECTIU = /festiu|no lectiu|vacances|lliure disposici|festa escolar|susp
 
 function categoria(g) {
   const a = normalitza(g.assignatura);
-  if (nomGrup(g).programa === ACTIVITATS) return 'act';
+  const { programa } = nomGrup(g);
+  if (programa === ACTIVITATS) return 'act';
+  if (programa === RODA) return 'roda';
   if (/dansa/.test(a)) return 'dansa';
   if (/repertori/.test(a)) return 'rep';
   if (/llenguatge|harmonia|historia|fonaments|sensibilitzacio|analisi|acompanyament/.test(a)) return 'teoria';
@@ -485,7 +488,7 @@ export function obreSessio(s, tipus, M, iso = '') {
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
-    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${s.cat === 'act' ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>`}</div>
+    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>`}</div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>

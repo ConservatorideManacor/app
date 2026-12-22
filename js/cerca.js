@@ -1,5 +1,5 @@
 import { noHiEs, substitutA, elSubstitueix, marcaProf, nomsSubstituts } from './professorat.js';
-import { $, $$, esc, normalitza, dades, store, modal, nomGrup, ACTIVITATS } from './util.js';
+import { $, $$, esc, normalitza, dades, store, modal, nomGrup, ACTIVITATS, RODA } from './util.js';
 import { carregaModel } from './horaris.js';
 import { ambServidor } from './servidor.js';
 
@@ -90,7 +90,7 @@ async function index() {
   } else if (!document.body.classList.contains('rol-alumne')) {
     // Sense horaris: els grups del Gwido (sense professor ni aula)
     const { grups } = await dades('grups').catch(() => ({ grups: [] }));
-    for (const g of grups) l.push({ tipus: 'grup', nom: g.nom, sub: nomGrup(g).programa === ACTIVITATS ? ACTIVITATS : g.familia, href: '#/grups' });
+    for (const g of grups) l.push({ tipus: 'grup', nom: g.nom, sub: [ACTIVITATS, RODA].includes(nomGrup(g).programa) ? nomGrup(g).programa : g.familia, href: '#/grups' });
     // i les aules de cada seu
     const centre = await dades('centre').catch(() => ({}));
     for (const ed of centre.edificis || []) for (const e of ed.espais || []) l.push({ tipus: 'espai', nom: e.nom, sub: [ed.nom, e.capacitat ? `${e.capacitat} places` : ''].filter(Boolean).join(' · '), href: '#/centre' });

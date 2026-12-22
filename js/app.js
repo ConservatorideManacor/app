@@ -1,4 +1,4 @@
-import { nomItinerari, nomGrup, colorPrograma, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, activitatDe, nomEquip } from './util.js';
+import { nomItinerari, nomGrup, colorPrograma, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, RODA, activitatDe, nomPropi, nomEquip } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma, modal } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -105,7 +105,7 @@ async function vistaEnsenyaments() {
           ${f.programes ? f.programes.map(p => `<details class="ens-prog">
             <summary><span class="ens-prog-nom">${esc(p.nom)}</span> ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</summary>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
-            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${activitatDe(a.nom) ? `${esc(activitatDe(a.nom))} <span class="tag">activitat puntual</span>` : esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
+            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${activitatDe(a.nom) ? `${esc(activitatDe(a.nom))} <span class="tag">activitat puntual</span>` : esc(nomPropi(a.nom) || a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
           ${f.programes && admin ? `<p style="margin:12px 0 0"><a class="btn btn-sm btn-ghost" href="#/configuracio/ensenyaments/nou-f${ens.families.indexOf(f)}">＋ Afegeix un programa a ${esc(f.nom)}</a></p>` : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
@@ -167,9 +167,9 @@ async function vistaGrups() {
     const t = M.profs[x.titularId];
     return { prof: t ? fitxa('professor', t.id, t.complet || t.nom) : esc(x.titular || ''), quan: x.sessions.map(s => `${DC[s.dia]} ${hm(s.ini)}${M.espais[s.espaiId] ? ' · ' + fitxa('espai', s.espaiId, M.espais[s.espaiId].nom) : ''}`).join('<br>') };
   };
-  // El Gwido posa la Roda dins Iniciació; aquí les activitats puntuals van a part
-  const familia = g => nomGrup(g).programa === ACTIVITATS ? ACTIVITATS : g.familia;
-  const fams = [...new Set(grups.map(familia))].sort((a, b) => (a === ACTIVITATS) - (b === ACTIVITATS));
+  // El Gwido posa la Roda dins Iniciació; aquí va a part, com les activitats puntuals
+  const familia = g => { const p = nomGrup(g).programa; return p === ACTIVITATS || p === RODA ? p : g.familia; };
+  const fams = [...new Set(grups.map(familia))].sort((a, b) => (a === ACTIVITATS) - (b === ACTIVITATS)); // al final
   let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
@@ -285,8 +285,8 @@ async function professorsDelCentre() {
 /* Què ensenya: les especialitats de la seva fitxa i totes les assignatures de les classes que l'horari posa al seu
  * nom (o al d'un equip docent on és), sense repetir-ne cap i amb l'instrument primer. Una assignatura és una sola
  * encara que el Gwido en faci una per programa o per grup («Banda jove» i «Banda elemental» són «Banda»); els grups
- * d'iniciació afegeixen «Iniciació a la música» o «a la dansa». Ni les reunions i tutories ni les activitats puntuals
- * (la Roda d'instruments) no hi compten: aquestes surten a la fitxa del professor.
+ * d'iniciació afegeixen «Iniciació a la música» o «a la dansa». La Roda d'instruments és una
+ * assignatura a part. Ni les reunions i tutories ni les activitats puntuals no hi compten: surten a la fitxa del professor.
  * L'instrument del calendari públic només s'hi afegeix si no se'n veu tot l'horari (tot: el veu l'equip directiu). */
 const nomAssig = (a, esp) => {
   const n = String(a || '').replace(/ jove$/i, '').trim(), net = normalitza(nomEsp(n));
@@ -313,7 +313,7 @@ const ESP_ASSIG = [[/composició/i, 'Composició'], [/^(cant coral|coral)/i, 'Co
 const espDeAssig = a => ESP_ASSIG.filter(([r]) => r.test(a)).map(([, e]) => e);
 async function vistaProfessorat() {
   const [, , p2] = location.hash.split('/'), pest = PEST_PROF[p2] ? p2 : '';
-  const [esp, cal, centre, { M, admin, llista, exs }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
+  const [esp, cal, centre, { M, admin, llista, exs }, { grups: gr }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre(), dades('grups')]);
   // A les famílies i al professorat, amb qui fa ara les classes (js/professorat.js, partsAmbSubstituts)
   const detectats = (!admin && (M || await carregaModel().catch(() => null))?.d.detectats) || cal.professoratDetectat.professors;
   const alumnes = n => n ? `${n} ${n === 1 ? 'alumne' : 'alumnes'}` : 'sense alumnes';
@@ -337,10 +337,13 @@ async function vistaProfessorat() {
    * classe a l'horari; si el titular és de baixa, qui el substitueix. Les que no té ningú no surten (hi tornen totes soles
    * quan algú la té). Qui no veu tot l'horari no pot saber si una amb alumnes no té ningú: aquestes es deixen. */
   const esEx = nom => exs.some(x => mateixaPersona(nom, x.nom)) && !llista.some(x => mateixaPersona(nom, x.nom));
+  // La Roda no és cap especialitat del Gwido, però aquí hi surt amb qui la fa
+  const deRoda = gr.filter(g => nomGrup(g).programa === RODA).reduce((s, g) => s + g.alumnes, 0);
+  const totesEsp = esp.especialitats.some(e => e.nom === RODA) ? esp.especialitats : [...esp.especialitats, { nom: RODA, alumnes: deRoda, departament: 'teorica' }];
   const especialitats = () => {
     const per = {}, ensenya = llista.map(x => [x, new Set(queEnsenya(x, M, esp, [], admin).flatMap(a => [a, ...espDeAssig(a)]))]);
     const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
-    for (const e of esp.especialitats) if (!activitatDe(e.nom)) {
+    for (const e of totesEsp) if (!activitatDe(e.nom)) {
       const nom = e.nom.toLowerCase(), laFa = p => p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0]));
       const qui = detectats.filter(p => !esEx(p.nom) && laFa(p)), hiEs = x => qui.some(q => mateixaPersona(q.nom, x.nom) || (x.p && mateixaPersona(q.nom, `${x.p.complet} ${x.p.nom}`)));
       const deBaixa = exs.filter(x => x.p?.fora && detectats.some(p => mateixaPersona(p.nom, x.nom) && laFa(p))).map(x => M.quiFa(x.id));

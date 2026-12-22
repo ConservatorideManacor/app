@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe, nomPropi } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
@@ -604,8 +604,8 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
       const obl = tots.filter(a => a.obligatori && !a.inactiu);
       if (triables.length) {
         const marcats = new Set(v.apartats || []);
-        const checks = l => `<div class="checks">${l.map(a => `<label class="chk"><input type="checkbox" value="${esc(a.nom)}" ${marcats.has(a.nom) ? 'checked' : ''}> ${esc(activitatDe(a.nom) || a.nom)}${a.preu ? ` <small class="muted">${euros(a.preu)}</small>` : ''}</label>`).join('')}</div>`;
-        // La Roda d'instruments i similars, a part de les assignatures
+        const checks = l => `<div class="checks">${l.map(a => `<label class="chk"><input type="checkbox" value="${esc(a.nom)}" ${marcats.has(a.nom) ? 'checked' : ''}> ${esc(nomPropi(a.nom) || a.nom)}${a.preu ? ` <small class="muted">${euros(a.preu)}</small>` : ''}</label>`).join('')}</div>`;
+        // Les activitats puntuals, a part de les assignatures
         const acts = triables.filter(a => activitatDe(a.nom)), assigs = triables.filter(a => !activitatDe(a.nom));
         tria.innerHTML = (assigs.length ? `<span class="lbl">${/sessió/.test(assigs[0].nom) ? 'Sessions setmanals' : 'Assignatures'}</span>${checks(assigs)}` : '')
           + (acts.length ? `<span class="lbl"${assigs.length ? ' style="margin-top:10px"' : ''}>${ACTIVITATS}</span>${checks(acts)}` : '');

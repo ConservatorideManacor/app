@@ -30,7 +30,7 @@ export async function dades(nom) {
     // El nom i el programa de cada grup es poden canviar a Configuració → Grups
     if (nom === 'grups') cache[nom].then(g => { for (const k in GRUPS_CONFIG) delete GRUPS_CONFIG[k]; for (const x of g?.grups || []) if (x.nomVisible || x.programa) GRUPS_CONFIG[x.id] = x; }).catch(() => {});
     // Els colors de cada programa a l'horari del professor (Configuració → Opcions)
-    if (nom === 'opcions') cache[nom].then(o => { for (const k in COLORS_CONFIG) delete COLORS_CONFIG[k]; Object.assign(COLORS_CONFIG, o?.colorsProgrames || {}); activitats = o?.activitatsPuntuals || ACTIVITATS_PER_DEFECTE; }).catch(() => {});
+    if (nom === 'opcions') cache[nom].then(o => { for (const k in COLORS_CONFIG) delete COLORS_CONFIG[k]; Object.assign(COLORS_CONFIG, o?.colorsProgrames || {}); activitats = activitatsDe(o); }).catch(() => {});
     if (nom === 'ensenyaments') cache[nom].then(e => Object.assign(NOMS_ITINERARIS, e?.nomsItineraris || {})).catch(() => {});
   }
   return cache[nom];
@@ -162,24 +162,33 @@ export async function copia(text) {
 // El Gwido obliga a posar el programa al nom per distingir-los; aquí el programa va a part.
 const PROGRAMES_GRUP = { EE: 'Ensenyaments elementals', EP: 'Ensenyaments professionals', PEI: 'PEI', INI: 'Iniciació', SNS: 'Sensibilització', MMA: 'Música a mida adults', MM: 'Música a mida' };
 const PROGRAMES_DANSA = { 'A MIDA': 'Dansa a mida', ELEMENTAL: 'Dansa elemental', INI: 'Iniciació a la dansa', SNS: 'Sensibilització a la dansa' };
-/* Activitats puntuals: coses amb nom propi que es fan de tant en tant (la Roda d'instruments, el taller de canyes…).
- * No són cap assignatura ni de cap programa, encara que el Gwido les posi dins un («INI - Iniciació a la música A - Roda (1)»):
+/* La Roda d'instruments: una assignatura setmanal amb nom propi. El Gwido la posa dins Iniciació («INI - Iniciació a la
+ * música A - Roda (1)»), però aquí va a part: el seu quadre a Grups, el seu color a l'horari i el seu nom a les fitxes. */
+export const RODA = "Roda d'instruments";
+/* Activitats puntuals: coses amb nom propi que es fan de tant en tant (el taller de canyes…).
+ * No són cap assignatura ni de cap programa, encara que el Gwido les posi dins un:
  * surten amb el seu nom i el seu color a l'horari, i a part a les fitxes. La llista es canvia a Configuració → Opcions. */
 export const ACTIVITATS = 'Activitats puntuals';
-export const ACTIVITATS_PER_DEFECTE = ["Roda d'instruments", 'Taller de canyes'];
+export const ACTIVITATS_PER_DEFECTE = ['Taller de canyes'];
 let activitats = ACTIVITATS_PER_DEFECTE;
-// Quina activitat puntual és («Roda (1)», «Iniciació a la música - roda», «Taller de canyes - Nom»…), o '' si no n'és cap
-export function activitatDe(text) {
+// Les de Configuració → Opcions. La Roda hi podia ser d'abans: ja no n'és cap
+export const activitatsDe = opcions => (opcions?.activitatsPuntuals || ACTIVITATS_PER_DEFECTE).filter(a => !esRoda(a));
+// Quin d'aquests noms és («Roda (1)», «Iniciació a la música - roda», «Taller de canyes - Nom»…), o '' si no n'és cap
+function quinNom(text, noms) {
   const trossos = normalitza(text).split(/\s+[-·]\s+/).map(t => t.trim());
-  return activitats.find(a => {
+  return noms.find(a => {
     // El nom sencer, o només la primera paraula («Roda») quan va darrere d'un altre nom i un guionet
     const n = normalitza(a), curt = n.split(' ')[0];
     return n && trossos.some((t, i) => t === n || t.startsWith(n + ' ') || i > 0 && t.replace(/\s*\(?\d*\)?$/, '') === curt);
   }) || '';
 }
-// Un equip amb el nom d'una activitat («Roda - iniciació a la música») es diu com l'activitat
-export const nomEquip = nom => activitatDe(String(nom || '').split(' - ').reverse().join(' - ')) || nom;
-export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa', 'Iniciació', 'Iniciació a la dansa', 'Ensenyaments elementals', 'PEI', 'Ensenyaments professionals', 'Música a mida', 'Música a mida adults', 'Dansa elemental', 'Dansa a mida', 'Agrupacions', 'Activitats puntuals'];
+export const esRoda = text => !!quinNom(text, [RODA]);
+export const activitatDe = text => quinNom(text, activitats);
+// La Roda o una activitat puntual: el que es diu pel seu nom i no pel que hi posa el Gwido
+export const nomPropi = text => quinNom(text, [RODA, ...activitats]);
+// Un equip amb un d'aquests noms («Roda - iniciació a la música») es diu només així
+export const nomEquip = nom => nomPropi(String(nom || '').split(' - ').reverse().join(' - ')) || nom;
+export const ORDRE_PROGRAMES = ['Sensibilització', 'Sensibilització a la dansa', 'Iniciació', RODA, 'Iniciació a la dansa', 'Ensenyaments elementals', 'PEI', 'Ensenyaments professionals', 'Música a mida', 'Música a mida adults', 'Dansa elemental', 'Dansa a mida', 'Agrupacions', 'Activitats puntuals'];
 // Color de cada programa a l'horari del professor: la franja de cada alumne o grup surt del color del seu programa.
 // Es poden canviar a Configuració → Opcions → Colors dels programes.
 export const COLORS_PROGRAMES = {
@@ -187,7 +196,7 @@ export const COLORS_PROGRAMES = {
   'Sensibilització': '#f472b6', 'Iniciació': '#22c55e', 'Ensenyaments elementals': '#2f7ae5', 'PEI': '#4b5563',
   'Ensenyaments professionals': '#e8336a', 'Música a mida': '#facc15', 'Música a mida adults': '#e0a800', 'Agrupacions': '#f97316',
   'Sensibilització a la dansa': '#e2c6fb', 'Iniciació a la dansa': '#c79af7', 'Dansa elemental': '#a364f0', 'Dansa a mida': '#7b3fd1',
-  'Activitats puntuals': '#a3aabb', // neutre: no és de cap programa
+  [RODA]: '#5cc8cc', 'Activitats puntuals': '#a3aabb', // neutre: no és de cap programa
 };
 const COLORS_CONFIG = {};
 // Text que es llegeix bé damunt un color ple: blanc damunt els foscos, tinta damunt els clars
@@ -209,6 +218,7 @@ const GRUPS_CONFIG = {};
 export function nomGrup(x) {
   if (x && typeof x === 'object') {
     const c = 'nomVisible' in x || 'programa' in x ? x : GRUPS_CONFIG[x.id] || x, b = nomGrup(x.nom);
+    if (b.programa === RODA || esRoda(x.assignatura)) return { programa: RODA, nom: c.nomVisible || b.nom };
     return { programa: b.programa === ACTIVITATS || activitatDe(x.assignatura) ? ACTIVITATS : c.programa || b.programa, nom: c.nomVisible || b.nom };
   }
   const nomGwido = x;
@@ -225,10 +235,10 @@ export function nomGrup(x) {
     .replace(/Història de la Música/, 'Història de la música').replace(/Música de Cambra/, 'Música de cambra')
     .replace(/Cant Coral Professional/, 'Cant coral').replace(/Banda Jove/, 'Banda jove')
     .replace(/^Llenguatge musical iniciació/, 'Llenguatge musical').replace(/\((20\d\d)\)$/, '(nascuts el $1)');
-  const act = activitatDe(n);
+  const act = nomPropi(n);
   if (act) {
-    // «Iniciació a la música A - Roda (1)» → «Roda d'instruments A · 1»: el nom de l'activitat, amb la lletra i el número del grup
-    programa = ACTIVITATS;
+    // «Iniciació a la música A - Roda (1)» → «Roda d'instruments A · 1»: el seu nom, amb la lletra i el número del grup
+    programa = act === RODA ? RODA : ACTIVITATS;
     const m = n.match(/^(.*?)\s+-\s+\S+?(?:\s*\((\d+)\))?$/);
     if (m && !normalitza(n).includes(normalitza(act))) n = act + (m[1].match(/ ([A-Z])$/) ? ' ' + m[1].slice(-1) : '') + (m[2] ? ' · ' + m[2] : '');
   }
