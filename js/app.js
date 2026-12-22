@@ -15,7 +15,7 @@ import { vistaPortadaAdmin } from './portada.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
-import { formulariProfessor, fanEspecialitat } from './professorat.js';
+import { formulariProfessor, fanEspecialitat, substitucionsAcabades } from './professorat.js';
 
 const main = $('#main');
 
@@ -222,24 +222,25 @@ async function llistaProfessorat() {
   const per = {};
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
-    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id) || !!p.app, p };
+    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id) || admin, p };
   }
   for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
   const llista = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
   const nomDe = id => M.profs[id].complet || M.profs[id].nom;
   // Substitucions i especialitats: només arriben a l'equip directiu
-  const sub = p => !p ? '' : (p.substitueix ? `<small class="prof-sub">Substitueix a <a href="#/horaris/professor/${encodeURIComponent(p.substitueix)}">${esc(nomDe(p.substitueix))}</a></small>` : '')
+  const acabada = p => { const x = substitucionsAcabades(M, p.id)[0]; return x ? `Substitut/a · va substituir ${esc(x.titular?.complet || x.titular?.nom || x.nom)} fins al ${dataCurta(x.fins)}` : 'Substitut/a · ara no substitueix ningú'; };
+  const sub = p => !p ? '' : (p.substitueix ? `<small class="prof-sub">Substitueix a <a href="#/horaris/professor/${encodeURIComponent(p.substitueix)}">${esc(nomDe(p.substitueix))}</a></small>` : p.substitut ? `<small class="prof-sub">${acabada(p)}</small>` : '')
     + (p.origen === 'antic' ? '<small class="prof-sub">Ja no és al Gwido</small>' : '');
   if (!llista.length) return ambServidor && !P ? `<section class="card" style="margin-bottom:16px"><h2>Professorat</h2>
     <p class="muted" style="margin:0"><a href="#/entra">Entrau</a> per veure-hi el correu del centre de cada professor.</p></section>` : '';
-  return `${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}<section class="card${admin && M ? ' amb-edita' : ''}" style="margin-bottom:16px" data-llista-profs>
+  return `${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}<section class="card${admin && M ? ' profs-equip' : ''}" style="margin-bottom:16px" data-llista-profs>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Professorat (${llista.length})</h2>
       <input type="search" data-cerca-prof placeholder="Cerca per nom o correu" style="margin-left:auto;max-width:280px"></div>
-    <div class="profs-taules">${[llista.slice(0, Math.ceil(llista.length / 2)), llista.slice(Math.ceil(llista.length / 2))].filter(t => t.length).map(meitat => `<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}${admin && M ? '<th></th>' : ''}</tr></thead><tbody>
-    ${meitat.map(p => `<tr data-fila="${esc([p.nom, p.correu, ...(p.p?.especialitats || []), p.p?.substitueix ? 'substitut ' + nomDe(p.p.substitueix) : ''].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
+    <div class="profs-taules">${[llista.slice(0, Math.ceil(llista.length / 2)), llista.slice(Math.ceil(llista.length / 2))].filter(t => t.length).map(meitat => `<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}</tr></thead><tbody>
+    ${meitat.map(p => `<tr data-fila="${esc([p.nom, p.correu, ...(p.p?.especialitats || []), p.p?.substitut ? 'substitut ' + (p.p.substitueix ? nomDe(p.p.substitueix) : '') : ''].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
       <td>${veuHoraris && p.horari ? `<a href="#/horaris/professor/${encodeURIComponent(p.id)}">${esc(p.nom)}</a>` : esc(p.nom)}${sub(p.p)}</td>
       <td>${p.correu ? `<a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a>` : '<span class="muted">—</span>'}</td>
-      ${veuHoraris ? `<td class="num">${p.horari ? `<a class="btn btn-sm btn-ghost" href="#/horaris/professor/${encodeURIComponent(p.id)}">◷ Horari</a>` : ''}</td>` : ''}${admin && M ? `<td class="num">${p.p ? `<button type="button" class="link" data-edita-prof="${esc(p.id)}" aria-label="Edita ${esc(p.nom)}">Edita</button>` : ''}</td>` : ''}</tr>`).join('')}
+      ${veuHoraris ? `<td class="num">${p.horari ? `<a class="btn btn-sm btn-ghost" href="#/horaris/professor/${encodeURIComponent(p.id)}">◷ Horari</a>` : ''}</td>` : ''}</tr>`).join('')}
     </tbody></table></div>`).join('')}</div></section>`;
 }
 
@@ -252,7 +253,7 @@ async function vistaProfessorat() {
   const M = admin ? await carregaModel().catch(() => null) : null;
   // Els que tenen l'especialitat posada a la seva fitxa, si no són ja entre els detectats al calendari
   const deFitxa = (nom, qui) => fanEspecialitat(M, nom).filter(p => !qui.some(q => { const c = normalitza(p.complet + ' ' + p.nom); return normalitza(q.nom).split(' ').every(x => c.includes(x)); }))
-    .map(p => `${fitxa('professor', p.id, p.nom)}${p.substitueix ? ' <span class="muted">(substitut/a)</span>' : ''}`);
+    .map(p => `${fitxa('professor', p.id, p.nom)}${p.substitut ? ' <span class="muted">(substitut/a)</span>' : ''}`);
   const normEsp = s => s.toLowerCase().replace('flauta', 'flauta travessera').replace('travessera travessera', 'travessera');
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Equip docent</span><h1>Professorat i especialitats</h1>
@@ -268,8 +269,8 @@ async function vistaProfessorat() {
           }).join('')}</tbody></table></div></section>`).join('')}</div>
       <div class="stack">
         <section class="card"><h2>Equips</h2>
-          <div class="table-wrap"><table><thead><tr><th>Equip</th><th>Tipus</th><th class="num">Membres</th></tr></thead><tbody>
-          ${centre.equips.map(e => `<tr><td>${esc(e.nom)}</td><td><span class="tag">${esc(e.tipus)}</span></td><td class="num">${e.membres}</td></tr>`).join('')}</tbody></table></div></section>
+          <div class="table-wrap equips-taula"><table><thead><tr><th>Equip</th><th>Tipus</th><th class="num">Membres</th></tr></thead><tbody>
+          ${centre.equips.map(e => `<tr><td>${admin ? `<a href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(e.nom)}</a>` : esc(e.nom)}</td><td><span class="tag">${esc(e.tipus)}</span></td><td class="num">${e.membres}</td></tr>`).join('')}</tbody></table></div></section>
         <section class="card"><h2>Professorat d'instrument (${profs.professors.length})</h2>
           <ul class="list">${profs.professors.map(p => `<li><span>${esc(p.nom)}</span><span class="tag" style="margin-left:auto">${esc(p.especialitats.join(', '))}</span></li>`).join('')}</ul>
           <p class="muted" style="font-size:.8rem;margin-top:8px">Detectat automàticament al calendari públic. El claustre complet (31 membres) és al Gwido.</p></section>
@@ -277,7 +278,6 @@ async function vistaProfessorat() {
     </div>`;
   const nou = $('[data-nou-prof]', main);
   if (nou) nou.onclick = () => formulariProfessor('', () => vistaProfessorat());
-  $$('[data-edita-prof]', main).forEach(b => { b.onclick = () => formulariProfessor(b.dataset.editaProf, () => vistaProfessorat()); });
   const cerca = $('[data-cerca-prof]', main);
   if (cerca) cerca.oninput = () => {
     const q = cerca.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();

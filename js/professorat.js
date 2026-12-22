@@ -1,6 +1,6 @@
-import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store } from './util.js';
+import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store, isoDia, dataCurta } from './util.js';
 import { ambServidor, perfil, fitxes, professoratServidor } from './servidor.js';
-import { carregaModel, oblidaModel } from './horaris.js';
+import { carregaModel, oblidaModel, conflictes } from './horaris.js';
 
 /* Professorat afegit o completat a l'app (equip directiu)
  * ---------------------------------------------------------------
@@ -15,7 +15,7 @@ import { carregaModel, oblidaModel } from './horaris.js';
  * surt al Gwido amb el mateix nom, les dues fitxes s'ajunten soles (i l'id «app-…» continua servint).
  */
 const LOCAL = 'professorat-app';
-const potEditar = () => !ambServidor || document.body.classList.contains('rol-admin');
+export const potEditarProfessorat = () => !ambServidor || document.body.classList.contains('rol-admin');
 export const esManual = id => String(id).startsWith('app-');
 
 // { files, error }: només per a l'equip directiu; els altres rols no en reben res
@@ -80,11 +80,34 @@ export function fusionaProfessorat(profs, files) {
   for (const p of Object.values(profs)) {
     const t = p.app?.substitueix && profs[p.app.substitueix];
     if (t && t !== p) p.substitueix = t.id;
+    // Substitut encara que ara no substitueixi ningú: només es fa permanent si es desmarca a «Edita»
+    p.substitut = !!p.app && (p.app.substitut ?? !!p.app.substitueix);
   }
 }
 
 // ---------- Substitucions ----------
 export const substitutsDe = (M, id) => Object.values(M.profs).filter(p => p.substitueix === id);
+// Substitucions ja acabades d'un professor: [{ id, nom, fins, titular }], la més recent primer
+export const substitucionsAcabades = (M, id) => (M.profs[id]?.app?.acabades || []).map(x => ({ ...x, titular: M.profs[x.id] })).reverse();
+/* Acaba la substitució d'un professor amb data d'avui, amb una sola confirmació. Les seves dades es conserven:
+ * hi queda com a substitut que ara no substitueix ningú, i es pot tornar a obrir des de «Edita». */
+export async function tancaSubstitucio(M, id, enFet = () => {}) {
+  const p = M.profs[id], t = M.profs[p?.substitueix];
+  if (!potEditarProfessorat() || !p?.app || !t) return;
+  const nom = x => x.complet || x.nom, avui = isoDia(new Date());
+  // Solapaments entre tots dos que ara no compten i que tornaran a sortir
+  const despres = { ...M, profs: { ...M.profs, [p.id]: { ...p, substitueix: '' } } };
+  const n = conflictes(despres).length - conflictes(M).length;
+  const text = [`${nom(p)} deixarà de substituir ${nom(t)} avui, ${dataCurta(avui)}. Les seves dades es conserven.`,
+    n > 0 && `A l'horari encara hi ha ${n} ${n === 1 ? 'solapament' : 'solapaments'} entre tots dos: ${n === 1 ? 'tornarà' : 'tornaran'} a sortir a «Errors de dades» fins que canvieu l'horari al Gwido i el torneu a copiar.`,
+    'La podeu tornar a obrir des de «Edita».'].filter(Boolean).join('\n');
+  if (!await confirma(text, { titol: 'Fi de la substitució', ok: 'Acaba la substitució' })) return;
+  try {
+    await desa({ ...p.app, substitut: true, substitueix: '', acabades: [...(p.app.acabades || []), { id: t.id, nom: nom(t), fins: avui }], editat: new Date().toISOString() });
+    toast('Substitució acabada');
+    enFet(p.id);
+  } catch (e) { avisa('No s\'ha pogut desar: ' + e.message); }
+}
 export const fanEspecialitat = (M, nom) => Object.values(M?.profs || {}).filter(p => (p.especialitats || []).some(e => normalitza(e) === normalitza(nom)));
 
 // Professor que surt al títol d'una sessió («Tutoria - Nom», «Tutoria / Nom», «Nom/ tutoria»…), si només n'hi encaixa un
@@ -109,7 +132,7 @@ const parteix = s => s.includes(',') ? [s.slice(s.indexOf(',') + 1).trim(), s.sl
 /* Afegeix (id buit) o edita un professor. enFet(id) es crida després de desar o esborrar.
  * inicial: valors ja escrits, quan es passa d'afegir a editar el que ja hi era. */
 export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
-  if (!potEditar()) return;
+  if (!potEditarProfessorat()) return;
   const [M, esp] = await Promise.all([carregaModel(), dades('especialitats')]);
   if (!M) return avisa('Abans d\'afegir professors cal copiar els horaris del Gwido (Horaris i aules → Actualitza del Gwido).');
   if (M.professoratError) return avisa(`No s'han pogut llegir les dades del professorat desades a l'app i, per no perdre-les, ara no es poden canviar.\n${M.professoratError}`);
@@ -130,6 +153,8 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     especialitats: [...(app.especialitats || proposades)], departament: app.departament || '', substitueix: p?.substitueix || '',
   };
   for (const [k, x] of Object.entries(inicial)) if (x?.length && !(delGwido && (k === 'nom' || k === 'llinatges')) && !(k === 'correu' && correuG)) v[k] = x;
+  // Substitut que ara mateix no substitueix ningú (la substitució s'ha acabat)
+  const lliure = !!p?.substitut && !p.substitueix, darrera = p ? substitucionsAcabades(M, p.id)[0] : null;
   const depDe = n => esp.especialitats.find(e => e.nom === n)?.departament || '';
   let triades = v.especialitats, depTocat = !!v.departament;
   if (!depTocat) v.departament = depDe(triades[0]);
@@ -150,8 +175,8 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       <label>Departament<select name="departament"><option value="">—</option>${deps.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select></label>
       <div class="full pf-triades" data-triades></div>
       <div class="full pf-subs">
-        <label class="chk"><input type="checkbox" name="substitut" ${v.substitueix ? 'checked' : ''}><span><b>Substitut/a</b><small>Sense marcar, és un professor permanent.</small></span></label>
-        <label data-titular hidden>Substitueix a<select name="substitueix"><option value="">— Triau el professor —</option>${altres.map(x => `<option value="${esc(x.id)}" ${x.id === v.substitueix ? 'selected' : ''}>${esc(x.complet || x.nom)}</option>`).join('')}</select></label>
+        <label class="chk"><input type="checkbox" name="substitut" ${v.substitueix || p?.substitut ? 'checked' : ''}><span><b>Substitut/a</b><small>${lliure && darrera ? `Va substituir ${esc(darrera.titular?.nom || darrera.nom)} fins al ${dataCurta(darrera.fins)}. ` : ''}Sense marcar, és un professor permanent.</small></span></label>
+        <label data-titular hidden>Substitueix a<select name="substitueix"><option value="">${lliure ? 'Ara no substitueix ningú' : '— Triau el professor —'}</option>${altres.map(x => `<option value="${esc(x.id)}" ${x.id === v.substitueix ? 'selected' : ''}>${esc(x.complet || x.nom)}</option>`).join('')}</select></label>
       </div>
       <p class="full pf-error" data-error role="alert" hidden></p>
       <div class="actions full">
@@ -195,7 +220,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       for (const k of ['correu', 'correuPersonal']) if (!f.elements[k].checkValidity()) return error('Aquest correu no és correcte. Revisau-lo.', f.elements[k]);
       if (!delGwido && !triades.length) return error('Triau almenys una especialitat.', $('[data-esp]', f));
       const titular = f.elements.substitut.checked ? val('substitueix') : '';
-      if (f.elements.substitut.checked && !titular) return error('Triau a quin professor substitueix.', f.elements.substitueix);
+      if (f.elements.substitut.checked && !titular && !lliure) return error('Triau a quin professor substitueix.', f.elements.substitueix);
       if (titular && p && M.profs[titular]?.substitueix === p.id) return error(`${M.profs[titular].complet || M.profs[titular].nom} ja consta com a substitut d'aquest professor.`, f.elements.substitueix);
       const { iguals, semblants } = com();
       if (iguals.length) return error(`${iguals[0].complet || iguals[0].nom} ja és al professorat. Editau la seva fitxa en lloc d'afegir-lo un altre pic.`, f.elements.llinatges);
@@ -205,7 +230,9 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       const ara = new Date().toISOString();
       const x = { ...app, id: app.id || p?.id || 'app-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         nom: val('nom'), llinatges: val('llinatges'), correu: correuG ? '' : val('correu'), correuPersonal: val('correuPersonal'), telefon: val('telefon'),
-        especialitats: triades, departament: val('departament'), substitueix: titular, editat: ara };
+        especialitats: triades, departament: val('departament'), substitut: f.elements.substitut.checked, substitueix: titular, editat: ara };
+      // Es torna a obrir la darrera substitució: ja no consta com a acabada
+      if (titular && lliure && darrera && (darrera.titular?.id || darrera.id) === titular) x.acabades = app.acabades.slice(0, -1);
       if (!p) x.creat = ara;
       if (nous.length) x.noEs = [...(app.noEs || []), ...nous.map(y => y.id)];
       // El que és igual que al Gwido no es copia: així, si allà canvia, aquí també

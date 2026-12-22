@@ -1,6 +1,6 @@
 import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa } from './util.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
-import { carregaModel } from './horaris.js';
+import { carregaModel, GWIDO } from './horaris.js';
 
 /* Configuració del centre (equip directiu)
  * ---------------------------------------------------------------
@@ -381,8 +381,8 @@ const EDITORS = {
     ${targeta('Escales d\'avaluació', taula(d, 'escalesAvaluacio', [{ k: 'nom', e: 'Escala' }, { k: 'graons', e: 'Graons (de més a menys)', ph: 'p. ex. Assolit / En progrés / No assolit' }],
       { afegeix: 'Afegeix una escala', nou: { nom: '', graons: '' }, ordena: true }), 'Les qualificacions que es poden posar a cada tipus d\'avaluació.')}
     ${targeta('Equips del professorat', `<datalist id="cfg-tipus-equip">${[...new Set(['docent', 'de coordinació', 'd\'avaluació', ...(d.equips || []).map(e => e.tipus).filter(Boolean)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>`
-      + taula(d, 'equips', [{ k: 'nom', e: 'Equip' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-equip' }, { k: 'membres', e: 'Membres', t: 'num', ro: true, w: '5em' }],
-        { afegeix: 'Afegeix un equip', nou: { nom: '', tipus: 'docent', membres: 0 }, cerca: true }), 'Claustre, coordinacions i equips d\'avaluació. Els membres es porten des del Gwido.')}
+      + '<div class="cfg-equips">' + taula(d, 'equips', [{ k: 'nom', e: 'Equip' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-equip' }, { k: 'membres', e: 'Membres', t: 'num', ro: true, w: '5em' }],
+        { afegeix: 'Afegeix un equip', nou: { nom: '', tipus: 'docent', membres: 0 }, cerca: true }) + '</div>', 'Claustre, coordinacions i equips d\'avaluació. Aquí se\'n canvia el nom i el tipus; <a href="' + GWIDO + '/gestio/equips" target="_blank" rel="noopener">els membres, al Gwido ↗</a>.')}
     ${targeta('Alumnes per curs', taula(d, 'evolucioAlumnes', [{ k: 'curs', e: 'Curs', ph: '2026-2027' }, { k: 'alumnes', e: 'Alumnes', t: 'num', min: 0, pas: 1, w: '7em' }],
       { afegeix: 'Afegeix un curs', nou: { curs: '', alumnes: 0 } }), 'És el gràfic d\'evolució de la pàgina d\'inici.')}`;
   },
@@ -704,7 +704,13 @@ export async function vistaConfiguracio(main) {
   const nouP = p3 && /^nou-f(\d+)$/.exec(p3);
   if (nouP) setTimeout(() => { history.replaceState(null, '', '#/configuracio/ensenyaments'); obre('f' + nouP[1]); $(`[data-afegeix="families.${nouP[1]}.programes"]`, form)?.click();
     const n = (d.families[+nouP[1]]?.programes || []).length - 1; $(`[data-c="families.${nouP[1]}.programes.${n}.nom"]`, form)?.select(); });
-  else if (p3) setTimeout(() => obre(decodeURIComponent(p3)));
+  else if (p3) setTimeout(() => {
+    const k = decodeURIComponent(p3), i = k.startsWith('equip-') ? (d.equips || []).findIndex(e => e.nom === k.slice(6)) : -1;
+    if (i < 0) return obre(k);
+    // Des de Professorat → Equips: la fila d'aquell equip, amb el cursor al nom
+    const el = $(`[data-c="equips.${i}.nom"]`, form);
+    el.closest('tr').classList.add('cfg-triada'); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
+  });
   // Obri un apartat (i els que el contenen), hi porta la vista i hi posa el cursor
   const obre = k => {
     const det = k && $(`details[data-k="${CSS.escape(k)}"]`, form);
