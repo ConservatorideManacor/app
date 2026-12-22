@@ -580,16 +580,20 @@ details.card[open] summary { margin-bottom: 8px; }
   .cfg-equips td:first-child { grid-column: 1 / -1; }
   .cfg-equips td input[type=text], .cfg-equips td input[type=number] { min-width: 0; }
 }
-/* Professorat: una sola columna tranquil·la. El nom i, davall, una línia; ni vores ni colors a cada fila */
-.pq { max-width: 640px; margin-inline: auto; }
+/* Professorat: el nom i, davall, una línia; ni vores ni colors a cada fila. Columnes que es llegeixen cap avall,
+ * com un índex: tres si hi caben, dues a la tauleta i una al mòbil */
+.pq { max-width: 1080px; margin-inline: auto; }
 .pq .page-head { align-items: center; min-height: 34px; }
-.pq .pestanyes-seccio { margin-bottom: 18px; }
-.pq-cerca { width: 100%; margin-bottom: 14px; }
-.pq-llista { padding: 12px; }
-.pq-llista h2 { margin: 22px 12px 4px; font-size: .84rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
-.pq-llista h2:first-child { margin-top: 8px; }
+.pq-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 14px; }
+.pq .pestanyes-seccio { flex: 1 0 auto; margin-bottom: 0; }
+.pq-cerca { flex: 0 1 260px; }
+.pq-llista { padding: 12px; columns: 3 270px; column-gap: 8px; }
+.pq-llista.pq-pocs { columns: 1; }
+.pq-dep, .pq-llista li { break-inside: avoid; }
+.pq-dep { padding: 8px 0 14px; }
+.pq-llista h2 { margin: 0 12px 4px; font-size: .84rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
 .pq-llista ul { list-style: none; margin: 0; padding: 0; }
-.pq-llista li:not([hidden]) { display: grid; gap: 1px; padding: 9px 12px; border-radius: 10px; }
+.pq-llista li:not([hidden]) { display: grid; align-content: start; min-height: 44px; padding: 5px 12px; border-radius: 10px; }
 /* Tota la fila es pot clicar, no només el nom */
 .pq-llista li:has(.pq-nom .lk) { position: relative; }
 .pq-nom .lk::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
@@ -601,4 +605,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .pq-llista .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .74rem; white-space: nowrap; }
 .pq-llista .pq-num { margin-left: auto; white-space: nowrap; }
 .pq-buit { margin: 0; padding: 22px 12px; text-align: center; color: var(--ink-3); }
-@media (max-width: 560px) { .pq-llista { padding: 8px 4px; } }
+/* Portàtils baixos: tota la llista sense scroll */
+@media (max-height: 860px) { .pq-llista { padding-block: 8px; } .pq-llista li:not([hidden]) { padding-block: 3px; } }
+@media (min-width: 561px) { .pq-pocs li { max-width: 340px; } }
+@media (max-width: 560px) { .pq-llista { padding: 8px 4px; } .pq-cerca { flex: 1 0 100%; } }

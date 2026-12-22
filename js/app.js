@@ -209,7 +209,7 @@ async function vistaGrups() {
   pinta();
 }
 
-/* Professorat: tres pestanyes i una sola columna. A la llista, de cada professor només el nom i què ensenya;
+/* Professorat: tres pestanyes, amb les llistes en columnes. A la llista, de cada professor només el nom i què ensenya;
  * el correu, el telèfon, l'horari, els equips i les substitucions són a la seva fitxa. */
 const PEST_PROF = { '': 'Professors', especialitats: 'Especialitats', equips: 'Equips' };
 const nomEsp = s => s.toLowerCase().replace(/^flauta$/, 'flauta travessera');
@@ -258,9 +258,8 @@ async function vistaProfessorat() {
 
   const professors = () => `
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
-    <input type="search" class="pq-cerca" data-cerca-prof placeholder="Cerca un professor" aria-label="Cerca un professor pel nom, l'especialitat o el correu">
     <section class="card pq-llista" data-llista-profs><ul>${llista.map(x => {
-      const que = queEnsenya(x, M, esp, detectats).join(' · '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
+      const que = queEnsenya(x, M, esp, detectats).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
       return `<li data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ')))}">
         <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}</span>
         ${que ? `<small>${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
@@ -271,13 +270,13 @@ async function vistaProfessorat() {
     const per = {};
     for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
     const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
-    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
+    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
       const nom = e.nom.toLowerCase();
       const qui = detectats.filter(p => p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0])));
       const altres = fanEspecialitat(M, e.nom).filter(p => !qui.some(q => mateixaPersona(q.nom, `${p.complet} ${p.nom}`)));
       const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(p => fitxa('professor', p.id, p.nom))];
-      return `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${noms.length ? `<small>${noms.join(' · ')}</small>` : ''}</li>`;
-    }).join('')}</ul>`).join('')}</section>`;
+      return `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${noms.length ? `<small>${noms.join('\u00a0· ')}</small>` : ''}</li>`;
+    }).join('')}</ul></div>`).join('')}</section>`;
   };
 
   const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>
@@ -286,7 +285,8 @@ async function vistaProfessorat() {
 
   main.innerHTML = `<div class="pq">
     <div class="page-head"><h1>Professorat</h1>${admin && !pest ? '<button type="button" class="btn btn-sm" data-nou-prof>+ Afegir professor</button>' : ''}</div>
-    <nav class="pestanyes-seccio" aria-label="Professorat">${Object.entries(PEST_PROF).map(([k, n]) => `<a href="#/professorat${k ? '/' + k : ''}" ${k === pest ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+    <div class="pq-barra"><nav class="pestanyes-seccio" aria-label="Professorat">${Object.entries(PEST_PROF).map(([k, n]) => `<a href="#/professorat${k ? '/' + k : ''}" ${k === pest ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+      ${pest ? '' : `<input type="search" class="pq-cerca" data-cerca-prof placeholder="Cerca un professor" aria-label="Cerca un professor pel nom, l'especialitat o el correu">`}</div>
     ${{ '': professors, especialitats, equips }[pest]()}</div>`;
   const nou = $('[data-nou-prof]', main);
   if (nou) nou.onclick = () => formulariProfessor('', () => vistaProfessorat());
@@ -294,7 +294,10 @@ async function vistaProfessorat() {
   if (cerca) cerca.oninput = () => {
     const q = normalitza(cerca.value).trim(), files = $$('[data-fila]', main), buit = $('[data-buit]', main);
     for (const f of files) f.hidden = !!q && !f.dataset.fila.includes(q);
-    buit.hidden = files.some(f => !f.hidden);
+    const queden = files.filter(f => !f.hidden).length;
+    buit.hidden = queden > 0;
+    // Pocs resultats: una sola columna, no escampats per tota l'amplada
+    $('[data-llista-profs]', main).classList.toggle('pq-pocs', queden <= 8);
     buit.textContent = files.length ? `Cap professor amb «${cerca.value.trim()}».` : 'Encara no hi ha cap professor.';
   };
 }
