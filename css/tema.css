@@ -417,13 +417,7 @@ details.card[open] summary { margin-bottom: 8px; }
 /* El contorn de focus del contingut principal (es posa per programa en canviar de pàgina) no s'ha de veure */
 #main:focus, #main:focus-visible { outline: none; }
 .revisio-item > summary > span { flex: 1; }
-.profs-taules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 12px 20px; align-items: start; }
 @media (min-width: 861px) {
-  /* El nom ja porta a l'horari: a l'ordinador el botó «Horari» sobra i deixa lloc per a dues columnes */
-  .profs-taules th:nth-child(3), .profs-taules td:nth-child(3) { display: none; }
-  .profs-taules td { padding-block: 7px; }
-  .profs-taules td:first-child { white-space: nowrap; }
-  .profs-taules table { font-size: .85rem; }
   .mosaic table { font-size: .86rem; }
   .mosaic th, .mosaic td { padding-inline: 6px; }
   .mosaic .tag { padding-inline: 6px; }
@@ -542,19 +536,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .pf-dup:not([hidden]) { display: grid; gap: 8px; }
 .pf-dup > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .pf .pf-error { margin: 0; color: var(--festiu); font-weight: 600; font-size: .86rem; }
-.prof-sub { display: block; color: var(--ink-3); font-weight: 500; white-space: normal; }
-.profs-equip .profs-taules td:first-child { white-space: normal; }
-.profs-equip .profs-taules th:first-child { width: 45%; }
-/* El nom ja porta a la fitxa i a l'horari: el botó «Horari» sobra */
-.profs-equip .profs-taules td:nth-child(3), .profs-equip .profs-taules th:nth-child(3) { display: none; }
-/* Mòbil: el correu davall del nom */
 @media (max-width: 560px) {
-  .profs-equip .profs-taules { gap: 0; }
-  .profs-equip .profs-taules .table-wrap { max-height: none; overflow: visible; }
-  .profs-equip .profs-taules thead { display: none; }
-  .profs-equip .profs-taules tr:not([hidden]) { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .profs-equip .profs-taules td { display: block; border: 0; padding: 1px 4px; overflow-wrap: anywhere; }
-  .profs-equip .profs-taules td:nth-child(2) { font-size: .86rem; }
   .fp-cap { flex-wrap: wrap; }
   .fp-cap h2 { white-space: nowrap; }
   .fp-cap .hg-accions { flex-wrap: nowrap; }
@@ -598,6 +580,25 @@ details.card[open] summary { margin-bottom: 8px; }
   .cfg-equips td:first-child { grid-column: 1 / -1; }
   .cfg-equips td input[type=text], .cfg-equips td input[type=number] { min-width: 0; }
 }
-/* Professorat → Equips: sencera, sense scroll dins la targeta */
-.equips-taula { max-height: none; }
-.equips-taula th, .equips-taula td { padding-inline: 4px; }
+/* Professorat: una sola columna tranquil·la. El nom i, davall, una línia; ni vores ni colors a cada fila */
+.pq { max-width: 640px; margin-inline: auto; }
+.pq .page-head { align-items: center; min-height: 34px; }
+.pq .pestanyes-seccio { margin-bottom: 18px; }
+.pq-cerca { width: 100%; margin-bottom: 14px; }
+.pq-llista { padding: 12px; }
+.pq-llista h2 { margin: 22px 12px 4px; font-size: .84rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.pq-llista h2:first-child { margin-top: 8px; }
+.pq-llista ul { list-style: none; margin: 0; padding: 0; }
+.pq-llista li:not([hidden]) { display: grid; gap: 1px; padding: 9px 12px; border-radius: 10px; }
+/* Tota la fila es pot clicar, no només el nom */
+.pq-llista li:has(.pq-nom .lk) { position: relative; }
+.pq-nom .lk::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.pq-llista li:has(.pq-nom .lk):hover { background: var(--surface-2); }
+.pq-llista small { color: var(--ink-3); font-size: .84rem; font-weight: 400; }
+.pq-nom { display: flex; align-items: baseline; gap: 10px; font-size: .95rem; font-weight: 600; color: var(--ink); }
+.pq-llista .lk { color: inherit; font-weight: inherit; text-decoration-color: transparent; text-align: start; }
+.pq-llista .lk:hover, .pq-llista .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
+.pq-llista .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .74rem; white-space: nowrap; }
+.pq-llista .pq-num { margin-left: auto; white-space: nowrap; }
+.pq-buit { margin: 0; padding: 22px 12px; text-align: center; color: var(--ink-3); }
+@media (max-width: 560px) { .pq-llista { padding: 8px 4px; } }

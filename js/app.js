@@ -15,7 +15,7 @@ import { vistaPortadaAdmin } from './portada.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
-import { formulariProfessor, fanEspecialitat, substitucionsAcabades } from './professorat.js';
+import { formulariProfessor, fanEspecialitat } from './professorat.js';
 
 const main = $('#main');
 
@@ -209,79 +209,93 @@ async function vistaGrups() {
   pinta();
 }
 
-// Llista del professorat: nom, correu del centre (si s'ha entrat) i enllaç al seu horari (admin i professorat)
-async function llistaProfessorat() {
+/* Professorat: tres pestanyes i una sola columna. A la llista, de cada professor només el nom i què ensenya;
+ * el correu, el telèfon, l'horari, els equips i les substitucions són a la seva fitxa. */
+const PEST_PROF = { '': 'Professors', especialitats: 'Especialitats', equips: 'Equips' };
+const nomEsp = s => s.toLowerCase().replace(/^flauta$/, 'flauta travessera');
+// El calendari públic diu quin instrument fa cadascú, amb el nom curt («Aina Serra» és «Aina Serra Vidal»)
+const mateixaPersona = (curt, llarg) => { const c = normalitza(llarg).split(' '); return normalitza(curt).split(' ').every(x => c.includes(x)); };
+
+// El nom porta a la fitxa. Si qui mira no en pot veure l'horari (un company, per al professorat), obre el correu del centre
+const enllacProf = (x, admin, text = x.nom) => admin || x.horari ? fitxa('professor', x.id, text) : `<button type="button" class="lk" data-prof-info="${esc(x.id)}">${esc(text)}</button>`;
+
+async function professorsDelCentre() {
   const P = ambServidor ? await perfil().catch(() => null) : null;
-  const veuHoraris = !ambServidor || P?.rol === 'admin' || P?.rol === 'professor';
+  const admin = !ambServidor || P?.rol === 'admin';
   const [dir, M] = await Promise.all([
     P?.rol ? directoriProfessorat().catch(() => []) : [],
-    veuHoraris ? carregaModel().catch(() => null) : null,
+    admin || P?.rol === 'professor' ? carregaModel().catch(() => null) : null,
   ]);
-  const admin = !ambServidor || P?.rol === 'admin';
   const nat = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
   const per = {};
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
-    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id) || admin, p };
+    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id), p };
   }
   for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
-  const llista = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
-  const nomDe = id => M.profs[id].complet || M.profs[id].nom;
-  // Substitucions i especialitats: només arriben a l'equip directiu
-  const acabada = p => { const x = substitucionsAcabades(M, p.id)[0]; return x ? `Substitut/a · va substituir ${esc(x.titular?.complet || x.titular?.nom || x.nom)} fins al ${dataCurta(x.fins)}` : 'Substitut/a · ara no substitueix ningú'; };
-  const sub = p => !p ? '' : (p.substitueix ? `<small class="prof-sub">Substitueix a <a href="#/horaris/professor/${encodeURIComponent(p.substitueix)}">${esc(nomDe(p.substitueix))}</a></small>` : p.substitut ? `<small class="prof-sub">${acabada(p)}</small>` : '')
-    + (p.origen === 'antic' ? '<small class="prof-sub">Ja no és al Gwido</small>' : '');
-  if (!llista.length) return ambServidor && !P ? `<section class="card" style="margin-bottom:16px"><h2>Professorat</h2>
-    <p class="muted" style="margin:0"><a href="#/entra">Entrau</a> per veure-hi el correu del centre de cada professor.</p></section>` : '';
-  return `${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}<section class="card${admin && M ? ' profs-equip' : ''}" style="margin-bottom:16px" data-llista-profs>
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Professorat (${llista.length})</h2>
-      <input type="search" data-cerca-prof placeholder="Cerca per nom o correu" style="margin-left:auto;max-width:280px"></div>
-    <div class="profs-taules">${[llista.slice(0, Math.ceil(llista.length / 2)), llista.slice(Math.ceil(llista.length / 2))].filter(t => t.length).map(meitat => `<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Correu</th>${veuHoraris ? '<th></th>' : ''}</tr></thead><tbody>
-    ${meitat.map(p => `<tr data-fila="${esc([p.nom, p.correu, ...(p.p?.especialitats || []), p.p?.substitut ? 'substitut ' + (p.p.substitueix ? nomDe(p.p.substitueix) : '') : ''].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))}">
-      <td>${veuHoraris && p.horari ? `<a href="#/horaris/professor/${encodeURIComponent(p.id)}">${esc(p.nom)}</a>` : esc(p.nom)}${sub(p.p)}</td>
-      <td>${p.correu ? `<a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a>` : '<span class="muted">—</span>'}</td>
-      ${veuHoraris ? `<td class="num">${p.horari ? `<a class="btn btn-sm btn-ghost" href="#/horaris/professor/${encodeURIComponent(p.id)}">◷ Horari</a>` : ''}</td>` : ''}</tr>`).join('')}
-    </tbody></table></div>`).join('')}</div></section>`;
+  return { M, admin, llista: Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca')) };
+}
+
+/* Què ensenya: el que diu la seva fitxa; si no s'hi ha posat res, l'instrument del calendari i les dues
+ * assignatures que més fa (els conjunts i les agrupacions, només si no fa res més). */
+function queEnsenya(x, M, esp, detectats) {
+  if (x.p?.especialitats?.length) return x.p.especialitats;
+  const noms = detectats.filter(d => mateixaPersona(d.nom, x.nom)).flatMap(d => d.especialitats.flatMap(e => e.split('/')))
+    .map(e => esp.especialitats.find(y => y.nom.toLowerCase() === nomEsp(e.trim()))?.nom || e.trim());
+  const n = {};
+  for (const s of M?.sessions || []) if (s.profId === x.id && s.grup?.assig) n[s.grup.assig] = (n[s.grup.assig] || 0) + 1;
+  const fa = Object.keys(n).sort((a, b) => n[b] - n[a]);
+  const dep = a => esp.especialitats.find(e => e.nom === a)?.departament;
+  const propies = [...new Set([...noms, ...fa.filter(a => dep(a) && dep(a) !== 'conjunt')])];
+  return propies.length ? propies.slice(0, 2) : fa.slice(0, 1);
 }
 
 async function vistaProfessorat() {
-  const [esp, cal, centre, llista] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), llistaProfessorat()]);
-  const per = {};
-  for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
-  const profs = cal.professoratDetectat;
-  const admin = !ambServidor || document.body.classList.contains('rol-admin');
-  const M = admin ? await carregaModel().catch(() => null) : null;
-  // Els que tenen l'especialitat posada a la seva fitxa, si no són ja entre els detectats al calendari
-  const deFitxa = (nom, qui) => fanEspecialitat(M, nom).filter(p => !qui.some(q => { const c = normalitza(p.complet + ' ' + p.nom); return normalitza(q.nom).split(' ').every(x => c.includes(x)); }))
-    .map(p => `${fitxa('professor', p.id, p.nom)}${p.substitut ? ' <span class="muted">(substitut/a)</span>' : ''}`);
-  const normEsp = s => s.toLowerCase().replace('flauta', 'flauta travessera').replace('travessera travessera', 'travessera');
-  main.innerHTML = `
-    <div class="page-head"><div><span class="eyebrow">Equip docent</span><h1>Professorat i especialitats</h1>
-      <p>Especialitats per departament i professorat d'instrument.</p></div>
-      <div class="hg-accions">${enllacosDrive(['professorat', 'programacions'])}${admin ? '<button type="button" class="btn btn-sm" data-nou-prof>+ Afegir professor</button>' : ''}</div></div>
-    ${llista}
-    <div class="grid g2 mosaic" style="align-items:start">
-      <div class="stack">${Object.entries(per).map(([dep, l]) => `
-        <section class="card"><h2>${esc(esp.departaments[dep])}</h2>
-          <div class="table-wrap"><table><tbody>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
-            const qui = profs.professors.filter(p => p.especialitats.some(x => normEsp(x).includes(e.nom.toLowerCase()) || e.nom.toLowerCase().includes(normEsp(x).split('/')[0])));
-            return `<tr><td><strong>${esc(e.nom)}</strong>${(l => l.length ? `<br><small>${l.join(' · ')}</small>` : '')([...qui.map(p => esc(p.nom)), ...deFitxa(e.nom, qui)])}</td><td class="num">${e.alumnes ? e.alumnes + ' al.' : '<small class="muted">sense alumnes</small>'}</td></tr>`;
-          }).join('')}</tbody></table></div></section>`).join('')}</div>
-      <div class="stack">
-        <section class="card"><h2>Equips</h2>
-          <div class="table-wrap equips-taula"><table><thead><tr><th>Equip</th><th>Tipus</th><th class="num">Membres</th></tr></thead><tbody>
-          ${centre.equips.map(e => `<tr><td>${admin ? `<a href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(e.nom)}</a>` : esc(e.nom)}</td><td><span class="tag">${esc(e.tipus)}</span></td><td class="num">${e.membres}</td></tr>`).join('')}</tbody></table></div></section>
-        <section class="card"><h2>Professorat d'instrument (${profs.professors.length})</h2>
-          <ul class="list">${profs.professors.map(p => `<li><span>${esc(p.nom)}</span><span class="tag" style="margin-left:auto">${esc(p.especialitats.join(', '))}</span></li>`).join('')}</ul>
-          <p class="muted" style="font-size:.8rem;margin-top:8px">Detectat automàticament al calendari públic. El claustre complet (31 membres) és al Gwido.</p></section>
-      </div>
-    </div>`;
+  const [, , p2] = location.hash.split('/'), pest = PEST_PROF[p2] ? p2 : '';
+  const [esp, cal, centre, { M, admin, llista }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
+  const detectats = cal.professoratDetectat.professors;
+  const alumnes = n => n ? `${n} ${n === 1 ? 'alumne' : 'alumnes'}` : 'sense alumnes';
+
+  const professors = () => `
+    ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
+    <input type="search" class="pq-cerca" data-cerca-prof placeholder="Cerca un professor" aria-label="Cerca un professor pel nom, l'especialitat o el correu">
+    <section class="card pq-llista" data-llista-profs><ul>${llista.map(x => {
+      const que = queEnsenya(x, M, esp, detectats).join(' · '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
+      return `<li data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ')))}">
+        <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}</span>
+        ${que ? `<small>${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
+      <p class="pq-buit" data-buit role="status" ${llista.length ? 'hidden' : ''}>Encara no hi ha cap professor.</p></section>`;
+
+  // Cada especialitat amb qui la fa: els detectats al calendari públic i els que la tenen a la seva fitxa
+  const especialitats = () => {
+    const per = {};
+    for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
+    const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
+    return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
+      const nom = e.nom.toLowerCase();
+      const qui = detectats.filter(p => p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0])));
+      const altres = fanEspecialitat(M, e.nom).filter(p => !qui.some(q => mateixaPersona(q.nom, `${p.complet} ${p.nom}`)));
+      const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(p => fitxa('professor', p.id, p.nom))];
+      return `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${noms.length ? `<small>${noms.join(' · ')}</small>` : ''}</li>`;
+    }).join('')}</ul>`).join('')}</section>`;
+  };
+
+  const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>
+    <span class="pq-nom">${admin ? `<a class="lk" href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(e.nom)}</a>` : esc(e.nom)}</span>
+    <small>${esc([e.tipus, e.membres ? `${e.membres} ${e.membres === 1 ? 'membre' : 'membres'}` : 'sense membres'].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul></section>`;
+
+  main.innerHTML = `<div class="pq">
+    <div class="page-head"><h1>Professorat</h1>${admin && !pest ? '<button type="button" class="btn btn-sm" data-nou-prof>+ Afegir professor</button>' : ''}</div>
+    <nav class="pestanyes-seccio" aria-label="Professorat">${Object.entries(PEST_PROF).map(([k, n]) => `<a href="#/professorat${k ? '/' + k : ''}" ${k === pest ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+    ${{ '': professors, especialitats, equips }[pest]()}</div>`;
   const nou = $('[data-nou-prof]', main);
   if (nou) nou.onclick = () => formulariProfessor('', () => vistaProfessorat());
   const cerca = $('[data-cerca-prof]', main);
   if (cerca) cerca.oninput = () => {
-    const q = cerca.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    $$('[data-llista-profs] tbody tr', main).forEach(tr => { tr.hidden = !!q && !tr.dataset.fila.includes(q); });
+    const q = normalitza(cerca.value).trim(), files = $$('[data-fila]', main), buit = $('[data-buit]', main);
+    for (const f of files) f.hidden = !!q && !f.dataset.fila.includes(q);
+    buit.hidden = files.some(f => !f.hidden);
+    buit.textContent = files.length ? `Cap professor amb «${cerca.value.trim()}».` : 'Encara no hi ha cap professor.';
   };
 }
 
@@ -457,7 +471,7 @@ encamina();
 iniciaCerca();
 dades('esdeveniments').then(d => { $('[data-sync]').textContent = new Date(d.actualitzat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' }); }).catch(() => {});
 
-// Alumnat i famílies: en clicar un professor, el seu correu del centre (l'única dada que en veuen)
+// En clicar un professor sense fitxa per a qui mira (famílies, companys): el seu correu del centre
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-prof-info]');
   if (!b) return;

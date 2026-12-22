@@ -735,6 +735,7 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
         ${fila('Substitut/a', substitutsDe(M, id).map(aProf).join(' · '))}
         ${fila('Va substituir', substitucionsAcabades(M, id).map(x => `${x.titular ? aProf(x.titular) : esc(x.nom)} fins al ${dataCurta(x.fins)}`).join('<br>'))}
         ${fila('El va substituir', Object.values(M.profs).flatMap(y => substitucionsAcabades(M, y.id).filter(x => x.titular && x.titular === p).map(x => `${aProf(y)} fins al ${dataCurta(x.fins)}`)).join('<br>'))}
+        ${admin && p?.origen === 'antic' ? fila('Gwido', 'Ja no hi és') : ''}
         ${fila('Especialitats', (p?.especialitats || []).map(esc).join(' · '))}
         ${fila('Departament', esc(departament))}
         ${fila('Assignatures', assig.map(a => `<span title="${esc(progsDe(a).join(', '))}">${fitxa('assignatura', a, a)}</span>`).join(' · '))}
