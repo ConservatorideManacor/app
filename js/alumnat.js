@@ -2,6 +2,7 @@ import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, nor
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
+import { fanEspecialitat } from './professorat.js';
 
 /* Base de dades d'alumnat
  * ---------------------------------------------------------------
@@ -443,8 +444,10 @@ function profsInstrument(M, inst, fam, seu = '') {
     const o = (per[k] ||= { valor: 'prof:' + k, nom: M.profs[g.titularId]?.complet || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor', n: 0, mida: 0 });
     o.n++; if (/a mida/i.test(g.assignatura)) o.mida++;
   }
+  // Professorat amb aquesta especialitat a Professorat, encara que no hi tengui cap alumne
+  for (const p of fanEspecialitat(M, inst)) per[p.id] ||= { valor: 'prof:' + p.id, nom: p.complet || p.nom, n: 0, mida: 0 };
   return Object.values(per).sort((x, y) => y.mida - x.mida || x.nom.localeCompare(y.nom, 'ca'))
-    .map(o => ({ valor: o.valor, text: `${o.nom} · ${o.n} alumne${o.n === 1 ? '' : 's'} ${/^[aeiouàèéíòóúh]/i.test(inst) ? "d'" : 'de '}${inst.toLowerCase()}` }));
+    .map(o => ({ valor: o.valor, text: !o.n ? `${o.nom} · encara sense alumnes` : `${o.nom} · ${o.n} alumne${o.n === 1 ? '' : 's'} ${/^[aeiouàèéíòóúh]/i.test(inst) ? "d'" : 'de '}${inst.toLowerCase()}` }));
 }
 // Opcions per a una assignatura del pla: grups col·lectius del curs, o professorat si les classes són individuals
 // Seus on es fa un grup (per l'aula de les seves sessions): «Manacor», «Capdepera»
@@ -458,12 +461,14 @@ function opcionsAssignatura(M, a, fam, curs, esp, seu = '') {
   if (!gs.length && /individual/i.test(a.nom) && esp) gs = Object.values(M.grups).filter(g => net(g.assignatura).startsWith(net(esp) + ' ') && !/pendent/i.test(g.assignatura) && (g.places || 0) <= 1);
   // Només els grups de la seu de l'alumne (els que no tenen aula assignada, també)
   if (seu) gs = gs.filter(g => { const ss = seusDeGrup(M, g); return !ss.size || ss.has(net(seu)); });
-  if (!gs.length) return { tipus: 'cap', opcions: [] };
+  const nous = /individual/i.test(a.nom) && esp ? fanEspecialitat(M, esp) : [];
+  if (!gs.length && !nous.length) return { tipus: 'cap', opcions: [] };
   const prof = g => M.profs[g.titularId]?.complet || (g.titular || '').replace(/^(.*),\s*(.*)$/, '$2 $1') || 'Sense professor';
   if (gs.every(g => (g.places || 0) <= 1)) {
     const per = {};
     for (const g of gs) { const k = g.titularId || g.titular || '?'; (per[k] ||= { valor: 'prof:' + k, nom: prof(g), n: 0 }).n++; }
-    return { tipus: 'prof', opcions: Object.values(per).sort((x, y) => x.nom.localeCompare(y.nom, 'ca')).map(o => ({ valor: o.valor, text: `${o.nom} · ${o.n} alumne${o.n === 1 ? '' : 's'}`, prof: o.nom })) };
+    for (const p of nous) per[p.id] ||= { valor: 'prof:' + p.id, nom: p.complet || p.nom, n: 0 };
+    return { tipus: 'prof', opcions: Object.values(per).sort((x, y) => x.nom.localeCompare(y.nom, 'ca')).map(o => ({ valor: o.valor, text: `${o.nom} · ${o.n ? `${o.n} alumne${o.n === 1 ? '' : 's'}` : 'encara sense alumnes'}`, prof: o.nom })) };
   }
   gs = gs.filter(g => { const c = cursosDeGrup(g); return !c || !curs || c.includes(String(curs)); });
   // Instrument col·lectiu: només la de la família de l'instrument (si n'hi ha cap que hi encaixi)
@@ -495,6 +500,8 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
   setTimeout(() => selSeu()?.addEventListener('change', () => resum()));
   const carregaM = (intent = 1) => carregaModel().then(x => {
     M = x; estatM = x ? 'ok' : 'buit'; motiuM = errorModel;
+    const dl = form.closest('form')?.querySelector('#prof-l');
+    if (dl && x) dl.innerHTML = Object.values(x.profs).map(p => p.complet || p.nom).sort((a, b) => a.localeCompare(b, 'ca')).map(n => `<option value="${esc(n)}">`).join('');
     if (!x && errorModel && intent < 3) { estatM = 'carregant'; setTimeout(() => carregaM(intent + 1), 1500); }
     pintaEspecialitats(); // amb el professorat, ja es pot filtrar l'oferta d'instruments
   }).catch(e => { console.error(e); estatM = 'error'; motiuM = e.message || String(e); resum(); });
@@ -776,7 +783,7 @@ function fitxa(a, esp, centre, recarrega, ens) {
       <div class="form full pestanya" data-pestanya="ma" hidden>
       <div class="full matricules" data-matricules></div>
       <div class="full"><button type="button" class="btn btn-ghost btn-sm" data-afegeix-mat>＋ Afegeix una altra matrícula</button></div>
-      ${inp('professor', 'Professor/a d\'instrument')}
+      ${inp('professor', 'Professor/a d\'instrument', 'text', 'list="prof-l" autocomplete="off"')}<datalist id="prof-l"></datalist>
       ${inp('grups', 'Grups / agrupacions')}
       </div>
       <div class="form full pestanya" data-pestanya="re" hidden>

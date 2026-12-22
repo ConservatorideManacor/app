@@ -83,7 +83,7 @@ Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes,
 | `assignacions`, `matricules` | Quins grups té cada professor i a quins grups és cada alumne (per als permisos). |
 | `controls` | Cada llista passada: data, grup, marca de cada alumne (A, RJ, SJ, FJ, RI, SI, FI), motiu i observacions. |
 | `previstes` | Absències avisades. |
-| `fitxes` | Dades personals del professorat, l'alumnat i els tutors copiades del Gwido (telèfons, correus, NIF, data de naixement, adreça del professorat). **Només les pot llegir l'equip directiu.** No s'hi copien ni comptes bancaris, ni targeta sanitària, ni Seguretat Social. |
+| `fitxes` | Dades personals del professorat, l'alumnat i els tutors copiades del Gwido (telèfons, correus, NIF, data de naixement, adreça del professorat). També hi ha el professorat afegit o completat a l'app (Professorat → + Afegir professor), amb les especialitats i a qui substitueix; tornar a copiar les dades del Gwido no ho esborra. **Només les pot llegir l'equip directiu.** No s'hi copien ni comptes bancaris, ni targeta sanitària, ni Seguretat Social. |
 
 Les dades personals de la base d'alumnat (telèfons, correus de les famílies…) **no** es pugen: continuen només al navegador de qui les gestiona.
 

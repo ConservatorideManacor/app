@@ -111,16 +111,18 @@ export function vistaSenseAcces(main, P, motiu = '') {
 export async function vistaUsuaris(main) {
   const [llista, M, P] = await Promise.all([acces.tots(), carregaModel().catch(() => null), perfil()]);
   const refresca = () => vistaUsuaris(main);
-  const profs = M ? Object.values(M.profs).filter(p => p.correu || M.sessions.some(s => s.profId === p.id)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
+  const profs = M ? Object.values(M.profs).filter(p => p.correu || p.app || M.sessions.some(s => s.profId === p.id)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
   const nomProf = id => M?.profs[id]?.complet || M?.profs[id]?.nom || id;
   const nomAlumne = id => M?.alumnes[id]?.nom || id;
+  // Compte lligat a un professor afegit a mà que després ha sortit al Gwido: s'ha de tornar a lligar perquè vegi l'horari
+  const relligar = f => !!f.prof_id && !!M?.profs[f.prof_id] && M.profs[f.prof_id].id !== f.prof_id;
   const n = r => llista.filter(f => f.rol === r).length;
-  const senseLligar = llista.filter(f => (f.rol === 'professor' && !f.prof_id) || (f.rol === 'alumne' && !f.alumne_ids.length)).length;
+  const senseLligar = llista.filter(f => (f.rol === 'professor' && (!f.prof_id || relligar(f))) || (f.rol === 'alumne' && !f.alumne_ids.length)).length;
   const lligat = f => f.rol === 'alumne' ? f.alumne_ids.map(nomAlumne).join(', ') : f.prof_id ? nomProf(f.prof_id) : '';
   // El mateix, amb enllaços a la fitxa de cada alumne o professor
   const lligatHtml = f => f.rol === 'alumne' ? f.alumne_ids.map(id => fitxa('alumne', M?.alumnes[id] ? id : '', nomAlumne(id))).join(', ')
     : f.prof_id ? fitxa('professor', M?.profs[f.prof_id] ? f.prof_id : '', nomProf(f.prof_id)) : '';
-  const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id === p.id));
+  const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id && (M.profs[f.prof_id]?.id || f.prof_id) === p.id));
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
       <p>Qui hi pot entrar i què hi veu. La primera contrasenya és provisional.</p></div>
@@ -135,7 +137,7 @@ export async function vistaUsuaris(main) {
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o usuari" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
       <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
-        <td>${lligat(f) ? lligatHtml(f) : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
+        <td>${lligat(f) ? lligatHtml(f) + (relligar(f) ? ' <span class="tag warn">ara és al Gwido: tornau-lo a triar a «Edita»</span>' : '') : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
         <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
     ${profsSenseCompte.length ? `<div class="card" style="margin-top:16px">
       <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
@@ -165,7 +167,7 @@ export function nomUsuari(nom) {
   return (m.slice(0, m.length - nLl).map(x => x[0]).join('') + m[m.length - nLl]).replace(/[^a-z0-9]/g, '').slice(0, 30);
 }
 // Usuari d'un professor: el seu correu del centre sense el domini (o l'identificador del Gwido)
-const usuariProf = p => mostraUsuari(p.correu || '') || p.id;
+const usuariProf = p => mostraUsuari(p.correu || '') || (p.origen === 'app' ? nomUsuari(`${p.app.nom} ${p.app.llinatges.split(' ')[0]}`) : p.id);
 // Contrasenya provisional fàcil de dictar: dues paraules i quatre xifres
 function generaContrasenya() {
   const P = ['sol', 'mar', 'pi', 'nota', 'clau', 'do', 're', 'mi', 'fa', 'la', 'flauta', 'piano', 'viola', 'tambor', 'oboe', 'arpa', 'corda', 'veu', 'cor', 'ritme', 'tempo', 'lira', 'tecla', 'arc'];

@@ -2,6 +2,7 @@ import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLo
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
+import { llegeixProfessorat, fusionaProfessorat, sonSubstitucio, substitutsDe, formulariProfessor } from './professorat.js';
 
 /* Horaris i espais
  * ---------------------------------------------------------------
@@ -69,7 +70,9 @@ export const copiaHoraris = {
 // Canvis de professor o aula fets des de l'aplicació (fitxa del grup). Es guarden dins la còpia
 // («canvisApp») i es tornen a aplicar quan es copia de nou del Gwido, fins que el Gwido ja els tingui.
 function aplicaCanvis(d, canvis) {
-  const nomProf = id => d.professors.find(p => p.id === id)?.nom;
+  // Un professor afegit a l'app no és a la llista del Gwido: el seu nom va amb el canvi (profNom)
+  const deLApp = Object.fromEntries(Object.values(canvis || {}).flatMap(c => Object.values(c.sessions || {})).filter(x => x.profNom).map(x => [x.profId, x.profNom]));
+  const nomProf = id => d.professors.find(p => p.id === id)?.nom || deLApp[id];
   for (const [gid, c] of Object.entries(canvis || {})) {
     const g = d.grups.find(x => x.id === gid);
     if (!g) continue;
@@ -155,7 +158,11 @@ export async function carregaModel() {
   const espais = Object.fromEntries(d.espais.map(e => [e.id, { ...e, edifici: e.edifici === 'Seu central' ? (centre.edificis?.[0]?.nom || 'Manacor') : e.edifici, etiqueta: e.nom }])); // el Gwido en diu «Seu central»
   const profs = {};
   for (const p of d.professors) profs[p.id] = { id: p.id, nom: natural(p.nom), complet: natural(p.nom), correu: p.correu || '' };
-  const perNomComplet = Object.fromEntries(Object.values(profs).map(p => [normalitza(p.complet), p.id]));
+  // El que l'equip directiu ha afegit a l'app: professors nous, especialitats i substitucions
+  const { files: professoratApp, error: professoratError } = await llegeixProfessorat();
+  fusionaProfessorat(profs, professoratApp);
+  // Si dos tenen el mateix nom, mana el del Gwido
+  const perNomComplet = Object.fromEntries(Object.values(profs).sort((a, b) => (a.origen === 'gwido') - (b.origen === 'gwido')).map(p => [normalitza(p.complet), p.id]));
   const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e }]));
   const alumnes = {};
   const grups = {};
@@ -177,7 +184,7 @@ export async function carregaModel() {
       else if (s.profId) profs[s.profId] = { id: s.profId, nom: s.prof, complet: s.prof };
       const ses = {
         id: 's' + s.sessio, tipus: 'l', grup, cat, dia, ini: minuts(s.inici), fi: minuts(s.final),
-        espaiId: s.espaiId, profId: s.profTipus === 'equip' ? '' : s.profId, equipId: s.profTipus === 'equip' ? s.profId : '',
+        espaiId: s.espaiId, profId: s.profTipus === 'equip' ? '' : profs[s.profId]?.id || s.profId, equipId: s.profTipus === 'equip' ? s.profId : '',
         des: dmy(s.des), fins: dmy(s.fins), alumnes: (g.membres || []).map(m => m.id),
       };
       grup.sessions.push(ses);
@@ -225,7 +232,7 @@ export async function carregaModel() {
       else info.set(k, f.titol);
     }
   }
-  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor' };
+  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor', professoratError };
   return model;
 }
 
@@ -251,6 +258,7 @@ export function ajunta(sess) {
   }
   return out;
 }
+// Un substitut i el professor que substitueix no es trepitgen mai (js/professorat.js)
 export function conflictes(M) {
   const out = [];
   const per = (clau, tipus, nomFn, filtre = () => true) => {
@@ -259,7 +267,7 @@ export function conflictes(M) {
     for (const [k, l] of Object.entries(grups)) {
       l.sort((a, b) => a.dia - b.dia || a.ini - b.ini);
       for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length && l[j].dia === l[i].dia && l[j].ini < l[i].fi; j++)
-        if (solapen(l[i], l[j]) && !conjunta(l[i], l[j])) out.push({ tipus, clau: k, nom: nomFn(k), a: l[i], b: l[j] });
+        if (solapen(l[i], l[j]) && !conjunta(l[i], l[j]) && !sonSubstitucio(M, l[i], l[j])) out.push({ tipus, clau: k, nom: nomFn(k), a: l[i], b: l[j] });
     }
   };
   per(s => s.espaiId, 'espai', k => M.espais[k]?.nom || k);
@@ -588,11 +596,15 @@ function vistaUn(main, M, tipus, id, refresca) {
   let nom = id, sub = TIPUS[tipus].un, sess = [], resum = '';
   const confs = conflictes(M);
   if (tipus === 'professor') {
+    id = M.profs[id]?.id || id; // un professor afegit a mà que després ha sortit al Gwido
     nom = M.profs[id]?.nom || id;
     sess = M.sessions.filter(s => s.profId === id);
     const lect = sess.filter(s => s.tipus === 'l');
     const al = new Set(lect.flatMap(s => s.alumnes));
-    resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions · ${new Set(lect.map(s => s.grup.id)).size} grups · ${al.size} alumnes`;
+    resum = `${hores(ajunta(lect).reduce((t, s) => t + s.fi - s.ini, 0))} de classe · ${hores(sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0))} de tutories i reunions · ${(n => `${n} grup${n === 1 ? '' : 's'}`)(new Set(lect.map(s => s.grup.id)).size)} · ${al.size} alumne${al.size === 1 ? '' : 's'}`;
+    const p = M.profs[id], aProf = x => fitxa('professor', x, M.profs[x].complet || M.profs[x].nom), subs = substitutsDe(M, id);
+    if (p?.substitueix) resum = `<strong>Substitueix a</strong> ${aProf(p.substitueix)}<br>${resum}`;
+    if (subs.length) resum = `<strong>Substitut/a:</strong> ${subs.map(x => aProf(x.id)).join(' i ')}<br>${resum}`;
   } else if (tipus === 'espai') {
     const e = M.espais[id];
     nom = e ? e.nom : id; sub = e ? `aula · ${e.edifici}${e.capacitat ? ` · capacitat ${e.capacitat}` : ''}` : 'aula';
@@ -610,7 +622,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     sess = M.sessions.filter(s => s.alumnes.includes(id));
     resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana<span data-tutor></span>` : '';
     // Tutor/a (Configuració → Tutories): es posa quan arriba
-    dades('tutories').then(T => { const p = T?.tutors?.[id], el = $('[data-tutor]', main); if (el && p) el.innerHTML = ` · professor tutor: ${fitxa('professor', p, M.profs[p]?.complet || M.profs[p]?.nom || p)}`; }).catch(() => {});
+    dades('tutories').then(T => { const p = T?.tutors?.[id], el = $('[data-tutor]', main); if (el && M.profs[p]) el.innerHTML = ` · professor tutor: ${fitxa('professor', p, M.profs[p]?.complet || M.profs[p]?.nom || p)}`; }).catch(() => {});
   } else if (tipus === 'assignatura') {
     id = assigCurta(id); nom = id; // els enllaços antics porten el nom del Gwido («Clarinet professional»)
     const gs = Object.values(M.grups).filter(x => x.assig === id);
@@ -665,7 +677,7 @@ function vistaUn(main, M, tipus, id, refresca) {
   const ass = $('[data-assistencia]', main);
   if (ass) seccioAssistencia(ass, M, tipus, id);
   const fp = $('[data-fitxa-prof]', main);
-  if (fp) fitxaProfessor(fp, M, id, sess).catch(e => console.warn('Fitxa del professor:', e));
+  if (fp) fitxaProfessor(fp, M, M.profs[id]?.id || id, sess, refresca).catch(e => console.warn('Fitxa del professor:', e));
 }
 
 /* ---------- Fitxa del professor (com al Gwido) ----------
@@ -678,13 +690,18 @@ const edatDe = dmy => {
   const ara = new Date(), [d, me, a] = [+m[1], +m[2], +m[3]];
   return ara.getFullYear() - a - (ara < new Date(ara.getFullYear(), me - 1, d) ? 1 : 0);
 };
-async function fitxaProfessor(el, M, id, sess) {
+async function fitxaProfessor(el, M, id, sess, refresca) {
   const p = M.profs[id];
   const admin = !ambServidor || document.body.classList.contains('rol-admin');
   let correu = p?.correu || '';
   if (!correu && ambServidor) correu = (await directoriProfessorat().catch(() => [])).find(x => x.id === id)?.correu || '';
   const f = admin && ambServidor ? await fitxes.una('professor:' + id).catch(() => null) : null;
-  const d = f?.dades || {};
+  const d = f?.dades || {}, a = p?.app || {}, delGwido = p?.origen === 'gwido' || !p?.origen;
+  // El que s'ha escrit a l'app mana sobre la còpia del Gwido
+  const telefons = a.telefon != null ? [a.telefon].filter(Boolean) : d.telefons || [];
+  const altresCorreus = (a.correuPersonal != null ? [a.correuPersonal] : d.correus || []).filter(c => c && c !== correu);
+  const departament = p?.departament ? (await dades('especialitats').catch(() => null))?.departaments?.[p.departament] || '' : '';
+  const aProf = x => fitxa('professor', x.id, x.complet || x.nom);
   const tel = t => `<a href="tel:${esc(t.replace(/[^\d+]/g, ''))}">${esc(t)}</a>`;
   const mail = c => `<a href="mailto:${esc(c)}">${esc(c)}</a>`;
   const lect = ajunta(sess.filter(s => s.tipus === 'l')).reduce((t, s) => t + s.fi - s.ini, 0) / 60;
@@ -703,11 +720,15 @@ async function fitxaProfessor(el, M, id, sess) {
   const hhx = n => n == null ? null : Number(n).toLocaleString('ca', { maximumFractionDigits: 2 }) + ' h';
   const teContracte = ['C', 'CL', 'CNL', 'SHP', 'SHA', 'SHD'].some(k => H[k] != null);
   el.innerHTML = `<section class="card fitxa-prof">
-    <div class="fp-cap"><h2>Dades del professor</h2>${admin ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/professors/${encodeURIComponent(id)}/edit" target="_blank" rel="noopener">Fitxa al Gwido ↗</a>` : ''}</div>
+    <div class="fp-cap"><h2>Dades del professor</h2>${admin ? `<div class="hg-accions">${delGwido ? `<a class="btn btn-ghost btn-sm" href="${GWIDO}/gestio/professors/${encodeURIComponent(id)}/edit" target="_blank" rel="noopener">Fitxa al Gwido ↗</a>` : ''}${p ? '<button type="button" class="btn btn-sm" data-edita-prof>Edita</button>' : ''}</div>` : ''}</div>
     <div class="fp-cos">
       <dl class="fp-dades">
         ${fila('Correu', correu ? mail(correu) : '<span class="muted">No en tenim el correu del centre</span>')}
-        ${admin ? fila('Telèfons', (d.telefons || []).map(tel).join(' · ')) + fila('Altres correus', (d.correus || []).filter(c => c !== correu).map(mail).join(' · ')) : ''}
+        ${admin ? fila(telefons.length === 1 ? 'Telèfon' : 'Telèfons', telefons.map(tel).join(' · ')) + fila(altresCorreus.length === 1 ? 'Altre correu' : 'Altres correus', altresCorreus.map(mail).join(' · ')) : ''}
+        ${p?.substitueix ? fila('Substitueix a', aProf(M.profs[p.substitueix])) : ''}
+        ${fila('Substitut/a', substitutsDe(M, id).map(aProf).join(' · '))}
+        ${fila('Especialitats', (p?.especialitats || []).map(esc).join(' · '))}
+        ${fila('Departament', esc(departament))}
         ${fila('Assignatures', assig.map(a => `<span title="${esc(progsDe(a).join(', '))}">${fitxa('assignatura', a, a)}</span>`).join(' · '))}
         ${fila('Equips', equips.map(e => fitxa('equip', e.id, e.nom)).join(' · '))}
       </dl>
@@ -723,18 +744,20 @@ async function fitxaProfessor(el, M, id, sess) {
       ${fila('Naixement', d.naixement ? `${esc(d.naixement)}${edat != null ? ` <small class="muted">(${edat} anys)</small>` : ''}` : '')}
       ${fila('Adreça', esc(adreca))}
       ${fila('Alta', esc(d.alta || ''))}${fila('Baixa', esc(d.baixa || ''))}
-      ${fila('Especialitats', (d.especialitats || []).map(x => esc(x.nom) + (x.titulacio ? ` <small class="muted">${esc(x.titulacio)}</small>` : '')).join('<br>'))}
+      ${fila('Especialitats al Gwido', (d.especialitats || []).map(x => esc(x.nom) + (x.titulacio ? ` <small class="muted">${esc(x.titulacio)}</small>` : '')).join('<br>'))}
       ${fila('Equips al Gwido', (d.equips || []).map(x => esc(x.nom) + (x.carrec ? ` <small class="muted">${esc(x.carrec)}</small>` : '')).join('<br>'))}
       ${fila('Categoria', (d.categories || []).map(esc).join('<br>'))}
-    </dl>` : admin && ambServidor ? '<p class="fp-nota">Telèfons, dades personals i hores de contracte: copiau-los a <a href="#/directori">Telèfons i dades</a>.</p>' : ''}
+    </dl>` : admin && ambServidor && delGwido ? '<p class="fp-nota">Telèfons, dades personals i hores de contracte: copiau-los a <a href="#/directori">Telèfons i dades</a>.</p>' : ''}
   </section>`;
+  const ed = $('[data-edita-prof]', el);
+  if (ed) ed.onclick = () => formulariProfessor(id, quin => { if (quin) refresca(); else location.hash = '#/professorat'; });
 }
 
 // ---------- Fitxa del grup: programa, professor, aula, places i horari; l'equip directiu hi canvia professor i aula ----------
 const potEditar = () => !ambServidor || document.body.classList.contains('rol-admin');
 const solapa = (a, b) => a.dia === b.dia && a.ini < b.fi && b.ini < a.fi;
 function avisos(M, s, espaiId, profId, nova = s) {
-  const altres = M.sessions.filter(x => x.grup?.id !== s.grup.id && solapa(x, nova));
+  const altres = M.sessions.filter(x => x.grup?.id !== s.grup.id && solapa(x, nova) && !sonSubstitucio(M, x, { ...nova, profId }));
   const av = [];
   const a = espaiId && altres.find(x => x.espaiId === espaiId);
   if (a) av.push(`aula ocupada per ${titolSessio(a)}`);
@@ -744,7 +767,7 @@ function avisos(M, s, espaiId, profId, nova = s) {
 }
 function fitxaGrup(M, g) {
   const edita = potEditar();
-  const profs = (M.d.professors || []).map(p => M.profs[p.id]).filter(Boolean).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
+  const profs = Object.values(M.profs).filter(p => p.origen).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
   const perEdifici = {};
   for (const e of Object.values(M.espais).filter(e => e.vigent !== false)) (perEdifici[e.edifici] ||= []).push(e);
   const optsAula = act => Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { numeric: true })).map(e => `<option value="${esc(e.id)}" ${e.id === act ? 'selected' : ''}>${esc(e.nom)}${e.capacitat ? ` · ${e.capacitat} places` : ''}</option>`).join('')}</optgroup>`).join('');
@@ -787,7 +810,7 @@ function lligaFitxaGrup(main, M, g, refresca) {
       const dia = +($('[data-dia]', tr)?.value ?? s.dia), ini = $('[data-ini]', tr)?.value || hhmm(s.ini), fi = $('[data-fi]', tr)?.value || hhmm(s.fi);
       const x = {};
       if (a && a !== s.espaiId) x.espaiId = a;
-      if (p && p !== s.profId) x.profId = p;
+      if (p && p !== s.profId) { x.profId = p; if (M.profs[p]?.origen !== 'gwido') x.profNom = M.profs[p]?.complet || M.profs[p]?.nom; }
       if (dia !== s.dia) x.dia = DIES[dia];
       if (ini !== hhmm(s.ini)) x.inici = ini;
       if (fi !== hhmm(s.fi)) x.final = fi;
@@ -896,7 +919,7 @@ function vistaResum(main, M, refresca) {
       <div class="card kpi"><b>${new Set(lect.map(s => s.espaiId).filter(Boolean)).size}</b><span>aules en ús · ${Object.keys(M.alumnes).length} alumnes amb horari</span></div>
     </div>
     ${araAlCentre(M)}
-    ${confs.length ? `<details class="card hg-avisos" style="margin-bottom:16px"><summary><strong>${confs.length} solapaments</strong> <small class="muted">— dues sessions a la mateixa hora a la mateixa aula, amb el mateix professor o amb el mateix alumne</small></summary>
+    ${confs.length ? `<details class="card hg-avisos" style="margin-bottom:16px"><summary><strong>${confs.length} solapament${confs.length === 1 ? '' : 's'}</strong> <small class="muted">— dues sessions a la mateixa hora a la mateixa aula, amb el mateix professor o amb el mateix alumne</small></summary>
       <ul class="list">${confs.map(c => `<li><span class="tag">${tipusConf[c.tipus]}</span><span><a href="#/horaris/${c.tipus}/${encodeURIComponent(c.clau)}">${esc(c.nom)}</a> · ${DIES[c.a.dia]} ${hhmm(Math.max(c.a.ini, c.b.ini))}–${hhmm(Math.min(c.a.fi, c.b.fi))}<br><small>${esc(titolSessio(c.a))} (${hhmm(c.a.ini)}–${hhmm(c.a.fi)}) i ${esc(titolSessio(c.b))} (${hhmm(c.b.ini)}–${hhmm(c.b.fi)})</small></span></li>`).join('')}</ul></details>` : ''}
     <div class="card">
       <div class="hg-filtres">

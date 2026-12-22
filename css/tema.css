@@ -522,3 +522,42 @@ details.card[open] summary { margin-bottom: 8px; }
   .hg-plantilla .hg-cap { overflow: hidden; scrollbar-gutter: stable; }
   .hg-plantilla .hb { font-size: .7rem; }
 }
+
+/* Professorat: afegir i editar professors (js/professorat.js) */
+.pf h3 { margin: 6px 0 -4px; }
+.pf .pf-nota { margin: 0; font-size: .8rem; color: var(--ink-3); line-height: 1.4; }
+.pf .pf-costat { align-self: center; }
+.pf input[readonly] { background: var(--surface-2); color: var(--ink-2); }
+.pf-triades { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pf-esp { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: .84rem; font-weight: 600; }
+.pf-esp button { border: 0; background: none; color: inherit; font: inherit; font-size: .74rem; min-width: 24px; min-height: 24px; border-radius: 50%; cursor: pointer; }
+.pf-esp button:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.pf .pf-subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 14px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }
+.pf .pf-subs [hidden] { display: none; }
+.pf .pf-subs label.chk { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.pf .pf-subs label.chk input { width: 18px; height: 18px; min-height: 0; flex: none; margin-top: 1px; }
+.pf .pf-subs label.chk span { display: grid; gap: 1px; }
+.pf .pf-subs label.chk b { color: var(--ink); font-size: .9rem; }
+.pf .pf-subs label.chk small { font-weight: 400; color: var(--ink-3); }
+.pf-dup:not([hidden]) { display: grid; gap: 8px; }
+.pf-dup > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.pf .pf-error { margin: 0; color: var(--festiu); font-weight: 600; font-size: .86rem; }
+.prof-sub { display: block; color: var(--ink-3); font-weight: 500; white-space: normal; }
+.amb-edita .profs-taules td:first-child { white-space: normal; }
+.amb-edita .profs-taules th, .amb-edita .profs-taules td { padding-inline: 6px; }
+.amb-edita .profs-taules th:first-child { width: 40%; }
+.amb-edita .profs-taules th:last-child { width: 1%; }
+@media (max-width: 860px) { .amb-edita .profs-taules td:nth-child(3), .amb-edita .profs-taules th:nth-child(3) { display: none; } }
+/* Mòbil: el correu davall del nom i «Edita» sempre a la vista */
+@media (max-width: 560px) {
+  .amb-edita .profs-taules { gap: 0; }
+  .amb-edita .profs-taules .table-wrap { max-height: none; overflow: visible; }
+  .amb-edita .profs-taules thead { display: none; }
+  .amb-edita .profs-taules tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .amb-edita .profs-taules td { border: 0; padding: 1px 4px; overflow-wrap: anywhere; }
+  .amb-edita .profs-taules td:nth-child(2) { grid-row: 2; font-size: .86rem; }
+  .amb-edita .profs-taules td:last-child { grid-column: 2; grid-row: 1 / span 2; }
+  .fp-cap { flex-wrap: wrap; }
+  .fp-cap h2 { white-space: nowrap; }
+  .fp-cap .hg-accions { flex-wrap: nowrap; }
+}

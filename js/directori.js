@@ -31,6 +31,14 @@ export async function vistaDirectori(main) {
 async function vistaAdmin(main, tipus = 'professor') {
   const [totes, M] = await Promise.all([fitxes.totes(), carregaModel().catch(() => null)]);
   const aHorari = (t, id, nom, o) => enllacFitxa(t, teHorari(M, t, id) ? id : '', nom, o);
+  // El professorat afegit a mà hi surt com els altres, i el que s'ha completat a l'app mana sobre el Gwido (js/professorat.js)
+  for (const p of Object.values(M?.profs || {}).filter(p => p.app)) {
+    let f = totes.find(x => x.clau === 'professor:' + p.id);
+    if (!f) totes.push(f = { clau: 'professor:' + p.id, tipus: 'professor', nom: p.complet || p.nom, dades: { correus: [p.correu].filter(Boolean) }, actualitzat: '' });
+    const d = f.dades = { ...f.dades }, a = p.app;
+    if (a.telefon != null) d.telefons = [a.telefon].filter(Boolean);
+    if (a.correuPersonal != null) d.correus = [p.correu, a.correuPersonal].filter(Boolean);
+  }
   const per = Object.fromEntries(totes.map(f => [f.clau, f]));
   const de = t => totes.filter(f => f.tipus === t).sort((a, b) => a.nom.localeCompare(b.nom));
   const darrer = totes.reduce((m, f) => f.actualitzat > m ? f.actualitzat : m, '');
@@ -45,7 +53,7 @@ async function vistaAdmin(main, tipus = 'professor') {
     main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Directori</h1>
         <p>Dades del Gwido. <strong>Només les veu l'equip directiu.</strong></p></div>
         <div class="hg-accions"><button class="btn btn-sm" data-actualitza>Actualitza del Gwido</button></div></div>
-      ${totes.length ? `<p class="muted" style="font-size:.85rem">Copiat el ${new Date(darrer).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.</p>` : '<p class="note warn">Encara no hi ha dades. Copiau-les del Gwido amb el botó «Actualitza del Gwido».</p>'}
+      ${darrer ? `<p class="muted" style="font-size:.85rem">Copiat el ${new Date(darrer).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.</p>` : '<p class="note warn">Encara no hi ha dades. Copiau-les del Gwido amb el botó «Actualitza del Gwido».</p>'}
       <div class="chips" style="margin:10px 0">${Object.entries(TIPUS).map(([k, t]) => `<button class="chip ${k === tipus ? 'actiu' : ''}" data-tipus="${k}">${t} <small>${de(k).length}</small></button>`).join('')}</div>
       <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom, telèfon, correu o NIF" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Telèfons</th><th>Correus</th><th>${tipus === 'tutor' ? 'Tutor/a de' : 'NIF · naixement'}</th></tr></thead><tbody>

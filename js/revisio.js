@@ -57,7 +57,7 @@ function delsGrups(M) {
       files: grups.filter(g => g.sessions.some(s => !s.espaiId)).sort(per)
         .map(g => `${aGrup(g)} · ${g.sessions.filter(s => !s.espaiId).map(quan).join(', ')}`) },
     { clau: 'solapaments', apartat: 'Horaris', titol: 'Solapaments d\'aula, professor o alumne',
-      explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne (les classes conjuntes no compten).',
+      explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne. No compten les classes conjuntes ni les d\'un substitut amb el professor que substitueix (es marca a Professorat → Edita).',
       files: confs.map(c => `<span class="tag">${TIPUS_CONF[c.tipus]}</span> <b>${c.tipus === 'professor' ? aProf(M, c.clau) : c.tipus === 'alumne' ? aAlumne(c.clau, c.nom) : esc(c.nom)}</b> · ${quan(c.a)}: ${nomSessio(c.a)} i ${nomSessio(c.b)}`) },
     { clau: 'diumenge', apartat: 'Horaris', titol: 'Classes en diumenge',
       explica: 'Classes de l\'horari que cauen en diumenge.',

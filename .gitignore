@@ -4,5 +4,6 @@ __pycache__/
 alumnat*.csv
 alumnat*.json
 drive-conservatori-manacor.json
+gwido-dades-personals*.json
 # Calendaris interns copiats del Gwido: mai al repositori
 privat/

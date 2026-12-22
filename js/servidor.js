@@ -138,12 +138,14 @@ async function funcio(cos) {
 }
 // ---------- Directori ----------
 // Fitxes amb dades personals: només l'equip directiu (taula «fitxes»)
+const CLAU_APP = 'professor-app:';
 export const fitxes = {
-  async totes() { const c = await sb(); return totes(() => c.from('fitxes').select('*').order('clau')); },
+  // Sense les files «professor-app:…» (professorat afegit o completat a l'app: vegeu professoratServidor)
+  async totes() { const c = await sb(); return (await totes(() => c.from('fitxes').select('*').order('clau'))).filter(f => !f.clau.startsWith(CLAU_APP)); },
   async una(clau) { const c = await sb(); return comprova(await c.from('fitxes').select('*').eq('clau', clau).maybeSingle()); },
   async substitueix(files, progres) {
     const c = await sb();
-    comprova(await c.from('fitxes').delete().neq('clau', ''));
+    comprova(await c.from('fitxes').delete().not('clau', 'like', CLAU_APP + '%')); // el professorat de l'app no ve del Gwido: es respecta
     const ara = new Date().toISOString();
     let n = 0;
     await perTrossos(files, 200, async t => {
@@ -151,6 +153,16 @@ export const fitxes = {
       progres?.(n += t.length, files.length);
     });
   },
+};
+/* Professorat afegit o completat a l'app (js/professorat.js): files de «fitxes» amb la clau
+ * «professor-app:<id>». Només les pot llegir i canviar l'equip directiu. */
+export const professoratServidor = {
+  async tots() { const c = await sb(); return (await totes(() => c.from('fitxes').select('clau, dades').like('clau', CLAU_APP + '%').order('clau'))).map(f => f.dades); },
+  async desa(f) {
+    const c = await sb();
+    comprova(await c.from('fitxes').upsert({ clau: CLAU_APP + f.id, tipus: 'professor', nom: [f.nom, f.llinatges].filter(Boolean).join(' '), dades: f, actualitzat: new Date().toISOString() }));
+  },
+  async esborra(id) { const c = await sb(); comprova(await c.from('fitxes').delete().eq('clau', CLAU_APP + id)); },
 };
 // Nom i correu del centre del professorat: per a tothom qui té accés
 export async function directoriProfessorat() { const c = await sb(); return comprova(await c.rpc('directori_professorat')) || []; }

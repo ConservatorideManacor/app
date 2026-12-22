@@ -176,7 +176,7 @@ grant execute on function public.correu_actual(), public.es_admin(), public.prof
 -- Professorat, alumnat i tutors copiats del Gwido: telèfons, correus, NIF, data de naixement…
 -- No hi ha cap altra política: ningú més no les pot llegir.
 create table if not exists public.fitxes (
-  clau text primary key,                       -- 'professor:<id>', 'alumne:<id>', 'tutor:<id>'
+  clau text primary key,                       -- 'professor:<id>', 'alumne:<id>', 'tutor:<id>'; 'professor-app:<id>' = afegit o completat a l'app
   tipus text not null check (tipus in ('professor', 'alumne', 'tutor')),
   nom text not null default '',
   dades jsonb not null default '{}'::jsonb,

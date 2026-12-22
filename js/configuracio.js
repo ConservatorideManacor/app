@@ -485,7 +485,8 @@ const EDITORS = {
     const c = ctxTutories;
     if (!c?.M) return targeta('Tutories', `<p class="muted">Per assignar tutors cal la còpia dels horaris del Gwido (Horaris i aules → Actualitza). ${c?.error ? esc(c.error) : ''}</p>`);
     const { M, gwido } = c, t = d.tutors || {};
-    const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+    for (const k in t) if (M.profs[t[k]]) t[k] = M.profs[t[k]].id; // professor afegit a mà que després ha sortit al Gwido
+    const profs = Object.values(M.profs).filter(p => p.app || M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
     const nomP = id => M.profs[id]?.nom || '';
     const al = Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
     const instr = Object.fromEntries(al.map(a => [a.id, profInstrument(M, a)]));
