@@ -81,15 +81,15 @@ async function vistaEnsenyaments() {
     </div>
     <div class="stack">
       ${ens.families.map(f => `
-        <details class="card" id="f-${f.clau}" ${f.plans ? 'open' : ''}>
+        <details class="card" id="f-${f.clau}">
           <summary><span>${esc(f.nom)} <span class="tag ${f.reglat ? 'accent' : ''}">${f.reglat ? 'reglat' : 'no reglat'}</span> <small class="muted">· ${esc(f.entitat)}</small></span></summary>
           <p>${esc(f.descripcio)}</p>
           ${f.plans ? `${blocReglat(f)}
             ${f.segonaEspecialitat ? `<p class="muted" style="margin-top:10px;font-size:.85rem">Cada assignatura té també les variants «SAC» i «PENDENT» al Gwido (assignatures pendents de cursos anteriors).</p>` : ''}` : ''}
-          ${f.programes ? f.programes.map(p => `
-            <h3 style="margin-top:14px">${esc(p.nom)} ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</h3>
+          ${f.programes ? f.programes.map(p => `<details class="ens-prog">
+            <summary><span class="ens-prog-nom">${esc(p.nom)}</span> ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</summary>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
-            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div>`).join('') : ''}
+            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
         <div class="grid g3">${ens.sistemesClassificacio.map(s => `<div><h3>${esc(s.nom)}</h3><ul style="margin:0;padding-left:18px;color:var(--ink-2)">${s.tipus.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
