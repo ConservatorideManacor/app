@@ -214,6 +214,13 @@ async function vistaGrups() {
 /* Professorat: tres pestanyes, amb les llistes en columnes. A la llista, de cada professor només el nom i què ensenya;
  * el correu, el telèfon, l'horari, els equips i les substitucions són a la seva fitxa. */
 const PEST_PROF = { '': 'Professors', especialitats: 'Especialitats', equips: 'Equips' };
+/* Especialitats i Equips: un quadre blanc per secció, amb el títol dins una franja de color.
+ * El to (0-360) és fix per a cada secció: no canvia si se n'amaga una. */
+const TO_SECCIO = { corda: 60, fusta: 130, metall: 90, percussio: 312, polifonic: 262, veu: 335, moderna: 212, teorica: 288, conjunt: 238, dansa: 355 };
+const TO_EQUIP = { docent: 290, 'de coordinació': 60, "d'avaluació": 235 };
+const quadres = ll => `<div class="quadres${ll.length < 4 ? ' pocs' : ''}">${ll.map(q => `<section class="card quadre"${q.to == null ? '' : ` style="--to:${q.to}"`}>
+    <header class="quadre-cap"><h2>${esc(q.titol)}</h2>${q.num ? `<small>${q.num}</small>` : ''}</header>
+    ${q.files ? `<ul>${q.files.map(f => `<li><div class="quadre-fila"><h3>${f.nom}</h3><small>${f.num}</small></div>${f.text ? `<p>${f.text}</p>` : ''}</li>`).join('')}</ul>` : `<p>${q.sol || ''}</p>`}</section>`).join('')}</div>`;
 const nomEsp = s => s.toLowerCase().replace(/^flauta$/, 'flauta travessera');
 // El calendari públic diu quin instrument fa cadascú, amb el nom curt («Aina Serra» és «Aina Serra Vidal»)
 const mateixaPersona = (curt, llarg) => { const c = normalitza(llarg).split(' '); return normalitza(curt).split(' ').every(x => c.includes(x)); };
@@ -305,20 +312,25 @@ async function vistaProfessorat() {
       const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(x => x.p ? fitxa('professor', x.id, x.p.nom) : enllac(x.nom))];
       if (noms.length || (!admin && e.alumnes)) (per[e.departament] ||= []).push({ ...e, noms });
     }
-    // Un quadre per secció. Si només té una especialitat i es diu igual («Cant»), no es repeteix el nom
-    const profes = l => l.length ? `<p class="esp-profs">${l.map((n, i) => `<span>${n}${i < l.length - 1 ? '\u00a0·' : ''}</span>`).join(' ')}</p>` : '';
-    const num = e => `<small>${alumnes(e.alumnes)}</small>`;
-    return `<div class="esp-seccions">${Object.entries(per).map(([dep, l]) => {
-      const titol = esp.departaments[dep] || 'Altres';
-      if (l.length === 1 && normalitza(l[0].nom) === normalitza(titol)) return `<section class="card esp-seccio"><div class="esp-cap"><h2>${esc(titol)}</h2>${num(l[0])}</div>${profes(l[0].noms)}</section>`;
-      return `<section class="card esp-seccio"><h2>${esc(titol)}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e =>
-        `<li><div class="esp-cap"><h3>${esc(e.nom)}</h3>${num(e)}</div>${profes(e.noms)}</li>`).join('')}</ul></section>`;
-    }).join('')}</div>`;
+    return quadres(Object.entries(per).map(([dep, l]) => {
+      const titol = esp.departaments[dep] || 'Altres', noms = e => e.noms.map((n, i) => `<span>${n}${i < e.noms.length - 1 ? '\u00a0·' : ''}</span>`).join(' ');
+      // Si només té una especialitat i es diu igual («Cant»), no es repeteix el nom
+      if (l.length === 1 && normalitza(l[0].nom) === normalitza(titol)) return { titol, to: TO_SECCIO[dep], num: alumnes(l[0].alumnes), sol: noms(l[0]) };
+      return { titol, to: TO_SECCIO[dep], files: l.sort((a, b) => b.alumnes - a.alumnes).map(e => ({ nom: esc(e.nom), num: alumnes(e.alumnes), text: noms(e) })) };
+    }));
   };
 
-  const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>
-    <span class="pq-nom">${admin ? `<a class="lk" href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(nomEquip(e.nom))}</a>` : esc(nomEquip(e.nom))}</span>
-    <small>${esc([e.tipus, e.membres ? `${e.membres} ${e.membres === 1 ? 'membre' : 'membres'}` : 'sense membres'].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul></section>`;
+  const equips = () => {
+    const per = {}, nom = e => esc(nomEquip(e.nom)).replace(/\d{4}-\d{4}/, '<span>$&</span>');
+    for (const e of centre.equips) (per[e.tipus || ''] ||= []).push(e);
+    return quadres(Object.entries(per).map(([tipus, l]) => ({
+      titol: ('Equips ' + tipus.replace(/^docent$/, 'docents')).trim(), to: TO_EQUIP[tipus],
+      files: l.map(e => ({
+        nom: admin ? `<a class="lk" href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${nom(e)}</a>` : nom(e),
+        num: e.membres ? `${e.membres} ${e.membres === 1 ? 'membre' : 'membres'}` : 'sense membres',
+      })),
+    })));
+  };
 
   main.innerHTML = `<div class="pq">
     <div class="page-head"><h1>Professorat</h1>${admin && !pest ? '<button type="button" class="btn btn-sm" data-nou-prof>+ Afegir professor</button>' : ''}</div>

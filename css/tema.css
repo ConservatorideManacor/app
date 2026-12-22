@@ -28,6 +28,8 @@
   --t2: #d6f3ec; --t2i: #0f5c4a;
   --t3: #fff0c2; --t3i: #6b4b00;
   --t4: #e6e0ff; --t4i: #3d2b8f;
+  /* Franja de títol: lluminositat i intensitat (el to, a cada quadre) */
+  --franja: 93% .045; --franja-text: 36% .1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -35,7 +37,7 @@
     --line: #2a2e4a; --accent: color-mix(in srgb, var(--accent-centre, #d2401f) 70%, #ffffff); --accent-ink: #1b1f3b;
     --accent-soft: color-mix(in srgb, var(--accent) 18%, #191c33); --accent-text: var(--accent); --fosc: #f2f3fa;
     --ok: #4ade80; --warn: #fbbf24; --festiu: #f87171;
-    --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff;
+    --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff; --franja: 32% .06; --franja-text: 88% .07;
   }
 }
 :root[data-theme="dark"] {
@@ -43,7 +45,7 @@
   --line: #2a2e4a; --accent: color-mix(in srgb, var(--accent-centre, #d2401f) 70%, #ffffff); --accent-ink: #1b1f3b;
   --accent-soft: color-mix(in srgb, var(--accent) 18%, #191c33); --accent-text: var(--accent); --fosc: #f2f3fa;
   --ok: #4ade80; --warn: #fbbf24; --festiu: #f87171;
-  --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff;
+  --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff; --franja: 32% .06; --franja-text: 88% .07;
 }
 
 /* ---------- Lletra i jerarquia ---------- */
@@ -627,22 +629,28 @@ details.card[open] summary { margin-bottom: 8px; }
 .pq-profs li > small { font-size: .8rem; line-height: 1.35; }
 @media (max-height: 860px) { .pq-profs { padding-block: 10px; } .pq-profs li:not([hidden]) { padding-block: 8px; } }
 @media (max-width: 560px) { .pq-profs { padding: 8px 4px; } .pq-profs li:not([hidden]) { padding-block: 11px; } }
-/* Especialitats: un quadre per secció, en columnes equilibrades (cap quadre partit) */
-.esp-seccions { columns: 3 280px; column-gap: 20px; }
+/* Especialitats i Equips: un quadre per secció, en columnes equilibrades (cap quadre partit).
+   El títol va dins una franja del color de la secció (--to); els noms de dins, sobre blanc. */
+.quadres { columns: 3 280px; column-gap: 20px; }
 /* inline-block: a Safari, si no, el marge d'un quadre passa a dalt de la columna següent */
-.esp-seccions .esp-seccio { display: inline-block; vertical-align: top; width: 100%; break-inside: avoid; margin: 0 0 20px; padding: 20px 22px; }
-.esp-seccio h2 { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
-.esp-seccio ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
-.esp-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.esp-cap h3 { margin: 0; font-size: .93rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
-.esp-cap small { flex: none; font-size: .78rem; color: var(--ink-3); }
-.esp-profs { margin: 2px 0 0; font-size: .82rem; line-height: 1.45; color: var(--ink-3); }
-.esp-seccio > .esp-profs { margin-top: 10px; }
-.esp-profs span { white-space: nowrap; }
-.esp-profs .lk { color: inherit; font-weight: inherit; text-decoration-color: transparent; }
-.esp-profs .lk:hover, .esp-profs .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
-@media (max-width: 1000px) { .esp-seccions { columns: 2 280px; } }
-@media (max-width: 560px) { .esp-seccions .esp-seccio { padding: 18px 16px; margin-bottom: 14px; } }
+.quadres .quadre { display: inline-block; vertical-align: top; width: 100%; break-inside: avoid; margin: 0 0 20px; padding: 0 0 20px; overflow: hidden; }
+.quadre-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 22px; background: var(--surface-2); color: var(--ink);
+  background: oklch(var(--franja) var(--to)); color: oklch(var(--franja-text) var(--to)); }
+.quadre-cap h2 { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.3; color: inherit; }
+.quadre small { flex: none; font-size: .78rem; color: var(--ink-3); }
+.quadre-cap small { color: inherit; }
+.quadre ul { list-style: none; margin: 18px 22px 0; padding: 0; display: grid; gap: 16px; }
+.quadre-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.quadre h3 { margin: 0; font-size: .93rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.quadre p { margin: 2px 0 0; font-size: .82rem; line-height: 1.45; color: var(--ink-3); }
+.quadre > p { margin: 16px 22px 0; }
+.quadre p span, .quadre h3 span { white-space: nowrap; }
+.quadre .lk { color: inherit; font-weight: inherit; text-align: start; text-decoration-color: transparent; }
+.quadre .lk:hover, .quadre .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
+/* Amb tres quadres o menys, un per columna */
+@media (min-width: 1001px) { .quadres.pocs { columns: auto; display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 0 20px; } }
+@media (max-width: 1000px) { .quadres { columns: 2 280px; } }
+@media (max-width: 560px) { .quadres .quadre { margin-bottom: 14px; } .quadre-cap { padding-inline: 16px; } .quadre ul, .quadre > p { margin-inline: 16px; } }
 /* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
 .pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
 .cerca-res .pq-marca { margin-left: auto; flex: none; }
