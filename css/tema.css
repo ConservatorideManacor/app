@@ -651,6 +651,19 @@ details.card[open] summary { margin-bottom: 8px; }
 @media (min-width: 1001px) { .quadres.pocs { columns: auto; display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 0 20px; } }
 @media (max-width: 1000px) { .quadres { columns: 2 280px; } }
 @media (max-width: 560px) { .quadres .quadre { margin-bottom: 14px; } .quadre-cap { padding-inline: 16px; } .quadre ul, .quadre > p { margin-inline: 16px; } }
+/* Grups: els mateixos quadres, un per programa i amb el color que té a l'horari. Les columnes les reparteix app.js per alçada */
+.quadres-grups { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+.quadres-grups .quadre { margin: 0 0 20px; padding: 0 0 20px; overflow: hidden; }
+.quadre-cap.de-programa { background: color-mix(in srgb, var(--pc) 32%, var(--surface)); color: color-mix(in srgb, var(--pc) 22%, var(--ink)); }
+.quadres-grups .quadre-cap:not(.de-programa) { background: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
+.quadres-grups .quadre-fila + p { padding-right: 62px; }
+.quadres-grups.amples .quadre { grid-column: 1 / -1; }
+.quadres-grups.amples ul { display: block; columns: var(--n); column-gap: 44px; margin-bottom: -16px; }
+.quadres-grups.amples li { break-inside: avoid; padding-bottom: 16px; }
+.gr-places { position: relative; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* fora del flux: que la barra no separi el nom del professor */
+.gr-places .bar { position: absolute; top: calc(100% + 5px); right: 0; width: 52px; min-width: 0; height: 4px; }
+@media (max-width: 640px) { .quadres-grups .quadre { margin-bottom: 14px; } }
 /* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
 .pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
 .cerca-res .pq-marca { margin-left: auto; flex: none; }

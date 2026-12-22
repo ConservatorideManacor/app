@@ -1,4 +1,4 @@
-import { nomItinerari, nomGrup, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, activitatDe, nomEquip } from './util.js';
+import { nomItinerari, nomGrup, colorPrograma, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, activitatDe, nomEquip } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma, modal } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -193,14 +193,48 @@ async function vistaGrups() {
     return Object.entries(per).sort(([a], [b]) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99))
       .map(([p, l]) => [p, l.sort((x, y) => nomGrup(x).nom.localeCompare(nomGrup(y).nom, 'ca', { numeric: true }))]);
   };
+  // Un quadre per programa, amb el mateix color que té a l'horari; dins, cada grup amb qui el fa, quan i on
+  const fila = g => {
+    const { nom } = nomGrup(g), p = g.places ? g.alumnes / g.places : 0, d = detall(g);
+    // El curs només es diu quan no es veu al nom («Harmonia 1» és de 3r)
+    const cursos = [g.cursos[0], g.cursos.at(-1)].every(c => !c || nom.includes(c)) ? '' : g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ');
+    const lliures = g.places - g.alumnes;
+    return `<li><div class="quadre-fila"><h3 title="${esc(g.nom)}"><a class="lk" href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nom)}</a>${g.agrupacio && nomGrup(g).programa !== 'Agrupacions' ? ' <small>agrupació</small>' : ''}</h3>
+        <small class="gr-places" title="${Math.round(p * 100)}% ocupat · ${lliures > 0 ? `${lliures} ${lliures === 1 ? 'plaça lliure' : 'places lliures'}` : 'ple'}">${g.alumnes} de ${g.places}<span class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}"><i style="width:${Math.min(100, p * 100)}%"></i></span></small></div>
+      ${d.prof || cursos ? `<p>${[d.prof, cursos].filter(Boolean).join(' · ')}</p>` : ''}${d.quan ? `<p>${d.quan}</p>` : ''}</li>`;
+  };
+  const quadre = ([prog, l]) => `<section class="card quadre"${prog === ACTIVITATS ? '' : ` style="--pc:${colorPrograma(prog)}"`}>
+      <div class="quadre-cap${prog === ACTIVITATS ? '' : ' de-programa'}"><h2>${esc(prog)}</h2><small>${l.length} grup${l.length === 1 ? '' : 's'}</small></div><ul>${l.map(fila).join('')}</ul></section>`;
   const pinta = () => {
     const v = grups.filter(g => (!fam || familia(g) === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
-    $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
-      <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th>${M ? '<th>Professor/a</th><th>Horari i aula</th>' : ''}<th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
-      ${perPrograma(v).map(([prog, l]) => `<tr class="programa-fila"><th colspan="${M ? 7 : 5}">${esc(prog)} <small class="muted">${l.length} grup${l.length === 1 ? '' : 's'}</small></th></tr>` + l.map(g => { const p = g.alumnes / g.places; return `<tr><td title="${esc(g.nom)}"><a href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nomGrup(g).nom)}</a> ${g.agrupacio ? '<span class="tag accent">agrupació</span>' : ''}</td><td>${g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ') || '<span class="muted">—</span>'}</td>${M ? (d => `<td>${d.prof}</td><td><small>${d.quan || '<span class="muted">—</span>'}</small></td>`)(detall(g)) : ''}<td class="num">${g.alumnes}</td><td class="num">${g.places}</td><td><div class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}" title="${Math.round(p * 100)}% · ${g.places > g.alumnes ? `${g.places - g.alumnes} places lliures` : 'ple'}"><i style="width:${Math.min(100, p * 100)}%"></i></div></td></tr>`; }).join('')).join('')}
-      </tbody></table></div>`;
+    $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grup${v.length === 1 ? '' : 's'} · ${al} places ocupades de ${pl}</p>
+      ${v.length ? `<div class="quadres-grups">${perPrograma(v).map(quadre).join('')}</div>` : '<p class="muted">Cap grup amb aquest filtre.</p>'}`;
+    caixes = $$('.quadre', main);
+    reparteix();
   };
+  // Els quadres són molt desiguals (d'1 a 26 grups): es reparteixen per alçada, del més alt al més baix, i dins cada
+  // columna queden en l'ordre dels programes. Amb menys quadres que columnes, cada un ocupa tota l'amplada.
+  const tres = matchMedia('(min-width: 1001px)'), dues = matchMedia('(min-width: 641px)');
+  let caixes = [];
+  const reparteix = () => {
+    const caixa = $('.quadres-grups', main);
+    if (!caixa) return;
+    const n = tres.matches ? 3 : dues.matches ? 2 : 1;
+    caixa.style.setProperty('--n', n);
+    caixa.replaceChildren(...caixes);
+    caixa.classList.toggle('amples', caixes.length < n);
+    if (n === 1 || caixes.length < n) return;
+    const cols = Array.from({ length: n }, () => ({ alt: 0, q: [] }));
+    for (const x of caixes.map((q, i) => ({ q, i, alt: q.offsetHeight + 20 })).sort((a, b) => b.alt - a.alt)) {
+      const c = cols.reduce((m, y) => y.alt < m.alt ? y : m);
+      c.alt += x.alt; c.q.push(x);
+    }
+    cols.forEach(c => c.q.sort((a, b) => a.i - b.i));
+    cols.sort((a, b) => a.q[0].i - b.q[0].i);
+    caixa.replaceChildren(...cols.map(c => { const d = document.createElement('div'); d.append(...c.q.map(x => x.q)); return d; }));
+  };
+  tres.onchange = dues.onchange = reparteix;
   main.onclick = e => {
     const b = e.target.closest('[data-fam]');
     if (b) { fam = b.dataset.fam; curs = ''; $$('[data-fam]', main).forEach(x => x.setAttribute('aria-pressed', x === b)); pintaCursos(); pinta(); }
