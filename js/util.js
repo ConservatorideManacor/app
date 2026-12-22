@@ -198,6 +198,12 @@ export function textSobre(hex) {
   return 1.05 / (L + .05) >= 3.4 ? '#ffffff' : '#1b1f3b';
 }
 export const colorPrograma = p => (/^#[0-9a-f]{6}$/i.test(COLORS_CONFIG[p] || '') ? COLORS_CONFIG[p] : COLORS_PROGRAMES[p]) || '#8b8fa8';
+// Quadre blanc amb el títol dins una franja: del color del programa, o grisa si no n'hi ha o és una activitat puntual
+export const deColor = p => p && p !== '—' && p !== ACTIVITATS ? { classe: ' de-programa', estil: ` style="--pc:${colorPrograma(p)}"` } : { classe: '', estil: '' };
+export const quadreBloc = (titol, cos, { programa = '', dreta = '', classe = '' } = {}) => {
+  const c = deColor(programa);
+  return `<section class="card quadre-bloc${classe ? ' ' + classe : ''}"${c.estil}><div class="quadre-cap${c.classe}"><h2>${titol}</h2>${dreta}</div><div class="quadre-cos">${cos}</div></section>`;
+};
 // nomGrup(«EE - Piano 1A») o nomGrup(grup): amb un grup, mana el nom i el programa posats a Configuració → Grups
 const GRUPS_CONFIG = {};
 export function nomGrup(x) {

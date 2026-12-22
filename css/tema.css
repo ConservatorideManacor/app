@@ -478,14 +478,11 @@ details.card[open] summary { margin-bottom: 8px; }
   .pt-aula small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
 /* Fitxa del professor: l'horari assignat primer (compacte) i les dades a sota */
-.fitxa-prof-sota .fitxa-prof { margin: 16px 0 0 !important; }
 .hg-plantilla .hg-dia { padding-block: 6px; }
 .hg-plantilla .hb { font-size: .74rem; line-height: 1.2; }
 .hg-plec { position: absolute; left: 0; right: 0; pointer-events: none; border-block: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
 /* Fitxa del professor: dades en files a l'esquerra i xifres de la jornada a la dreta */
-.fp-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.fp-cap h2 { margin: 0; font-size: 1rem; }
 .fp-cos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 32px; align-items: start; }
 .fp-dades { margin: 0; display: grid; gap: 0; }
 .fp-fila { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
@@ -547,9 +544,6 @@ details.card[open] summary { margin-bottom: 8px; }
 .pf .pf-subs .pf-tracte { grid-column: 1 / -1; }
 .pf .pf-error { margin: 0; color: var(--festiu); font-weight: 600; font-size: .86rem; }
 @media (max-width: 560px) {
-  .fp-cap { flex-wrap: wrap; }
-  .fp-cap h2 { white-space: nowrap; }
-  .fp-cap .hg-accions { flex-wrap: nowrap; }
 }
 
 /* Xifres del curs: modal més ample, seccions apilades, dates en una línia */
@@ -655,7 +649,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .quadres-grups { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0 20px; align-items: start; }
 .quadres-grups .quadre { margin: 0 0 20px; padding: 0 0 20px; overflow: hidden; }
 .quadre-cap.de-programa { background: color-mix(in srgb, var(--pc) 32%, var(--surface)); color: color-mix(in srgb, var(--pc) 22%, var(--ink)); }
-.quadres-grups .quadre-cap:not(.de-programa) { background: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
+.quadres-grups .quadre-cap:not(.de-programa), .quadre-bloc > .quadre-cap:not(.de-programa) { background: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
 .quadres-grups .quadre-fila + p { padding-right: 62px; }
 .quadres-grups.amples .quadre { grid-column: 1 / -1; }
 .quadres-grups.amples ul { display: block; columns: var(--n); column-gap: 44px; margin-bottom: -16px; }
@@ -664,6 +658,20 @@ details.card[open] summary { margin-bottom: 8px; }
 /* fora del flux: que la barra no separi el nom del professor */
 .gr-places .bar { position: absolute; top: calc(100% + 5px); right: 0; width: 52px; min-width: 0; height: 4px; }
 @media (max-width: 640px) { .quadres-grups .quadre { margin-bottom: 14px; } }
+.per-programa { --n: 3; margin-top: 20px; }
+@media (max-width: 1000px) { .per-programa { --n: 2; } }
+@media (max-width: 640px) { .per-programa { --n: 1; } .per-programa .quadre-cap { flex-wrap: wrap; gap: 0 12px; } }
+/* Fitxes d'Horaris (grup, alumne, professor): un quadre amb franja per a cada bloc */
+.card.quadre-bloc { margin: 0 0 20px; padding: 0; overflow: hidden; }
+[data-assistencia] > .quadre-bloc, .fitxa-prof-sota > .quadre-bloc.fitxa-prof, .hg-llegenda ~ .quadre-bloc { margin-top: 20px !important; }
+.quadre-bloc > .quadre-cap { align-items: center; min-height: 48px; padding-block: 8px; flex-wrap: wrap; gap: 4px 12px; }
+.quadre-bloc > .quadre-cap small { font-size: .82rem; }
+.quadre-bloc > .quadre-cap a:not(.btn) { color: inherit; font-weight: 600; }
+.quadre-cos { padding: 18px 22px 20px; }
+.quadre-cos > :last-child { margin-bottom: 0; }
+.quadre-cos h3 { margin: 20px 0 8px; font-size: .95rem; }
+.ass-resum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+@media (max-width: 560px) { .quadre-cos { padding-inline: 16px; } .fitxa-grup-cap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
 .pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
 .cerca-res .pq-marca { margin-left: auto; flex: none; }

@@ -1,5 +1,5 @@
 import { opcionsProfessorat, tutorsVisibles } from './professorat.js';
-import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
+import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades, quadreBloc } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegendaProgrames, dilluns, diaDe,
   lligaComuns, setmanaActual, navSetmana, finestraCopia, hores, assigCurta, senseHorarisServidor,
@@ -480,17 +480,15 @@ export async function seccioAssistencia(el, M, tipus, id) {
     const pend = ocurrencies(M, g.sessions, M.curs.inici, avui).filter(o => jaHaComencat(o.b, o.iso) && !controlDe(A, o.b, o.iso));
     const membres = (g.membres || []).map(m => M.alumnes[m.id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
     const darrers = cs.slice(-16);
-    el.innerHTML = `<section class="card" style="margin-top:16px">
-      <h2>Assistència <small class="muted">${cs.length} sessions controlades${pend.length ? ` · <a href="#/llista/${encodeURIComponent(clauBloc(pend.at(-1).b))}/${pend.at(-1).iso}">${pend.length} pendents</a>` : ''}</small></h2>
-      ${cs.length ? `<div class="table-wrap"><table class="graella-ass"><thead><tr><th>Alumne/a</th>${darrers.map(c => `<th><a href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}" title="${esc(dataLlarga(c.data))}">${dc(c.data).slice(0, 5)}</a></th>`).join('')}<th class="num">% assist.</th></tr></thead>
+    const dreta = `<small>${cs.length} ${cs.length === 1 ? 'sessió controlada' : 'sessions controlades'}${pend.length ? ` · <a href="#/llista/${encodeURIComponent(clauBloc(pend.at(-1).b))}/${pend.at(-1).iso}">${pend.length} ${pend.length === 1 ? 'pendent' : 'pendents'}</a>` : ''}</small>`;
+    el.innerHTML = quadreBloc('Assistència', `${cs.length ? `<div class="table-wrap"><table class="graella-ass"><thead><tr><th>Alumne/a</th>${darrers.map(c => `<th><a href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}" title="${esc(dataLlarga(c.data))}">${dc(c.data).slice(0, 5)}</a></th>`).join('')}<th class="num">% assist.</th></tr></thead>
         <tbody>${membres.map(a => {
           const e = estadistica(A, (c, al) => al === a.id && c.grups.includes(id));
           return `<tr><td>${fitxa('alumne', a.id, a.nom)}</td>${darrers.map(c => { const v = c.alumnes[a.id]; return `<td class="m-cel ${v ? 'm-' + MARQUES[v.t].classe : ''}" title="${v ? esc(MARQUES[v.t].nom + (v.motiu ? ' · ' + MOTIUS[v.motiu] : '') + (v.obs ? ' · ' + v.obs : '')) : ''}">${v ? (v.t === 'A' ? '·' : v.t) : ''}</td>`; }).join('')}
             <td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`;
         }).join('')}</tbody></table></div>
         ${cs.length > darrers.length ? `<p class="muted" style="font-size:.8rem">Es mostren les darreres ${darrers.length} sessions; el percentatge és de tot el curs.</p>` : ''}`
-        : '<p class="muted">Encara no s\'ha passat llista de cap sessió d\'aquest grup.</p>'}
-    </section>`;
+        : '<p class="muted">Encara no s\'ha passat llista de cap sessió d\'aquest grup.</p>'}`, { programa: g.programa, dreta });
     return;
   }
   // Alumne
@@ -505,17 +503,14 @@ export async function seccioAssistencia(el, M, tipus, id) {
   const totes = A.controls.filter(c => c.alumnes[id]).sort((x, y) => x.data.localeCompare(y.data) || x.ini - y.ini);
   const nF = totes.filter(c => c.alumnes[id].t[0] === 'F').length;
   const niv = totes.length >= MIN_SESSIONS ? nivellDe(100 * nF / totes.length) : null;
-  el.innerHTML = `<section class="card" style="margin-top:16px">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Assistència</h2>
+  el.innerHTML = quadreBloc('Assistència', `${niv || totes.length ? `<div class="ass-resum">
       ${niv ? `<span class="niv-pct niv-${niv.k}" title="${esc(niv.desc)} · ${nF} faltes en ${totes.length} sessions">${niv.nom} · ${Math.round(100 * nF / totes.length)}%</span>` : ''}
-      ${totes.length ? tira(totes.slice(-16).map(c => ({ d: c.data, t: c.alumnes[id].t }))) : ''}
-      <button class="btn btn-ghost btn-sm" data-prevista style="margin-left:auto">Avisa d'una absència</button></div>
+      ${totes.length ? tira(totes.slice(-16).map(c => ({ d: c.data, t: c.alumnes[id].t }))) : ''}</div>` : ''}
     <div class="table-wrap"><table><thead><tr><th>Grup</th><th class="num">Sessions</th><th class="num">Faltes</th><th class="num">Retards</th><th class="num">Sortides</th><th class="num">% assist.</th></tr></thead>
       <tbody>${files.map(({ g, e }) => `<tr><td>${fitxa('grup', g.id, g.permanent ? g.mostra : assigCurta(g.assignatura) + ' (individual)')}</td><td class="num">${e.sessions}</td>
         <td class="num">${e.F ? `${e.F} <small class="muted">(${e.FJ} J · ${e.FI} I)</small>` : 0}</td><td class="num">${e.R}</td><td class="num">${e.S}</td><td class="num ${e.pct != null && e.pct < 75 ? 'baix' : ''}">${e.pct == null ? '—' : e.pct + '%'}</td></tr>`).join('')}</tbody></table></div>
     ${previstes.length ? `<h3>Absències avisades</h3><ul class="list">${previstes.map(p => `<li><span class="tag">${dc(p.des)}${p.fins && p.fins !== p.des ? ' – ' + dc(p.fins) : ''}${p.ini != null ? ` · ${hhmm(p.ini)}–${hhmm(p.fi)}` : ''}</span><span>${esc(MOTIUS[p.motiu] || '')}${p.descripcio ? ` · ${esc(p.descripcio)}` : ''}</span><button class="link" data-esborra-prevista="${p.id}" style="margin-left:auto">Anul·la</button></li>`).join('')}</ul>` : ''}
-    ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${fitxa('grup', v.grup || c.grups[0], M.grups[v.grup || c.grups[0]]?.mostra || M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}
-  </section>`;
+    ${absencies.length ? `<h3>Absències, retards i sortides (${absencies.length})</h3><ul class="list">${absencies.slice(0, 50).map(({ c, v }) => `<li><span class="tag m-${MARQUES[v.t].classe}">${v.t}</span><span>${DC[diaSet(c.data)]} ${dc(c.data)} · ${hhmm(c.ini)} · ${fitxa('grup', v.grup || c.grups[0], M.grups[v.grup || c.grups[0]]?.mostra || M.grups[v.grup || c.grups[0]]?.nom || '')}${v.motiu ? `<br><small>${esc(MOTIUS[v.motiu])}</small>` : ''}${v.obs ? `<br><small class="muted">${esc(v.obs)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Cap absència registrada.</p>'}`, { dreta: '<button class="btn btn-ghost btn-sm" data-prevista>Avisa d\'una absència</button>' });
   const refresca = () => seccioAssistencia(el, M, tipus, id);
   $('[data-prevista]', el).onclick = () => finestraPrevista(a, refresca);
   $$('[data-esborra-prevista]', el).forEach(b => b.onclick = async () => {
