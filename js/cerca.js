@@ -1,4 +1,4 @@
-import { $, $$, esc, normalitza, dades, store, modal } from './util.js';
+import { $, $$, esc, normalitza, dades, store, modal, nomGrup, ACTIVITATS } from './util.js';
 import { carregaModel } from './horaris.js';
 import { ambServidor } from './servidor.js';
 
@@ -83,13 +83,13 @@ async function index() {
     for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app) && (!p.ex || admin)) l.push({ tipus: p.ex ? 'ex' : 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
     for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, admin || !M.profs[g.titularId]?.ex ? g.titular : ''].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
     const assig = {};
-    for (const g of Object.values(M.grups)) if (g.assig) (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes
+    for (const g of Object.values(M.grups)) if (g.assig && g.cat !== 'act') (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes
     for (const [a, gs] of Object.entries(assig)) l.push({ tipus: 'assignatura', nom: a, sub: `${gs.length} grup${gs.length === 1 ? '' : 's'} i classes`, href: h('assignatura', a) });
     for (const e of Object.values(M.espais)) l.push({ tipus: 'espai', nom: e.nom, sub: [e.edifici, e.capacitat ? `${e.capacitat} places` : ''].filter(Boolean).join(' · '), href: h('espai', e.id) });
   } else if (!document.body.classList.contains('rol-alumne')) {
     // Sense horaris: els grups del Gwido (sense professor ni aula)
     const { grups } = await dades('grups').catch(() => ({ grups: [] }));
-    for (const g of grups) l.push({ tipus: 'grup', nom: g.nom, sub: g.familia, href: '#/grups' });
+    for (const g of grups) l.push({ tipus: 'grup', nom: g.nom, sub: nomGrup(g).programa === ACTIVITATS ? ACTIVITATS : g.familia, href: '#/grups' });
     // i les aules de cada seu
     const centre = await dades('centre').catch(() => ({}));
     for (const ed of centre.edificis || []) for (const e of ed.espais || []) l.push({ tipus: 'espai', nom: e.nom, sub: [ed.nom, e.capacitat ? `${e.capacitat} places` : ''].filter(Boolean).join(' · '), href: '#/centre' });

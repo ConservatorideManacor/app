@@ -1,4 +1,4 @@
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, ACTIVITATS, ACTIVITATS_PER_DEFECTE } from './util.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
 import { carregaModel, GWIDO } from './horaris.js';
 
@@ -401,6 +401,8 @@ const EDITORS = {
     ${targeta('Colors dels programes', `<div class="cfg-colors">${ORDRE_PROGRAMES.map(p => `<label><input type="color" data-c="colorsProgrames.${esc(p)}" data-t="text" value="${esc(/^#[0-9a-f]{6}$/i.test(d.colorsProgrames?.[p] || '') ? d.colorsProgrames[p] : COLORS_PROGRAMES[p] || '#8b8fa8')}" aria-label="Color de ${esc(p)}"> ${esc(p)}</label>`).join('')}</div>`
       + (Object.keys(d.colorsProgrames || {}).length ? `<p style="margin:10px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-colors-defecte>Torna als colors per defecte</button></p>` : ''),
       'A l\'horari de cada professor, la franja de cada alumne o grup surt del color del seu programa (Música a mida d\'un color, Ensenyaments professionals d\'un altre…).')}
+    ${targeta('Activitats puntuals', `<div class="form"><label class="full">Una per línia<textarea data-c="activitatsPuntuals" data-t="linies" rows="3">${esc((d.activitatsPuntuals || ACTIVITATS_PER_DEFECTE).join('\n'))}</textarea></label></div>`,
+      'El que es fa de tant en tant i no és cap assignatura ni de cap programa. Surt a l\'horari amb el seu nom, i a part a les fitxes.')}
     ${targeta('Qui pot editar els horaris', `<div class="form">${camp(d, 'editenHoraris', 'Poden canviar horaris', 'select', { full: true, op: [['admin', 'Només l\'equip directiu'], ['admin-professor', 'L\'equip directiu i cada professor els dels seus grups']] })}</div>`
       + suposicio('ara mateix el servidor només deixa canviar horaris a l\'equip directiu. Si triau «cada professor», caldrà canviar els permisos del servidor (us ho demanaré abans).'))}
     ${targeta('Contrasenyes', `<div class="form">${camp(d, 'caducitatContrasenya', 'Caduquen cada (dies, 0 = no caduquen mai)', 'num', { min: 0, pas: 1 })}${camp(d, 'llargadaContrasenya', 'Llargada mínima', 'num', { min: 6, pas: 1 })}</div>`
@@ -464,7 +466,7 @@ const EDITORS = {
       return `<span class="cfg-ocup ${!p ? 'buit' : a > p ? 'passat' : a === p ? 'ple' : ''}" title="${a} alumnes de ${p || '?'} places"><i style="width:${pc}%"></i></span><small>${p ? `${a}/${p}` : 'sense places'}</small>`; };
     const fila = ([g, i]) => { const n = nomGrup(g);
       return `<tr><td><input type="text" data-c="grups.${i}.nomVisible" data-t="text" value="${esc(n.nom)}" aria-label="Nom del grup" ${g.nom && g.nom !== n.nom ? `title="Al Gwido: ${esc(g.nom)}"` : ''}></td>
-        <td><select data-c="grups.${i}.programa" data-t="select" aria-label="Programa">${progs.map(p => `<option ${p === n.programa ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></td>
+        <td><select data-c="grups.${i}.programa" data-t="select" aria-label="Programa" ${nomGrup(g.nom).programa === ACTIVITATS ? 'disabled title="És una activitat puntual (Configuració → Opcions)"' : ''}>${progs.map(p => `<option ${p === n.programa ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></td>
         <td>${input(d, `grups.${i}.places`, 'num', { min: 0, pas: 1, w: '6em' })}</td><td>${input(d, `grups.${i}.agrupacio`, 'check')}</td><td class="cfg-ocup-td">${ocup(g)}</td>
         <td class="num cfg-fila-acc"><button type="button" class="btn btn-sm btn-ghost" data-duplica="grups.${i}" title="Duplica el grup">⧉</button><button type="button" class="btn btn-sm btn-ghost" data-treu="grups.${i}" data-confirma="${g.alumnes ? `El grup «${esc(n.nom)}» té ${g.alumnes} alumnes. Segur que el voleu treure?` : ''}" title="Treu el grup" aria-label="Treu">✕</button></td></tr>`; };
     const seccions = Object.entries(perProg).filter(([p]) => !filtre || p === filtre).sort(([a], [b]) => ordre(a) - ordre(b));

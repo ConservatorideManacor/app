@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
@@ -23,6 +23,7 @@ export const CATS = {
   teoria: 'Llenguatge i teoria',
   rep: 'Repertori amb pianista',
   dansa: 'Dansa',
+  act: 'Activitat puntual',
   nl: 'Tutories, assajos i reunions',
 };
 const TIPUS = {
@@ -138,9 +139,10 @@ const NO_LECTIU = /festiu|no lectiu|vacances|lliure disposici|festa escolar|susp
 
 function categoria(g) {
   const a = normalitza(g.assignatura);
+  if (nomGrup(g).programa === ACTIVITATS) return 'act';
   if (/dansa/.test(a)) return 'dansa';
   if (/repertori/.test(a)) return 'rep';
-  if (/llenguatge|harmonia|historia|fonaments|sensibilitzacio|analisi|roda|acompanyament/.test(a)) return 'teoria';
+  if (/llenguatge|harmonia|historia|fonaments|sensibilitzacio|analisi|acompanyament/.test(a)) return 'teoria';
   return g.permanent ? 'col' : 'ind';
 }
 
@@ -165,7 +167,7 @@ export async function carregaModel() {
   const amagats = ambServidor && (await perfil().catch(() => null))?.rol !== 'admin' ? await exprofessorsAmagats() : new Set();
   // Si dos tenen el mateix nom, mana el del Gwido
   const perNomComplet = Object.fromEntries(Object.values(profs).sort((a, b) => (a.origen === 'gwido') - (b.origen === 'gwido')).map(p => [normalitza(p.complet), p.id]));
-  const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e }]));
+  const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e, nom: nomEquip(e.nom) }]));
   const alumnes = {};
   const grups = {};
   const sessions = [];
@@ -458,12 +460,12 @@ export function obreSessio(s, tipus, M, iso = '') {
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
-    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span></div>
+    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${s.cat === 'act' ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.cat])}</span>`}</div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · cada setmana${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}</p>
     <div class="table-wrap"><table><tbody>
       ${g ? `<tr><th>${junts.length ? 'Grups (classe conjunta)' : 'Grup'}</th><td>${[s, ...junts].map(x => enllac('grup', x.grup.id, x.grup.permanent ? x.grup.mostra : `${x.grup.id} (classe individual)`)).join('<br>')}</td></tr>
-      <tr><th>Assignatura</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
+      <tr><th>${s.cat === 'act' ? 'Activitat' : 'Assignatura'}</th><td>${enllac('assignatura', g.assig, g.assig)}${g.nivell ? ` · nivell ${esc(g.nivell)}` : ''}</td></tr>` : ''}
       <tr><th>Aula</th><td>${aula ? enllac('espai', aula.id, `${aula.nom} (${aula.edifici})`) : 'A determinar'}</td></tr>
       <tr><th>${s.equipId ? 'Equip' : s.gestor ? 'Gestió' : 'Professor/a'}</th><td>${s.equipId ? enllac('equip', s.equipId, M.equips[s.equipId]?.nom || s.equipId) : s.gestor ? esc(s.gestor) : prof ? enllac('professor', prof.id, prof.nom) : '—'}</td></tr>
       ${g ? `<tr><th>Places</th><td>${g.alumnes} alumnes de ${g.places} places</td></tr>` : ''}
@@ -641,7 +643,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     const al = new Set(gs.flatMap(x => (x.membres || []).map(m => m.id)));
     const nG = gs.filter(x => x.permanent).length, nI = gs.length - nG;
     const progs = programesDe(sess);
-    sub = ['assignatura', progs.length > 1 && `${progs.length} programes`, nG && `${nG} grup${nG === 1 ? '' : 's'}`, nI && `${nI} classe${nI === 1 ? '' : 's'} individual${nI === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
+    sub = [activitatDe(id) ? 'activitat puntual' : 'assignatura', progs.length > 1 && `${progs.length} programes`, nG && `${nG} grup${nG === 1 ? '' : 's'}`, nI && `${nI} classe${nI === 1 ? '' : 's'} individual${nI === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
     resum = `${al.size} alumnes · ${hores(ajunta(sess).reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana${profs.length ? ` · ${profs.length === 1 ? 'professor/a' : 'professorat'}: ${profs.sort((a, b) => M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca')).map(p => fitxa('professor', p, M.profs[p].nom)).join(', ')}` : ''}`;
   } else if (tipus === 'equip') {
     const e = M.equips[id];
@@ -720,7 +722,9 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
   const nl = sess.filter(s => s.tipus === 'nl').reduce((t, s) => t + s.fi - s.ini, 0) / 60;
   const H = d.hores || {};
   // Cada assignatura una sola vegada, encara que la faci a diversos programes (Clarinet a EE, EP, Música a mida…)
-  const assig = [...new Set(sess.filter(s => s.tipus === 'l' && s.grup?.assig).map(s => s.grup.assig))].sort((a, b) => a.localeCompare(b, 'ca'));
+  const assig = [...new Set(sess.filter(s => s.tipus === 'l' && s.grup?.assig && s.cat !== 'act').map(s => s.grup.assig))].sort((a, b) => a.localeCompare(b, 'ca'));
+  // A part, les activitats puntuals: les que fa a l'horari (grups o sessions) i les que té a la seva fitxa
+  const acts = [...new Set([...sess.map(s => s.tipus === 'nl' ? activitatDe(s.titol) : s.cat === 'act' ? activitatDe(s.grup.assig) || s.grup.assig : ''), ...(p?.especialitats || []).map(activitatDe)].filter(Boolean))];
   const progsDe = a => programesDe(sess.filter(s => s.tipus === 'l' && s.grup?.assig === a));
   const equips = Object.values(M.equips).filter(e => p?.complet && (e.membres || '').split(',').some(m => normalitza(m.trim()) === normalitza(p.complet)));
   const adreca = [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), d.provincia].filter(Boolean).join(', ');
@@ -742,9 +746,10 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
         ${fila('Va substituir', substitucionsAcabades(M, id).map(x => `${x.titular ? aProf(x.titular) : esc(x.nom)} fins al ${dataCurta(x.fins)}`).join('<br>'))}
         ${fila('El va substituir', Object.values(M.profs).flatMap(y => substitucionsAcabades(M, y.id).filter(x => x.titular && x.titular === p).map(x => `${aProf(y)} fins al ${dataCurta(x.fins)}`)).join('<br>'))}
         ${admin && p?.origen === 'antic' ? fila('Gwido', 'Ja no hi és') : ''}
-        ${fila('Especialitats', (p?.especialitats || []).map(esc).join(' · '))}
+        ${fila('Especialitats', (p?.especialitats || []).filter(e => !activitatDe(e)).map(esc).join(' · '))}
         ${fila('Departament', esc(departament))}
         ${fila('Assignatures', assig.map(a => `<span title="${esc(progsDe(a).join(', '))}">${fitxa('assignatura', a, a)}</span>`).join(' · '))}
+        ${fila('Activitats puntuals', acts.map(a => `<span class="muted">${sess.some(s => s.grup?.assig === a) ? fitxa('assignatura', a, a) : esc(a)}</span>`).join(' · '))}
         ${fila('Equips', equips.map(e => fitxa('equip', e.id, e.nom)).join(' · '))}
       </dl>
       ${admin ? `<div class="fp-xifres">
@@ -794,7 +799,7 @@ function fitxaGrup(M, g) {
   return `<section class="card fitxa-grup" style="margin-bottom:16px">
     <div class="fitxa-grup-cap">
       <div><span class="lbl">Programa</span><strong>${esc(g.programa || '—')}</strong></div>
-      <div><span class="lbl">Assignatura</span><strong>${g.assig ? fitxa('assignatura', g.assig, g.assig) : '—'}</strong></div>
+      <div><span class="lbl">${g.cat === 'act' ? 'Activitat' : 'Assignatura'}</span><strong>${g.assig ? fitxa('assignatura', g.assig, g.assig) : '—'}</strong></div>
       <div><span class="lbl">Professor/a</span><strong>${titular ? `<a href="#/horaris/professor/${encodeURIComponent(titular.id)}">${esc(titular.complet || titular.nom)}</a>` : esc(g.titular || '—')}</strong></div>
       <div><span class="lbl">Aula</span><strong>${aules.map(e => `<a href="#/horaris/espai/${encodeURIComponent(e.id)}">${esc(e.nom)}</a> <small class="muted">${esc(e.edifici)}</small>`).join(', ') || '—'}</strong></div>
       <div><span class="lbl">Alumnes</span><strong>${n}${g.places ? ` de ${g.places} places` : ''}</strong></div>
@@ -900,7 +905,7 @@ function vistaResum(main, M, refresca) {
     equip: () => Object.values(M.equips).map(e => ({ id: e.id, nom: e.nom, cols: [e.tipus, M.sessions.filter(s => s.equipId === e.id).length], ord: e.nom })),
     assignatura: () => {
       const per = {};
-      for (const g of Object.values(M.grups)) if (g.assig) (per[g.assig] ||= []).push(g);
+      for (const g of Object.values(M.grups)) if (g.assig && g.cat !== 'act') (per[g.assig] ||= []).push(g);
       return Object.entries(per).map(([a, gs]) => {
         const l = gs.flatMap(g => g.sessions), np = new Set(gs.map(g => g.programa).filter(Boolean)).size;
         return { id: a, nom: a, sub: np > 1 ? `${np} programes` : gs[0]?.programa || '', cols: [gs.filter(g => g.permanent).length, gs.filter(g => !g.permanent).length, new Set(gs.flatMap(g => (g.membres || []).map(m => m.id))).size, new Set(l.map(s => s.profId).filter(Boolean)).size, hores(durada(ajunta(l)))], ord: a };

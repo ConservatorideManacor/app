@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store, isoDia, dataCurta } from './util.js';
+import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store, isoDia, dataCurta, activitatDe } from './util.js';
 import { ambServidor, perfil, fitxes, professoratServidor, exprofessorsServidor, acces } from './servidor.js';
 import { carregaModel, oblidaModel, conflictes } from './horaris.js';
 
@@ -195,7 +195,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
   const correuG = crua?.correu || '';
   const base = { telefon: (G.telefons || [])[0] || '', correuPersonal: (G.correus || []).find(c => c !== (p?.correu || '')) || '' };
   // Primera vegada que s'edita: es proposen les especialitats del Gwido i les de les classes que fa
-  const noms = esp.especialitats.map(e => e.nom);
+  const noms = esp.especialitats.map(e => e.nom).filter(n => !activitatDe(n)); // les activitats puntuals no són cap especialitat
   const proposades = p && !p.app ? [...new Set([...(G.especialitats || []).map(x => x.nom), ...M.sessions.filter(s => s.profId === p.id && s.grup).map(s => s.grup.assig)])].filter(n => noms.includes(n)) : [];
   const v = {
     nom: delGwido ? nomG : app.nom || '', llinatges: delGwido ? llinG : app.llinatges || '',
@@ -244,7 +244,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     f.elements.departament.value = v.departament;
     f.elements.departament.onchange = () => { depTocat = !!f.elements.departament.value; };
     const pintaEsp = () => {
-      const perDep = [...deps, ['', 'Altres']].map(([k, n]) => [n, esp.especialitats.filter(e => (deps.some(d => d[0] === e.departament) ? e.departament : '') === k && !triades.includes(e.nom))]).filter(([, l]) => l.length);
+      const perDep = [...deps, ['', 'Altres']].map(([k, n]) => [n, esp.especialitats.filter(e => noms.includes(e.nom) && (deps.some(d => d[0] === e.departament) ? e.departament : '') === k && !triades.includes(e.nom))]).filter(([, l]) => l.length);
       $('[data-esp]', f).innerHTML = `<option value="">${triades.length ? 'Afegeix-ne una altra…' : '— Triau l\'especialitat —'}</option>${perDep.map(([n, l]) => `<optgroup label="${esc(n)}">${l.sort((a, b) => a.nom.localeCompare(b.nom, 'ca')).map(e => `<option>${esc(e.nom)}</option>`).join('')}</optgroup>`).join('')}`;
       $('[data-triades]', f).innerHTML = triades.map(n => `<span class="pf-esp">${esc(n)}<button type="button" data-treu="${esc(n)}" aria-label="Treu ${esc(n)}" title="Treu">✕</button></span>`).join('') || '<small class="muted">Encara no n\'hi ha cap de triada.</small>';
       if (!depTocat) f.elements.departament.value = depDe(triades[0]);

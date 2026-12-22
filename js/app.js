@@ -1,4 +1,4 @@
-import { nomItinerari, nomGrup, ORDRE_PROGRAMES, fitxa, normalitza } from './util.js';
+import { nomItinerari, nomGrup, ORDRE_PROGRAMES, fitxa, normalitza, ACTIVITATS, activitatDe, nomEquip } from './util.js';
 import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, store, dataCurta, confirma, modal } from './util.js';
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
@@ -105,7 +105,7 @@ async function vistaEnsenyaments() {
           ${f.programes ? f.programes.map(p => `<details class="ens-prog">
             <summary><span class="ens-prog-nom">${esc(p.nom)}</span> ${p.edat ? `<small class="muted">· ${esc(p.edat)}</small>` : ''} ${p.alumnes != null ? `<span class="tag">${p.alumnes} alumnes</span>` : ''} ${p.inactiu ? '<span class="tag">aquest curs no s\'oferta</span>' : ''} ${p.preu ? `<span class="tag">${esc(p.preu)}</span>` : ''}</summary>
             ${p.nivells || p.estils ? `<p class="muted" style="margin:0 0 8px;font-size:.85rem">${p.nivells ? 'Nivells: ' + Object.values(p.nivells).map(esc).join(' · ') : ''}${p.nivells && p.estils ? ' — ' : ''}${p.estils ? 'Estils: ' + p.estils.map(esc).join(' · ') : ''}</p>` : ''}
-            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
+            <div class="table-wrap"><table><tbody>${(p.apartats || []).map(a => `<tr><td>${activitatDe(a.nom) ? `${esc(activitatDe(a.nom))} <span class="tag">activitat puntual</span>` : esc(a.nom)}${a.obligatori ? ' <span class="tag accent">obligatòria</span>' : ''}</td><td class="num">${a.preu ? euros(a.preu) : ''}</td></tr>`).join('')}</tbody></table></div></details>`).join('') : ''}
           ${f.programes && admin ? `<p style="margin:12px 0 0"><a class="btn btn-sm btn-ghost" href="#/configuracio/ensenyaments/nou-f${ens.families.indexOf(f)}">＋ Afegeix un programa a ${esc(f.nom)}</a></p>` : ''}
         </details>`).join('')}
       <div class="card"><h2>Com classifica el Gwido els programes</h2>
@@ -156,7 +156,7 @@ function cursosGrup(nom, ens) {
 }
 
 async function vistaGrups() {
-  const [{ grups, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null)]);
+  const [{ grups, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null), dades('opcions').catch(() => null)]);
   grups.forEach(g => { g.cursos = cursosGrup(g.nom, ens); });
   // Amb els horaris: professor, dia i hora i aula de cada grup (i les dades al dia, si s'han canviat a l'app)
   const DC = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'];
@@ -167,7 +167,9 @@ async function vistaGrups() {
     const t = M.profs[x.titularId];
     return { prof: t ? fitxa('professor', t.id, t.complet || t.nom) : esc(x.titular || ''), quan: x.sessions.map(s => `${DC[s.dia]} ${hm(s.ini)}${M.espais[s.espaiId] ? ' · ' + fitxa('espai', s.espaiId, M.espais[s.espaiId].nom) : ''}`).join('<br>') };
   };
-  const fams = [...new Set(grups.map(g => g.familia))];
+  // El Gwido posa la Roda dins Iniciació; aquí les activitats puntuals van a part
+  const familia = g => nomGrup(g).programa === ACTIVITATS ? ACTIVITATS : g.familia;
+  const fams = [...new Set(grups.map(familia))].sort((a, b) => (a === ACTIVITATS) - (b === ACTIVITATS));
   let fam = '', curs = '', nomesAgr = false;
   main.innerHTML = `
     <div class="page-head"><div><span class="eyebrow">Organització</span><h1>Grups i agrupacions</h1>
@@ -181,7 +183,7 @@ async function vistaGrups() {
     <div data-t></div><p class="muted" style="font-size:.8rem;margin-top:10px">${esc(font)}</p>`;
   const etiqueta = c => (fam === 'Sensibilització' ? `${c} anys` : ordinal(c));
   const pintaCursos = () => {
-    const cs = [...new Set(grups.filter(g => g.familia === fam).flatMap(g => g.cursos))].sort();
+    const cs = [...new Set(grups.filter(g => familia(g) === fam).flatMap(g => g.cursos))].sort();
     $('[data-cursos]', main).innerHTML = fam && cs.length ? ['', ...cs].map(c => `<button class="chip" data-curs="${c}" aria-pressed="${c === curs}">${c ? etiqueta(c) : 'Tots els cursos'}</button>`).join('') : '';
   };
   // Grups agrupats pel programa que diu el seu nom (EE, EP, INI, DA - INI…), en l'ordre dels ensenyaments
@@ -192,7 +194,7 @@ async function vistaGrups() {
       .map(([p, l]) => [p, l.sort((x, y) => nomGrup(x).nom.localeCompare(nomGrup(y).nom, 'ca', { numeric: true }))]);
   };
   const pinta = () => {
-    const v = grups.filter(g => (!fam || g.familia === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
+    const v = grups.filter(g => (!fam || familia(g) === fam) && (!curs || g.cursos.includes(curs)) && (!nomesAgr || g.agrupacio));
     const al = v.reduce((s, g) => s + g.alumnes, 0), pl = v.reduce((s, g) => s + g.places, 0);
     $('[data-t]', main).innerHTML = `<p class="muted">${v.length} grups · ${al} places ocupades de ${pl}</p>
       <div class="table-wrap"><table><thead><tr><th>Grup</th><th>Curs</th>${M ? '<th>Professor/a</th><th>Horari i aula</th>' : ''}<th class="num">Alumnes</th><th class="num">Places</th><th style="width:28%">Ocupació</th></tr></thead><tbody>
@@ -242,7 +244,8 @@ async function professorsDelCentre() {
 /* Què ensenya: les especialitats de la seva fitxa i totes les assignatures de les classes que l'horari posa al seu
  * nom (o al d'un equip docent on és), sense repetir-ne cap i amb l'instrument primer. Una assignatura és una sola
  * encara que el Gwido en faci una per programa o per grup («Banda jove» i «Banda elemental» són «Banda»); els grups
- * d'iniciació afegeixen «Iniciació a la música» o «a la dansa». Les reunions i tutories no hi compten.
+ * d'iniciació afegeixen «Iniciació a la música» o «a la dansa». Ni les reunions i tutories ni les activitats puntuals
+ * (la Roda d'instruments) no hi compten: aquestes surten a la fitxa del professor.
  * L'instrument del calendari públic només s'hi afegeix si no se'n veu tot l'horari (tot: el veu l'equip directiu). */
 const nomAssig = (a, esp) => {
   const n = String(a || '').replace(/ jove$/i, '').trim(), net = normalitza(nomEsp(n));
@@ -252,13 +255,13 @@ function queEnsenya(x, M, esp, detectats, tot) {
   const noms = detectats.filter(d => mateixaPersona(d.nom, x.nom)).flatMap(d => d.especialitats.flatMap(e => e.split('/'))).map(e => nomAssig(e, esp));
   const equips = new Set(Object.values(M?.equips || {}).filter(e => String(e.membres || '').split(',').some(m => m.trim() && mateixaPersona(m, x.nom))).map(e => e.id));
   const n = {}, suma = a => { if (a) n[a] = (n[a] || 0) + 1; };
-  for (const s of M?.sessions || []) if (s.tipus === 'l' && (s.profId === x.id || equips.has(s.equipId))) {
+  for (const s of M?.sessions || []) if (s.tipus === 'l' && s.cat !== 'act' && (s.profId === x.id || equips.has(s.equipId))) {
     suma(nomAssig(s.grup.assig, esp));
     if (s.grup.permanent && /^Iniciació/.test(s.grup.programa)) suma(/dansa/i.test(s.grup.programa + s.grup.assig) ? 'Iniciació a la dansa' : 'Iniciació a la música');
   }
   const instrument = a => { const d = esp.especialitats.find(e => e.nom === a)?.departament; return !!d && !['teorica', 'conjunt'].includes(d); };
   const fa = Object.keys(n).sort((a, b) => noms.includes(b) - noms.includes(a) || instrument(b) - instrument(a) || n[b] - n[a] || a.localeCompare(b, 'ca'));
-  const totes = [...new Set([...(x.p?.especialitats || []).map(e => nomAssig(e, esp)), ...(tot && fa.length ? [] : noms), ...fa])];
+  const totes = [...new Set([...(x.p?.especialitats || []).filter(e => !activitatDe(e)).map(e => nomAssig(e, esp)), ...(tot && fa.length ? [] : noms), ...fa])];
   return totes.filter(a => a !== 'Dansa' || !totes.some(b => /^Dansa ./.test(b))); // «Dansa» ja ho diu «Dansa moderna»
 }
 
@@ -284,7 +287,7 @@ async function vistaProfessorat() {
   const esEx = nom => exs.some(x => mateixaPersona(nom, x.nom)) && !llista.some(x => mateixaPersona(nom, x.nom));
   const especialitats = () => {
     const per = {};
-    for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
+    for (const e of esp.especialitats) if (!activitatDe(e.nom)) (per[e.departament] ||= []).push(e);
     const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
     return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
       const nom = e.nom.toLowerCase();
@@ -296,7 +299,7 @@ async function vistaProfessorat() {
   };
 
   const equips = () => `<section class="card pq-llista"><ul>${centre.equips.map(e => `<li>
-    <span class="pq-nom">${admin ? `<a class="lk" href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(e.nom)}</a>` : esc(e.nom)}</span>
+    <span class="pq-nom">${admin ? `<a class="lk" href="#/configuracio/centre/equip-${encodeURIComponent(e.nom)}" title="Edita l'equip">${esc(nomEquip(e.nom))}</a>` : esc(nomEquip(e.nom))}</span>
     <small>${esc([e.tipus, e.membres ? `${e.membres} ${e.membres === 1 ? 'membre' : 'membres'}` : 'sense membres'].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul></section>`;
 
   main.innerHTML = `<div class="pq">

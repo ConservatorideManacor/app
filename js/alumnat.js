@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa } from './util.js';
+import { $, $$, esc, dades, modal, toast, descarrega, llegeixCSV, escriuCSV, normalitza, dataCurta, nomItinerari, itinerariReal, nomGrup, dataLocal, confirma, avisa, fitxa as enllacFitxa, ACTIVITATS, activitatDe } from './util.js';
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
@@ -192,7 +192,7 @@ export async function vistaAlumnat(main) {
   }
   const idAlumne = a => perNom['a|' + normalitza(`${a.nom || ''} ${a.llinatges || ''}`.trim())] || '';
   const idProf = nom => perNom['p|' + normalitza(nom)] || '';
-  const especs = [...new Set([...esp.especialitats.filter(e => e.alumnes > 0).map(e => e.nom), ...llista.map(a => a.especialitat).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ca'));
+  const especs = [...new Set([...esp.especialitats.filter(e => e.alumnes > 0 && !activitatDe(e.nom)).map(e => e.nom), ...llista.map(a => a.especialitat).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'ca'));
 
   main.innerHTML = `
     <div class="page-head">
@@ -597,8 +597,11 @@ function lligaPrograma(form, ens, v, especsTotes, sempre = new Set()) {
       const obl = tots.filter(a => a.obligatori && !a.inactiu);
       if (triables.length) {
         const marcats = new Set(v.apartats || []);
-        tria.innerHTML = `<span class="lbl">${/sessió/.test(triables[0].nom) ? 'Sessions setmanals' : 'Assignatures'}</span>
-          <div class="checks">${triables.map(a => `<label class="chk"><input type="checkbox" value="${esc(a.nom)}" ${marcats.has(a.nom) ? 'checked' : ''}> ${esc(a.nom)}${a.preu ? ` <small class="muted">${euros(a.preu)}</small>` : ''}</label>`).join('')}</div>`;
+        const checks = l => `<div class="checks">${l.map(a => `<label class="chk"><input type="checkbox" value="${esc(a.nom)}" ${marcats.has(a.nom) ? 'checked' : ''}> ${esc(activitatDe(a.nom) || a.nom)}${a.preu ? ` <small class="muted">${euros(a.preu)}</small>` : ''}</label>`).join('')}</div>`;
+        // La Roda d'instruments i similars, a part de les assignatures
+        const acts = triables.filter(a => activitatDe(a.nom)), assigs = triables.filter(a => !activitatDe(a.nom));
+        tria.innerHTML = (assigs.length ? `<span class="lbl">${/sessió/.test(assigs[0].nom) ? 'Sessions setmanals' : 'Assignatures'}</span>${checks(assigs)}` : '')
+          + (acts.length ? `<span class="lbl"${assigs.length ? ' style="margin-top:10px"' : ''}>${ACTIVITATS}</span>${checks(acts)}` : '');
         tria.querySelectorAll('input').forEach(i => i.onchange = () => { v = { ...v, apartats: [...tria.querySelectorAll('input:checked')].map(x => x.value) }; resum(); });
       }
       const marcatsAra = [...tria.querySelectorAll('input:checked')].map(x => x.value);
