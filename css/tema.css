@@ -1080,3 +1080,4 @@ input:not([type]) { min-height: 44px; padding: 8px 12px; border: 1px solid color
 .ara-centre summary > span:first-child { margin-right: 0; }
 @media (max-width: 760px) { .ara-centre > summary { flex-wrap: nowrap; } .ara-centre summary > span:not(:first-child) { flex: 1 1 0; min-width: 0; } }
 @media (max-width: 760px) { .cfg .btn, .cfg-botons .btn { white-space: normal; max-width: 100%; } .cfg-botons { flex-wrap: wrap; } }
+@media (max-width: 760px) { .card > .btn { white-space: normal; max-width: 100%; padding: 8px 10px; } }
