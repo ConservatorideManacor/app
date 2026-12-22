@@ -1174,6 +1174,8 @@ a.pt-k:hover { transform: translateY(-1px); }
 /* Cap text tallat: el professor de cada aula, les aules i les coses per revisar passen a una segona línia */
 .pt-aula small, .pt-fila-t small, .pt-k > small { white-space: normal; overflow: visible; line-height: 1.3; }
 .pt-aula strong { -webkit-line-clamp: 4; }
+.pt-fila-t strong { white-space: normal; overflow: visible; }
+.pt-pest, .pt-filtre, .pt-hora { flex: none; }
 .pt-hola .eyebrow::first-letter { text-transform: uppercase; }
 
 /* Edició d'un grup: amb el dit, els enllaços petits s'encerten igual que un botó */
