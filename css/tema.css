@@ -734,8 +734,10 @@ details.card[open] summary { margin-bottom: 8px; }
 .gr-cerca + .avis-sessio { margin-top: 14px; }
 .gr-barra .btn:disabled { opacity: .45; cursor: default; }
 @media (max-width: 860px) { .gr-barra { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* damunt la barra de baix */
+/* Amb el menú al costat i poc lloc, les hores i el dia quedarien tallats: en dues files */
+@media (max-width: 1200px) { .gr-camps:not(.gr-fitxa) { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps:not(.gr-fitxa) > label { grid-column: span 2; } .gr-camps:not(.gr-fitxa) > .llarg { grid-column: span 3; } }
 @media (max-width: 900px) { .gr-camps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps label { grid-column: span 2; } .gr-camps .llarg { grid-column: span 3; } .gr-fitxa > label { grid-column: span 3; } .gr-fitxa > .mig { grid-column: 1 / -1; } }
-@media (max-width: 560px) { .gr-dades { grid-template-columns: minmax(0, 1fr); } .gr-camps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps label { grid-column: span 1; } .gr-camps label:first-of-type, .gr-camps .llarg { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .gr-dades { grid-template-columns: minmax(0, 1fr); } .gr-camps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps label { grid-column: span 1; } .gr-camps label:first-of-type, .gr-camps .llarg { grid-column: 1 / -1; } .gr-camps:not(.gr-fitxa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps:not(.gr-fitxa) > label { grid-column: span 1; } .gr-camps:not(.gr-fitxa) > label:first-of-type, .gr-camps:not(.gr-fitxa) > .llarg { grid-column: 1 / -1; } }
 /* Setmana sense classes */
 .hg-buida { padding: 28px 22px; text-align: center; }
 .hg-buida p { margin: 4px 0 12px; color: var(--ink-3); }
