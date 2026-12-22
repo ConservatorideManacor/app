@@ -723,3 +723,7 @@ details.card[open] summary { margin-bottom: 8px; }
 .form label.chk-root input { width: 16px; height: 16px; min-height: 0; flex: none; margin: 2px 0 0; }
 .form label.chk-root small { display: block; font-weight: 400; }
 @media (max-width: 700px) { .equip-dir li { grid-template-columns: minmax(0, 1fr); padding: 11px 0; } }
+
+/* Horari fix: l'etiqueta de la darrera hora no ha de provocar scroll; si l'excés és petit, sense scroll intern */
+.hg-plantilla .hg-cos { padding-bottom: 10px; }
+.hg-plantilla .hg-cos.sense-scroll { max-height: none; }

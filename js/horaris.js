@@ -702,6 +702,8 @@ function vistaUn(main, M, tipus, id, refresca) {
   lligaComuns(main, M, refresca, () => ({ nom, sess }), tipus);
   // Horari fix amb scroll intern: comença on hi ha la primera classe
   const cos = fixa && $('.hg-plantilla .hg-cos', main);
+  // Si només en sobra un poc, millor sense scroll intern (és incòmode per a tan poca cosa)
+  if (cos && cos.scrollHeight - cos.clientHeight <= 90) cos.classList.add('sense-scroll');
   if (cos && cos.scrollHeight > cos.clientHeight) {
     const primera = Math.min(...[...cos.querySelectorAll('.hb.prg')].map(b => b.offsetTop));
     if (isFinite(primera)) cos.scrollTop = Math.max(0, primera - 24);
