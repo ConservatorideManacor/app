@@ -81,7 +81,7 @@ async function index() {
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
     for (const a of Object.values(M.alumnes)) l.push({ tipus: 'alumne', nom: a.nom, sub: a.grups.map(g => M.grups[g]?.permanent ? M.grups[g].mostra : '').filter(Boolean).slice(0, 3).join(' · '), href: h('alumne', a.id) });
-    for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app || p.fora) && (!p.ex || admin)) l.push({ tipus: noHiEs(p) ? 'ex' : 'professor', marca: marcaProf(p), nom: p.complet || p.nom, sub: p.fora && !p.ex ? elSubstitueix(M, p).replace(/^e/, 'E').replace(/^l/, 'L') + ' ' + nomsSubstituts(M, p.id) : p.correu, extra: p.nom, subs: p.substitueix ? substitutA(p) : '', href: h('professor', p.id) });
+    for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app || p.fora) && (admin || !noHiEs(p))) l.push({ tipus: noHiEs(p) ? 'ex' : 'professor', marca: marcaProf(p), nom: p.complet || p.nom, sub: p.fora && !p.ex ? elSubstitueix(M, p).replace(/^e/, 'E').replace(/^l/, 'L') + ' ' + nomsSubstituts(M, p.id) : p.correu, extra: p.nom, subs: p.substitueix ? substitutA(p) : '', href: h('professor', p.id) });
     for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, admin || !M.profs[g.titularId]?.ex ? g.titular : ''].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
     const assig = {};
     for (const g of Object.values(M.grups)) if (g.assig && g.cat !== 'act') (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes

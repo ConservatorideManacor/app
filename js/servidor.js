@@ -217,12 +217,17 @@ function ajuntaParts(ll) {
   return { ...ll[0], espais: uneix('espais'), professors: uneix('professors'), equips: uneix('equips'), grups: [...grups.values()], noLectives: uneix('noLectives', n => n.id + n.tipus) };
 }
 
+let versioTot = ''; // de quan és la còpia sencera que té carregada l'equip directiu
 export const horarisServidor = {
   async llegeix() {
     const p = await perfil();
     if (!p?.rol) return null;
     const c = await sb();
-    if (p.rol === 'admin') return comprova(await c.from('horaris').select('dades').eq('clau', 'tot').maybeSingle())?.dades || null;
+    if (p.rol === 'admin') {
+      const f = comprova(await c.from('horaris').select('dades, actualitzat').eq('clau', 'tot').maybeSingle());
+      versioTot = f?.actualitzat || '';
+      return f?.dades || null;
+    }
     return ajuntaParts((await totes(() => c.from('horaris').select('dades').order('clau'))).map(f => f.dades));
   },
   // Només admins: puja la còpia sencera i la part de cadascú
@@ -247,6 +252,42 @@ export const horarisServidor = {
   async esborra() {
     const c = await sb();
     comprova(await c.from('horaris').delete().neq('clau', ''));
+  },
+};
+
+/* ---------- Substitucions ----------
+ * El bloc «Substitucions» d'esquema.sql dona a qui substitueix els grups i les llistes del titular. Si encara no
+ * s'ha executat, les funcions no hi són (null) i l'app funciona com sempre. */
+async function siHiEs(nom) {
+  const c = await sb(), { data, error } = await c.rpc(nom);
+  if (error) { if (noExisteix(error)) return null; throw new Error(error.message); }
+  return data || [];
+}
+export const substitucionsServidor = {
+  // A qui substitueix qui ha entrat: [{ substitut, titular, nom, especialitats, creat }]
+  meves: () => siHiEs('les_meves_substitucions'),
+  // Tutor dels alumnes que pot veure qui ha entrat: { alumne: { id, nom } }
+  async tutors() {
+    const l = await siHiEs('tutors_visibles');
+    return l && Object.fromEntries(l.map(t => [t.alumne_id, { id: t.prof_id, nom: natural(t.nom) }]));
+  },
+  /* La part de cadascú, amb el nom de qui fa les classes ara (js/professorat.js, publicaNoms). La fila «publicat»
+   * de «horaris», que només llegeix l'equip directiu, diu quines parts no són com les reparteix el Gwido. */
+  async publicat() {
+    const c = await sb();
+    return comprova(await c.from('horaris').select('dades').eq('clau', 'publicat').maybeSingle())?.dades || null;
+  },
+  async publica(files, abans, despres) {
+    const c = await sb(), ara = new Date().toISOString();
+    // Si mentrestant algú ha tornat a copiar els horaris, aquestes parts ja són velles: ho farà la pròxima càrrega
+    const f = comprova(await c.from('horaris').select('actualitzat').eq('clau', 'tot').maybeSingle());
+    if ((f?.actualitzat || '') !== versioTot) return false;
+    const marca = dades => c.from('horaris').upsert({ clau: 'publicat', dades, actualitzat: ara });
+    // Primer s'apunta què es tocarà: si es talla a mitges, la pròxima vegada es torna a fer
+    if (files.length) comprova(await marca({ ...despres, parts: { ...abans, ...Object.fromEntries(files.map(x => [x.clau, ''])) } }));
+    await perTrossos(files, 40, async t => comprova(await c.from('horaris').upsert(t.map(x => ({ ...x, actualitzat: ara })))));
+    comprova(await marca(despres));
+    return true;
   },
 };
 

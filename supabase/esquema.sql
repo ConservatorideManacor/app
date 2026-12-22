@@ -411,3 +411,180 @@ drop policy if exists "alumnat: admins" on public.alumnat;
 create policy "alumnat: admins" on public.alumnat for all to authenticated using (es_admin()) with check (es_admin());
 grant select, insert, update, delete on public.alumnat to authenticated;
 revoke all on public.alumnat from anon;
+
+-- ---------- Substitucions ----------
+-- Mentre un professor en substitueix un altre (js/professorat.js, files 'professor-app:<id>' de «fitxes»), té a més
+-- els grups, l'horari, les llistes i els tutorats del titular. Quan la substitució s'acaba, ho perd tot sol.
+-- NO se li obre la fitxa personal del titular, ni les reunions que el titular ha anotat, ni les seves activitats
+-- personals del calendari. Els altres (professorat, alumnat i famílies) només reben el nom de qui fa la feina.
+-- Aquest bloc va al final perquè necessita «fitxes» i «configuracio»: torna a definir grups_meus(),
+-- directori_professorat(), contactes_tutorats() i els permisos que en depenen.
+
+-- Interna: substitucions actives avui (hora de Mallorca). Una data de baixa buida vol dir que hi continua; una de
+-- mal escrita no dona cap error: només deixa sense efecte aquella substitució.
+-- 'publicat' (horaris, només admins) diu quins ids afegits a mà ('app-…') ja són una persona del Gwido.
+create or replace function public.substitucions_actives()
+  returns table (substitut text, titular text, nom text, especialitats jsonb, creat text)
+  language sql stable security definer set search_path = public as $$
+  with alies as (
+    select coalesce((select h.dades -> 'alies' from horaris h where h.clau = 'publicat' and jsonb_typeof(h.dades -> 'alies') = 'object'), '{}'::jsonb) as a
+  ), f as (
+    select distinct on (coalesce(a ->> substring(x.clau from 15), substring(x.clau from 15)))
+      coalesce(a ->> substring(x.clau from 15), substring(x.clau from 15)) as id,
+      coalesce(a ->> (x.dades ->> 'substitueix'), x.dades ->> 'substitueix', '') as sub,
+      coalesce(x.dades ->> 'baixa', '') as baixa,
+      x.nom, x.dades -> 'especialitats' as esp,
+      coalesce(nullif(x.dades ->> 'creat', ''), x.dades ->> 'editat', '') as creat
+    from fitxes x cross join alies
+    where x.tipus = 'professor' and x.clau like 'professor-app:%'
+    order by 1, (x.clau like 'professor-app:app-%'), x.clau
+  )
+  select f.id, f.sub, f.nom, coalesce(f.esp, '[]'::jsonb), f.creat
+  from f
+  where f.id <> '' and f.sub <> '' and f.sub <> f.id
+    and (f.baixa = '' or (f.baixa ~ '^\d{4}-\d{2}-\d{2}$' and f.baixa > to_char(now() at time zone 'Europe/Madrid', 'YYYY-MM-DD')))
+  $$;
+
+-- Interna: l'id del Gwido d'un professor afegit a mà que ja hi ha arribat (o el mateix)
+create or replace function public.prof_unic(id text) returns text
+  language sql stable security definer set search_path = public
+  as $$ select coalesce((select h.dades -> 'alies' ->> $1 from horaris h where h.clau = 'publicat'), $1) $$;
+
+-- Interna: qui fa ara la feina d'un professor. Si se n'encadenen, el darrer; si fan una volta, es queda com estava.
+-- Amb dos substituts, el primer que hi va haver.
+create or replace function public.qui_fa(id text) returns text
+  language sql stable security definer set search_path = public as $$
+  with recursive s as materialized (select * from substitucions_actives()),
+  cami as (
+    select prof_unic($1) as ara, array[prof_unic($1)] as vist, false as volta
+    union all
+    select n.substitut, c.vist || n.substitut, n.substitut = any (c.vist)
+    from cami c cross join lateral (
+      select s.substitut from s where s.titular = c.ara order by s.creat collate "C", s.substitut collate "C" limit 1) n
+    where not c.volta
+  )
+  select case when (select bool_or(volta) from cami) then prof_unic($1)
+    else (select ara from cami order by cardinality(vist) desc limit 1) end $$;
+
+-- Titulars que cobreix ara qui ha entrat (també els que cobria un titular seu). Qui està de baixa i té substitut no en cobreix cap.
+create or replace function public.titulars_meus() returns text[]
+  language sql stable security definer set search_path = public as $$
+  with recursive s as materialized (select * from substitucions_actives()),
+  jo as (select prof_unic(prof_actual()) as id where prof_actual() is not null),
+  t as (
+    select s.titular from s join jo on s.substitut = jo.id
+    where not exists (select 1 from s x where x.titular = jo.id)
+    union
+    select s.titular from s join t on s.substitut = t.titular
+  )
+  select coalesce(array_agg(titular), '{}') from t where titular not in (select id from jo) $$;
+
+create or replace function public.grups_meus() returns text[]
+  language sql stable security definer set search_path = public
+  as $$ select coalesce(array_agg(distinct grup_id), '{}') from assignacions
+    where prof_id = prof_actual() or prof_id = any ((select titulars_meus())::text[]) $$;
+
+-- L'app del substitut: a qui substitueix (només les substitucions dels titulars que ell cobreix)
+create or replace function public.les_meves_substitucions()
+  returns table (substitut text, titular text, nom text, especialitats jsonb, creat text)
+  language sql stable security definer set search_path = public as $$
+  select case when s.substitut = prof_unic(prof_actual()) then prof_actual() else s.substitut end, s.titular, s.nom, s.especialitats, s.creat
+  from substitucions_actives() s where s.titular = any ((select titulars_meus())::text[]) $$;
+
+-- Interna: tutor de cada alumne, el que hi ha posat («posat») i qui ho fa ara («ara»)
+create or replace function public.tutors_ara() returns table (alumne_id text, posat text, ara text)
+  language sql stable security definer set search_path = public as $$
+  with t as materialized (
+    select e.key, e.value from configuracio c
+    cross join lateral jsonb_each_text(case when jsonb_typeof(c.dades -> 'tutors') = 'object' then c.dades -> 'tutors' else '{}'::jsonb end) e
+    where c.clau = 'tutories' and e.value <> ''
+  ), q as materialized (select v.value, prof_unic(v.value) as posat, qui_fa(v.value) as ara from (select distinct value from t) v)
+  select t.key, q.posat, q.ara from t join q using (value) $$;
+
+-- Tutor dels alumnes que pot veure qui ha entrat: els seus fills, els dels seus grups i els seus tutorats.
+-- Només surt qui ho fa ara (el titular, mentre és de baixa, continua veient els seus).
+create or replace function public.tutors_visibles() returns table (alumne_id text, prof_id text, nom text)
+  language sql stable security definer set search_path = public as $$
+  with jo as (select prof_actual() as id, prof_unic(prof_actual()) as unic),
+  v as materialized (
+    select t.alumne_id, case when jo.unic in (t.posat, t.ara) then jo.unic else t.ara end as p
+    from tutors_ara() t cross join jo
+    where t.alumne_id = any ((select alumnes_actuals())::text[]) or t.alumne_id = any ((select alumnes_meus())::text[]) or jo.unic in (t.posat, t.ara)
+  ), n as materialized (
+    select p.p, coalesce(
+      (select x ->> 'nom' from horaris h, jsonb_array_elements(h.dades -> 'professors') x where h.clau = 'tot' and x ->> 'id' = p.p limit 1),
+      (select f.nom from fitxes f where f.clau = 'professor-app:' || p.p), '') as nom
+    from (select distinct v.p from v) p
+  )
+  select v.alumne_id, case when v.p = jo.unic then jo.id else v.p end, n.nom from v join n using (p) cross join jo $$;
+
+-- Directori: qui no és de l'equip directiu hi troba el substitut en lloc del titular. D'un substitut afegit a mà,
+-- només el nom i, si en té, el correu del centre (mai cap correu particular).
+create or replace function public.directori_professorat() returns table (id text, nom text, correu text)
+  language sql stable security definer set search_path = public as $$
+  with s as materialized (select a.*, qui_fa(a.titular) <> a.titular as canvia from substitucions_actives() a),
+  p as materialized (
+    select x ->> 'id' as id, x ->> 'nom' as nom, x ->> 'correu' as correu
+    from horaris h, jsonb_array_elements(h.dades -> 'professors') x where h.clau = 'tot' and coalesce(x ->> 'correu', '') <> '')
+  select d.id, d.nom, d.correu from (
+    select p.id, p.nom, p.correu from p
+    where es_admin() or not exists (select 1 from s where s.titular = p.id and s.canvia)
+    union all
+    select s.substitut, s.nom, case when lower(f.dades ->> 'correu') like '%@conservatoridemanacor.es' then f.dades ->> 'correu' else '' end
+    from s left join fitxes f on f.clau = 'professor-app:' || s.substitut
+    where s.canvia and not es_admin() and not exists (select 1 from p where p.id = s.substitut)
+      and not exists (select 1 from s x where x.titular = s.substitut and x.canvia)
+  ) d
+  where exists (select 1 from acces a where a.email = correu_actual() and a.rol is not null)
+  order by 2 $$;
+
+-- Contactes de les famílies dels meus tutorats, també els del titular que substituesc
+create or replace function public.contactes_tutorats() returns table (alumne_id text, nom text, dades jsonb, tutors jsonb)
+  language sql stable security definer set search_path = public as $$
+  select substring(f.clau from 8), f.nom, f.dades,
+    coalesce((select jsonb_agg(jsonb_build_object('nom', t.nom, 'telefons', t.dades->'telefons', 'correus', t.dades->'correus'))
+      from jsonb_array_elements_text(f.dades->'tutors') tid join fitxes t on t.clau = 'tutor:' || tid), '[]'::jsonb)
+  from tutors_ara() x join fitxes f on f.clau = 'alumne:' || x.alumne_id
+  where f.tipus = 'alumne' and prof_actual() is not null and prof_unic(prof_actual()) in (x.posat, x.ara) $$;
+
+-- Permisos. Les funcions es criden dins un «select» perquè es calculin una vegada per consulta i no per a cada fila.
+drop policy if exists "horaris: lectura" on public.horaris;
+create policy "horaris: lectura" on public.horaris for select to authenticated using (
+  (select es_admin())
+  or clau = 'prof:' || (select prof_actual())
+  or clau = any (select 'prof:' || x from unnest(titulars_meus()) x)
+  or clau = any (select 'alumne:' || x from unnest(alumnes_actuals()) x));
+
+drop policy if exists "controls: lectura" on public.controls;
+drop policy if exists "controls: alta" on public.controls;
+drop policy if exists "controls: canvi" on public.controls;
+drop policy if exists "controls: baixa" on public.controls;
+create policy "controls: lectura" on public.controls for select to authenticated
+  using ((select es_admin()) or grups && (select grups_meus()));
+create policy "controls: alta" on public.controls for insert to authenticated
+  with check ((select es_admin()) or (cardinality(grups) > 0 and grups <@ (select grups_meus())));
+create policy "controls: canvi" on public.controls for update to authenticated
+  using ((select es_admin()) or grups && (select grups_meus()))
+  with check ((select es_admin()) or (cardinality(grups) > 0 and grups <@ (select grups_meus())));
+create policy "controls: baixa" on public.controls for delete to authenticated
+  using ((select es_admin()) or (cardinality(grups) > 0 and grups <@ (select grups_meus())));
+
+drop policy if exists "previstes: lectura" on public.previstes;
+drop policy if exists "previstes: alta" on public.previstes;
+drop policy if exists "previstes: baixa" on public.previstes;
+create policy "previstes: lectura" on public.previstes for select to authenticated
+  using ((select es_admin()) or alumne_id = any ((select alumnes_meus())::text[]) or alumne_id = any ((select alumnes_actuals())::text[]));
+create policy "previstes: alta" on public.previstes for insert to authenticated
+  with check ((select es_admin()) or alumne_id = any ((select alumnes_meus())::text[]) or alumne_id = any ((select alumnes_actuals())::text[]));
+create policy "previstes: baixa" on public.previstes for delete to authenticated
+  using ((select es_admin()) or alumne_id = any ((select alumnes_meus())::text[]) or usuari = auth.uid());
+
+-- La llista de tutors de tot l'alumnat, només per a l'equip directiu: els altres tenen tutors_visibles()
+drop policy if exists "configuracio: lectura" on public.configuracio;
+create policy "configuracio: lectura" on public.configuracio for select to authenticated using (clau <> 'tutories' or (select es_admin()));
+
+revoke execute on function public.substitucions_actives(), public.prof_unic(text), public.qui_fa(text), public.tutors_ara() from public, anon, authenticated;
+revoke execute on function public.titulars_meus(), public.grups_meus(), public.les_meves_substitucions(), public.tutors_visibles(),
+  public.directori_professorat(), public.contactes_tutorats() from public, anon;
+grant execute on function public.titulars_meus(), public.grups_meus(), public.les_meves_substitucions(), public.tutors_visibles(),
+  public.directori_professorat(), public.contactes_tutorats() to authenticated;

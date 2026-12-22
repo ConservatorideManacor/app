@@ -1,5 +1,5 @@
 import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store, isoDia, dataCurta, activitatDe } from './util.js';
-import { ambServidor, perfil, fitxes, professoratServidor, exprofessorsServidor, acces } from './servidor.js';
+import { ambServidor, perfil, fitxes, professoratServidor, exprofessorsServidor, acces, substitucionsServidor, partsDeCopia } from './servidor.js';
 import { carregaModel, oblidaModel, conflictes } from './horaris.js';
 
 /* Professorat afegit o completat a l'app (equip directiu)
@@ -180,9 +180,9 @@ export const cobreix = (M, id) => Object.values(M.profs).filter(p => p.fora && M
 
 // quiFa(id, sessió): qui ho fa ara. Si s'encadenen, el darrer; si fessin una volta, es deixa com estava
 function quiFaAmb(profs, sessions = []) {
-  const subs = {};
+  const subs = {}, quan = p => String(p.app?.creat || p.app?.editat || p.creat || '');
   for (const p of Object.values(profs)) if (p.substitueix) (subs[p.substitueix] ||= []).push(p);
-  for (const l of Object.values(subs)) l.sort((a, b) => String(a.app?.creat || a.app?.editat || '').localeCompare(String(b.app?.creat || b.app?.editat || '')) || a.id.localeCompare(b.id));
+  for (const l of Object.values(subs)) l.sort((a, b) => quan(a).localeCompare(quan(b)) || a.id.localeCompare(b.id));
   // Amb dos substituts: el que ja té aquella mateixa sessió, o l'únic que fa aquella assignatura; si no, el primer que hi va haver
   const tria = (l, s) => {
     if (l.length < 2 || !s) return l[0];
@@ -266,6 +266,89 @@ export function aplicaSubstitucions(M) {
   }
   return M;
 }
+/* Qui no és de l'equip directiu no pot llegir les substitucions. El servidor només li diu les seves (a qui
+ * substitueix), i amb això veu l'horari del titular junt amb el seu. */
+export async function lesMevesSubstitucions(profs) {
+  if (!ambServidor || (await perfil().catch(() => null))?.rol !== 'professor') return;
+  const l = await substitucionsServidor.meves().catch(e => { console.error('Substitucions:', e); return null; });
+  for (const x of l || []) {
+    const p = profs[x.substitut] ||= { id: x.substitut, nom: x.nom, complet: x.nom, correu: '' };
+    profs[x.titular] ||= { id: x.titular, nom: x.titular, complet: x.titular, correu: '' };
+    Object.assign(p, { substitueix: x.titular, substitut: true, creat: x.creat || '', especialitats: p.especialitats || x.especialitats || [] });
+  }
+}
+
+/* ---------- El que reben les famílies i el professorat ----------
+ * Cadascú té la seva part de l'horari (partsDeCopia). Mentre hi ha una substitució, s'hi posa el nom de qui fa les
+ * classes i prou: ni que hi ha una baixa, ni dates, ni cap motiu. El titular i qui el substitueix reben la part tal com
+ * és, perquè ja ho saben i així en acabar tot torna a lloc. La còpia sencera i els permisos no es toquen mai.
+ * Es fa sol cada vegada que l'equip directiu carrega les dades i només es torna a desar el que ha canviat. */
+const resum = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const mateixaPersona = (curt, llarg) => { const c = mots(llarg), k = mots(curt); return k.length > 0 && k.every(x => c.includes(x)); };
+
+// Les parts que no són com les reparteix el Gwido: Map clau → dades. detectats: qui fa cada instrument, segons el calendari públic
+export function partsAmbSubstituts(M, parts, detectats = []) {
+  const fora = Object.values(M.profs).filter(p => p.fora), out = new Map();
+  if (!fora.length) return out;
+  const ara = new Map(M.sessions.flatMap(s => [s.id, ...(s.fos || [])].map(id => [id, s]))), base = new Map(M.base.map(s => [s.id, s]));
+  const nom = p => p.complet || p.nom, subst = id => M.profs[M.quiFa(id)];
+  const nous = [...new Set([...fora.map(t => subst(t.id)), ...M.sessions.filter(s => s.deProf).map(s => M.profs[s.profId])].filter(Boolean))];
+  // Els instruments del titular passen a qui el substitueix
+  const inst = detectats.filter(d => !fora.some(t => mateixaPersona(d.nom, nom(t)))).map(d => ({ ...d }));
+  for (const t of fora) {
+    const s = subst(t.id), seves = [...new Set([...detectats.filter(d => mateixaPersona(d.nom, nom(t))).flatMap(d => d.especialitats || []), ...(t.especialitats || []), ...(s.especialitats || [])])];
+    const ja = inst.find(d => mateixaPersona(d.nom, nom(s)));
+    if (ja) ja.especialitats = [...new Set([...(ja.especialitats || []), ...seves])]; else if (seves.length) inst.push({ nom: s.nom, especialitats: seves });
+  }
+  for (const { clau, dades: d } of parts) {
+    const jo = clau.startsWith('prof:') ? M.profs[clau.slice(5)]?.id : '';
+    const meu = id => !!jo && (id === jo || M.quiFa(id) === jo); // el titular mateix o qui el substitueix
+    const amagats = fora.filter(t => !meu(t.id)), hiSon = new Set(d.grups.flatMap(g => g.sessions.map(s => 's' + s.sessio)));
+    const titol = t => amagats.reduce((x, p) => canviaNom(x, p, subst(p.id).nom, M.profs, false), t);
+    const grups = d.grups.map(g => {
+      const G = M.grups[g.id], sessions = g.sessions.flatMap(s => {
+        const b = base.get('s' + s.sessio), a = ara.get('s' + s.sessio);
+        if (!a || !b || !b.profId || a.profId === b.profId || meu(b.profId) || a.profId === jo) return [s];
+        // El Gwido la té a nom de tots dos i l'altra ja hi surt
+        if (a.id !== b.id && hiSon.has(a.id) && a.des === base.get(a.id)?.des && a.fins === base.get(a.id)?.fins) return [];
+        return [{ ...s, profId: a.profId, prof: M.profs[a.profId].nom }];
+      });
+      return { ...g, sessions, titular: G?.deTitular && !meu(G.deTitular) ? nom(M.profs[G.titularId]) : g.titular };
+    });
+    const professors = [...d.professors.filter(p => !amagats.some(t => t.id === p.id)), ...nous.filter(p => !d.professors.some(x => x.id === p.id)).map(p => ({ id: p.id, nom: nom(p) }))];
+    out.set(clau, { ...d, professors, grups, detectats: inst,
+      equips: d.equips.map(e => amagats.length && M.equips[e.id] && !fora.some(t => meu(t.id)) ? { ...e, membres: M.equips[e.id].membres } : e),
+      noLectives: d.noLectives.map(n => ({ ...n, sessions: n.sessions.map(s => ({ ...s, cel: s.cel.map((x, i) => i < 2 ? x : titol(x)) })) })) });
+  }
+  return out;
+}
+/* Posa al dia les parts. Torna { falta } si encara no s'ha executat l'SQL de substitucions (i llavors no canvia res),
+ * { fet: n } o { error }. Sense l'SQL, si n'hi havia de canviades, les deixa com les reparteix el Gwido. */
+async function posaAlDia(M) {
+  if (!ambServidor || M.professoratError || (await perfil().catch(() => null))?.rol !== 'admin') return {};
+  try {
+    const fora = Object.values(M.profs).some(p => p.fora), P = await substitucionsServidor.publicat();
+    // Professors afegits a mà que ja han arribat al Gwido: el servidor ha de saber que són la mateixa persona
+    const alies = Object.fromEntries(Object.getOwnPropertyNames(M.profs).filter(k => M.profs[k].id !== k).sort().map(k => [k, M.profs[k].id]));
+    if (!fora && !P && !Object.keys(alies).length) return {};
+    const hiEs = await substitucionsServidor.meves() !== null, abans = P?.parts || {};
+    if (!hiEs && !Object.keys(abans).length) return fora ? { falta: true } : {};
+    const { parts } = partsDeCopia(M.d);
+    const noves = hiEs ? partsAmbSubstituts(M, parts, (await dades('esdeveniments')).professoratDetectat?.professors) : new Map();
+    const marques = Object.fromEntries([...noves].map(([k, d]) => [k, resum(JSON.stringify(d))]));
+    const files = parts.filter(p => (marques[p.clau] ?? null) !== (abans[p.clau] ?? null)).map(p => ({ clau: p.clau, dades: noves.get(p.clau) || p.dades }));
+    if (!files.length && JSON.stringify(P?.alies || {}) === JSON.stringify(alies)) return fora && !hiEs ? { falta: true } : {};
+    if (!await substitucionsServidor.publica(files, abans, { parts: marques, alies })) return {};
+    return { fet: files.length, falta: fora && !hiEs };
+  } catch (e) { console.error('Noms de les famílies:', e); return { error: e.message || String(e) }; }
+}
+let cua = Promise.resolve();
+export const publicaNoms = M => (cua = cua.then(() => posaAlDia(M)));
+
+// Tutor de cada alumne per a qui no és de l'equip directiu: { alumne: { id, nom } }. null: el servidor encara no ho sap dir
+export const tutorsVisibles = async () => !ambServidor || (await perfil().catch(() => null))?.rol === 'admin' ? null
+  : substitucionsServidor.tutors().catch(e => { console.error('Tutors:', e); return null; });
+
 // Les sessions que el Gwido té a nom d'un professor, encara que ara les faci un altre
 export const sessionsPropies = (M, id) => M.base.filter(s => s.profId === id);
 
@@ -326,7 +409,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       ${inp('correu', 'Correu del centre', 'email', correuG ? fix : '')}${inp('correuPersonal', 'Correu personal', 'email')}
       ${inp('telefon', 'Telèfon', 'tel')}
       <div data-lloc-tracte><fieldset class="pf-tracte" data-tracte><legend>Tractament</legend>${[['m', 'Professor'], ['f', 'Professora'], ['', 'Sense indicar']].map(([k, n]) => `<label><input type="radio" name="tractament" value="${k}" ${v.tractament === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset></div>
-      ${delGwido ? `<p class="pf-nota full">El nom${correuG ? ' i el correu del centre venen' : ' ve'} del Gwido: si no ${correuG ? 'són correctes, canviau‑los' : 'és correcte, canviau‑lo'} allà.</p>` : '<p class="pf-nota full">Aquestes dades només les veu l\'equip directiu. No es crea cap accés a l\'app ni s\'envia cap correu.</p>'}
+      ${delGwido ? `<p class="pf-nota full">El nom${correuG ? ' i el correu del centre venen' : ' ve'} del Gwido: si no ${correuG ? 'són correctes, canviau‑los' : 'és correcte, canviau‑lo'} allà.</p>` : '<p class="pf-nota full">El telèfon i el correu personal només els veu l\'equip directiu. No es crea cap accés a l\'app ni s\'envia cap correu.</p>'}
       <h3 class="full">Què farà</h3>
       <label>Especialitats<select data-esp></select></label>
       <label>Departament<select name="departament"><option value="">—</option>${deps.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select></label>

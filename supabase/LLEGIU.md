@@ -78,6 +78,14 @@ En un projecte que ja funcionava sense root:
 
 Qui pot entrar al projecte de Supabase (SQL Editor, claus) està per damunt de root: limitau-ne l'accés.
 
+### 4 quinquies. Substitucions
+Executau al SQL Editor el bloc «Substitucions» del final d'[`esquema.sql`](esquema.sql) (o el fitxer sencer). Mentre dura una substitució:
+- qui substitueix veu l'horari del titular junt amb el seu, passa les seves llistes, i en té els tutorats amb els contactes de les famílies;
+- les famílies i la resta del professorat veuen el nom de qui fa les classes, i res més: ni que hi ha una baixa, ni dates;
+- no s'obre la fitxa personal del titular ni les reunions que ha anotat.
+
+En acabar la substitució (a la fitxa del professor), l'accés es perd a l'instant. Els noms es tornen a repartir sols quan algú de l'equip directiu entra a l'aplicació. Qui substitueix necessita un accés de professor lligat al seu nom (**Accessos**).
+
 ### 5. Primeres passes dins l'aplicació
 1. Entrau amb el vostre usuari i contrasenya (o amb el codi per correu).
 2. **Horaris → Actualitza del Gwido**: importau `gwido-horaris.json` com sempre. Ara es puja al servidor i es reparteix: cada professor rep només els seus grups i cada alumne només el seu horari.

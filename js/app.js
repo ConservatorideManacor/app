@@ -278,7 +278,7 @@ async function professorsDelCentre() {
   }
   for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
   const tots = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
-  const ex = x => admin ? noHiEs(M?.profs[x.id]) : amagats.has(x.id);
+  const ex = x => noHiEs(M?.profs[x.id]) || (!admin && amagats.has(x.id));
   return { M, admin, llista: tots.filter(x => !ex(x)), exs: tots.filter(ex).sort((a, b) => !!a.p?.ex - !!b.p?.ex) };
 }
 
@@ -314,13 +314,15 @@ const espDeAssig = a => ESP_ASSIG.filter(([r]) => r.test(a)).map(([, e]) => e);
 async function vistaProfessorat() {
   const [, , p2] = location.hash.split('/'), pest = PEST_PROF[p2] ? p2 : '';
   const [esp, cal, centre, { M, admin, llista, exs }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
-  const detectats = cal.professoratDetectat.professors;
+  // A les famílies i al professorat, amb qui fa ara les classes (js/professorat.js, partsAmbSubstituts)
+  const detectats = (!admin && (M || await carregaModel().catch(() => null))?.d.detectats) || cal.professoratDetectat.professors;
   const alumnes = n => n ? `${n} ${n === 1 ? 'alumne' : 'alumnes'}` : 'sense alumnes';
 
   // Els exprofessors i els titulars de baixa no surten fins que se'n cerca un (i només a l'equip directiu): al final i en gris
   const professors = () => `
     ${admin && M?.exprofessorsError ? `<p class="note warn">Els professors i les famílies encara poden veure exprofessors a la llista: no s'ha pogut desar quins s'han d'amagar (${esc(M.exprofessorsError)}).</p>` : ''}
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
+    ${admin ? '<div data-publica></div>' : ''}
     <section class="card pq-llista pq-profs" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
       const que = queEnsenya(x, M, esp, detectats, admin).map(a => a.replace(/ /g, '\u00a0')).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
       const ex = i >= llista.length, subs = ex && !x.p?.ex ? nomsSubstituts(M, x.id) : '';
@@ -371,6 +373,11 @@ async function vistaProfessorat() {
     <div class="pq-barra"><nav class="pestanyes-seccio" aria-label="Professorat">${Object.entries(PEST_PROF).map(([k, n]) => `<a href="#/professorat${k ? '/' + k : ''}" ${k === pest ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
       ${pest ? '' : `<input type="search" class="pq-cerca" data-cerca-prof placeholder="Cerca un professor" aria-label="Cerca un professor pel nom, l'especialitat o el correu">`}</div>
     ${{ '': professors, especialitats, equips }[pest]()}</div>`;
+  M?.publica?.then(r => {
+    const el = $('[data-publica]', main), text = r.error ? `Les famílies i el professorat encara poden veure el titular en lloc de qui el substitueix: no s'ha pogut desar (${r.error}).`
+      : r.falta ? "Les famílies i el professorat encara veuen el titular, i qui el substitueix no en té les llistes: falta executar el bloc «Substitucions» de supabase/esquema.sql." : '';
+    if (el && text) el.innerHTML = `<p class="note warn">${esc(text)}</p>`;
+  });
   const nou = $('[data-nou-prof]', main);
   if (nou) nou.onclick = () => formulariProfessor('', () => vistaProfessorat());
   const cerca = $('[data-cerca-prof]', main);

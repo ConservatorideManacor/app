@@ -1,4 +1,4 @@
-import { opcionsProfessorat } from './professorat.js';
+import { opcionsProfessorat, tutorsVisibles } from './professorat.js';
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegendaProgrames, dilluns, diaDe,
@@ -849,8 +849,8 @@ async function carregaEntrevistes() {
   return tutoriesServidor.entrevistes().catch(e => { console.warn(e); return null; });
 }
 async function seccioTutorats(M, A, jo, perAlumne, refresca, titol = 'Els meus tutorats') {
-  const T = await dades('tutories').catch(() => ({ tutors: {} }));
-  const t = T?.tutors || {};
+  const V = await tutorsVisibles(); // professorat: només els que pot veure, ja amb qui ho fa ara
+  const t = V ? Object.fromEntries(Object.entries(V).map(([a, x]) => [a, x.id])) : (await dades('tutories').catch(() => null))?.tutors || {};
   const ids = new Set(Object.keys(t).filter(id => M.quiFa(t[id]) === jo && M.alumnes[id]));
   const proposats = new Set([...perAlumne.values()].filter(x => !t[x.a.id] && [...x.grups.values()].some(g => !g.permanent)).map(x => x.a.id));
   proposats.forEach(id => ids.add(id));

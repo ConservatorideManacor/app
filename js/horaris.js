@@ -2,7 +2,7 @@ import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLo
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
-import { esBaixa, publicaExprofessors, exprofessorsAmagats, llegeixProfessorat, fusionaProfessorat, aplicaSubstitucions, noHiEs, segons, deNom, substitutA, elSubstitueix, marcaProf, substitutsDe, formulariProfessor, substitucionsAcabades, tancaSubstitucio, potEditarProfessorat } from './professorat.js';
+import { esBaixa, publicaExprofessors, exprofessorsAmagats, llegeixProfessorat, fusionaProfessorat, aplicaSubstitucions, lesMevesSubstitucions, publicaNoms, tutorsVisibles, noHiEs, segons, deNom, substitutA, elSubstitueix, marcaProf, substitutsDe, formulariProfessor, substitucionsAcabades, tancaSubstitucio, potEditarProfessorat } from './professorat.js';
 
 /* Horaris i espais
  * ---------------------------------------------------------------
@@ -110,7 +110,14 @@ export async function canviaGrup(grupId, sessions, progres) {
     if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot canviar grups.');
     await horarisServidor.puja(d, progres);
   } else await escriu(d);
+  await tornaACarregar(progres);
+}
+// Després de repartir els horaris de nou, s'hi tornen a posar els noms dels substituts
+async function tornaACarregar(progres = () => {}) {
   model = null;
+  if (!ambServidor) return;
+  progres('Darrers retocs…');
+  await (await carregaModel())?.publica;
 }
 
 export async function importaHoraris(text, progres) {
@@ -122,7 +129,7 @@ export async function importaHoraris(text, progres) {
     if ((await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot actualitzar els horaris.');
     await horarisServidor.puja(d, progres);
   } else await escriu(d);
-  model = null;
+  await tornaACarregar(progres);
   return d;
 }
 export const oblidaModel = () => { model = null; };
@@ -239,9 +246,11 @@ export async function carregaModel() {
       else info.set(k, f.titol);
     }
   }
+  await lesMevesSubstitucions(profs);
   // Per a professors i famílies: només se sap que ja no han de sortir a les llistes
   for (const id of amagats) if (profs[id]) profs[id].ex = true;
   model = aplicaSubstitucions({ avui: isoDia(new Date()), exprofessorsError, d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor', professoratError });
+  model.publica = publicaNoms(model); // el nom del substitut a les famílies i al professorat, sense fer esperar ningú
   return model;
 }
 
@@ -636,7 +645,10 @@ function vistaUn(main, M, tipus, id, refresca) {
     sess = M.sessions.filter(s => s.alumnes.includes(id));
     resum = a ? `${a.grups.length} grups · ${hores(sess.reduce((t, s) => t + s.fi - s.ini, 0))} de classe a la setmana<span data-tutor></span>` : '';
     // Tutor/a (Configuració → Tutories): es posa quan arriba
-    dades('tutories').then(T => { const p = M.quiFa(T?.tutors?.[id]), el = $('[data-tutor]', main); if (el && M.profs[p]) el.innerHTML = ` · professor tutor: ${fitxa('professor', p, M.profs[p]?.complet || M.profs[p]?.nom || p)}`; }).catch(() => {});
+    tutorsVisibles().then(async V => {
+      const p = V ? V[id]?.id : M.quiFa((await dades('tutories'))?.tutors?.[id]), el = $('[data-tutor]', main), n = M.profs[p]?.complet || M.profs[p]?.nom || V?.[id]?.nom;
+      if (el && p && n) el.innerHTML = ` · professor tutor: ${fitxa('professor', p, n)}`;
+    }).catch(() => {});
   } else if (tipus === 'assignatura') {
     id = assigCurta(id); nom = id; // els enllaços antics porten el nom del Gwido («Clarinet professional»)
     const gs = Object.values(M.grups).filter(x => x.assig === id);
