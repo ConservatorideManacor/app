@@ -70,7 +70,8 @@ async function perTrossos(llista, n, fn) { for (let i = 0; i < llista.length; i 
 let perfilP = null;
 /* Perfil de qui ha entrat: null (no ha entrat) o { email, usuari, nom, rol, profId, alumneIds, canvia }.
  * canvia: ha entrat amb una contrasenya provisional i n'ha de posar una de seva.
- * rol és null si el correu no és a la taula d'accés. */
+ * rol és null si el correu no és a la taula d'accés.
+ * root: rol 'admin' que, a més, decideix qui és de l'equip directiu (sempre false si el servidor encara no en té). */
 export function perfil() {
   if (!ambServidor) return Promise.resolve(null);
   return perfilP ||= (async () => {
@@ -86,7 +87,7 @@ export function perfil() {
     const [f] = comprova(await c.rpc('qui_som'));
     return {
       email: session.user.email, usuari: mostraUsuari(session.user.email), nom: f?.nom || mostraUsuari(session.user.email), rol: f?.rol || null,
-      profId: f?.prof_id || '', alumneIds: f?.alumne_ids || [], canvia: !!session.user.user_metadata?.canvia,
+      profId: f?.prof_id || '', alumneIds: f?.alumne_ids || [], root: !!f?.root, canvia: !!session.user.user_metadata?.canvia,
     };
   })().catch(e => { perfilP = null; throw e; });
 }

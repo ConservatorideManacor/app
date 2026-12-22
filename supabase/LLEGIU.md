@@ -5,6 +5,7 @@ Amb el servidor, cada persona entra a l'aplicació amb el seu correu i hi veu no
 | Rol | Què veu i què pot fer |
 |---|---|
 | **Equip directiu** (`admin`) | Tot: horaris de tothom, assistència de tots els grups, seguiment, alumnat, usuaris. Actualitza els horaris del Gwido. |
+| **Equip directiu amb root** (`admin` + `root`) | El mateix i, a més, és l'únic que decideix qui és de l'equip directiu, amb quin càrrec, i que pot canviar la contrasenya o esborrar els comptes de l'equip directiu. Sempre n'hi ha d'haver almenys un. |
 | **Professorat** (`professor`) | El seu horari i els seus grups. Passa llista només dels seus grups i avisa d'absències del seu alumnat. |
 | **Alumne o tutor/a** (`alumne`) | El seu horari i la seva assistència (sense les observacions internes). Pot avisar d'una absència. Un tutor pot tenir més d'un fill. |
 
@@ -22,11 +23,11 @@ Les pàgines públiques (calendari, ensenyaments, grups, professorat, centre) co
 ### 2. Crear les taules i els permisos
 1. **SQL Editor → New query**.
 2. Enganxau tot el contingut de [`esquema.sql`](esquema.sql) i clicau **Run**. Es pot tornar a executar més endavant sense perdre dades.
-3. Donau-vos accés d'equip directiu: en una consulta nova, canviau el correu i el nom i executau:
+3. Donau-vos accés d'equip directiu amb nivell root: en una consulta nova, canviau el correu i el nom i executau:
    ```sql
-   insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');
+   insert into public.acces (email, nom, rol, root) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin', true);
    ```
-   La resta de persones ja les afegireu des de l'aplicació (**Usuaris**).
+   La resta de persones ja les afegireu des de l'aplicació (**Accessos**).
 
 ### 3. Configurar l'entrada per correu
 1. **Authentication → Sign In / Providers → Email**: activat. Deixau la llargària del codi a 6 xifres.
@@ -66,10 +67,21 @@ Per crear els comptes cal la funció [`functions/usuaris/index.ts`](functions/us
 ### 4 ter. Directori
 Executau al SQL Editor el bloc «Fitxes amb dades personals» d'[`esquema.sql`](esquema.sql). Després, a l'aplicació, **Directori → Actualitza del Gwido**. L'equip directiu hi veu les fitxes; el professorat, l'alumnat i les famílies només hi veuen el correu del centre del professorat.
 
+### 4 quater. Equip directiu i nivell root
+En un projecte que ja funcionava sense root:
+1. Tornau a publicar la funció `usuaris` amb el fitxer actual ([`functions/usuaris/index.ts`](functions/usuaris/index.ts)). És imprescindible: la versió antiga deixa que qualsevol admin posi una contrasenya nova al compte root.
+2. Executau [`esquema.sql`](esquema.sql) sencer i, després, posau el primer root (el compte ja ha d'existir a **Accessos**):
+   ```sql
+   update public.acces set rol = 'admin', root = true where email = 'el-vostre-correu@exemple.cat';
+   ```
+3. A **Accessos → Equip directiu**, el compte root clica el nom de cadascú per posar-li el càrrec.
+
+Qui pot entrar al projecte de Supabase (SQL Editor, claus) està per damunt de root: limitau-ne l'accés.
+
 ### 5. Primeres passes dins l'aplicació
 1. Entrau amb el vostre usuari i contrasenya (o amb el codi per correu).
 2. **Horaris → Actualitza del Gwido**: importau `gwido-horaris.json` com sempre. Ara es puja al servidor i es reparteix: cada professor rep només els seus grups i cada alumne només el seu horari.
-3. **Usuaris → Importa una llista…**: enganxau des d'un full de càlcul una línia per persona amb `nom; rol; usuari` (l'usuari és opcional: se'n proposa un a partir del nom). Es creen els comptes amb una contrasenya provisional cadascun, que podeu copiar en un full per repartir-les. Els noms es cerquen als horaris per lligar cada persona al seu horari; els que no es trobin, els lligau a mà amb **Edita**.
+3. **Usuaris → Importa una llista…**: enganxau des d'un full de càlcul una línia per persona amb `nom; rol; usuari` (l'usuari és opcional: se'n proposa un a partir del nom). Es creen els comptes amb una contrasenya provisional cadascun, que podeu copiar en un full per repartir-les. Els noms es cerquen als horaris per lligar cada persona al seu horari; els que no es trobin, els lligau a mà: clicau el nom de la persona.
 4. Si teníeu llistes passades en aquest navegador d'abans del servidor: **Assistència → Còpia de seguretat → Puja-les al servidor**.
 
 Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes, baixes), el repartiment es refà sol. Les llistes passades no es perden.
@@ -78,7 +90,7 @@ Cada vegada que es tornin a copiar els horaris del Gwido (canvis de grup, altes,
 
 | Taula | Contingut |
 |---|---|
-| `acces` | Usuari (o correu), nom, rol i a qui està lligat cada usuari. Les contrasenyes les guarda el sistema d'entrada de Supabase, xifrades. |
+| `acces` | Usuari (o correu), nom, rol, càrrec i a qui està lligat cada usuari. Les contrasenyes les guarda el sistema d'entrada de Supabase, xifrades. |
 | `horaris` | La còpia dels horaris del Gwido (sencera, només per a l'equip directiu) i la part de cada professor i alumne. |
 | `assignacions`, `matricules` | Quins grups té cada professor i a quins grups és cada alumne (per als permisos). |
 | `controls` | Cada llista passada: data, grup, marca de cada alumne (A, RJ, SJ, FJ, RI, SI, FI), motiu i observacions. |

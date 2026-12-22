@@ -7,6 +7,7 @@
 --
 --  Rols (taula «acces», una fila per correu electrònic):
 --    admin      equip directiu: ho veu i ho pot canviar tot.
+--               Amb la marca «root», a més, decideix qui és de l'equip directiu.
 --    professor  veu el seu horari, els seus grups i el seu alumnat,
 --               i passa llista només dels seus grups.
 --    alumne     alumne o tutor/a: veu el seu horari i la seva
@@ -172,6 +173,77 @@ revoke execute on function public.correu_actual(), public.es_admin(), public.pro
 grant execute on function public.correu_actual(), public.es_admin(), public.prof_actual(), public.alumnes_actuals(),
   public.grups_meus(), public.alumnes_meus(), public.qui_som(), public.la_meva_assistencia() to authenticated;
 
+-- ---------- Equip directiu i nivell root ----------
+-- carrec: el càrrec de cada membre de l'equip directiu (text lliure, es canvia a Accessos).
+-- root: per damunt d'admin. Un root continua tenint rol 'admin' (tot el que comprova es_admin() li val) i,
+-- a més, és l'únic que pot donar o treure l'accés d'equip directiu i canviar-ne el rol o el càrrec.
+-- Ho fa complir el trigger «vigila_acces», no l'aplicació. Les contrasenyes i l'esborrat de comptes
+-- els vigila la funció functions/usuaris/index.ts.
+-- Mentre no hi ha cap root, els admins es gestionen entre ells com sempre, però cap no es pot fer root:
+-- el primer només es pot posar des del SQL Editor (vegeu LLEGIU.md).
+alter table public.acces add column if not exists carrec text not null default '';
+alter table public.acces add column if not exists root boolean not null default false;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'acces_root_es_admin' and conrelid = 'public.acces'::regclass) then
+    alter table public.acces add constraint acces_root_es_admin check (not root or rol = 'admin');
+  end if;
+end $$;
+
+create or replace function public.es_root() returns boolean
+  language sql stable security definer set search_path = public
+  as $$ select exists (select 1 from public.acces where email = public.correu_actual() and rol = 'admin' and root) $$;
+revoke execute on function public.es_root() from anon, public;
+grant execute on function public.es_root() to authenticated;
+
+-- Sense «security definer» a posta: així current_user és qui fa la petició de veres.
+create or replace function public.vigila_acces() returns trigger
+  language plpgsql set search_path = public as $$
+declare
+  -- Des de l'aplicació (qualsevol que no sigui el SQL Editor o la clau secreta del servidor)
+  per_app boolean := current_user not in ('postgres', 'supabase_admin', 'service_role') or coalesce(auth.jwt() ->> 'email', '') <> '';
+  hi_ha_root boolean;
+begin
+  -- Qui deixa l'equip directiu deixa també el càrrec i el nivell root
+  if tg_op = 'UPDATE' and new.rol <> 'admin' then new.root := false; new.carrec := ''; end if;
+
+  if per_app then
+    if tg_op = 'UPDATE' and old.root and new.email <> old.email then
+      raise exception 'El correu del compte root no es pot canviar des de l''aplicació.' using errcode = '42501';
+    end if;
+    if not public.es_root() then
+      if (tg_op <> 'INSERT' and old.root) or (tg_op <> 'DELETE' and new.root) then
+        raise exception 'Només un compte root pot tocar o donar el nivell root.' using errcode = '42501';
+      end if;
+      select exists (select 1 from public.acces where root) into hi_ha_root;
+      if hi_ha_root and (
+           (tg_op = 'INSERT' and (new.rol = 'admin' or new.carrec <> ''))
+        or (tg_op = 'DELETE' and old.rol = 'admin')
+        or (tg_op = 'UPDATE' and (new.carrec <> old.carrec
+             or ((old.rol = 'admin' or new.rol = 'admin') and (new.rol <> old.rol or new.email <> old.email))))) then
+        raise exception 'Només el compte root pot canviar qui és de l''equip directiu i el seu càrrec.' using errcode = '42501';
+      end if;
+    end if;
+  end if;
+
+  -- El centre no pot quedar sense cap root (tampoc des del SQL Editor). El bloqueig evita que
+  -- dos roots es llevin l'un a l'altre al mateix temps.
+  if tg_op <> 'INSERT' and old.root and (tg_op = 'DELETE' or not new.root) then
+    perform pg_advisory_xact_lock(hashtext('public.acces.root'));
+    if not exists (select 1 from public.acces where root and email <> old.email) then
+      raise exception 'Hi ha d''haver almenys un compte root. Feu root una altra persona abans.' using errcode = '42501';
+    end if;
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+revoke execute on function public.vigila_acces() from anon, public;
+
+create or replace trigger vigila_acces before update or delete on public.acces
+  for each row execute function public.vigila_acces();
+-- «after»: en un upsert, el «before insert» també saltaria quan en realitat és un canvi
+create or replace trigger vigila_acces_alta after insert on public.acces
+  for each row execute function public.vigila_acces();
+revoke truncate, references, trigger on public.acces from authenticated, anon;
+
 -- ---------- Fitxes amb dades personals (només equip directiu) ----------
 -- Professorat, alumnat i tutors copiats del Gwido: telèfons, correus, NIF, data de naixement…
 -- No hi ha cap altra política: ningú més no les pot llegir.
@@ -292,7 +364,7 @@ revoke all on public.configuracio from anon;
 
 -- ---------- Primer administrador ----------
 -- Canviau el correu i el nom i executau només aquesta línia (una vegada):
--- insert into public.acces (email, nom, rol) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin');
+-- insert into public.acces (email, nom, rol, root) values ('el-vostre-correu@exemple.cat', 'Nom Llinatges', 'admin', true);
 
 -- ---------- Tutories ----------
 -- Qui és el tutor de cada alumne es desa a Configuració (bloc «tutories», a la taula configuracio).

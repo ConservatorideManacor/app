@@ -632,3 +632,21 @@ details.card[open] summary { margin-bottom: 8px; }
 .cerca-res .pq-marca { margin-left: auto; flex: none; }
 .pf .pf-baixa { grid-column: 1 / -1; }
 .pf .pf-baixa p { margin: 0 0 2px; }
+
+/* Accessos: equip directiu (nom, càrrec i correu; en un mòbil, una línia davall l'altra) */
+.equip-dir { margin-bottom: 16px; }
+.equip-dir h2 { margin: 0 0 4px; font-size: 1rem; }
+.equip-dir ul { list-style: none; margin: 0; padding: 0; }
+.equip-dir li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 2px 16px; align-items: start; padding: 9px 0; }
+.equip-dir li + li { border-top: 1px solid var(--line); }
+.equip-dir li > span { min-width: 0; overflow-wrap: anywhere; }
+.ed-nom { font-weight: 600; }
+.ed-nom .lk { color: inherit; font-weight: inherit; text-align: start; }
+.ed-correu { font-size: .88rem; color: var(--ink-2); }
+.ed-correu > .lk { color: inherit; }
+.ed-correu small { display: block; color: var(--ink-3); }
+.form label.chk-root { display: flex; align-items: flex-start; gap: 10px; }
+.form label.chk-root[hidden] { display: none; }
+.form label.chk-root input { width: 16px; height: 16px; min-height: 0; flex: none; margin: 2px 0 0; }
+.form label.chk-root small { display: block; font-weight: 400; }
+@media (max-width: 700px) { .equip-dir li { grid-template-columns: minmax(0, 1fr); padding: 11px 0; } }

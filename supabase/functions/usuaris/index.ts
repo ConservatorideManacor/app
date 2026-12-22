@@ -3,6 +3,7 @@
 // Crea, canvia la contrasenya o esborra els comptes d'entrada. Només l'equip directiu
 // (rol «admin» a la taula «acces») la pot fer servir. Necessita la clau secreta del
 // servidor, que Supabase posa sola a l'entorn de la funció: mai no surt cap a la web.
+// Els comptes de l'equip directiu només els pot tocar un compte root (vegeu esquema.sql).
 //
 // Accions (POST amb JSON):
 //   { accio: 'alta', email, contrasenya? }  crea el compte (o hi posa una contrasenya provisional nova)
@@ -30,7 +31,7 @@ Deno.serve(async req => {
     const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
     const { data: { user } = { user: null } } = await sa.auth.getUser(jwt);
     if (!user?.email) return resposta({ error: 'Cal entrar a l\'aplicació.' }, 401);
-    const { data: jo } = await sa.from('acces').select('rol').eq('email', user.email.toLowerCase()).maybeSingle();
+    const { data: jo } = await sa.from('acces').select('*').eq('email', user.email.toLowerCase()).maybeSingle();
     if (jo?.rol !== 'admin') return resposta({ error: 'Només l\'equip directiu pot gestionar usuaris.' }, 403);
 
     const { accio, email: e, contrasenya } = await req.json();
@@ -38,6 +39,17 @@ Deno.serve(async req => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resposta({ error: 'Usuari o correu no vàlid.' }, 400);
     if (contrasenya != null && contrasenya !== '' && String(contrasenya).length < 8)
       return resposta({ error: 'La contrasenya ha de tenir almenys 8 caràcters.' }, 400);
+
+    // Comptes de l'equip directiu: només root (cadascú sí que pot tocar el seu). Sense la columna «root»
+    // (esquema.sql encara sense executar) o sense cap root, com sempre.
+    if ('root' in jo && !jo.root && email !== user.email.toLowerCase()) {
+      const { data: ell, error: e1 } = await sa.from('acces').select('rol, root').eq('email', email).maybeSingle();
+      if (e1) throw e1;
+      const { count, error: e2 } = await sa.from('acces').select('email', { count: 'exact', head: true }).eq('root', true);
+      if (e2) throw e2;
+      if (ell?.root || (ell?.rol === 'admin' && count))
+        return resposta({ error: 'Només el compte root pot canviar els comptes de l\'equip directiu.' }, 403);
+    }
 
     // Cerca el compte pel correu
     const idDe = async (correu: string) => {

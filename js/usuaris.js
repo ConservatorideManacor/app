@@ -8,7 +8,8 @@ import { carregaModel } from './horaris.js';
  * Entrada amb nom d'usuari i contrasenya (la primera, provisional, la posa l'equip directiu)
  * o amb un codi enviat al correu.
  * L'equip directiu dona accés a cada correu amb un rol i el lliga a un professor
- * o a un o més alumnes dels horaris.
+ * o a un o més alumnes dels horaris. Qui és de l'equip directiu, i amb quin càrrec, només ho decideix
+ * un compte root (ho fa complir el servidor). Si encara no n'hi ha cap, ho decideix qualsevol admin.
  */
 export const ROLS = {
   admin: 'Equip directiu',
@@ -109,6 +110,8 @@ export function vistaSenseAcces(main, P, motiu = '') {
 }
 
 // ---------- Gestió d'usuaris ----------
+// Primer la direcció, després els caps d'estudis i la secretaria; la resta de càrrecs, per ordre alfabètic
+const ordreCarrec = c => { const n = normalitza(c || ''), i = ['direc', 'cap d', 'secret'].findIndex(x => n.startsWith(x)); return (i < 0 ? 3 : i) + (/adjunt|vice|sots/.test(n) ? .5 : 0) + (n ? 0 : 1); };
 export async function vistaUsuaris(main) {
   const [llista, M, P] = await Promise.all([acces.tots(), carregaModel().catch(() => null), perfil()]);
   const refresca = () => vistaUsuaris(main);
@@ -123,6 +126,13 @@ export async function vistaUsuaris(main) {
   // El mateix, amb enllaços a la fitxa de cada alumne o professor
   const lligatHtml = f => f.rol === 'alumne' ? f.alumne_ids.map(id => fitxa('alumne', M?.alumnes[id] ? id : '', nomAlumne(id))).join(', ')
     : f.prof_id ? fitxa('professor', M?.profs[f.prof_id] ? f.prof_id : '', nomProf(f.prof_id)) : '';
+  // Amb un root al servidor, només ell gestiona l'equip directiu
+  const nivells = { carrecs: llista.some(f => 'carrec' in f), roots: llista.filter(f => f.root).length };
+  nivells.gestiona = !nivells.roots || !!P?.root;
+  const equip = llista.filter(f => f.rol === 'admin').sort((a, b) => ordreCarrec(a.carrec) - ordreCarrec(b.carrec) || (a.carrec || '').localeCompare(b.carrec || '', 'ca') || a.nom.localeCompare(b.nom, 'ca'));
+  const altres = llista.filter(f => f.rol !== 'admin');
+  const obre = f => `<button type="button" class="lk" data-edita="${esc(f.email)}">${esc(f.nom || mostraUsuari(f.email))}</button>`;
+  const marques = f => (relligar(f) ? ' <span class="tag warn">ara és al Gwido: obriu-lo i tornau-lo a triar</span>' : '') + (noHiEs(M?.profs[f.prof_id]) ? ` <span class="tag">${marcaProf(M.profs[f.prof_id]).toLowerCase()}</span>` : '');
   const profsSenseCompte = profs.filter(p => !llista.some(f => f.prof_id && (M.profs[f.prof_id]?.id || f.prof_id) === p.id));
 
   main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Equip directiu</span><h1>Usuaris i permisos</h1>
@@ -135,11 +145,14 @@ export async function vistaUsuaris(main) {
       <div class="card kpi"><b>${senseLligar}</b><span>sense lligar als horaris</span></div>
     </div>
     ${!M ? '<p class="note warn">Encara no hi ha horaris al servidor: podeu donar accés, però per lligar cada persona al seu horari cal copiar primer els horaris del Gwido.</p>' : ''}
+    <section class="card equip-dir"><h2>Equip directiu</h2><ul>${equip.map(f => `<li>
+        <span class="ed-nom">${nivells.gestiona ? obre(f) : esc(f.nom || mostraUsuari(f.email))}${f.root ? ' <span class="tag" title="Decideix qui és de l\'equip directiu">root</span>' : ''}</span>
+        ${nivells.carrecs ? `<span class="ed-carrec">${f.carrec ? esc(f.carrec) : '<span class="muted">Sense càrrec</span>'}</span>` : ''}
+        <span class="ed-correu"><a class="lk" href="mailto:${esc(f.email)}">${esc(f.email).replace('@', '<wbr>@')}</a>${f.prof_id ? `<small>Fa classe: ${lligatHtml(f)}${marques(f)}</small>` : ''}</span></li>`).join('')}</ul></section>
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o usuari" data-cerca style="flex:1"></div>
-      <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
-      <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
-        <td>${lligat(f) ? lligatHtml(f) + (relligar(f) ? ' <span class="tag warn">ara és al Gwido: tornau-lo a triar a «Edita»</span>' : '') + (noHiEs(M?.profs[f.prof_id]) ? ` <span class="tag">${marcaProf(M.profs[f.prof_id]).toLowerCase()}</span>` : '') : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
-        <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th></tr></thead>
+      <tbody>${altres.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${obre(f)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
+        <td>${lligat(f) ? lligatHtml(f) + marques(f) : '<span class="tag warn">sense lligar</span>'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
     ${profsSenseCompte.length ? `<div class="card" style="margin-top:16px">
       <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
         <button class="btn btn-sm" data-tots>Dona'ls accés a tots</button></div>
@@ -147,9 +160,9 @@ export async function vistaUsuaris(main) {
       <div class="table-wrap" style="max-height:260px"><table><tbody>${profsSenseCompte.map(p => `<tr><td>${fitxa('professor', p.id, p.complet || p.nom)}</td><td>${esc(usuariProf(p))}</td><td>${p.correu ? esc(p.correu) : '<span class="tag warn">sense correu del centre</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 
   $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
-  $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista);
-  $$('[data-edita]', main).forEach(b => b.onclick = () => finestraUsuari(llista.find(f => f.email === b.dataset.edita), M, profs, refresca, P));
-  $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca, llista);
+  $('[data-nou]', main).onclick = () => finestraUsuari(null, M, profs, refresca, P, llista, nivells);
+  $$('[data-edita]', main).forEach(b => b.onclick = () => finestraUsuari(llista.find(f => f.email === b.dataset.edita), M, profs, refresca, P, llista, nivells));
+  $('[data-csv]', main).onclick = () => finestraImporta(M, profs, refresca, llista, nivells.gestiona);
   const tots = $('[data-tots]', main);
   if (tots) tots.onclick = async () => {
     if (!await confirma(`Crear l'accés de ${profsSenseCompte.length} professors amb una contrasenya provisional cadascun?`)) return;
@@ -192,21 +205,28 @@ function fitxaEntrada(nom, usuari, contrasenya) {
   });
 }
 
-function finestraUsuari(f, M, profs, refresca, P, llista = []) {
+const CARRECS = ['Direcció', "Cap d'estudis", "Cap d'estudis adjunt/a", 'Secretaria acadèmica'];
+function finestraUsuari(f, M, profs, refresca, P, llista, nivells) {
+  const rols = Object.entries(ROLS).filter(([k]) => k !== 'admin' || nivells.gestiona);
+  const unicRoot = !!f?.root && nivells.roots === 1; // el centre no pot quedar sense root
   const alumnes = M ? Object.values(M.alumnes).sort((a, b) => a.nom.localeCompare(b.nom)) : [];
   let ids = [...(f?.alumne_ids || [])];
   modal(`<h2>${f ? 'Edita l\'accés' : 'Afegeix una persona'}</h2>
     <form class="form" data-f>
-      <label>Nom<input name="nom" required value="${esc(f?.nom || '')}"></label>
-      <label>Nom d'usuari<input name="email" required autocapitalize="none" spellcheck="false" ${f ? 'readonly' : 'pattern="[A-Za-z0-9._\\-]{3,30}|[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Lletres sense accents, xifres, punt o guionet (3 a 30). També hi podeu posar un correu."'} value="${esc(f ? mostraUsuari(f.email) : '')}" placeholder="p. ex. mallull"></label>
+      <label>Nom<input type="text" name="nom" required value="${esc(f?.nom || '')}"></label>
+      <label>Nom d'usuari<input type="text" name="email" required autocapitalize="none" spellcheck="false" ${f ? 'readonly' : 'pattern="[A-Za-z0-9._\\-]{3,30}|[^@\\s]+@[^@\\s]+\\.[^@\\s]+" title="Lletres sense accents, xifres, punt o guionet (3 a 30). També hi podeu posar un correu."'} value="${esc(f ? mostraUsuari(f.email) : '')}" placeholder="p. ex. jgarcia"></label>
       <label class="full">${f ? 'Contrasenya provisional nova <span class="muted">(deixau-ho buit per no canviar-la)</span>' : 'Contrasenya provisional'}
-        <span class="contra"><input name="contrasenya" autocomplete="off" spellcheck="false" minlength="8" ${f ? '' : 'required'}><button type="button" class="btn btn-ghost btn-sm" data-genera>Genera'n una</button></span>
+        <span class="contra"><input type="text" name="contrasenya" autocomplete="off" spellcheck="false" minlength="8" ${f ? '' : 'required'}><button type="button" class="btn btn-ghost btn-sm" data-genera>Genera'n una</button></span>
         <small class="muted">Doneu-la a la persona: en entrar per primera vegada n'haurà de triar una de seva.</small></label>
-      <label>Rol<select name="rol">${Object.entries(ROLS).map(([k, t]) => `<option value="${k}" ${(f?.rol || 'professor') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Rol<select name="rol" ${unicRoot ? 'disabled' : ''}>${rols.map(([k, t]) => `<option value="${k}" ${(f?.rol || 'professor') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label data-per="admin professor">Professor als horaris<select name="prof_id"><option value="">—</option>${[...profs, ...(noHiEs(M?.profs[f?.prof_id]) ? [M.profs[f.prof_id]] : [])].map(p => `<option value="${esc(p.id)}" ${f?.prof_id === p.id ? 'selected' : ''}>${esc(p.complet || p.nom)}${noHiEs(p) ? ` (${marcaProf(p).toLowerCase()})` : ''}</option>`).join('')}</select></label>
+      ${nivells.carrecs && nivells.gestiona ? `<label class="full" data-per="admin">Càrrec<input type="text" name="carrec" list="llista-carrecs" maxlength="80" value="${esc(f?.carrec || '')}" placeholder="p. ex. Cap d'estudis">
+        <datalist id="llista-carrecs">${[...new Set([...llista.map(x => x.carrec).filter(Boolean), ...CARRECS])].map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>` : ''}
+      ${P?.root ? `<label class="full chk-root" data-per="admin"><input type="checkbox" name="root" ${f?.root ? 'checked' : ''} ${unicRoot ? 'disabled' : ''}>
+        <span>Accés root<small class="muted">Pot fer tot el que fa l'equip directiu i, a més, decideix qui en forma part.${unicRoot ? ' És l\'únic compte root: per llevar-l\'hi, abans feu root una altra persona.' : ''}</small></span></label>` : ''}
       <div class="full" data-per="alumne"><span class="lbl">Alumnes (un tutor pot tenir més d'un fill)</span>
         <div class="chips" data-ids></div>
-        <input list="llista-alumnes" placeholder="Escriviu el nom de l'alumne" data-cerca-alumne style="margin-top:6px;width:100%">
+        <input type="text" list="llista-alumnes" placeholder="Escriviu el nom de l'alumne" data-cerca-alumne style="margin-top:6px;width:100%">
         <datalist id="llista-alumnes">${alumnes.map(a => `<option value="${esc(a.nom)}">`).join('')}</datalist></div>
       <div class="actions full">
         ${f && f.email !== P?.email ? '<button type="button" class="btn btn-danger btn-sm" data-treu>Treu-li l\'accés</button>' : ''}
@@ -245,12 +265,14 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
       if (f?.email === P?.email && rol !== 'admin' && !await confirma('Us llevareu a vosaltres mateixos el rol d\'equip directiu. Continuar?')) return;
       const email = f?.email || aCorreu(form.email.value);
       const contrasenya = form.contrasenya.value.trim();
+      if (rol === 'admin' && form.root?.checked && !f?.root && !await confirma(`Donar accés root a ${form.nom.value.trim()}? Podrà decidir qui és de l'equip directiu, també sobre el vostre compte.`)) return;
       if (!f && llista.some(x => x.email === email)) return avisa(`El nom d'usuari «${mostraUsuari(email)}» ja és d'una altra persona. Triau-ne un altre (per exemple, ${mostraUsuari(email)}2).`);
       const b = $('button:not([type])', form);
       b.disabled = true;
       try {
         if (!f || contrasenya) await comptes.alta(email, contrasenya);
-        await acces.desa({ email, nom: form.nom.value.trim(), rol, prof_id: rol === 'alumne' ? null : form.prof_id.value || null, alumne_ids: rol === 'alumne' ? ids : [] });
+        await acces.desa({ email, nom: form.nom.value.trim(), rol, prof_id: rol === 'alumne' ? null : form.prof_id.value || null, alumne_ids: rol === 'alumne' ? ids : [],
+          ...(form.carrec ? { carrec: rol === 'admin' ? form.carrec.value.trim() : '' } : {}), ...(form.root ? { root: rol === 'admin' && form.root.checked } : {}) });
         dlg.close();
         refresca();
         if (contrasenya) fitxaEntrada(form.nom.value.trim(), mostraUsuari(email), contrasenya);
@@ -267,9 +289,9 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
 
 // Llista enganxada o CSV: nom; rol (opcional); usuari (opcional). El nom es busca als horaris per lligar-lo.
 // Es crea el compte de cadascú amb una contrasenya provisional i després es poden copiar totes.
-function finestraImporta(M, profs, refresca, llista = []) {
+function finestraImporta(M, profs, refresca, llista, gestiona) {
   modal(`<h2>Importa una llista</h2>
-    <p>Enganxau una línia per persona amb el <strong>nom</strong> i, si voleu, el <strong>rol</strong> (equip directiu, professor o alumne) i el <strong>nom d'usuari</strong>, separats per punt i coma o tabulador. Es pot copiar directament d'un full de càlcul. Si no hi posau usuari, se'n proposa un a partir del nom. Els noms es cerquen als horaris per lligar cada persona al seu horari.</p>
+    <p>Enganxau una línia per persona amb el <strong>nom</strong> i, si voleu, el <strong>rol</strong> (${gestiona ? 'equip directiu, ' : ''}professor o alumne) i el <strong>nom d'usuari</strong>, separats per punt i coma o tabulador. Es pot copiar directament d'un full de càlcul. Si no hi posau usuari, se'n proposa un a partir del nom. Els noms es cerquen als horaris per lligar cada persona al seu horari.</p>
     <textarea rows="10" data-text placeholder="Miquel Àngel Llull; professor" style="width:100%"></textarea>
     <div data-previ class="muted" style="margin-top:8px"></div>
     <div class="actions"><button class="btn btn-ghost" data-close>Cancel·la</button><button class="btn" data-desa disabled>Crea els usuaris</button></div>`, dlg => {
@@ -291,9 +313,12 @@ function finestraImporta(M, profs, refresca, llista = []) {
           vists.add(u);
           return { email: aCorreu(u), nom: natural(nom), rol: r, prof_id: r !== 'alumne' ? id || null : null, alumne_ids: r === 'alumne' && id ? [id] : [] };
         });
+      // Sense ser root no es pot donar accés d'equip directiu: el servidor ho rebutjaria amb el compte ja creat
+      const directius = gestiona ? 0 : files.filter(x => x.rol === 'admin').length;
+      if (directius) files = files.filter(x => x.rol !== 'admin');
       const lligats = files.filter(x => x.prof_id || x.alumne_ids.length).length;
-      $('[data-previ]', dlg).innerHTML = files.length ? `${files.length} persones · ${lligats} lligades als horaris pel nom${files.length - lligats ? ` · ${files.length - lligats} s'hauran de lligar a mà` : ''}
-        <div class="table-wrap" style="max-height:220px;margin-top:6px"><table><tbody>${files.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(mostraUsuari(x.email))}</td><td>${esc(ROLS[x.rol])}</td></tr>`).join('')}</tbody></table></div>` : '';
+      $('[data-previ]', dlg).innerHTML = (directius ? `<p class="note warn">${directius === 1 ? 'Hi ha una persona' : `Hi ha ${directius} persones`} de l'equip directiu que no s'importarà: aquest accés només el pot donar el compte root.</p>` : '') + (files.length ? `${files.length} persones · ${lligats} lligades als horaris pel nom${files.length - lligats ? ` · ${files.length - lligats} s'hauran de lligar a mà` : ''}
+        <div class="table-wrap" style="max-height:220px;margin-top:6px"><table><tbody>${files.map(x => `<tr><td>${esc(x.nom)}</td><td>${esc(mostraUsuari(x.email))}</td><td>${esc(ROLS[x.rol])}</td></tr>`).join('')}</tbody></table></div>` : '');
       $('[data-desa]', dlg).disabled = !files.length;
     };
     $('[data-desa]', dlg).onclick = () => creaEnBloc(files, $('[data-desa]', dlg), refresca);
