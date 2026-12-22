@@ -120,7 +120,7 @@ export function fusionaProfessorat(profs, files) {
 export const segons = (p, m, f, tots = m + '/a') => ({ m, f })[p?.app?.tractament || p?.tractament] || tots;
 export const substitutA = p => segons(p, 'substitut', 'substituta');
 export const elSubstitueix = (M, p, mes = 'substitueix') => `${segons(p, 'el', 'la', 'el/la')} ${substitutsDe(M, p.id).length > 1 ? mes.replace(/eix$/, 'eixen') : mes}`;
-export const deNom = nom => (/^h?[aeiouàèéíòóúïü]/i.test(nom) ? "d'" : 'de ') + nom; // «d'Aina», «de Marc»
+export const deNom = nom => (/^h?[aeiouàèéíòóúïü]/i.test(nom) ? "d'" : 'de ') + nom; // «d'Aina», «de Pere»
 const majuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
 const exprof = p => segons(p, 'exprofessor', 'exprofessora');
 
@@ -203,7 +203,7 @@ function quiFaAmb(profs, sessions = []) {
 }
 const mateixLloc = (a, b) => a.tipus === b.tipus && a.dia === b.dia && a.ini === b.ini && a.fi === b.fi && a.espaiId === b.espaiId;
 const mateixesDates = (a, b) => (a.des || '') <= (b.fins || '9999') && (b.des || '') <= (a.fins || '9999');
-// El nom del titular dins un títol («Tutoria / Marc Vidal») canviat pel del substitut. seva: la sessió és del titular
+// El nom del titular dins un títol («Tutoria / Pere Vidal») canviat pel del substitut. seva: la sessió és del titular
 function canviaNom(titol, t, nou, profs, seva) {
   const meus = new Set([...mots(t.complet), ...mots(t.nom)]), l = [...titol.matchAll(/[\p{L}\p{M}·'’]+/gu)];
   for (let i = 0; i < l.length; i++) {
@@ -220,7 +220,7 @@ function canviaNom(titol, t, nou, profs, seva) {
   }
   return titol;
 }
-// Què és una sessió no lectiva sense dir de qui («Tutoria - Joan» i «Tutoria / Joan Pascual» són la mateixa)
+// Què és una sessió no lectiva sense dir de qui («Tutoria - Pere» i «Tutoria / Pere Vidal» són la mateixa)
 const queEs = (titol, p) => { const n = new Set([...mots(p?.complet), ...mots(p?.nom), 'de', 'd', 'del', 'amb', 'i']); return mots(titol).map(m => m.replace(/^tutories$/, 'tutoria')).filter(m => !n.has(m)).join(' '); };
 const mateixaClasse = (a, b, p) => a.tipus === 'nl' ? queEs(a.titol, p) === queEs(b.titol, p)
   : a.grup === b.grup || (a.grup.assignatura === b.grup.assignatura && a.alumnes.length > 0 && a.alumnes.length === b.alumnes.length && a.alumnes.every(x => b.alumnes.includes(x)));
