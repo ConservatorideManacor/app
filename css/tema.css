@@ -602,10 +602,15 @@ details.card[open] summary { margin-bottom: 8px; }
 .pq-nom { display: flex; align-items: baseline; gap: 10px; font-size: .95rem; font-weight: 600; color: var(--ink); }
 .pq-llista .lk { color: inherit; font-weight: inherit; text-decoration-color: transparent; text-align: start; }
 .pq-llista .lk:hover, .pq-llista .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
-.pq-llista .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .74rem; white-space: nowrap; }
+.pq-llista .pq-marca, .cerca-res .pq-marca, .fila-ex .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .74rem; white-space: nowrap; }
 .pq-llista .pq-num { margin-left: auto; white-space: nowrap; }
 .pq-buit { margin: 0; padding: 22px 12px; text-align: center; color: var(--ink-3); }
 /* Portàtils baixos: tota la llista sense scroll */
 @media (max-height: 860px) { .pq-llista { padding-block: 8px; } .pq-llista li:not([hidden]) { padding-block: 3px; } }
 @media (min-width: 561px) { .pq-pocs li { max-width: 340px; } }
 @media (max-width: 560px) { .pq-llista { padding: 8px 4px; } .pq-cerca { flex: 1 0 100%; } }
+/* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
+.pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
+.cerca-res .pq-marca { margin-left: auto; flex: none; }
+.pf .pf-baixa { grid-column: 1 / -1; }
+.pf .pf-baixa p { margin: 0 0 2px; }

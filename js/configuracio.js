@@ -200,6 +200,8 @@ const unAnyMes = iso => iso ? `${+iso.slice(0, 4) + 1}${iso.slice(4)}` : iso;
 const grupsFiltre = { f: '' };
 const tutoriesFiltre = { f: '' };
 let ctxTutories = null;
+// Es pot proposar de tutor? (hi és i no és exprofessor)
+const potSerTutor = (M, id) => !!M.profs[id] && !M.profs[id].ex;
 // Professor d'instrument: qui li fa més minuts de classe individual
 function profInstrument(M, a) {
   const min = {};
@@ -279,7 +281,7 @@ async function accioEnsenyaments(b, d) {
     if (!M) return false;
     const t = (d.tutors ||= {});
     let n = 0;
-    for (const a of Object.values(M.alumnes)) if (!t[a.id]) { const p = x.ompleTut === 'gwido' ? gwido[a.id] : profInstrument(M, a); if (p && M.profs[p]) { t[a.id] = p; n++; } }
+    for (const a of Object.values(M.alumnes)) if (!t[a.id]) { const p = x.ompleTut === 'gwido' ? gwido[a.id] : profInstrument(M, a); if (potSerTutor(M, p)) { t[a.id] = p; n++; } }
     toast(`${n} tutors posats. Revisau-los i desau.`);
     return true;
   }
@@ -494,8 +496,11 @@ const EDITORS = {
     const vist = al.filter(a => !f || (f === 'sense' ? !t[a.id] : f === 'diferent' ? gwido[a.id] && t[a.id] && t[a.id] !== gwido[a.id] : t[a.id] === f));
     const nSense = al.filter(a => !t[a.id]).length, nDif = al.filter(a => gwido[a.id] && t[a.id] && t[a.id] !== gwido[a.id]).length;
     const perTutor = agrupa(al.filter(a => t[a.id]), a => t[a.id]);
-    const buitsG = al.filter(a => !t[a.id] && gwido[a.id]).length, buitsI = al.filter(a => !t[a.id] && instr[a.id]).length;
-    const opts = `<option value="">— sense tutor —</option>${profs.map(p => `<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join('')}`;
+    const buitsG = al.filter(a => !t[a.id] && potSerTutor(M, gwido[a.id])).length, buitsI = al.filter(a => !t[a.id] && potSerTutor(M, instr[a.id])).length;
+    const opts = `<option value="">— sense tutor —</option>${profs.filter(p => !p.ex).map(p => `<option value="${esc(p.id)}">${esc(p.nom)}</option>`).join('')}`;
+    // Un exprofessor només surt a l'alumne que encara el té de tutor: no es perd fins que se'n tria un altre
+    const optsDe = id => (id && !profs.some(p => p.id === id && !p.ex) ? opts + `<option value="${esc(id)}">${esc(nomP(id) || id)}${M.profs[id]?.ex ? ' (exprofessor/a)' : ''}</option>` : opts)
+      .replace(`value="${esc(id)}"`, `value="${esc(id)}" selected`);
     return `${targeta('Tutories', `
       <div class="chips cfg-filtre">
         <button type="button" class="chip" aria-pressed="${!f}" data-filtre-tut="">Tots <small>${al.length}</small></button>
@@ -507,7 +512,7 @@ const EDITORS = {
       <div class="cfg-taula cfg-tutories"><input type="search" class="cfg-cerca" placeholder="Cerca un alumne o professor…" aria-label="Cerca">
       <div class="taula-scroll"><table><thead><tr><th>Alumne/a</th><th>Tutor/a</th><th>Al Gwido</th><th>Professor d'instrument</th></tr></thead><tbody>
       ${vist.map(a => `<tr><td>${fitxa('alumne', a.id, a.nom)}</td>
-        <td><select data-c="tutors.${esc(a.id)}" data-t="selopc" aria-label="Tutor de ${esc(a.nom)}">${opts.replace(`value="${esc(t[a.id] || '')}"`, `value="${esc(t[a.id] || '')}" selected`)}</select></td>
+        <td><select data-c="tutors.${esc(a.id)}" data-t="selopc" aria-label="Tutor de ${esc(a.nom)}">${optsDe(t[a.id] || '')}</select></td>
         <td><small>${esc(nomP(gwido[a.id]) || '—')}</small></td><td><small>${esc(nomP(instr[a.id]) || '—')}</small></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Cap alumne en aquest filtre.</td></tr>'}
       </tbody></table></div></div>`,
       `El tutor o tutora fa el seguiment de l'alumne i és qui parla amb la família. Cada professor veu els seus tutorats a «Els meus alumnes», amb les faltes, els contactes de la família i les reunions que hi ha fet. ${al.length - nSense} de ${al.length} alumnes tenen tutor.`)}`;

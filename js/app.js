@@ -15,7 +15,7 @@ import { vistaPortadaAdmin } from './portada.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
-import { formulariProfessor, fanEspecialitat } from './professorat.js';
+import { formulariProfessor, fanEspecialitat, exprofessorsAmagats } from './professorat.js';
 
 const main = $('#main');
 
@@ -222,9 +222,10 @@ const enllacProf = (x, admin, text = x.nom) => admin || x.horari ? fitxa('profes
 async function professorsDelCentre() {
   const P = ambServidor ? await perfil().catch(() => null) : null;
   const admin = !ambServidor || P?.rol === 'admin';
-  const [dir, M] = await Promise.all([
+  const [dir, M, amagats] = await Promise.all([
     P?.rol ? directoriProfessorat().catch(() => []) : [],
     admin || P?.rol === 'professor' ? carregaModel().catch(() => null) : null,
+    admin ? null : exprofessorsAmagats(),
   ]);
   const nat = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
   const per = {};
@@ -233,7 +234,9 @@ async function professorsDelCentre() {
     for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) per[p.id] = { id: p.id, nom: p.complet || p.nom, correu: p.correu || '', horari: amb.has(p.id), p };
   }
   for (const p of dir) per[p.id] = { ...(per[p.id] || { id: p.id, nom: nat(p.nom) }), correu: p.correu };
-  return { M, admin, llista: Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca')) };
+  const tots = Object.values(per).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
+  const ex = x => admin ? !!M?.profs[x.id]?.ex : amagats.has(x.id);
+  return { M, admin, llista: tots.filter(x => !ex(x)), exs: tots.filter(ex) };
 }
 
 /* Què ensenya: el que diu la seva fitxa; si no s'hi ha posat res, l'instrument del calendari i les dues
@@ -252,27 +255,31 @@ function queEnsenya(x, M, esp, detectats) {
 
 async function vistaProfessorat() {
   const [, , p2] = location.hash.split('/'), pest = PEST_PROF[p2] ? p2 : '';
-  const [esp, cal, centre, { M, admin, llista }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
+  const [esp, cal, centre, { M, admin, llista, exs }] = await Promise.all([dades('especialitats'), dades('esdeveniments'), dades('centre'), professorsDelCentre()]);
   const detectats = cal.professoratDetectat.professors;
   const alumnes = n => n ? `${n} ${n === 1 ? 'alumne' : 'alumnes'}` : 'sense alumnes';
 
+  // Els exprofessors no surten fins que se'n cerca un (i només a l'equip directiu): al final i en gris
   const professors = () => `
+    ${admin && M?.exprofessorsError ? `<p class="note warn">Els professors i les famílies encara poden veure exprofessors a la llista: no s'ha pogut desar quins s'han d'amagar (${esc(M.exprofessorsError)}).</p>` : ''}
     ${admin && M?.professoratError ? `<p class="note warn">No s'han pogut llegir els professors afegits a l'app ni les substitucions: ${esc(M.professoratError)}</p>` : ''}
-    <section class="card pq-llista" data-llista-profs><ul>${llista.map(x => {
+    <section class="card pq-llista" data-llista-profs><ul>${[...llista, ...(admin ? exs : [])].map((x, i) => {
       const que = queEnsenya(x, M, esp, detectats).join('\u00a0· '), t = x.p?.substitueix && M.profs[x.p.substitueix], nomT = t ? t.complet || t.nom : '';
-      return `<li data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ')))}">
-        <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}</span>
+      const ex = i >= llista.length;
+      return `<li ${ex ? 'class="pq-ex" data-ex hidden ' : ''}data-fila="${esc(normalitza([x.nom, x.correu, que, t || x.p?.substitut ? 'substitut ' + nomT : ''].join(' ')))}">
+        <span class="pq-nom">${enllacProf(x, admin)}${t ? `<small class="pq-marca" title="Substitueix a ${esc(nomT)}">substitut/a</small>` : ''}${ex ? '<small class="pq-marca">Exprofessor/a</small>' : ''}</span>
         ${que ? `<small>${esc(que)}</small>` : ''}</li>`; }).join('')}</ul>
       <p class="pq-buit" data-buit role="status" ${llista.length ? 'hidden' : ''}>Encara no hi ha cap professor.</p></section>`;
 
   // Cada especialitat amb qui la fa: els detectats al calendari públic i els que la tenen a la seva fitxa
+  const esEx = nom => exs.some(x => mateixaPersona(nom, x.nom)) && !llista.some(x => mateixaPersona(nom, x.nom));
   const especialitats = () => {
     const per = {};
     for (const e of esp.especialitats) (per[e.departament] ||= []).push(e);
     const enllac = nom => { const x = llista.filter(y => mateixaPersona(nom, y.nom)); return x.length === 1 ? enllacProf(x[0], admin, nom) : esc(nom); };
     return `<section class="card pq-llista">${Object.entries(per).map(([dep, l]) => `<div class="pq-dep"><h2>${esc(esp.departaments[dep] || 'Altres')}</h2><ul>${l.sort((a, b) => b.alumnes - a.alumnes).map(e => {
       const nom = e.nom.toLowerCase();
-      const qui = detectats.filter(p => p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0])));
+      const qui = detectats.filter(p => !esEx(p.nom) && p.especialitats.some(x => nomEsp(x).includes(nom) || nom.includes(nomEsp(x).split('/')[0])));
       const altres = fanEspecialitat(M, e.nom).filter(p => !qui.some(q => mateixaPersona(q.nom, `${p.complet} ${p.nom}`)));
       const noms = [...qui.map(p => enllac(p.nom)), ...altres.map(p => fitxa('professor', p.id, p.nom))];
       return `<li><span class="pq-nom">${esc(e.nom)}<small class="pq-num">${alumnes(e.alumnes)}</small></span>${noms.length ? `<small>${noms.join('\u00a0· ')}</small>` : ''}</li>`;
@@ -293,12 +300,12 @@ async function vistaProfessorat() {
   const cerca = $('[data-cerca-prof]', main);
   if (cerca) cerca.oninput = () => {
     const q = normalitza(cerca.value).trim(), files = $$('[data-fila]', main), buit = $('[data-buit]', main);
-    for (const f of files) f.hidden = !!q && !f.dataset.fila.includes(q);
+    for (const f of files) f.hidden = q ? !f.dataset.fila.includes(q) : f.hasAttribute('data-ex');
     const queden = files.filter(f => !f.hidden).length;
     buit.hidden = queden > 0;
     // Pocs resultats: una sola columna, no escampats per tota l'amplada
     $('[data-llista-profs]', main).classList.toggle('pq-pocs', queden <= 8);
-    buit.textContent = files.length ? `Cap professor amb «${cerca.value.trim()}».` : 'Encara no hi ha cap professor.';
+    buit.textContent = q ? `Cap professor amb «${cerca.value.trim()}».` : 'Encara no hi ha cap professor.';
   };
 }
 
@@ -479,7 +486,8 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-prof-info]');
   if (!b) return;
   e.preventDefault();
-  const p = (await directoriProfessorat().catch(() => [])).find(x => x.id === b.dataset.profInfo);
+  const [dir, amagats] = await Promise.all([directoriProfessorat().catch(() => []), exprofessorsAmagats()]);
+  const p = amagats.has(b.dataset.profInfo) ? null : dir.find(x => x.id === b.dataset.profInfo);
   modal(`<span class="eyebrow">Professor/a</span><h2 style="margin:.3em 0 .6em">${esc(b.textContent)}</h2>
     ${p?.correu ? `<p>Correu del centre: <a href="mailto:${esc(p.correu)}">${esc(p.correu)}</a></p>` : '<p class="muted">No tenim el seu correu del centre.</p>'}
     <div class="actions">${p?.correu ? `<a class="btn" href="mailto:${esc(p.correu)}">Escriu-li</a>` : ''}<button class="btn btn-ghost" data-close>Tanca</button></div>`);

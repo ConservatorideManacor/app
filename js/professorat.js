@@ -1,5 +1,5 @@
 import { $, $$, esc, dades, modal, toast, normalitza, confirma, avisa, store, isoDia, dataCurta } from './util.js';
-import { ambServidor, perfil, fitxes, professoratServidor } from './servidor.js';
+import { ambServidor, perfil, fitxes, professoratServidor, exprofessorsServidor, acces } from './servidor.js';
 import { carregaModel, oblidaModel, conflictes } from './horaris.js';
 
 /* Professorat afegit o completat a l'app (equip directiu)
@@ -13,6 +13,9 @@ import { carregaModel, oblidaModel, conflictes } from './horaris.js';
  *
  * L'id d'un professor del Gwido és el del Gwido; el d'un afegit a mà comença per «app-». Si després
  * surt al Gwido amb el mateix nom, les dues fitxes s'ajunten soles (i l'id «app-…» continua servint).
+ *
+ * Baixa: «baixa» és el primer dia que ja no hi és. Des d'aquell dia és exprofessor/a (p.ex): no surt a les llistes
+ * ni es pot triar per a coses noves, però se'n guarden les dades i el nom continua sortint a tot el que ja va fer.
  */
 const LOCAL = 'professorat-app';
 export const potEditarProfessorat = () => !ambServidor || document.body.classList.contains('rol-admin');
@@ -26,6 +29,30 @@ export async function llegeixProfessorat() {
     return { files: await professoratServidor.tots(), error: '' };
   } catch (e) { console.error('Professorat de l\'app:', e); return { files: [], error: e.message || String(e) }; }
 }
+
+// ---------- Baixes ----------
+// Ja no hi és aquell dia? (per defecte, avui en hora local)
+export const esBaixa = (x, iso = isoDia(new Date())) => !!x?.baixa && x.baixa <= iso;
+/* Professors i famílies no poden llegir «fitxes»: l'equip directiu, en carregar les dades, els deixa la llista
+ * d'identificadors que ja no han de sortir (sense dates). Torna el text de l'error, si no s'ha pogut desar. */
+export async function publicaExprofessors(profs, files) {
+  if (!ambServidor || (await perfil().catch(() => null))?.rol !== 'admin') return '';
+  try {
+    const ids = [...new Set(files.filter(f => profs[f.id]?.ex).flatMap(f => [f.id, profs[f.id].id]))].sort();
+    const abans = await exprofessorsServidor.llegeix();
+    if (ids.join('|') !== [...abans].sort().join('|')) await exprofessorsServidor.desa(ids);
+    return '';
+  } catch (e) { console.error('Exprofessors:', e); return e.message || String(e); }
+}
+// Identificadors que no han de sortir a qui no és de l'equip directiu
+export const exprofessorsAmagats = async () => ambServidor ? new Set(await exprofessorsServidor.llegeix().catch(e => { console.error('Exprofessors:', e); return []; })) : new Set();
+// Opcions d'un desplegable per consultar: els exprofessors que encara tenen classes a l'horari, al final i a part
+export function opcionsProfessorat(llista, triat = '') {
+  const o = l => l.map(p => `<option value="${esc(p.id)}" ${p.id === triat ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('');
+  const ex = llista.filter(p => p.ex);
+  return o(llista.filter(p => !p.ex)) + (ex.length ? `<optgroup label="Exprofessorat">${o(ex)}</optgroup>` : '');
+}
+
 async function desa(f) {
   if (ambServidor) await professoratServidor.desa(f);
   else store.set(LOCAL, { ...store.get(LOCAL, {}), [f.id]: f });
@@ -76,10 +103,13 @@ export function fusionaProfessorat(profs, files) {
     p.correu ||= f.correu || '';
     p.especialitats = f.especialitats || [];
     p.departament = f.departament || '';
+    p.baixa = f.baixa || '';
+    p.ex = esBaixa(p);
   }
   for (const p of Object.values(profs)) {
     const t = p.app?.substitueix && profs[p.app.substitueix];
-    if (t && t !== p) p.substitueix = t.id;
+    // Si és exprofessor/a, la substitució es va acabar el dia de la baixa (substitucionsAcabades)
+    if (t && t !== p && !p.ex) p.substitueix = t.id;
     // Substitut encara que ara no substitueixi ningú: només es fa permanent si es desmarca a «Edita»
     p.substitut = !!p.app && (p.app.substitut ?? !!p.app.substitueix);
   }
@@ -88,7 +118,13 @@ export function fusionaProfessorat(profs, files) {
 // ---------- Substitucions ----------
 export const substitutsDe = (M, id) => Object.values(M.profs).filter(p => p.substitueix === id);
 // Substitucions ja acabades d'un professor: [{ id, nom, fins, titular }], la més recent primer
-export const substitucionsAcabades = (M, id) => (M.profs[id]?.app?.acabades || []).map(x => ({ ...x, titular: M.profs[x.id] })).reverse();
+const llistaAcabades = (M, p) => {
+  const a = p?.app, l = a?.acabades || [];
+  if (!p?.ex || !a?.substitueix) return l;
+  const t = M.profs[a.substitueix];
+  return [...l, { id: a.substitueix, nom: t?.complet || t?.nom || '', fins: p.baixa, perBaixa: true }];
+};
+export const substitucionsAcabades = (M, id) => llistaAcabades(M, M.profs[id]).map(x => ({ ...x, titular: M.profs[x.id] })).reverse();
 /* Acaba la substitució d'un professor amb data d'avui, amb una sola confirmació. Les seves dades es conserven:
  * hi queda com a substitut que ara no substitueix ningú, i es pot tornar a obrir des de «Edita». */
 export async function tancaSubstitucio(M, id, enFet = () => {}) {
@@ -108,7 +144,8 @@ export async function tancaSubstitucio(M, id, enFet = () => {}) {
     enFet(p.id);
   } catch (e) { avisa('No s\'ha pogut desar: ' + e.message); }
 }
-export const fanEspecialitat = (M, nom) => Object.values(M?.profs || {}).filter(p => (p.especialitats || []).some(e => normalitza(e) === normalitza(nom)));
+// Sense exprofessors, llevat del que ja estigui triat (id)
+export const fanEspecialitat = (M, nom, triat = '') => Object.values(M?.profs || {}).filter(p => (!p.ex || p.id === triat) && (p.especialitats || []).some(e => normalitza(e) === normalitza(nom)));
 
 // Professor que surt al títol d'una sessió («Tutoria - Nom», «Tutoria / Nom», «Nom/ tutoria»…), si només n'hi encaixa un
 function profDelTitol(M, titol) {
@@ -126,11 +163,24 @@ export function sonSubstitucio(M, a, b) {
   return !!x && !!y && x !== y && (M.profs[x]?.substitueix === y || M.profs[y]?.substitueix === x);
 }
 
+// El que encara té assignat qui es dona de baixa, en frases curtes
+async function queTeAssignat(M, p) {
+  const n = (x, un, mes) => `${x} ${x === 1 ? un : mes}`, sess = M.sessions.filter(s => s.profId === p.id), cl = sess.filter(s => s.tipus === 'l');
+  const [T, A] = await Promise.all([dades('tutories').catch(() => null), ambServidor ? acces.tots().catch(() => []) : []]);
+  const al = new Set(cl.flatMap(s => s.alumnes)).size, nl = sess.length - cl.length;
+  const nT = Object.values(T?.tutors || {}).filter(t => (M.profs[t]?.id || t) === p.id).length;
+  const te = [cl.length && n(cl.length, 'classe', 'classes') + ` a l'horari${al ? ` (${n(al, 'alumne', 'alumnes')})` : ''}`, nl && n(nl, 'tutoria o reunió', 'tutories o reunions'), nT && `${n(nT, 'alumne', 'alumnes')} de tutoria`].filter(Boolean);
+  const subs = substitutsDe(M, p.id).map(s => s.complet || s.nom);
+  return [te.length && `Encara té ${te.length > 1 ? te.slice(0, -1).join(', ') + ' i ' + te.at(-1) : te[0]}.`,
+    subs.length && `${subs.join(' i ')} ${subs.length === 1 ? 'el continua' : 'el continuen'} substituint.`,
+    A.some(x => x.prof_id && (M.profs[x.prof_id]?.id || x.prof_id) === p.id) && 'Encara podrà entrar a l\'app: l\'accés es treu a «Accessos».'].filter(Boolean);
+}
+
 // ---------- Formulari ----------
 const parteix = s => s.includes(',') ? [s.slice(s.indexOf(',') + 1).trim(), s.slice(0, s.indexOf(',')).trim()] : [s, ''];
 
 /* Afegeix (id buit) o edita un professor. enFet(id) es crida després de desar o esborrar.
- * inicial: valors ja escrits, quan es passa d'afegir a editar el que ja hi era. */
+ * inicial: valors ja escrits, quan es passa d'afegir a editar el que ja hi era (reactiva: exprofessor que torna). */
 export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
   if (!potEditarProfessorat()) return;
   const [M, esp] = await Promise.all([carregaModel(), dades('especialitats')]);
@@ -160,7 +210,7 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
   if (!depTocat) v.departament = depDe(triades[0]);
 
   const deps = Object.entries(esp.departaments || {});
-  const altres = Object.values(M.profs).filter(x => x.id !== p?.id).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
+  const altres = Object.values(M.profs).filter(x => x.id !== p?.id && (!x.ex || x.id === v.substitueix)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom, 'ca'));
   const inp = (k, lab, type = 'text', extra = '') => `<label>${lab}<input type="${type}" name="${k}" value="${esc(v[k])}" autocomplete="off" ${extra}></label>`;
   const fix = 'readonly tabindex="-1"';
   modal(`<h2>${p ? 'Edita el professor/a' : 'Afegeix un professor/a'}</h2>
@@ -178,6 +228,11 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
         <label class="chk"><input type="checkbox" name="substitut" ${v.substitueix || p?.substitut ? 'checked' : ''}><span><b>Substitut/a</b><small>${lliure && darrera ? `Va substituir ${esc(darrera.titular?.nom || darrera.nom)} fins al ${dataCurta(darrera.fins)}. ` : ''}Sense marcar, és un professor permanent.</small></span></label>
         <label data-titular hidden>Substitueix a<select name="substitueix"><option value="">${lliure ? 'Ara no substitueix ningú' : '— Triau el professor —'}</option>${altres.map(x => `<option value="${esc(x.id)}" ${x.id === v.substitueix ? 'selected' : ''}>${esc(x.complet || x.nom)}</option>`).join('')}</select></label>
       </div>
+      ${p ? `<div class="full pf-subs">
+        <label class="chk"><input type="checkbox" name="baixa" ${app.baixa && !inicial.reactiva ? 'checked' : ''}><span><b>Donar de baixa</b><small>Ja no treballa al centre. Les dades es guarden.</small></span></label>
+        <label data-dia-baixa hidden>Data de la baixa<input type="date" name="dataBaixa" min="2000-01-01" max="2099-12-31" value="${esc(app.baixa || isoDia(new Date()))}"></label>
+        <div class="pf-nota pf-baixa" data-avis-baixa aria-live="polite" hidden></div>
+      </div>` : ''}
       <p class="full pf-error" data-error role="alert" hidden></p>
       <div class="actions full">
         ${p && !delGwido ? '<button type="button" class="btn btn-danger" data-esborra>Esborra</button>' : ''}
@@ -201,16 +256,39 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
     f.elements.substitut.onchange = mostraTitular;
     mostraTitular();
 
+    // Baixa: la data i, si encara té feina assignada, un avís breu (sense impedir-ho)
+    const cb = f.elements.baixa, dataB = f.elements.dataBaixa;
+    let feina = null;
+    const pintaBaixa = async () => {
+      const box = $('[data-avis-baixa]', f);
+      $('[data-dia-baixa]', f).hidden = box.hidden = !cb.checked;
+      error('');
+      if (!cb.checked) return;
+      const dia = dataB.value, efectiva = !!dia && dia <= isoDia(new Date());
+      feina ||= queTeAssignat(M, p);
+      const linies = [dia && (efectiva ? `Des del ${dataCurta(dia)}, inclòs, consta com a exprofessor/a.` : `Continua actiu fins al dia abans. El ${dataCurta(dia)} passa a exprofessor/a tot sol.`), ...await feina];
+      const titular = f.elements.substitut.checked && f.elements.substitueix.selectedOptions[0]?.value ? f.elements.substitueix.selectedOptions[0].text : '';
+      if (titular) linies.push(`La substitució de ${titular} s'acaba el mateix dia.`);
+      if (cb.checked && dia === dataB.value) box.innerHTML = linies.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+    };
+    if (cb) {
+      cb.onchange = () => { pintaBaixa(); if (cb.checked) $('[data-dia-baixa]', f).scrollIntoView({ block: 'nearest' }); };
+      dataB.onchange = pintaBaixa;
+      f.elements.substitueix.onchange = () => { error(''); pintaBaixa(); };
+      f.elements.substitut.onchange = () => { mostraTitular(); pintaBaixa(); };
+      pintaBaixa();
+    }
+
     // Nom que ja hi és: s'avisa mentre s'escriu i s'ofereix editar el que ja hi ha
     const com = () => delGwido ? { iguals: [], semblants: [] } : professorsComAquest(M, `${val('nom')} ${val('llinatges')}`, p?.id);
     const escrit = () => ({ correu: val('correu'), correuPersonal: val('correuPersonal'), telefon: val('telefon'), especialitats: triades, departament: depTocat ? val('departament') : '', substitueix: f.elements.substitut.checked ? val('substitueix') : '' });
     const pintaDup = () => {
       const { iguals, semblants } = com(), l = [...iguals, ...semblants].slice(0, 3), box = $('[data-dup]', f);
       box.hidden = !l.length;
-      box.innerHTML = l.map(x => `<div><span>${iguals.includes(x) ? 'Ja és al professorat' : 'N\'hi ha un de semblant'}: <b>${esc(x.complet || x.nom)}</b></span><button type="button" class="btn btn-sm btn-ghost" data-edita-dup="${esc(x.id)}">Edita la seva fitxa</button></div>`).join('');
+      box.innerHTML = l.map(x => `<div><span>${x.ex ? (iguals.includes(x) ? 'És exprofessor/a' : 'Hi ha un exprofessor/a semblant') : iguals.includes(x) ? 'Ja és al professorat' : 'N\'hi ha un de semblant'}: <b>${esc(x.complet || x.nom)}</b>${x.ex ? `, baixa el ${dataCurta(x.baixa)}` : ''}</span><button type="button" class="btn btn-sm btn-ghost" data-edita-dup="${esc(x.id)}">${x.ex ? 'Torna a donar-lo d\'alta' : 'Edita la seva fitxa'}</button></div>`).join('');
     };
     f.elements.nom.oninput = f.elements.llinatges.oninput = () => { pintaDup(); error(''); };
-    $('[data-dup]', f).onclick = e => { const b = e.target.closest('[data-edita-dup]'); if (b) formulariProfessor(b.dataset.editaDup, enFet, escrit()); };
+    $('[data-dup]', f).onclick = e => { const b = e.target.closest('[data-edita-dup]'); if (b) formulariProfessor(b.dataset.editaDup, enFet, { ...escrit(), reactiva: !!M.profs[b.dataset.editaDup]?.ex }); };
     pintaDup();
 
     f.onsubmit = async e => {
@@ -223,7 +301,9 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
       if (f.elements.substitut.checked && !titular && !lliure) return error('Triau a quin professor substitueix.', f.elements.substitueix);
       if (titular && p && M.profs[titular]?.substitueix === p.id) return error(`${M.profs[titular].complet || M.profs[titular].nom} ja consta com a substitut d'aquest professor.`, f.elements.substitueix);
       const { iguals, semblants } = com();
-      if (iguals.length) return error(`${iguals[0].complet || iguals[0].nom} ja és al professorat. Editau la seva fitxa en lloc d'afegir-lo un altre pic.`, f.elements.llinatges);
+      if (iguals.length) return error(iguals[0].ex ? `${iguals[0].complet || iguals[0].nom} és exprofessor/a. Tornau-lo a donar d'alta en lloc d'afegir-lo un altre pic.` : `${iguals[0].complet || iguals[0].nom} ja és al professorat. Editau la seva fitxa en lloc d'afegir-lo un altre pic.`, f.elements.llinatges);
+      if (cb?.checked && (!dataB.value || !dataB.checkValidity())) return error('Posau la data de la baixa.', dataB);
+      const baixa = cb?.checked ? dataB.value : '', efectiva = esBaixa({ baixa });
       const nous = semblants.filter(x => !(app.noEs || []).includes(x.id));
       if (nous.length && !await confirma(`Al professorat ja hi ha ${nous.map(x => x.complet || x.nom).join(' i ')}. ${val('nom')} ${val('llinatges')} és una altra persona?`, { titol: 'Un nom semblant', ok: 'És una altra persona', cancel: 'Torna al formulari' })) return;
 
@@ -232,14 +312,24 @@ export async function formulariProfessor(id, enFet = () => {}, inicial = {}) {
         nom: val('nom'), llinatges: val('llinatges'), correu: correuG ? '' : val('correu'), correuPersonal: val('correuPersonal'), telefon: val('telefon'),
         especialitats: triades, departament: val('departament'), substitut: f.elements.substitut.checked, substitueix: titular, editat: ara };
       // Es torna a obrir la darrera substitució: ja no consta com a acabada
-      if (titular && lliure && darrera && (darrera.titular?.id || darrera.id) === titular) x.acabades = app.acabades.slice(0, -1);
+      let acabades = llistaAcabades(M, p);
+      if (titular && lliure && darrera && (darrera.titular?.id || darrera.id) === titular) acabades = acabades.slice(0, -1);
+      // Amb la baixa ja efectiva, la substitució s'acaba el mateix dia
+      if (efectiva && titular) {
+        acabades = [...acabades, { id: titular, nom: M.profs[titular].complet || M.profs[titular].nom, fins: baixa, perBaixa: true }];
+        x.substitueix = '';
+      } else if (efectiva && acabades.at(-1)?.perBaixa) acabades = [...acabades.slice(0, -1), { ...acabades.at(-1), fins: baixa }];
+      if (acabades.length || app.acabades) x.acabades = acabades;
+      if (baixa) x.baixa = baixa; else delete x.baixa;
       if (!p) x.creat = ara;
       if (nous.length) x.noEs = [...(app.noEs || []), ...nous.map(y => y.id)];
       // El que és igual que al Gwido no es copia: així, si allà canvia, aquí també
-      if (delGwido) for (const k of ['telefon', 'correuPersonal']) if (x[k] === base[k]) delete x[k];
+      // Amb una baixa, sí: si el Gwido el treu de les seves llistes, aquí se n'han de conservar les dades
+      if (delGwido && baixa) { x.correu = correuG || x.correu; if (Object.keys(G).length) x.dadesGwido = G; }
+      else if (delGwido) { delete x.dadesGwido; for (const k of ['telefon', 'correuPersonal']) if (x[k] === base[k]) delete x[k]; }
       const b = $('[data-desa]', f);
       b.disabled = true;
-      try { await desa(x); dlg.close(); toast(p ? 'Professor/a desat' : 'Professor/a afegit'); enFet(p?.id || x.id); }
+      try { await desa(x); dlg.close(); toast(!p ? 'Professor/a afegit' : baixa && baixa !== app.baixa ? (efectiva ? 'Donat de baixa' : 'Baixa programada') : !baixa && app.baixa ? 'Tornat a donar d\'alta' : 'Professor/a desat'); enFet(p?.id || x.id); }
       catch (e2) { b.disabled = false; error('No s\'ha pogut desar: ' + e2.message); }
     };
     const es = $('[data-esborra]', f);

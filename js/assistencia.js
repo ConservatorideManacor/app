@@ -1,3 +1,4 @@
+import { opcionsProfessorat } from './professorat.js';
 import { $, $$, esc, modal, toast, descarrega, normalitza, isoDia, dataLocal, dataLlarga, store, confirma, avisa, fitxa, dades } from './util.js';
 import {
   carregaModel, hhmm, DIES, actiu, ajunta, textos, titolSessio, graella, llegendaProgrames, dilluns, diaDe,
@@ -193,7 +194,7 @@ export async function vistaMeu(main) {
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
   if (jo && !M.profs[jo]) jo = '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
-  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
 
   if (!jo && P?.rol === 'professor') {
     main.innerHTML = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>El meu horari</h1></div></div>
@@ -765,7 +766,7 @@ export async function vistaMeusAlumnes(main) {
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
   if (jo && !M.profs[jo]) jo = '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
-  const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Professorat</span><h1>Els meus alumnes</h1>
     <p>Alumnat que teniu a classe.</p>
     ${selector ? `<p class="muted" style="font-size:.85rem">${selector}</p>` : ''}</div></div>`;
@@ -1032,7 +1033,7 @@ export async function vistaLlistes(main) {
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
   if (jo && !M.profs[jo]) jo = '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
-  const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">Mostra <select data-jo><option value="">— triau un professor —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const cap = `<div class="page-head"><div><span class="eyebrow">Dia a dia</span><h1>Assistència</h1>
     <p>Classes d'avui i endarrerides.${selector ? ' ' + selector : ''}</p></div></div>`;
   if (!jo) {
@@ -1124,7 +1125,7 @@ export async function vistaAvui(main) {
   let jo = P?.rol === 'professor' ? P.profId : store.get('jo', '') || P?.profId || '';
   if (jo && !M.profs[jo]) jo = '';
   const profs = Object.values(M.profs).filter(p => M.sessions.some(s => s.profId === p.id)).sort((a, b) => a.nom.localeCompare(b.nom));
-  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${profs.map(p => `<option value="${esc(p.id)}" ${p.id === jo ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>`;
+  const selector = P?.rol === 'professor' ? '' : `<label class="jo">${P ? 'Mostra' : 'Som'} <select data-jo><option value="">— triau qui sou —</option>${opcionsProfessorat(profs, jo)}</select></label>`;
   const avui = isoDia(new Date());
   const cap = (extra = '') => `<div class="page-head"><div><span class="eyebrow">${DIES_LLARGS[diaSet(avui)]}, ${dataLocal(avui).getDate()}/${dataLocal(avui).getMonth() + 1}</span>
     <h1>Avui</h1>${extra}${selector ? `<p class="muted" style="font-size:.85rem;margin:.3em 0 0">${selector}</p>` : ''}</div></div>`;

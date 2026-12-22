@@ -2,7 +2,7 @@ import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLo
 import { generaICS } from './ics.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
-import { llegeixProfessorat, fusionaProfessorat, sonSubstitucio, substitutsDe, formulariProfessor, substitucionsAcabades, tancaSubstitucio, potEditarProfessorat } from './professorat.js';
+import { esBaixa, publicaExprofessors, exprofessorsAmagats, llegeixProfessorat, fusionaProfessorat, sonSubstitucio, substitutsDe, formulariProfessor, substitucionsAcabades, tancaSubstitucio, potEditarProfessorat } from './professorat.js';
 
 /* Horaris i espais
  * ---------------------------------------------------------------
@@ -148,7 +148,7 @@ const hhmmAMinuts = t => /^\d{1,2}:\d{2}$/.test(t || '') ? +t.slice(0, -3) * 60 
 
 let model = null;
 export async function carregaModel() {
-  if (model) return model;
+  if (model?.avui === isoDia(new Date())) return model; // l'endemà es torna a fer: hi pot haver baixes noves
   errorModel = '';
   const d = await copiaHoraris.llegeix().catch(e => { console.error(e); errorModel = e.message || String(e); return null; });
   if (!d) return null;
@@ -161,6 +161,8 @@ export async function carregaModel() {
   // El que l'equip directiu ha afegit a l'app: professors nous, especialitats i substitucions
   const { files: professoratApp, error: professoratError } = await llegeixProfessorat();
   fusionaProfessorat(profs, professoratApp);
+  const exprofessorsError = professoratError ? '' : await publicaExprofessors(profs, professoratApp);
+  const amagats = ambServidor && (await perfil().catch(() => null))?.rol !== 'admin' ? await exprofessorsAmagats() : new Set();
   // Si dos tenen el mateix nom, mana el del Gwido
   const perNomComplet = Object.fromEntries(Object.values(profs).sort((a, b) => (a.origen === 'gwido') - (b.origen === 'gwido')).map(p => [normalitza(p.complet), p.id]));
   const equips = Object.fromEntries(d.equips.map(e => [e.id, { ...e }]));
@@ -235,7 +237,9 @@ export async function carregaModel() {
       else info.set(k, f.titol);
     }
   }
-  model = { d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor', professoratError };
+  // Per a professors i famílies: només se sap que ja no han de sortir a les llistes
+  for (const id of amagats) if (profs[id]) profs[id].ex = true;
+  model = { avui: isoDia(new Date()), exprofessorsError, d, curs, espais, profs, equips, alumnes, grups, sessions, noLectius, info, copiat: d.copiat, opcions, seuPrincipal: centre.edificis?.[0]?.nom || 'Manacor', professoratError };
   return model;
 }
 
@@ -608,8 +612,9 @@ function vistaUn(main, M, tipus, id, refresca) {
     const p = M.profs[id], aProf = x => fitxa('professor', x, M.profs[x].complet || M.profs[x].nom), subs = substitutsDe(M, id);
     const fi = x => potEditarProfessorat() ? `<button type="button" class="btn btn-sm" data-fi-substitucio="${esc(x.id)}">Fi de la substitució${subs.length > 1 ? ` de ${esc(x.nom)}` : ''}</button>` : '';
     if (p?.substitueix) resum = `<span class="hg-subs"><span><strong>Substitueix a</strong> ${aProf(p.substitueix)}</span>${fi(p)}</span>${resum}`;
-    else if (p?.substitut) resum = `<span class="hg-subs"><span><strong>Substitut/a</strong> · ara no substitueix ningú</span></span>${resum}`;
+    else if (p?.substitut && !p.ex) resum = `<span class="hg-subs"><span><strong>Substitut/a</strong> · ara no substitueix ningú</span></span>${resum}`;
     if (subs.length) resum = `<span class="hg-subs"><span><strong>${subs.length === 1 ? 'Substitut/a' : 'Substituts'}:</strong> ${subs.map(x => aProf(x.id)).join(' i ')}</span>${subs.map(fi).join('')}</span>${resum}`;
+    if (p?.baixa) resum = `<span class="hg-subs"><span>${p.ex ? `<strong>Exprofessor/a</strong> · baixa el ${dataCurta(p.baixa)}` : `<strong>Serà baixa</strong> el ${dataCurta(p.baixa)}`}</span></span>${resum}`;
   } else if (tipus === 'espai') {
     const e = M.espais[id];
     nom = e ? e.nom : id; sub = e ? `aula · ${e.edifici}${e.capacitat ? ` · capacitat ${e.capacitat}` : ''}` : 'aula';
@@ -702,7 +707,8 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
   let correu = p?.correu || '';
   if (!correu && ambServidor) correu = (await directoriProfessorat().catch(() => [])).find(x => x.id === id)?.correu || '';
   const f = admin && ambServidor ? await fitxes.una('professor:' + id).catch(() => null) : null;
-  const d = f?.dades || {}, a = p?.app || {}, delGwido = p?.origen === 'gwido' || !p?.origen;
+  const dg = f?.dades || (admin && p?.app?.dadesGwido) || null; // la còpia desada en donar-lo de baixa, si el Gwido ja no el té
+  const d = dg || {}, a = p?.app || {}, delGwido = p?.origen === 'gwido' || !p?.origen;
   // El que s'ha escrit a l'app mana sobre la còpia del Gwido
   const telefons = a.telefon != null ? [a.telefon].filter(Boolean) : d.telefons || [];
   const altresCorreus = (a.correuPersonal != null ? [a.correuPersonal] : d.correus || []).filter(c => c && c !== correu);
@@ -747,7 +753,7 @@ async function fitxaProfessor(el, M, id, sess, refresca) {
         ${teContracte ? xifra('de contracte', hhx(H.C)) + xifra('preparació', hhx(H.SHP)) + xifra('altres', hhx(H.SHA)) + xifra('descàrrega', H.SHD ? hhx(H.SHD) : null) : ''}
       </div>` : ''}
     </div>
-    ${f ? `<h3 class="fitxa-sub">Dades personals <small class="muted">· només les veu l'equip directiu</small></h3>
+    ${dg ? `<h3 class="fitxa-sub">Dades personals <small class="muted">· només les veu l'equip directiu</small></h3>
     <dl class="fp-dades fp-dades-2">
       ${fila('NIF', esc(d.nif || ''))}
       ${fila('Naixement', d.naixement ? `${esc(d.naixement)}${edat != null ? ` <small class="muted">(${edat} anys)</small>` : ''}` : '')}
@@ -780,7 +786,7 @@ function fitxaGrup(M, g) {
   const perEdifici = {};
   for (const e of Object.values(M.espais).filter(e => e.vigent !== false)) (perEdifici[e.edifici] ||= []).push(e);
   const optsAula = act => Object.entries(perEdifici).map(([ed, l]) => `<optgroup label="${esc(ed)}">${l.sort((a, b) => a.nom.localeCompare(b.nom, 'ca', { numeric: true })).map(e => `<option value="${esc(e.id)}" ${e.id === act ? 'selected' : ''}>${esc(e.nom)}${e.capacitat ? ` · ${e.capacitat} places` : ''}</option>`).join('')}</optgroup>`).join('');
-  const optsProf = act => profs.map(p => `<option value="${esc(p.id)}" ${p.id === act ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('');
+  const optsProf = act => profs.filter(p => !p.ex || p.id === act).map(p => `<option value="${esc(p.id)}" ${p.id === act ? 'selected' : ''}>${esc(p.complet || p.nom)}${p.ex ? ' (exprofessor/a)' : ''}</option>`).join('');
   const titular = M.profs[g.titularId];
   const aules = [...new Set(g.sessions.map(s => s.espaiId).filter(Boolean))].map(id => M.espais[id]).filter(Boolean);
   const n = (g.membres || []).length;
@@ -979,7 +985,7 @@ export function finestraSubstitucio(M, profId) {
   const lliuresA = (s, iso, d) => {
     const alCentre = M.sessions.filter(x => x.dia === d && x.profId && x.profId !== profId && actiu(x, iso, M));
     const ocupats = new Set(alCentre.filter(x => x.ini < s.fi && s.ini < x.fi).map(x => x.profId));
-    const lliures = [...new Set(alCentre.map(x => x.profId))].filter(id => !ocupats.has(id) && M.profs[id]);
+    const lliures = [...new Set(alCentre.map(x => x.profId))].filter(id => !ocupats.has(id) && M.profs[id] && !esBaixa(M.profs[id], iso));
     // Primer qui fa classe de la mateixa assignatura
     const mateixa = new Set(M.sessions.filter(x => x.tipus === 'l' && x.grup?.assignatura && x.grup.assignatura === s.grup?.assignatura).map(x => x.profId));
     return lliures.sort((a, b) => mateixa.has(b) - mateixa.has(a) || M.profs[a].nom.localeCompare(M.profs[b].nom, 'ca')).map(id => ({ id, nom: M.profs[id].nom, mateixa: mateixa.has(id) }));

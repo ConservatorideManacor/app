@@ -8,7 +8,7 @@ import { ambServidor } from './servidor.js';
  * Alumnat, professorat i aules surten de la còpia dels horaris del Gwido: només per a qui pot veure els horaris.
  */
 
-const TIPUS = { recent: 'Recents', seccio: 'Seccions', accio: 'Accions', alumne: 'Alumnes', professor: 'Professorat', grup: 'Grups', assignatura: 'Assignatures', espai: 'Aules' };
+const TIPUS = { recent: 'Recents', seccio: 'Seccions', accio: 'Accions', alumne: 'Alumnes', professor: 'Professorat', grup: 'Grups', assignatura: 'Assignatures', espai: 'Aules', ex: 'Exprofessorat' };
 const ICONES = {
   recent: 'M12 21a9 9 0 1 0-9-9M3 4v5h5M12 7v5l3 2',
   accio: 'M13 2 4 14h7l-1 8 9-12h-7z',
@@ -19,6 +19,7 @@ const ICONES = {
   espai: 'M3 21h18M6 21V9l6-5 6 5v12M10 21v-5h4v5',
   assignatura: 'M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 7h8',
 };
+ICONES.ex = ICONES.professor;
 const MAX_TIPUS = 6;
 
 /* Dreceres de teclat (com a Linear o Gmail): «G» i una lletra porta a una secció,
@@ -74,12 +75,13 @@ async function index() {
   for (const a of $$('.sidebar a[data-nav]')) if (!a.hidden) { const href = a.getAttribute('href'), t = teclaDe(href); l.push({ tipus: 'seccio', nom: a.title || a.textContent.trim(), href, tecla: t ? 'G ' + t.toUpperCase() : '' }); }
   l.push(...accions());
   const M = veuHoraris() ? await carregaModel().catch(() => null) : null;
+  const admin = !ambServidor || document.body.classList.contains('rol-admin');
   const h = (t, id) => `#/horaris/${t}/${encodeURIComponent(id)}`;
   if (M) {
     const amb = new Set(M.sessions.map(s => s.profId));
     for (const a of Object.values(M.alumnes)) l.push({ tipus: 'alumne', nom: a.nom, sub: a.grups.map(g => M.grups[g]?.permanent ? M.grups[g].mostra : '').filter(Boolean).slice(0, 3).join(' · '), href: h('alumne', a.id) });
-    for (const p of Object.values(M.profs)) if (amb.has(p.id) || p.correu || p.app) l.push({ tipus: 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
-    for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, g.titular].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
+    for (const p of Object.values(M.profs)) if ((amb.has(p.id) || p.correu || p.app) && (!p.ex || admin)) l.push({ tipus: p.ex ? 'ex' : 'professor', nom: p.complet || p.nom, sub: p.correu, extra: p.nom, href: h('professor', p.id) });
+    for (const g of Object.values(M.grups)) if (g.permanent) l.push({ tipus: 'grup', nom: g.mostra, sub: [g.programa, admin || !M.profs[g.titularId]?.ex ? g.titular : ''].filter(Boolean).join(' · '), extra: g.nom, href: h('grup', g.id) });
     const assig = {};
     for (const g of Object.values(M.grups)) if (g.assig) (assig[g.assig] ||= []).push(g); // una sola «Clarinet» per a tots els programes
     for (const [a, gs] of Object.entries(assig)) l.push({ tipus: 'assignatura', nom: a, sub: `${gs.length} grup${gs.length === 1 ? '' : 's'} i classes`, href: h('assignatura', a) });
@@ -100,7 +102,7 @@ async function index() {
 function cerca(l, text) {
   const paraules = normalitza(text).trim().split(/\s+/).filter(Boolean);
   if (!paraules.length) {
-    const r = recents().filter(x => l.some(y => y.href === x.href)).map(x => ({ ...x, orig: x.tipus, tipus: 'recent' }));
+    const r = recents().filter(x => l.some(y => y.href === x.href && y.tipus !== 'ex')).map(x => ({ ...x, orig: x.tipus, tipus: 'recent' }));
     return [...r, ...l.filter(x => x.tipus === 'accio'), ...l.filter(x => x.tipus === 'seccio')];
   }
   const punts = x => {
@@ -112,7 +114,7 @@ function cerca(l, text) {
   for (const x of l) { const p = punts(x); if (p >= 0) (per[x.tipus] ||= []).push([p, x]); }
   // Primer el tipus amb el resultat que encaixa millor
   const ordre = Object.keys(TIPUS).filter(t => per[t]).map(t => [t, per[t].sort((a, b) => b[0] - a[0] || a[1].nom.localeCompare(b[1].nom, 'ca'))])
-    .sort((a, b) => b[1][0][0] - a[1][0][0]);
+    .sort((a, b) => (a[0] === 'ex') - (b[0] === 'ex') || b[1][0][0] - a[1][0][0]); // els exprofessors, sempre al final
   return ordre.flatMap(([, l]) => l.slice(0, MAX_TIPUS).map(([, x]) => x));
 }
 
@@ -127,9 +129,9 @@ function pinta() {
   let tipus = '';
   res.innerHTML = trobats.map((x, i) => {
     const cap = x.tipus !== tipus ? `<li class="cerca-cap" role="presentation">${TIPUS[(tipus = x.tipus)]}</li>` : '';
-    return `${cap}<li role="option" id="cerca-${i}" aria-selected="${i === sel}"><a href="${esc(x.href || '#')}" data-i="${i}" tabindex="-1">
+    return `${cap}<li role="option" ${x.tipus === 'ex' ? 'class="cerca-ex" ' : ''}id="cerca-${i}" aria-selected="${i === sel}"><a href="${esc(x.href || '#')}" data-i="${i}" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[x.tipus === 'recent' ? x.orig : x.tipus] || ICONES.recent}"/></svg>
-      <span><strong>${esc(x.nom)}</strong>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.tecla ? `<span class="cerca-k">${x.tecla.split(' ').map(t => `<kbd>${esc(t)}</kbd>`).join('')}</span>` : ''}</a></li>`;
+      <span><strong>${esc(x.nom)}</strong>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.tipus === 'ex' ? '<small class="pq-marca">Exprofessor/a</small>' : ''}${x.tecla ? `<span class="cerca-k">${x.tecla.split(' ').map(t => `<kbd>${esc(t)}</kbd>`).join('')}</span>` : ''}</a></li>`;
   }).join('');
   $('input', dlg).setAttribute('aria-activedescendant', 'cerca-' + sel);
 }

@@ -349,6 +349,18 @@ export const configServidor = {
   async esborra(clau) { const c = await sb(); comprova(await c.from('configuracio').delete().eq('clau', clau)); },
 };
 
+/* Exprofessors (js/professorat.js): la data i les dades són a «fitxes», només per a l'equip directiu. Aquí, a la
+ * fila «exprofessors» de «configuracio», només hi ha els identificadors que no han de sortir als altres. */
+export const exprofessorsServidor = {
+  async llegeix() {
+    const c = await sb();
+    const { data, error } = await c.from('configuracio').select('dades').eq('clau', 'exprofessors').maybeSingle();
+    if (error) { if (taulaNoExisteix(error)) return []; throw new Error(error.message); }
+    return data?.dades?.ids || [];
+  },
+  desa: ids => configServidor.desa('exprofessors', { ids }),
+};
+
 /* ---------- Alumnat i matrícula ----------
  * Taula «alumnat»: una fila per alumne (id) amb la fitxa sencera (dades). Només l'equip directiu.
  * tots() torna null si la taula encara no existeix (vegeu supabase/esquema.sql). */

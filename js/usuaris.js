@@ -111,7 +111,7 @@ export function vistaSenseAcces(main, P, motiu = '') {
 export async function vistaUsuaris(main) {
   const [llista, M, P] = await Promise.all([acces.tots(), carregaModel().catch(() => null), perfil()]);
   const refresca = () => vistaUsuaris(main);
-  const profs = M ? Object.values(M.profs).filter(p => p.correu || p.app || M.sessions.some(s => s.profId === p.id)).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
+  const profs = M ? Object.values(M.profs).filter(p => !p.ex && (p.correu || p.app || M.sessions.some(s => s.profId === p.id))).sort((a, b) => (a.complet || a.nom).localeCompare(b.complet || b.nom)) : [];
   const nomProf = id => M?.profs[id]?.complet || M?.profs[id]?.nom || id;
   const nomAlumne = id => M?.alumnes[id]?.nom || id;
   // Compte lligat a un professor afegit a mà que després ha sortit al Gwido: s'ha de tornar a lligar perquè vegi l'horari
@@ -137,7 +137,7 @@ export async function vistaUsuaris(main) {
     <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom o usuari" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Usuari</th><th>Rol</th><th>Lligat a</th><th></th></tr></thead>
       <tbody>${llista.map(f => `<tr data-fila="${esc(normalitza(f.nom + ' ' + f.email))}"><td>${esc(f.nom)}</td><td>${esc(mostraUsuari(f.email))}</td><td><span class="tag">${esc(ROLS[f.rol])}</span></td>
-        <td>${lligat(f) ? lligatHtml(f) + (relligar(f) ? ' <span class="tag warn">ara és al Gwido: tornau-lo a triar a «Edita»</span>' : '') : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
+        <td>${lligat(f) ? lligatHtml(f) + (relligar(f) ? ' <span class="tag warn">ara és al Gwido: tornau-lo a triar a «Edita»</span>' : '') + (M?.profs[f.prof_id]?.ex ? ' <span class="tag">exprofessor/a</span>' : '') : (f.rol === 'admin' ? '' : '<span class="tag warn">sense lligar</span>')}</td>
         <td class="num"><button class="link" data-edita="${esc(f.email)}">Edita</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Encara no hi ha ningú.</td></tr>'}</tbody></table></div></div>
     ${profsSenseCompte.length ? `<div class="card" style="margin-top:16px">
       <div class="toolbar" style="margin:0 0 8px;justify-content:space-between"><strong>${profsSenseCompte.length} professors del Gwido encara sense accés</strong>
@@ -202,7 +202,7 @@ function finestraUsuari(f, M, profs, refresca, P, llista = []) {
         <span class="contra"><input name="contrasenya" autocomplete="off" spellcheck="false" minlength="8" ${f ? '' : 'required'}><button type="button" class="btn btn-ghost btn-sm" data-genera>Genera'n una</button></span>
         <small class="muted">Doneu-la a la persona: en entrar per primera vegada n'haurà de triar una de seva.</small></label>
       <label>Rol<select name="rol">${Object.entries(ROLS).map(([k, t]) => `<option value="${k}" ${(f?.rol || 'professor') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <label data-per="admin professor">Professor als horaris<select name="prof_id"><option value="">—</option>${profs.map(p => `<option value="${esc(p.id)}" ${f?.prof_id === p.id ? 'selected' : ''}>${esc(p.complet || p.nom)}</option>`).join('')}</select></label>
+      <label data-per="admin professor">Professor als horaris<select name="prof_id"><option value="">—</option>${[...profs, ...(M?.profs[f?.prof_id]?.ex ? [M.profs[f.prof_id]] : [])].map(p => `<option value="${esc(p.id)}" ${f?.prof_id === p.id ? 'selected' : ''}>${esc(p.complet || p.nom)}${p.ex ? ' (exprofessor/a)' : ''}</option>`).join('')}</select></label>
       <div class="full" data-per="alumne"><span class="lbl">Alumnes (un tutor pot tenir més d'un fill)</span>
         <div class="chips" data-ids></div>
         <input list="llista-alumnes" placeholder="Escriviu el nom de l'alumne" data-cerca-alumne style="margin-top:6px;width:100%">

@@ -1,4 +1,4 @@
-import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa, descarrega, escriuCSV } from './util.js';
+import { $, $$, esc, modal, toast, normalitza, urlBase, confirma, avisa, fitxa as enllacFitxa, descarrega, escriuCSV, dataCurta } from './util.js';
 import { carregaModel } from './horaris.js';
 import { perfil, fitxes, directoriProfessorat } from './servidor.js';
 
@@ -34,13 +34,15 @@ async function vistaAdmin(main, tipus = 'professor') {
   // El professorat afegit a mà hi surt com els altres, i el que s'ha completat a l'app mana sobre el Gwido (js/professorat.js)
   for (const p of Object.values(M?.profs || {}).filter(p => p.app)) {
     let f = totes.find(x => x.clau === 'professor:' + p.id);
-    if (!f) totes.push(f = { clau: 'professor:' + p.id, tipus: 'professor', nom: p.complet || p.nom, dades: { correus: [p.correu].filter(Boolean) }, actualitzat: '' });
+    if (!f) totes.push(f = { clau: 'professor:' + p.id, tipus: 'professor', nom: p.complet || p.nom, dades: { ...(p.app.dadesGwido || { correus: [p.correu].filter(Boolean) }) }, actualitzat: '' });
     const d = f.dades = { ...f.dades }, a = p.app;
     if (a.telefon != null) d.telefons = [a.telefon].filter(Boolean);
     if (a.correuPersonal != null) d.correus = [p.correu, a.correuPersonal].filter(Boolean);
   }
   const per = Object.fromEntries(totes.map(f => [f.clau, f]));
-  const de = t => totes.filter(f => f.tipus === t).sort((a, b) => a.nom.localeCompare(b.nom));
+  // Exprofessors: només surten en cercar-los, al final
+  const ex = f => f.tipus === 'professor' && !!M?.profs[f.clau.slice('professor:'.length)]?.ex;
+  const de = t => totes.filter(f => f.tipus === t).sort((a, b) => ex(a) - ex(b) || a.nom.localeCompare(b.nom));
   const darrer = totes.reduce((m, f) => f.actualitzat > m ? f.actualitzat : m, '');
   const telefonsDe = f => f.tipus === 'alumne'
     ? [f.dades.mobil, ...(f.dades.tutors || []).flatMap(id => per['tutor:' + id]?.dades.telefons || [])].filter(Boolean)
@@ -54,16 +56,16 @@ async function vistaAdmin(main, tipus = 'professor') {
         <p>Dades del Gwido. <strong>Només les veu l'equip directiu.</strong></p></div>
         <div class="hg-accions"><button class="btn btn-sm" data-actualitza>Actualitza del Gwido</button></div></div>
       ${darrer ? `<p class="muted" style="font-size:.85rem">Copiat el ${new Date(darrer).toLocaleString('ca', { dateStyle: 'long', timeStyle: 'short' })}.</p>` : '<p class="note warn">Encara no hi ha dades. Copiau-les del Gwido amb el botó «Actualitza del Gwido».</p>'}
-      <div class="chips" style="margin:10px 0">${Object.entries(TIPUS).map(([k, t]) => `<button class="chip ${k === tipus ? 'actiu' : ''}" data-tipus="${k}">${t} <small>${de(k).length}</small></button>`).join('')}</div>
+      <div class="chips" style="margin:10px 0">${Object.entries(TIPUS).map(([k, t]) => `<button class="chip ${k === tipus ? 'actiu' : ''}" data-tipus="${k}">${t} <small>${de(k).filter(f => !ex(f)).length}</small></button>`).join('')}</div>
       <div class="card"><div class="toolbar" style="margin:0 0 10px"><input type="search" placeholder="Cerca per nom, telèfon, correu o NIF" data-cerca style="flex:1"></div>
       <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Telèfons</th><th>Correus</th><th>${tipus === 'tutor' ? 'Tutor/a de' : 'NIF · naixement'}</th></tr></thead><tbody>
         ${ll.map(f => {
           const extra = tipus === 'tutor' ? (f.dades.alumnes || []).map(id => aHorari('alumne', id, per['alumne:' + id]?.nom || id)).join(', ') : esc([f.dades.nif, f.dades.naixement].filter(Boolean).join(' · '));
-          return `<tr data-fila="${esc(normalitza([f.nom, ...telefonsDe(f), ...correusDe(f), f.dades.nif].join(' ')))}" data-clau="${esc(f.clau)}" class="clicable">
-            <td><strong>${esc(f.nom)}</strong></td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${extra}</td></tr>`;
+          return `<tr data-fila="${esc(normalitza([f.nom, ...telefonsDe(f), ...correusDe(f), f.dades.nif].join(' ')))}" data-clau="${esc(f.clau)}" class="clicable${ex(f) ? ' fila-ex' : ''}" ${ex(f) ? 'data-ex hidden' : ''}>
+            <td><strong>${esc(f.nom)}</strong>${ex(f) ? ' <small class="pq-marca">Exprofessor/a</small>' : ''}</td><td>${telefonsDe(f).map(tel).join('<br>')}</td><td>${correusDe(f).map(mail).join('<br>')}</td><td class="muted">${extra}</td></tr>`;
         }).join('') || '<tr><td colspan="4" class="muted">Cap fitxa.</td></tr>'}
       </tbody></table></div></div>`;
-    $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value).replace(/\s+/g, ' '); $$('[data-fila]', main).forEach(tr => { tr.hidden = q && !tr.dataset.fila.includes(q); }); };
+    $('[data-cerca]', main).oninput = e => { const q = normalitza(e.target.value).replace(/\s+/g, ' ').trim(); $$('[data-fila]', main).forEach(tr => { tr.hidden = q ? !tr.dataset.fila.includes(q) : tr.hasAttribute('data-ex'); }); };
     $$('[data-tipus]', main).forEach(b => b.onclick = () => { tipus = b.dataset.tipus; pinta(); });
     $$('[data-clau]', main).forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) fitxa(per[tr.dataset.clau], per, aHorari, M); });
     $('[data-actualitza]', main).onclick = () => finestraActualitza(() => vistaAdmin(main, tipus));
@@ -79,7 +81,8 @@ function fitxa(f, per, aHorari, M) {
   const adreca = [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), d.provincia].filter(Boolean).map(esc).join(', ');
   const tutors = (d.tutors || []).map(id => per['tutor:' + id]).filter(Boolean);
   const alumnes = (d.alumnes || []).map(id => per['alumne:' + id]).filter(Boolean);
-  modal(`<span class="eyebrow">${esc(TIPUS[f.tipus])}</span><h2>${esc(f.nom)}</h2>
+  const p = f.tipus === 'professor' ? M?.profs[f.clau.slice('professor:'.length)] : null;
+  modal(`<span class="eyebrow">${p?.ex ? `Exprofessor/a · baixa el ${dataCurta(p.baixa)}` : esc(TIPUS[f.tipus])}</span><h2>${esc(f.nom)}</h2>
     <div class="table-wrap"><table class="fitxa"><tbody>
       ${fila('Telèfons', (d.telefons || []).map(tel))}${fila('Mòbil', d.mobil && tel(d.mobil))}
       ${fila('Correus', (d.correus || []).map(mail))}${fila('Correu', d.correu && mail(d.correu))}
