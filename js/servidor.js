@@ -168,6 +168,14 @@ export const professoratServidor = {
   async esborra(id) { const c = await sb(); comprova(await c.from('fitxes').delete().eq('clau', CLAU_APP + id)); },
 };
 // Nom i correu del centre del professorat: per a tothom qui té accés
+/* ---------- Pagaments ----------
+ * Quotes, dades bancàries, remeses i rebuts (taula «pagaments», només l'equip directiu; js/pagaments.js). */
+export const pagamentsServidor = {
+  async totes() { const c = await sb(); return totes(() => c.from('pagaments').select('clau, tipus, alumne_id, dades').order('clau')); },
+  async desa(files) { const c = await sb(); await perTrossos(files, 500, async t => comprova(await c.from('pagaments').upsert(t))); },
+  async esborra(claus) { const c = await sb(); await perTrossos(claus, 200, async t => comprova(await c.from('pagaments').delete().in('clau', t))); },
+};
+
 export async function directoriProfessorat() { const c = await sb(); return comprova(await c.rpc('directori_professorat')) || []; }
 
 export const comptes = {

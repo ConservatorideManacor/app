@@ -588,3 +588,26 @@ revoke execute on function public.titulars_meus(), public.grups_meus(), public.l
   public.directori_professorat(), public.contactes_tutorats() from public, anon;
 grant execute on function public.titulars_meus(), public.grups_meus(), public.les_meves_substitucions(), public.tutors_visibles(),
   public.directori_professorat(), public.contactes_tutorats() to authenticated;
+
+
+-- ---------- Pagaments: domiciliació SEPA ----------
+-- Una sola taula, només per a l'equip directiu (js/pagaments.js). Cada fila és una cosa:
+--   clau 'creditor'                 qui cobra (nom, NIF, IBAN, BIC, sufix) i descomptes
+--   clau 'quota:<id>'               una quota d'un alumne (concepte, import, mesos, descompte, activa)
+--   clau 'mandat:<alumne>'          dades bancàries i ordre de domiciliació (titular, NIF, IBAN, BIC, referència, data de signatura)
+--   clau 'remesa:<id>'              una remesa (concepte, data de cobrament, tipus)
+--   clau 'rebut:<remesa>:<alumne>'  un rebut d'una remesa (import, conceptes, compte, estat, devolució)
+-- No s'hi guarda mai cap targeta.
+create table if not exists public.pagaments (
+  clau        text primary key,
+  tipus       text not null,
+  alumne_id   text,
+  dades       jsonb not null default '{}'::jsonb,
+  actualitzat timestamptz not null default now()
+);
+create index if not exists pagaments_tipus on public.pagaments (tipus);
+alter table public.pagaments enable row level security;
+drop policy if exists "pagaments: admins" on public.pagaments;
+create policy "pagaments: admins" on public.pagaments for all to authenticated using (es_admin()) with check (es_admin());
+grant select, insert, update, delete on public.pagaments to authenticated;
+revoke all on public.pagaments from anon;

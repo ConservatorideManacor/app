@@ -10,6 +10,7 @@ import { edicioPendent, descartaEdicio, creaGrup } from './editagrup.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori, vistaTutors } from './directori.js';
+import { vistaPagaments } from './pagaments.js';
 import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaResumErrors } from './revisio.js';
 import { iniciaCerca } from './cerca.js';
 import { vistaPortadaAdmin } from './portada.js';
@@ -436,6 +437,8 @@ const PRIVADES = {
 };
 // Absències: portal de les famílies (avisar i justificar) i justificacions per revisar (professorat)
 RUTES.absencies = vistaAbsencies; TITOLS.absencies = 'Absències'; PRIVADES.absencies = TOTS;
+// Pagaments: quotes, dades bancàries i remeses SEPA (només l'equip directiu)
+RUTES.pagaments = vistaPagaments; TITOLS.pagaments = 'Pagaments'; PRIVADES.pagaments = ADMIN;
 const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
 
 // Títols de secció del menú sense cap enllaç visible
@@ -465,7 +468,7 @@ async function pintaComptadorJustificacions(P) {
 // Passar llista, els avisos de les famílies i els informes són pestanyes d'«Assistència» (js/assistencia.js).
 const SIDEBAR = $('.sidebar'), ORDRE_MENU = [...SIDEBAR.children];
 const MENU_DIARI = ['inici', 'calendari', 'horaris', 'alumnat', 'professorat', 'grups', 'llistes', 'revisio'];
-const MENU_ADMINISTRACIO = ['tutors', 'directori', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
+const MENU_ADMINISTRACIO = ['tutors', 'directori', 'pagaments', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
 const enllacMenu = k => ORDRE_MENU.find(a => a.dataset?.nav === k);
 const plegable = document.createElement('div');
 plegable.className = 'nav-admin';
