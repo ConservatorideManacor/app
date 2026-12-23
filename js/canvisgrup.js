@@ -5,9 +5,10 @@
  *     camps:    { nomVisible, programa, assignatura, nivell, places, agrupacio },
  *     sessions: { <id>: { dia, inici, final, espaiId, profId, profTipus, profNom, des, fins, periodicitat, toca, mogut, treta } },
  *     afegits:  [{ id, nom }], trets: [ids d'alumne], quan }
+ * Un grup creat a l'app és una entrada amb «nou»: el del Gwido és buit (esquelet) i tot el que té són canvis.
  * L'identificador del grup i el de les sessions no canvien mai: l'assistència hi va lligada.
  * Quan es copia de nou del Gwido, els canvis s'hi tornen a posar damunt; el que el Gwido ja té igual, s'oblida. */
-import { isoDia } from './util.js';
+import { isoDia, normalitza, nomGrup } from './util.js';
 import { nCada, textCada } from './setmanes.js';
 
 const natural = s => s && s.includes(',') ? `${s.slice(s.indexOf(',') + 1).trim()} ${s.slice(0, s.indexOf(',')).trim()}` : (s || '');
@@ -15,6 +16,9 @@ const DELS_GRUPS = ['assignatura', 'nivell', 'places'];
 const CAMPS_SESSIO = ['dia', 'inici', 'final', 'espaiId', 'profId', 'profTipus', 'des', 'fins', 'periodicitat', 'toca'];
 const buit = o => !Object.keys(o || {}).length;
 const dada = (s, k) => k === 'profTipus' ? s.profTipus || 'professor' : k === 'periodicitat' ? textCada(nCada(s[k])) : s[k] || '';
+// Els del Gwido són lletres i números; amb el guionet, el d'un grup creat a l'app no pot xocar mai amb cap
+export const idNou = () => `app-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+export const esquelet = id => ({ id, nom: '', alumnes: 0, places: 0, assignatura: '', nivell: '', titular: '', titularId: '', permanent: true, sessions: [], membres: [] });
 const avuiDmy = () => isoDia(new Date()).split('-').reverse().join('/');
 
 // Hi ha res diferent del Gwido? («mogut» i «fos» només són per a l'assistència)
@@ -38,6 +42,7 @@ export function fusiona(g0, c, d) {
   delete g.app;
   for (const x of ['nomVisible', 'programa', 'agrupacio']) if (x in k) app[x] = k[x];
   for (const x of DELS_GRUPS) if (x in k) g[x] = k[x];
+  if (c.nou) g.nom = k.nomVisible || '';
   g.sessions = g.sessions.filter(s => !cs[s.sessio]?.treta).map(s => cs[s.sessio] ? posa(s, cs[s.sessio], d) : s);
   for (const [id, x] of Object.entries(cs)) if (x.nova)
     g.sessions.push(posa({ sessio: id, dia: '', inici: '', final: '', espai: '', espaiId: '', prof: '', profId: '', profTipus: 'professor', periodicitat: 'cada setmana', des: '', fins: '', nova: true }, x, d));
@@ -90,6 +95,7 @@ export function posaCanvis(d, canvis) {
   const tots = {};
   for (const [gid, c] of Object.entries(canvis || {})) {
     const i = d.grups.findIndex(g => g.id === gid);
+    if (c.nou) { tots[gid] = c; if (i < 0) d.grups.push(fusiona(c.gwido, c, d)); continue; }
     if (i < 0) { tots[gid] = c; continue; } // el Gwido ja no té el grup: no es perden per si torna
     const g0 = d.grups[i], sessions = structuredClone(c.sessions || {});
     // Una sessió afegida a l'app que ara també és al Gwido és la mateixa: no ha de sortir dues vegades
@@ -112,13 +118,15 @@ export function posaCanvis(d, canvis) {
 
 /* Posa al grup el que s'ha canviat a la pàgina d'edició:
  *   { camps: { clau: valor, o null per tornar al del Gwido }, sessions: { id: camps }, noves: { id: camps },
- *     tretes: [ids], tornen: [ids], afegits: [{ id, nom }], trets: [ids] } */
+ *     tretes: [ids], tornen: [ids], afegits: [{ id, nom }], trets: [ids], nou: és un grup que es crea ara } */
 export function canviaUnGrup(d, gid, p) {
+  if (p.nou && !d.grups.some(g => g.id === gid)) d.grups.push(esquelet(gid));
   const i = d.grups.findIndex(g => g.id === gid);
   if (i < 0) throw new Error('Aquest grup ja no hi és.');
   const g = d.grups[i], c = structuredClone(d.canvisApp?.[gid] || {}), avui = isoDia(new Date());
   // Canvis d'abans que es guardàs el valor del Gwido: el d'aquelles sessions no se sabrà fins a la pròxima còpia
   if (!c.gwido) { c.gwido = structuredClone(g); if (!buit(c.sessions)) c.vells = Object.keys(c.sessions); }
+  if (p.nou) c.nou = true;
   c.camps ||= {}; c.sessions ||= {}; c.afegits ||= []; c.trets ||= [];
   for (const [k, v] of Object.entries(p.camps || {})) if (v === null) delete c.camps[k]; else c.camps[k] = v;
   const ara = Object.fromEntries(g.sessions.map(s => [s.sessio, s]));
@@ -146,6 +154,33 @@ export function canviaUnGrup(d, gid, p) {
   return d;
 }
 
+// Només un grup creat a l'app: els del Gwido no s'esborren mai
+export function esborraNou(d, gid) {
+  if (!d.canvisApp?.[gid]?.nou) throw new Error('Aquest grup no es pot esborrar.');
+  d.grups = d.grups.filter(g => g.id !== gid);
+  const { [gid]: _, ...resta } = d.canvisApp;
+  d.canvisApp = resta;
+  return d;
+}
+/* Grups creats a l'app que s'assemblen a un del Gwido: el mateix títol i programa, o la mateixa assignatura el mateix dia
+ * i hora amb el mateix professor o aula. Torna [[id de l'app, id del Gwido]]. Un que ja s'ha acabat no compta. */
+export function grupsRepetits(d) {
+  const nous = Object.keys(d.canvisApp || {}).filter(id => d.canvisApp[id].nou), out = [];
+  if (!nous.length) return out;
+  const avui = isoDia(new Date()), clau = g => { const n = nomGrup(g); return normalitza(`${n.programa}|${n.nom}`); };
+  const acabada = s => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s.fins || ''); return !!m && `${m[3]}-${m[2]}-${m[1]}` < avui; };
+  for (const id of nous) {
+    const g = d.grups.find(x => x.id === id);
+    if (!g || (g.sessions.length && g.sessions.every(acabada))) continue;
+    for (const x of d.grups) if (!d.canvisApp[x.id]?.nou) {
+      const igual = (x.permanent && clau(x) === clau(g)) || (g.assignatura && x.assignatura === g.assignatura
+        && g.sessions.some(a => x.sessions.some(b => a.dia === b.dia && a.inici === b.inici && ((a.profId && a.profId === b.profId) || (a.espaiId && a.espaiId === b.espaiId)))));
+      if (igual) out.push([id, x.id]);
+    }
+  }
+  return out;
+}
+
 /* El que tothom ha de veure igual encara que no tingui el grup al seu horari (la pàgina Grups, els títols…):
  * només dels grups, mai de les classes individuals (porten el nom de l'alumne), i sense cap nom de persona */
 export function perATothom(d) {
@@ -154,7 +189,7 @@ export function perATothom(d) {
     const g = d.grups.find(x => x.id === gid);
     if (!g?.permanent || !(!buit(c.camps) || c.afegits?.length || c.trets?.length)) continue;
     const { nomVisible, programa, agrupacio, nivell, places } = c.camps || {};
-    out[gid] = JSON.parse(JSON.stringify({ nom: g.nom, nomVisible, programa, agrupacio, nivell, places, alumnes: c.afegits?.length || c.trets?.length ? g.membres.length : undefined }));
+    out[gid] = JSON.parse(JSON.stringify({ nom: g.nom, nou: c.nou, nomVisible, programa, agrupacio, nivell, places, alumnes: c.nou || c.afegits?.length || c.trets?.length ? g.membres.length : undefined }));
   }
   return out;
 }
@@ -239,6 +274,7 @@ export function canvisPerduts(d) {
     out.push({ clau, tipus: 'nl', nom: v.titol, quan: quan(v) });
   }
   for (const [gid, c] of Object.entries(d.canvisApp || {})) {
+    if (c.nou) continue;
     const g = d.grups.find(x => x.id === gid);
     if (!g) { out.push({ clau: gid, tipus: 'grup', nom: c.camps?.nomVisible || c.gwido?.nom || gid, quan: '' }); continue; }
     if (!c.gwido) continue;

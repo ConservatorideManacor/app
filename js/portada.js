@@ -1,4 +1,4 @@
-import { $, $$, esc, dades, isoDia, dataLocal, dataLlarga, dataCurta, hora, fitxa, colorPrograma, textSobre, normalitza, modal, DIES_LLARGS, MESOS, activitatDe } from './util.js';
+import { $, $$, esc, dades, isoDia, dataLocal, dataLlarga, dataCurta, hora, fitxa, colorPrograma, textSobre, normalitza, modal, DIES_LLARGS, MESOS, activitatDe, grupsApp } from './util.js';
 import { carregaModel, actiu, hhmm, titolSessio, obreSessio, finestraSubstitucio } from './horaris.js';
 import { carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { resumErrors } from './revisio.js';
@@ -338,7 +338,7 @@ async function xifresDelCurs(centre, cal) {
     <div class="pt-xifres">
       ${xifra('#/alumnat', centre.curs.alumnesActuals, `alumnes matriculats (Gwido)${nLocals ? ` · ${nLocals} a la base local` : ''}`)}
       ${xifra('#/ensenyaments', nProgrames, `programes i cursos · ${esp.especialitats.filter(e => !activitatDe(e.nom)).length} especialitats`)}
-      ${xifra('#/grups', grups.grups.length, `grups · ${Math.round(ocupacio * 100)}% de places ocupades`)}
+      ${xifra('#/grups', grups.grups.length + Object.entries(grupsApp()).filter(([id, a]) => a.nou && !grups.grups.some(g => g.id === id)).length, `grups · ${Math.round(ocupacio * 100)}% de places ocupades`)}
       ${xifra('#/calendari', cal.tots.filter(e => e.curs === centre.curs.nom).length, "activitats al calendari d'aquest curs")}
     </div>
     <section class="xc-sec"><h3>On som del curs</h3>

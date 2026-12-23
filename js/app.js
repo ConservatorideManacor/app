@@ -3,10 +3,10 @@ import { $, $$, esc, dades, dataLocal, isoDia, MESOS_CURTS, dataLlarga, hora, st
 import { vistaCalendari, carregaEsdeveniments, properes, obreEsdeveniment } from './calendari.js';
 import { vistaAlumnat, alumnes, ordinal } from './alumnat.js';
 import { vistaDrive, enllacosDrive } from './drive.js';
-import { vistaHoraris, carregaModel, actiu } from './horaris.js';
+import { vistaHoraris, carregaModel, actiu, potEditar } from './horaris.js';
 import { vistaMeu, vistaAvui, vistaLlista, vistaLlistes, vistaAssistencia, oblidaAssistencia, vistaMeusAlumnes, iniciPersonal, nivellsCurs } from './assistencia.js';
 import { oblidaModel } from './horaris.js';
-import { edicioPendent, descartaEdicio } from './editagrup.js';
+import { edicioPendent, descartaEdicio, creaGrup } from './editagrup.js';
 import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori, vistaTutors } from './directori.js';
@@ -156,11 +156,12 @@ function cursosGrup(nom, ens) {
   return m ? [m[1]] : [];
 }
 
-async function vistaGrups() {
+// filtre: el que hi havia triat abans d'obrir «Afegir grup», per tornar-hi si es cancel·la
+async function vistaGrups(_, filtre = {}) {
   const [{ grups: tots, font }, ens, M] = await Promise.all([dades('grups'), dades('ensenyaments'), carregaModel().catch(() => null), dades('opcions').catch(() => null)]);
   // Damunt la llista del Gwido, el que s'ha editat a la pàgina de cada grup
   const app = grupsApp(), famDe = p => tots.find(g => !app[g.id]?.programa && nomGrup(g).programa === p)?.familia || p;
-  const nous = Object.entries(app).filter(([id, a]) => a.alumnes && !tots.some(g => g.id === id)).map(([id, a]) => ({ id, nom: a.nom, familia: famDe(nomGrup({ id, nom: a.nom }).programa), alumnes: 0, places: M?.grups[id]?.places || 0, agrupacio: false }));
+  const nous = Object.entries(app).filter(([id, a]) => (a.nou || a.alumnes) && !tots.some(g => g.id === id)).map(([id, a]) => ({ id, nom: a.nom, familia: famDe(nomGrup({ id, nom: a.nom }).programa), alumnes: 0, places: M?.grups[id]?.places || 0, agrupacio: false }));
   const grups = [...tots, ...nous].map(g => { const a = app[g.id] || {};
     return { ...g, places: a.places ?? g.places, alumnes: a.alumnes ?? g.alumnes, agrupacio: a.agrupacio ?? g.agrupacio, familia: a.programa ? famDe(a.programa) : g.familia, cursos: a.nivell ? llegeixCursos(a.nivell) : cursosGrup(g.nom, ens) }; });
   // Amb els horaris: professor, dia i hora i aula de cada grup (i les dades al dia, si s'han canviat a l'app)
@@ -175,14 +176,15 @@ async function vistaGrups() {
   // El Gwido posa la Roda dins Iniciació; aquí va a part, com les activitats puntuals
   const familia = g => { const p = nomGrup(g).programa; return p === ACTIVITATS || p === RODA ? p : g.familia; };
   const fams = [...new Set(grups.map(familia))].sort((a, b) => (a === ACTIVITATS) - (b === ACTIVITATS)); // al final
-  let fam = '', curs = '', nomesAgr = false;
+  let { fam = '', curs = '', nomesAgr = false } = filtre;
+  if (fam && !fams.includes(fam)) fam = curs = '';
   main.innerHTML = `
     <div class="page-head"><div><h1>Grups</h1>
       <p>Professor, horari, aula i places de cada grup.</p></div>
-      ${enllacosDrive(['agrupacions'])}</div>
+      <div class="hg-accions">${enllacosDrive(['agrupacions'])}${M && potEditar() ? '<button type="button" class="btn btn-sm" data-nou-grup>+ Afegir grup</button>' : ''}</div></div>
     <div class="toolbar">
-      <div class="chips">${['', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${f === ''}">${f || 'Tots'}</button>`).join('')}</div>
-      <label class="chip"><input type="checkbox" data-agr> Només agrupacions</label>
+      <div class="chips">${['', ...fams].map(f => `<button class="chip" data-fam="${f}" aria-pressed="${f === fam}">${f || 'Tots'}</button>`).join('')}</div>
+      <label class="chip"><input type="checkbox" data-agr ${nomesAgr ? 'checked' : ''}> Només agrupacions</label>
     </div>
     <div class="chips" data-cursos style="margin-bottom:12px"></div>
     <div data-t></div><p class="muted" style="font-size:.8rem;margin-top:10px">${esc(font)}</p>`;
@@ -205,7 +207,7 @@ async function vistaGrups() {
     const cursos = [g.cursos[0], g.cursos.at(-1)].every(c => !c || nom.includes(c)) ? '' : g.cursos.map(c => g.familia === 'Sensibilització' ? c + ' anys' : ordinal(c)).join(', ');
     const lliures = g.places - g.alumnes;
     return `<li><div class="quadre-fila"><h3 title="${esc(g.nom)}"><a class="lk" href="#/horaris/grup/${encodeURIComponent(g.id)}">${esc(nom)}</a>${g.agrupacio && nomGrup(g).programa !== 'Agrupacions' ? ' <small>agrupació</small>' : ''}</h3>
-        <small class="gr-places" title="${Math.round(p * 100)}% ocupat · ${lliures > 0 ? `${lliures} ${lliures === 1 ? 'plaça lliure' : 'places lliures'}` : 'ple'}">${g.alumnes} de ${g.places}<span class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}"><i style="width:${Math.min(100, p * 100)}%"></i></span></small></div>
+        ${!g.places ? `<small class="gr-places">${g.alumnes} ${g.alumnes === 1 ? 'alumne' : 'alumnes'}</small>` : `<small class="gr-places" title="${Math.round(p * 100)}% ocupat · ${lliures > 0 ? `${lliures} ${lliures === 1 ? 'plaça lliure' : 'places lliures'}` : 'ple'}">${g.alumnes} de ${g.places}<span class="bar ${p >= 1 ? 'full' : p >= .85 ? 'quasi' : p < .5 ? 'baixa' : 'be'}"><i style="width:${Math.min(100, p * 100)}%"></i></span></small>`}</div>
       ${d.prof || cursos ? `<p>${[d.prof, cursos].filter(Boolean).join(' · ')}</p>` : ''}${d.quan ? `<p>${d.quan}</p>` : ''}</li>`;
   };
   const quadre = ([prog, l]) => `<section class="card quadre"${prog === ACTIVITATS ? '' : ` style="--pc:${colorPrograma(prog)}"`}>
@@ -247,6 +249,13 @@ async function vistaGrups() {
     if (c) { curs = c.dataset.curs; $$('[data-curs]', main).forEach(x => x.setAttribute('aria-pressed', x === c)); pinta(); }
   };
   $('[data-agr]', main).onchange = e => { nomesAgr = e.target.checked; pinta(); };
+  // El que hi ha triat al filtre ve ja posat (el programa, només si la família no en té més d'un)
+  const nou = $('[data-nou-grup]', main);
+  if (nou) nou.onclick = () => {
+    const progs = fam ? [...new Set(grups.filter(g => familia(g) === fam).map(g => nomGrup(g).programa))] : [];
+    creaGrup(main, M, { programa: progs.length === 1 ? progs[0] : '', nivell: curs, agrupacio: nomesAgr }, async () => { await vistaGrups(main, { fam, curs, nomesAgr }); $('[data-nou-grup]', main)?.focus(); });
+  };
+  pintaCursos();
   pinta();
 }
 

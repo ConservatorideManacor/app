@@ -1,12 +1,13 @@
 /* Edita un grup, o una sessió sense grup (només equip directiu)
  * Els mateixos quadres de la pàgina, amb camps en lloc de dades i un sol «Desa». El que canvia es guarda a l'app damunt
  * el valor del Gwido (js/canvisgrup.js); cada camp diferent diu què hi ha al Gwido i permet tornar-hi. */
-import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, toast, activitatDe } from './util.js';
-import { clauNL, dadesNL } from './canvisgrup.js';
+import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, avisa, toast, activitatDe } from './util.js';
+import { clauNL, dadesNL, idNou, esquelet } from './canvisgrup.js';
 import { nCada, textCada, TEXT_FESTIU } from './setmanes.js';
 import { ambServidor, fitxes } from './servidor.js';
 import { noHiEs, marcaProf, nomsSubstituts } from './professorat.js';
-import { canviaGrup, canviaSessions, hhmm, minuts, solapen, titolSessio, proximes, diaMes, DIES } from './horaris.js';
+import { carrega as carregaAssistencia, oblidaAssistencia } from './assistencia.js';
+import { canviaGrup, esborraGrup, assigCurta, canviaSessions, hhmm, minuts, solapen, titolSessio, proximes, diaMes, DIES } from './horaris.js';
 
 let pendent = false; // hi ha canvis sense desar?
 export const edicioPendent = () => pendent;
@@ -58,13 +59,24 @@ function opcions(M) {
 const nota = (l, err = []) => [...err.map(t => `<small class="gr-error">${esc(t)}</small>`), ...l.map(t => `<small class="warn-txt">⚠ ${esc(t)}</small>`)].join('');
 const alesHores = s => ({ dia: DIES.indexOf(s.dia), ini: minuts(s.inici), fi: minuts(s.final), des: s.des, fins: s.fins, cada: s.cada, toca: s.toca });
 const diuCada = (dif, g) => (dif.includes('cada') || dif.includes('toca')) && textCada(g.cada) + (g.cada > 1 && !g.toca ? ', sense dir quines' : '');
+const idSessio = n => `app${Date.now().toString(36)}${n}`;
+// Una sessió nova compta des d'avui (o des que comença el curs)
+const iniciNova = M => [isoDia(new Date()), M.curs.inici].sort().at(-1);
+// La sessió buida d'un grup nou: si no s'hi posa res, no compta
+const enBlanc = s => s.nova && !s.dia && !s.inici && !s.final && !s.espaiId && !s.qui;
 const igual = (a, b) => ['dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins', 'cada', 'toca'].filter(k => a[k] !== b[k]);
+
+// Un grup nou, amb la mateixa pàgina buida. inicial: { programa, nivell, agrupacio } ja triats
+export const creaGrup = (main, M, inicial, surt) => editaGrup(main, M, { id: idNou(), mostra: '', programa: inicial.programa, permanent: true, senseApp: { nom: '', programa: '' }, app: { agrupacio: inicial.agrupacio }, crea: true, nivell: inicial.nivell }, surt);
 
 // sessio: la que s'ha clicat a l'horari, per obrir-ho allà mateix
 export async function editaGrup(main, M, g, surt, sessio = '') {
+  const crea = !!g.crea;
   const cfg = (await dades('grups').catch(() => null))?.grups?.find(x => x.id === g.id);
-  const cru = M.d.grups.find(x => x.id === g.id), canvi = M.d.canvisApp?.[g.id], cs = canvi?.sessions || {};
+  const cru = crea ? { ...esquelet(g.id), nivell: g.nivell, places: '' } : M.d.grups.find(x => x.id === g.id), canvi = M.d.canvisApp?.[g.id], cs = canvi?.sessions || {};
   // Els valors del Gwido. D'un canvi antic (d'abans que es guardassin) no se saben fins a la pròxima còpia: «vells»
+  // propi: creat a l'app, no té res amb què comparar
+  const propi = crea || !!canvi?.nou;
   const G = canvi?.gwido || cru, vells = new Set(canvi ? canvi.gwido ? canvi.vells || [] : Object.keys(cs) : []);
   const idProf = id => M.profs[id]?.id || id;
   const deSessio = s => ({ dia: s.dia, inici: s.inici, final: s.final, espaiId: s.espaiId || '', qui: !s.profId ? '' : s.profTipus === 'equip' ? 'e:' + s.profId : 'p:' + idProf(s.profId), des: isoDe(s.des), fins: isoDe(s.fins), cada: nCada(s.periodicitat), toca: isoDe(s.toca) });
@@ -73,35 +85,40 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   // ---------- Estat de l'edició ----------
   const gw = { nomVisible: g.senseApp.nom, programa: g.senseApp.programa, assignatura: G.assignatura || '', nivell: String(G.nivell || ''), places: String(G.places ?? ''), agrupacio: !!cfg?.agrupacio };
   const v = { nomVisible: g.mostra, programa: g.programa, assignatura: cru.assignatura || '', nivell: String(cru.nivell || ''), places: String(cru.places ?? ''), agrupacio: g.app?.agrupacio ?? gw.agrupacio };
+  if (propi) Object.assign(gw, v);
   const gwSes = Object.fromEntries(G.sessions.map(s => [s.sessio, deSessio(s)]));
   let ses = [...cru.sessions.map(s => ({ id: s.sessio, ...deSessio(s), nova: !!s.nova })), ...G.sessions.filter(s => cs[s.sessio]?.treta).map(s => ({ id: s.sessio, ...deSessio(s), treta: true, jaTreta: true }))];
   let al = (cru.membres || []).map(m => ({ id: m.id, nom: m.nom }));
   const ini = structuredClone({ v, ses, al: al.map(m => m.id) });
+  if (crea) ses.push({ id: idSessio(0), dia: '', inici: '', final: '', espaiId: '', qui: '', des: iniciNova(M), fins: '', cada: 1, toca: '', nova: true });
   const gwAl = G.membres || [], hiEraAlGwido = new Set(gwAl.map(m => m.id));
-  let nNova = 0, candidats = null;
+  let nNova = 1, candidats = null;
 
   const { op, optsAula, optsQui, nomQui, nomAula, quan, dates, camps, posaPeriode, triaCada } = opcions(M);
   const assigs = [...new Set(M.d.grups.map(x => x.assignatura).concat(v.assignatura, gw.assignatura).filter(Boolean))].sort(ordena);
+  let titolPropi = !crea, mostraFalten = !crea; // el títol l'ha escrit qui edita; s'ha provat de desar amb coses que falten
   const progs = [...new Set([...ORDRE_PROGRAMES, v.programa, gw.programa].filter(Boolean))];
 
   // ---------- Pintat ----------
   const gwido = k => `<small class="gr-gw" data-gw="${k}" hidden></small>`;
   const camp = (k, nom, cos, cls = '') => `<label class="${cls}">${nom}${cos}${gwido(k)}</label>`;
-  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a> · ${g.permanent ? 'grup' : 'classe individual'} · edició</span><h1>${esc(g.mostra)}</h1>
-      <p class="muted" style="font-size:.85rem">Els canvis es queden a l'app: no van al Gwido.</p></div></div>
+  const cTitol = camp('nomVisible', 'Títol', `<input type="text" name="nomVisible" value="${esc(v.nomVisible)}" autocomplete="off" maxlength="120">`, 'mig');
+  const cAssig = camp('assignatura', 'Assignatura', `<select name="assignatura">${v.assignatura ? '' : op('', '—', '')}${assigs.map(a => op(a, a, v.assignatura)).join('')}</select>`, 'mig');
+  const cProg = camp('programa', 'Programa', `<select name="programa">${v.programa ? '' : op('', 'Triau el programa', '')}${progs.map(p => op(p, p, v.programa)).join('')}</select>`, 'mig');
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">${crea ? '<a href="#/grups">Grups</a>' : `<a href="#/horaris">Horaris</a> · ${g.permanent ? 'grup' : 'classe individual'} · edició`}</span><h1>${crea ? 'Afegir grup' : esc(g.mostra)}</h1>
+      <p class="muted" style="font-size:.85rem">${propi ? 'Aquest grup és només a l\'app: no va al Gwido.' : 'Els canvis es queden a l\'app: no van al Gwido.'}</p></div></div>
     <form class="gr-edita" data-f novalidate>
     ${quadreBloc('Dades', `<div class="gr-camps gr-fitxa">
-      ${camp('nomVisible', 'Títol', `<input type="text" name="nomVisible" value="${esc(v.nomVisible)}" autocomplete="off" maxlength="120">`, 'mig')}
-      ${camp('assignatura', 'Assignatura', `<select name="assignatura">${v.assignatura ? '' : op('', '—', '')}${assigs.map(a => op(a, a, v.assignatura)).join('')}</select>`, 'mig')}
-      ${camp('programa', 'Programa', `<select name="programa">${progs.map(p => op(p, p, v.programa)).join('')}</select>`, 'mig')}
-      ${camp('nivell', 'Curs', `<input type="text" name="nivell" value="${esc(v.nivell)}" autocomplete="off" maxlength="20" placeholder="${g.permanent ? 'Segons el títol' : ''}">`)}
+      ${crea ? cProg + cAssig + cTitol : cTitol + cAssig + cProg}
+      ${camp('nivell', 'Curs', `<input type="text" name="nivell" value="${esc(v.nivell)}" autocomplete="off" maxlength="20" placeholder="${g.permanent && !crea ? 'Segons el títol' : ''}">`)}
       ${camp('places', 'Places', `<input name="places" type="number" min="0" step="1" inputmode="numeric" value="${esc(v.places)}">`)}
       ${g.permanent ? `<div class="gr-check"><label><input type="checkbox" name="agrupacio" ${v.agrupacio ? 'checked' : ''}> És una agrupació</label>${gwido('agrupacio')}</div>` : ''}
       <div class="avis-sessio" data-avis-dades></div></div>`, { programa: g.programa })}
     ${quadreBloc('Professor i horari', '<div data-sessions></div><button type="button" class="link gr-afegeix" data-nova>Afegeix una sessió</button>', { programa: g.programa })}
     ${quadreBloc('Alumnes', `<div class="gr-alumnes" data-alumnes></div><div class="gr-cerca"><label>Afegeix un alumne<input type="search" data-cerca autocomplete="off" placeholder="Cerca pel nom" aria-controls="gr-trobats"></label><div class="gr-trobats" id="gr-trobats" data-trobats></div></div>
       <div class="avis-sessio" data-avis-alumnes></div>`, { programa: g.programa, dreta: '<small data-compta></small>' })}
-    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>Desa</button></span></div>
+    ${propi && !crea ? '<button type="button" class="link gr-esborra" data-esborra-grup>Esborra el grup</button>' : ''}
+    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>${crea ? 'Crea el grup' : 'Desa'}</button></span></div>
     </form>`;
   const f = $('[data-f]', main), estat = $('[data-estat]', f), boto = $('[data-desa]', f), cont = $('[data-sessions]', f), de = id => ses.find(s => s.id === id);
 
@@ -111,8 +128,8 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
       if (s.treta) return `<div class="gr-treta" data-sessio="${esc(s.id)}"><s>${esc(quan(s))}${s.espaiId ? ` · ${esc(nomAula(s.espaiId))}` : ''}</s> <small>${s.jaTreta ? 'treta a l\'app' : 'es traurà en desar'}</small> <button type="button" class="link" data-torna-sessio>Torna-la a posar</button></div>`;
       const n = vives.indexOf(s) + 1, i = ini.ses.find(x => x.id === s.id);
       return `<fieldset class="gr-camps" data-sessio="${esc(s.id)}">
-        <legend>Sessió${vives.length > 1 ? ' ' + n : ''} <small>${i ? `· ara, ${esc(quan(i))}` : '· nova'}</small></legend>
-        <label>Dia<select data-k="dia">${DIES.map(d => op(d, d, s.dia)).join('')}</select></label>
+        <legend>Sessió${vives.length > 1 ? ' ' + n : ''} <small>${i ? `· ara, ${esc(quan(i))}` : crea ? '' : '· nova'}</small></legend>
+        <label>Dia<select data-k="dia">${s.dia ? '' : op('', '—', '')}${DIES.map(d => op(d, d, s.dia)).join('')}</select></label>
         <label>Comença<input type="time" step="300" data-k="inici" value="${s.inici}"></label>
         <label>Acaba<input type="time" step="300" data-k="final" value="${s.final}"></label>
         <label class="llarg">Aula<select data-k="espaiId">${optsAula(s.espaiId)}</select></label>
@@ -142,7 +159,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     for (const k in v) if (v[k] !== ini.v[k]) c.camps[k] = v[k] === gw[k] ? null : k === 'places' ? +v[k] : k === 'nomVisible' ? v[k].trim() : v[k];
     for (const s of ses) {
       const i = ini.ses.find(x => x.id === s.id);
-      if (!i) { if (!s.treta) c.noves[s.id] = JSON.parse(JSON.stringify(perDesar(s))); continue; }
+      if (!i) { if (!s.treta && !enBlanc(s)) c.noves[s.id] = JSON.parse(JSON.stringify(perDesar(s))); continue; }
       if (s.treta) { if (!i.treta) c.tretes.push(s.id); continue; }
       if (i.treta) c.tornen.push(s.id);
       const ks = igual(s, i), tot = perDesar(s), x = {};
@@ -159,14 +176,20 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     let mal = false;
     // Dades
     const err = [];
-    if (!v.nomVisible.trim()) err.push('Falta el títol.');
+    const prog = f.elements.programa.value, falten = [];
+    if (!prog) falten.push('Falta el programa.');
+    if (!v.nomVisible.trim()) falten.push('Falta el títol.');
+    if (mostraFalten) err.push(...falten);
     if (v.places !== '' && !(Number.isInteger(+v.places) && +v.places >= 0)) err.push('Les places han de ser un nombre sencer.');
-    $('[data-avis-dades]', f).innerHTML = nota([], err);
-    for (const k of ['nomVisible', 'places']) f.elements[k].setAttribute('aria-invalid', k === 'nomVisible' ? !v[k].trim() : err.some(t => t.startsWith('Les places')));
-    mal ||= err.length > 0;
+    // Dos grups amb el mateix nom es confondrien a les llistes
+    const igualQue = v.nomVisible.trim() && Object.values(M.grups).find(x => x.id !== g.id && x.permanent && x.programa === prog && normalitza(x.mostra) === normalitza(v.nomVisible.trim()));
+    $('[data-avis-dades]', f).innerHTML = nota(igualQue && (crea || v.nomVisible !== ini.v.nomVisible) ? [`Ja hi ha un grup que es diu així a ${prog}.`] : [], err);
+    const marca = { nomVisible: mostraFalten && !v.nomVisible.trim(), programa: mostraFalten && !prog, places: err.some(t => t.startsWith('Les places')) };
+    for (const k in marca) f.elements[k].setAttribute('aria-invalid', marca[k]);
+    mal ||= err.length > 0 || falten.length > 0;
     for (const k in gw) {
       const el = $(`[data-gw="${k}"]`, f); if (!el) continue;
-      el.hidden = v[k] === gw[k];
+      el.hidden = propi || v[k] === gw[k];
       const html = el.hidden ? '' : `Al Gwido: ${esc(k === 'agrupacio' ? gw[k] ? 'sí' : 'no' : gw[k] || 'res')} <button type="button" class="link" data-torna="${k}">Torna-hi</button>`;
       if (el.innerHTML !== html) el.innerHTML = html;
     }
@@ -175,10 +198,11 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     const vives = ses.filter(s => !s.treta), perAlumne = [];
     for (const s of vives) {
       const el = $(`[data-sessio="${CSS.escape(s.id)}"]`, cont), e = [], a = [], h = alesHores(s);
-      if (!s.inici || !s.final) e.push('Falten les hores.');
-      else if (h.fi <= h.ini) e.push('L\'hora d\'acabar ha de ser després de la de començar.');
+      const falta = enBlanc(s) ? '' : [!s.dia && 'Falta el dia.', !(s.inici && s.final) && 'Falten les hores.'].filter(Boolean).join(' ');
+      if (falta) { mal = true; if (mostraFalten) e.push(falta); }
+      if (s.inici && s.final && h.fi <= h.ini) e.push('L\'hora d\'acabar ha de ser després de la de començar.');
       if (s.des && s.fins && s.fins < s.des) e.push('La data final ha de ser després de la inicial.');
-      if (!e.length) {
+      if (!e.length && !falta && !enBlanc(s)) {
         const xocs = altres.filter(x => solapen(x, h)), aula = s.espaiId && xocs.find(x => x.espaiId === s.espaiId);
         if (aula) a.push(`${nomAula(s.espaiId)}: a aquesta hora hi ha ${titolSessio(aula)}.`);
         const ara = s.qui[0] === 'p' && M.quiFa(s.qui.slice(2)), p = s.qui && xocs.find(x => ara ? x.profId === ara : x.equipId === s.qui.slice(2));
@@ -190,7 +214,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
       const extra = P?.fora ? `<small>Ara fa les classes ${esc(nomsSubstituts(M, P.id))}.</small>` : P?.substitueix && s.qui !== abans ? `<small class="warn-txt">⚠ ${esc(P.complet || P.nom)} hi quedarà també quan acabi la substitució.</small>` : '';
       const d = gwSes[s.id], dif = d && !vells.has(s.id) ? igual(s, d) : [];
       const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(d), dif.includes('espaiId') && nomAula(d.espaiId), dif.includes('qui') && nomQui(d.qui), (dif.includes('des') || dif.includes('fins')) && (dates(d) || 'tot el curs'), diuCada(dif, d)].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna-gwido>Torna-hi</button></small>`
-        : vells.has(s.id) && !s.nova ? '<small class="gr-gw">Canviada a l\'app. El valor del Gwido se sabrà quan en torneu a copiar els horaris.</small>' : '';
+        : vells.has(s.id) && !s.nova && !propi ? '<small class="gr-gw">Canviada a l\'app. El valor del Gwido se sabrà quan en torneu a copiar els horaris.</small>' : '';
       $('[data-avis]', el).innerHTML = nota(a, e) + extra + diu;
       posaPeriode(el, s);
       mal ||= e.length > 0;
@@ -201,12 +225,13 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     const av = pl && n > pl ? [`Hi ha ${n} alumnes i ${pl} ${pl === 1 ? 'plaça' : 'places'}.`] : [], unics = [...new Set(perAlumne)];
     av.push(...unics.slice(0, 4).map(t => t + '.')); if (unics.length > 4) av.push(`I ${unics.length - 4} ${unics.length === 5 ? 'coincidència' : 'coincidències'} més.`);
     const araAl = new Set(al.map(m => m.id)), hiFalten = gwAl.filter(m => !araAl.has(m.id)), hiSobren = al.filter(m => !hiEraAlGwido.has(m.id));
-    const diuAl = hiFalten.length || hiSobren.length ? `<small class="gr-gw">Al Gwido: ${esc([hiFalten.length && `també hi ha ${llista(hiFalten.map(nomAl))}`, hiSobren.length && `no hi ha ${llista(hiSobren.map(nomAl))}`].filter(Boolean).join(' · '))}. <button type="button" class="link" data-torna-alumnes>Torna-hi</button></small>` : '';
+    const diuAl = !propi && (hiFalten.length || hiSobren.length) ? `<small class="gr-gw">Al Gwido: ${esc([hiFalten.length && `també hi ha ${llista(hiFalten.map(nomAl))}`, hiSobren.length && `no hi ha ${llista(hiSobren.map(nomAl))}`].filter(Boolean).join(' · '))}. <button type="button" class="link" data-torna-alumnes>Torna-hi</button></small>` : '';
     $('[data-avis-alumnes]', f).innerHTML = nota(av) + diuAl;
     const nc = nCanvis(canvis());
     pendent = nc > 0;
-    boto.disabled = !nc || mal;
-    estat.textContent = mal ? 'Hi ha dades per corregir.' : '';
+    boto.disabled = !crea && (!nc || mal);
+    estat.textContent = mal && mostraFalten ? 'Hi ha dades per corregir.' : '';
+    return !mal;
   };
 
   // ---------- Cerca d'alumnes ----------
@@ -231,7 +256,13 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
 
   // ---------- Accions ----------
   const llegeixCamp = el => {
-    if (el.name in v) { v[el.name] = el.type === 'checkbox' ? el.checked : el.value; return true; }
+    if (el.name in v) {
+      v[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+      // El títol es proposa a partir de l'assignatura i el curs, fins que se n'escriu un
+      if (el.name === 'nomVisible') titolPropi = !!v.nomVisible.trim();
+      else if (!titolPropi && ['assignatura', 'nivell'].includes(el.name) && v.assignatura) f.elements.nomVisible.value = v.nomVisible = [assigCurta(v.assignatura), v.nivell.trim()].filter(Boolean).join(' ');
+      return true;
+    }
     const k = el.dataset.k, s = k && de(el.closest('[data-sessio]').dataset.sessio);
     if (!s) return false;
     // En canviar l'hora d'inici es manté la durada
@@ -253,7 +284,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     if ('torna' in D) { e.preventDefault(); const el = f.elements[D.torna]; v[D.torna] = gw[D.torna]; if (el.type === 'checkbox') el.checked = gw[D.torna]; else el.value = gw[D.torna]; el.focus(); }
     else if ('nova' in D) {
       const u = ses.filter(x => !x.treta).at(-1), dur = u?.inici && u.final ? minuts(u.final) - minuts(u.inici) : 60;
-      const n = { id: `app${Date.now().toString(36)}${nNova++}`, dia: u?.dia || 'dilluns', inici: u?.final || '16:00', final: '', espaiId: u?.espaiId || '', qui: u?.qui || '', des: [isoDia(new Date()), M.curs.inici].sort().at(-1), fins: '', cada: 1, toca: '', nova: true };
+      const n = { id: idSessio(nNova++), dia: u?.dia || 'dilluns', inici: u?.final || '16:00', final: '', espaiId: u?.espaiId || '', qui: u?.qui || '', des: iniciNova(M), fins: '', cada: 1, toca: '', nova: true };
       n.final = hhmm(Math.min(minuts(n.inici) + Math.max(dur, 15), 23 * 60 + 55));
       ses.push(n); pintaSessions(); $(`[data-sessio="${n.id}"] select`, cont).focus();
     } else if ('treuSessio' in D) {
@@ -266,22 +297,51 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
     else if ('afegeixAl' in D) { const a = (await carregaCandidats()).find(x => x.id === D.afegeixAl); al.push({ id: a.id, nom: a.nom }); cerca.value = ''; trobats.innerHTML = ''; pintaAlumnes(); cerca.focus(); }
     else if ('tornaAlumnes' in D) { al = gwAl.map(m => ({ id: m.id, nom: m.nom })); pintaAlumnes(); }
     else if ('cancela' in D) { pendent = false; return surt(); }
+    else if ('esborraGrup' in D) return esborra(b);
     else if ('desa' in D) return desa();
     else return;
     comprova();
   };
+  // Amb assistència no es pot esborrar (es perdria): se li posa data final i es desa com qualsevol canvi
+  async function esborra(b) {
+    b.disabled = true;
+    try {
+      oblidaAssistencia();
+      const n = (await carregaAssistencia()).controls.filter(c => c.grups?.includes(g.id)).length, vives = ses.filter(s => !s.treta), avui = isoDia(new Date());
+      if (n) {
+        const text = `Aquest grup té ${n} ${n === 1 ? 'llista passada' : 'llistes passades'} i no es pot esborrar, perquè es perdria l'assistència.`;
+        if (!vives.length) return void await avisa(text);
+        if (!await confirma(`${text} Si ja no es fa, posau-li data final.`, { ok: 'Posa data final' })) return;
+        for (const s of vives) { if (!s.fins || s.fins > avui) s.fins = s.des > avui ? s.des : avui; s.datesObertes = true; }
+        pintaSessions(); comprova();
+        const el = $('[data-k=fins]', cont);
+        el.focus({ preventScroll: true }); el.closest('fieldset').scrollIntoView({ block: 'center' });
+        return;
+      }
+      const m = ini.al.length;
+      if (!await confirma(`El grup «${ini.v.nomVisible}» s'esborrarà i no es podrà recuperar.${m ? ` ${m === 1 ? 'L\'alumne no s\'esborra: només deixa' : `Els ${m} alumnes no s'esborren: només deixen`} de tenir aquest grup.` : ''}`, { ok: 'Esborra el grup', perill: true })) return;
+      await esborraGrup(g.id, t => { estat.textContent = t; });
+      pendent = false;
+      toast('Grup esborrat');
+      location.hash = '#/grups';
+    } catch (e) {
+      console.error(e);
+      estat.textContent = `No s'ha pogut esborrar: ${e.message}. Tornau-ho a provar.`;
+    } finally { b.disabled = false; }
+  }
   async function desa() {
-    comprova();
-    if (boto.disabled) return;
+    mostraFalten = true;
+    if (!comprova() || boto.disabled) { ($('[aria-invalid=true]', f) || $('fieldset:has(.gr-error) select', cont))?.focus(); return; }
     const c = canvis(), surten = c.trets.map(id => nomAl(cru.membres.find(m => m.id === id)));
     if (surten.length && !await confirma(`${llista(surten)} ${surten.length === 1 ? 'sortirà' : 'sortiran'} del grup i ${surten.length === 1 ? 'deixarà' : 'deixaran'} de veure'n l'horari. L'assistència que ja té el grup es conserva.`, { ok: surten.length === 1 ? 'Treu l\'alumne' : 'Treu els alumnes', perill: true })) return;
+    if (crea) { c.nou = true; c.camps = { nomVisible: v.nomVisible.trim(), programa: v.programa, assignatura: v.assignatura, nivell: v.nivell.trim(), places: +v.places || 0, agrupacio: v.agrupacio }; }
     const tots = $$('input, select, button', f), abans = tots.map(x => x.disabled);
     tots.forEach(x => { x.disabled = true; });
     try {
       await canviaGrup(g.id, c, t => { estat.textContent = t; });
       pendent = false;
-      toast('Grup desat');
-      await surt();
+      toast(crea ? 'Grup creat' : 'Grup desat');
+      if (crea) location.hash = `#/horaris/grup/${encodeURIComponent(g.id)}`; else await surt();
     } catch (e) {
       console.error(e);
       tots.forEach((x, i) => { x.disabled = abans[i]; });
@@ -292,7 +352,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   pintaSessions(); pintaAlumnes(); comprova();
   scrollTo(0, 0);
   const clicada = sessio && $(`[data-sessio="${CSS.escape(sessio)}"] select`, cont);
-  (clicada || f.elements.nomVisible).focus({ preventScroll: true });
+  (clicada || f.elements[crea ? v.programa ? 'assignatura' : 'programa' : 'nomVisible']).focus({ preventScroll: true });
   clicada?.closest('fieldset').scrollIntoView({ block: 'center' });
 }
 

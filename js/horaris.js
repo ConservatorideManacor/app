@@ -1,7 +1,7 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, RODA, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
 import { nCada, textCada, tocaSetmana, coincideixen, mateixCicle, senseSaber } from './setmanes.js';
-import { canviaUnGrup, posaCanvis, perATothom, teCanvis, canviaNoLectives, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
+import { canviaUnGrup, esborraNou, posaCanvis, perATothom, teCanvis, canviaNoLectives, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
 import { editaGrup, editaSessio } from './editagrup.js';
 import { desaGrupsApp } from './configuracio.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
@@ -77,6 +77,7 @@ export const copiaHoraris = {
 // Canvis fets des de l'aplicació (pàgina del grup → Edita): vegeu js/canvisgrup.js.
 // Només equip directiu. Es parteix de la còpia acabada de llegir, per no trepitjar el que hagi desat un altre mentrestant
 export const canviaGrup = (grupId, canvis, progres) => canviaCopia(d => canviaUnGrup(d, grupId, canvis), progres);
+export const esborraGrup = (grupId, progres) => canviaCopia(d => esborraNou(d, grupId), progres);
 export const canviaSessions = (claus, camps, progres) => canviaCopia(d => canviaNoLectives(d, claus, camps), progres);
 export const oblidaUnCanvi = (clau, sessio) => canviaCopia(d => oblidaCanvi(d, clau, sessio));
 async function canviaCopia(canvia, progres = () => {}) {
@@ -336,8 +337,10 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
   const mon = plantilla ? setmanaRef(M) : setmana;
   const avui = plantilla ? '' : isoDia(new Date());
   const festaDe = i => plantilla ? '' : M.noLectius.get(isoDia(diaDe(mon, i))) || '';
-  // La plantilla no té dates: les que no són cada setmana hi surten sempre, i ho diuen
-  const fan = sess.filter(s => dinsDates(s, isoDia(diaDe(mon, s.dia)), M)), deLaSetmana = plantilla ? fan : fan.filter(s => tocaSetmana(s, isoDia(diaDe(mon, s.dia)), M.noLectius) || opcions.hiEs?.(s, isoDia(diaDe(mon, s.dia))));
+  // La plantilla no té dates: els dies que ja han passat són els de la setmana que ve, perquè el que comença ara hi surti
+  // de seguida. Les que no són cada setmana hi surten sempre, i ho diuen
+  const ara = isoDia(new Date()), diaFan = i => { const d = isoDia(diaDe(mon, i)), seg = isoDia(diaDe(mon, i + 7)); return plantilla && d < ara && seg <= M.curs.fi ? seg : d; };
+  const fan = sess.filter(s => dinsDates(s, diaFan(s.dia), M)), deLaSetmana = plantilla ? fan : fan.filter(s => tocaSetmana(s, isoDia(diaDe(mon, s.dia)), M.noLectius) || opcions.hiEs?.(s, isoDia(diaDe(mon, s.dia))));
   const visibles = ajunta(deLaSetmana.filter(s => !festaDe(s.dia)));
   if (!visibles.length && (fan.length || [0, 1, 2, 3, 4].every(festaDe))) {
     const festes = [...new Set([0, 1, 2, 3, 4, 5, 6].map(festaDe).filter(Boolean))];
@@ -835,7 +838,7 @@ function fitxaGrup(M, g, titol) {
         <ul>${g.sessions.map(s => `<li><strong>${DIES[s.dia]}, ${hhmm(s.ini)}–${hhmm(s.fi)}</strong><span>${aula(s)}${s.cada > 1 ? ` · ${textCada(s.cada)}` : ''}</span></li>`).join('') || '<li><strong>Sense horari</strong></li>'}</ul>
         <ul>${[...qui].map(([nom, dies]) => `<li><strong>${nom}</strong>${qui.size > 1 ? `<span>${[...new Set(dies)].join(' i ')}</span>` : ''}</li>`).join('') || '<li><strong>Sense professor</strong></li>'}${mes.length ? `<li><span>${mes.join(' · ')}</span></li>` : ''}</ul>
       </div>
-      ${canviat ? `<p class="gr-peu"><small>Editat a l'app el ${new Date(canviat.quan).toLocaleDateString('ca')}: aquests canvis no són al Gwido.</small></p>` : ''}`, { programa: g.programa, classe: 'fitxa-grup', dreta: `<small>${esc(g.programa || '')}</small>` });
+      ${canviat ? `<p class="gr-peu"><small>${canviat.nou ? 'Grup creat a l\'app: no és al Gwido.' : `Editat a l'app el ${new Date(canviat.quan).toLocaleDateString('ca')}: aquests canvis no són al Gwido.`}</small></p>` : ''}`, { programa: g.programa, classe: 'fitxa-grup', dreta: `<small>${esc(g.programa || '')}</small>` });
 }
 // Resum: llistats de professorat, aules, grups, alumnat i equips, i avisos
 function vistaResum(main, M, refresca) {

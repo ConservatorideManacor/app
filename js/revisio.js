@@ -1,6 +1,6 @@
 import { esc, isoDia, dataLocal, dataCurta, confirma, toast, avisa, nomGrup } from './util.js';
 import { carregaModel, conflictes, DIES, hhmm, senseHorarisServidor, finestraCopia, oblidaUnCanvi } from './horaris.js';
-import { canvisPerduts } from './canvisgrup.js';
+import { canvisPerduts, grupsRepetits } from './canvisgrup.js';
 import { carrega as carregaAssistencia, MARQUES } from './assistencia.js';
 import { ambServidor, perfil, fitxes } from './servidor.js';
 
@@ -57,6 +57,9 @@ function delsGrups(M) {
       explica: 'Alguna classe del grup no té aula assignada.',
       files: grups.filter(g => g.sessions.some(s => !s.espaiId)).sort(per)
         .map(g => `${aGrup(g)} · ${g.sessions.filter(s => !s.espaiId).map(quan).join(', ')}`) },
+    { clau: 'repetits', apartat: 'Grups', titol: 'Grups creats a l\'app que també són al Gwido',
+      explica: 'S\'assemblen pel títol o per l\'horari. Si són el mateix, obriu el de l\'app, clicau «Edita» i esborrau-lo o posau-li data final.',
+      files: grupsRepetits(M.d).filter(([a, b]) => M.grups[a] && M.grups[b]).map(([a, b]) => `${aGrup(M.grups[a])} · a l'app, i ${aGrup(M.grups[b])} · al Gwido`) },
     { clau: 'solapaments', apartat: 'Horaris', titol: 'Solapaments d\'aula, professor o alumne',
       explica: 'Dues classes a la mateixa hora amb la mateixa aula, el mateix professor o el mateix alumne. No compten les classes conjuntes. Mentre dura una substitució, les classes del titular compten com a classes del substitut.',
       files: confs.map(c => `<span class="tag">${TIPUS_CONF[c.tipus]}</span> <b>${c.tipus === 'professor' ? aProf(M, c.clau) : c.tipus === 'alumne' ? aAlumne(c.clau, c.nom) : esc(c.nom)}</b> · ${quan(c.a)}: ${nomSessio(c.a)} i ${nomSessio(c.b)}`) },
