@@ -353,7 +353,7 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
   scrollTo(0, 0);
   const clicada = sessio && $(`[data-sessio="${CSS.escape(sessio)}"] select`, cont);
   (clicada || f.elements[crea ? v.programa ? 'assignatura' : 'programa' : 'nomVisible']).focus({ preventScroll: true });
-  clicada?.closest('fieldset').scrollIntoView({ block: 'center' });
+  if (clicada) clicada.closest('fieldset').scrollIntoView({ block: 'center' });
 }
 
 /* Una sessió sense grup: tutoria, taller, assaig, reunió… Els mateixos quadres, només amb el que té.
