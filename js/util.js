@@ -32,7 +32,7 @@ export async function dades(nom) {
     // El nom i el programa de cada grup es poden canviar a Configuració → Grups
     if (nom === 'grups') cache[nom].then(g => { for (const k in GRUPS_CONFIG) delete GRUPS_CONFIG[k]; for (const x of g?.grups || []) if (x.nomVisible || x.programa) GRUPS_CONFIG[x.id] = x; }).catch(() => {});
     // Els colors de cada programa a l'horari del professor (Configuració → Opcions)
-    if (nom === 'opcions') cache[nom].then(o => { for (const k in COLORS_CONFIG) delete COLORS_CONFIG[k]; Object.assign(COLORS_CONFIG, o?.colorsProgrames || {}); activitats = activitatsDe(o); }).catch(() => {});
+    if (nom === 'opcions') cache[nom].then(o => { for (const k in COLORS_CONFIG) delete COLORS_CONFIG[k]; Object.assign(COLORS_CONFIG, o?.colorsProgrames || {}); activitats = activitatsDe(o); tipusHores = tipusHoresDe(o); }).catch(() => {});
     if (nom === 'ensenyaments') cache[nom].then(e => Object.assign(NOMS_ITINERARIS, e?.nomsItineraris || {})).catch(() => {});
   }
   return cache[nom];
@@ -84,16 +84,17 @@ export function dataCurta(iso) {
 }
 
 // Finestres pròpies en lloc de confirm() i alert() del navegador.
-// confirma(text, { ok: 'Esborra', perill: true }) → Promise<boolean>; avisa(text) → Promise<void>
-function finestra(text, { titol = '', ok = 'D\'acord', cancel = null, perill = false } = {}) {
+// confirma(text, { ok: 'Esborra', perill: true }) → Promise<boolean> ('altre' si es pitja el tercer botó, { altre: 'text' }); avisa(text) → Promise<void>
+function finestra(text, { titol = '', ok = 'D\'acord', cancel = null, altre = '', perill = false } = {}) {
   return new Promise(resol => {
     const d = document.createElement('dialog');
     d.className = 'avis';
     const linies = String(text).split('\n').map(l => l.trim() ? `<p>${esc(l)}</p>` : '').join('');
     d.innerHTML = `<div class="avis-cos">${titol ? `<h2>${esc(titol)}</h2>` : ''}${linies}</div>
-      <div class="avis-botons">${cancel ? `<button type="button" class="btn btn-ghost" data-no>${esc(cancel)}</button>` : ''}<button type="button" class="btn${perill ? ' btn-perill' : ''}" data-si>${esc(ok)}</button></div>`;
+      <div class="avis-botons">${cancel ? `<button type="button" class="btn btn-ghost" data-no>${esc(cancel)}</button>` : ''}${altre ? `<button type="button" class="btn btn-ghost" data-altre>${esc(altre)}</button>` : ''}<button type="button" class="btn${perill ? ' btn-perill' : ''}" data-si>${esc(ok)}</button></div>`;
     const tanca = v => { d.close(); d.remove(); resol(v); };
     d.querySelector('[data-si]').onclick = () => tanca(true);
+    if (altre) d.querySelector('[data-altre]').onclick = () => tanca('altre');
     const no = d.querySelector('[data-no]'); if (no) no.onclick = () => tanca(false);
     d.addEventListener('cancel', e => { e.preventDefault(); tanca(false); });
     document.body.append(d);
@@ -176,6 +177,17 @@ export const ACTIVITATS_PER_DEFECTE = ['Taller de canyes'];
 let activitats = ACTIVITATS_PER_DEFECTE;
 // Les de Configuració → Opcions. La Roda hi podia ser d'abans: ja no n'és cap
 export const activitatsDe = opcions => (opcions?.activitatsPuntuals || ACTIVITATS_PER_DEFECTE).filter(a => !esRoda(a));
+/* Hores no lectives del professorat (tutories, guàrdies…): els tipus es canvien a Configuració → Opcions. A l'hora de
+ * triar-ne un, les activitats puntuals també hi són. */
+export const TIPUS_HORES_PER_DEFECTE = ['Tutoria', 'Assaig', 'Reunió', 'Gestió', 'Guàrdia'];
+let tipusHores = TIPUS_HORES_PER_DEFECTE;
+export const tipusHoresDe = opcions => opcions?.horesNoLectives || TIPUS_HORES_PER_DEFECTE;
+export const llistaTipusHores = () => [...new Set([...tipusHores, ...activitats])];
+// «Tutoria - Nom», però també «Tutoria/Nom»
+export const tipusHora = titol => {
+  const t = normalitza(titol).trim(), l = llistaTipusHores();
+  return quinNom(titol, l) || l.find(n => { const m = normalitza(n); return m && t.startsWith(m) && !/^[a-z0-9]/.test(t.slice(m.length)); }) || '';
+};
 // Quin d'aquests noms és («Roda (1)», «Iniciació a la música - roda», «Taller de canyes - Nom»…), o '' si no n'és cap
 function quinNom(text, noms) {
   const trossos = normalitza(text).split(/\s+[-·]\s+/).map(t => t.trim());

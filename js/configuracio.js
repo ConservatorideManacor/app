@@ -1,5 +1,5 @@
 import { marcaProf } from './professorat.js';
-import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, grupsApp, quadreBloc, ACTIVITATS, RODA, activitatsDe } from './util.js';
+import { $, $$, esc, ORDRE_PROGRAMES, nomGrup, dades, oblidaDades, posaFontConfig, store, aplicaColorCentre, COLOR_PER_DEFECTE, COLORS_PROGRAMES, confirma, avisa, demana, toast, nomItinerari, normalitza, fitxa, grupsApp, quadreBloc, ACTIVITATS, RODA, tipusHoresDe, activitatsDe } from './util.js';
 import { gestioAlumnat } from './alumnat.js';
 import { resumErrors } from './revisio.js';
 import { ambServidor, perfil, configServidor, fitxes } from './servidor.js';
@@ -416,6 +416,8 @@ const EDITORS = {
       'A l\'horari de cada professor, la franja de cada alumne o grup surt del color del seu programa (Música a mida d\'un color, Ensenyaments professionals d\'un altre…).')}
     ${targeta('Activitats puntuals', `<div class="form"><label class="full">Una per línia<textarea data-c="activitatsPuntuals" data-t="linies" rows="3">${esc(activitatsDe(d).join('\n'))}</textarea></label></div>`,
       'El que es fa de tant en tant i no és cap assignatura ni de cap programa. Surt a l\'horari amb el seu nom, i a part a les fitxes.')}
+    ${targeta('Hores no lectives', `<div class="form"><label class="full">Un tipus per línia<textarea data-c="horesNoLectives" data-t="linies" rows="5">${esc(tipusHoresDe(d).join('\n'))}</textarea></label></div>`,
+      'Els tipus que es poden triar en afegir hores no lectives a un professor. Les activitats puntuals també hi surten.')}
     ${targeta('Qui pot editar els horaris', `<div class="form">${camp(d, 'editenHoraris', 'Poden canviar horaris', 'select', { full: true, op: [['admin', 'Només l\'equip directiu'], ['admin-professor', 'L\'equip directiu i cada professor els dels seus grups']] })}</div>`
       + suposicio('ara mateix el servidor només deixa canviar horaris a l\'equip directiu. Si triau «cada professor», caldrà canviar els permisos del servidor (us ho demanaré abans).'))}
     ${targeta('Contrasenyes', `<div class="form">${camp(d, 'caducitatContrasenya', 'Caduquen cada (dies, 0 = no caduquen mai)', 'num', { min: 0, pas: 1 })}${camp(d, 'llargadaContrasenya', 'Llargada mínima', 'num', { min: 6, pas: 1 })}</div>`

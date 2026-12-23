@@ -1278,3 +1278,24 @@ a.pt-k:hover { transform: translateY(-1px); }
   .filtres > summary { align-items: center; }
   .filtres > summary span small { display: block; margin-left: 0; }
 }
+
+/* Hores no lectives del professor: cada línia és un botó sencer que l'obre */
+.hores-nl { margin-top: 20px; }
+.hores-nl .quadre-cap { align-items: center; }
+.hores-nl .quadre-cap .btn { min-height: 44px; }
+.hores-nl.buit .quadre-cos { display: none; }
+.hores-nl:not(.buit) .quadre-cos { padding-block: 8px; }
+.hores-nl ul { list-style: none; margin: 0; padding: 0; }
+.hores-nl li + li { border-top: 1px solid var(--line); }
+.hn-llista button { display: block; width: calc(100% + 24px); min-height: 44px; margin: 0 -12px; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.hn-llista button:hover { background: var(--surface-2); }
+.hores-nl li strong { display: block; font-size: .95rem; font-weight: 600; }
+.hores-nl li span { display: block; font-size: .875rem; color: var(--ink-2); }
+.hores-nl li span::first-letter { text-transform: uppercase; }
+.hn-llevades { border-top: 1px solid var(--line); font-size: .875rem; color: var(--ink-3); }
+.hn-llevades:first-child { border-top: 0; }
+.hn-llevades summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.hn-llevades summary::before { content: "▸"; margin-right: 6px; }
+.hn-llevades[open] summary::before { content: "▾"; }
+.hn-llevades li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 8px 0; }
+.hn-llevades .link { min-height: 44px; font-size: .875rem; }

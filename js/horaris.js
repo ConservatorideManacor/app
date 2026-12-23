@@ -1,8 +1,8 @@
 import { $, $$, esc, dades, modal, toast, descarrega, normalitza, isoDia, dataLocal, nomGrup, colorPrograma, deColor, quadreBloc, textSobre, ORDRE_PROGRAMES, confirma, avisa, copia, dataLlarga, dataCurta, fitxa, ACTIVITATS, RODA, activitatDe, nomEquip } from './util.js';
 import { generaICS } from './ics.js';
 import { nCada, textCada, tocaSetmana, coincideixen, mateixCicle, senseSaber } from './setmanes.js';
-import { canviaUnGrup, esborraNou, posaCanvis, perATothom, teCanvis, canviaNoLectives, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
-import { editaGrup, editaSessio } from './editagrup.js';
+import { canviaUnGrup, esborraNou, posaCanvis, perATothom, teCanvis, canviaNoLectives, afegeixNoLectiva, llevaNoLectives, tornaNoLectiva, llevadesNL, posaCanvisNL, titolNL, clauNL, canvisPerduts, oblidaCanvi } from './canvisgrup.js';
+import { editaGrup, editaSessio, creaSessio } from './editagrup.js';
 import { desaGrupsApp } from './configuracio.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
 import { correuDe } from './accionsalumnat.js';
@@ -80,6 +80,9 @@ export const copiaHoraris = {
 export const canviaGrup = (grupId, canvis, progres) => canviaCopia(d => canviaUnGrup(d, grupId, canvis), progres);
 export const esborraGrup = (grupId, progres) => canviaCopia(d => esborraNou(d, grupId), progres);
 export const canviaSessions = (claus, camps, progres) => canviaCopia(d => canviaNoLectives(d, claus, camps), progres);
+export const afegeixSessio = (camps, progres) => canviaCopia(d => afegeixNoLectiva(d, camps), progres);
+export const llevaSessions = (claus, progres) => canviaCopia(d => llevaNoLectives(d, claus), progres);
+export const tornaSessio = clau => canviaCopia(d => tornaNoLectiva(d, clau));
 export const oblidaUnCanvi = (clau, sessio) => canviaCopia(d => oblidaCanvi(d, clau, sessio));
 async function canviaCopia(canvia, progres = () => {}) {
   if (ambServidor && (await perfil())?.rol !== 'admin') throw new Error('Només l\'equip directiu pot canviar els horaris.');
@@ -210,9 +213,9 @@ export async function carregaModel() {
       const titol = titolNL(s, esp);
       const esEquip = !!equips[n.id];
       sessions.push({
-        id: 'n' + (s.clau || clauNL(n, s)) + n.id, tipus: 'nl', cat: 'nl', titol, clau: s.clau || clauNL(n, s), esAct: s.act ?? !!activitatDe(titol), cada: nCada(c.find(x => /^cada /.test(x))), toca: dmy(s.toca), dia, ini: minuts(hi), fi: minuts(hf),
+        id: 'n' + (s.clau || clauNL(n, s)) + n.id, tipus: 'nl', cat: 'nl', titol, clau: s.clau || clauNL(n, s), que: s.que && s.que !== '-' ? s.que : '', esAct: s.que ? !!activitatDe(s.que) : s.act ?? !!activitatDe(titol), cada: nCada(c.find(x => /^cada /.test(x))), toca: dmy(s.toca), dia, ini: minuts(hi), fi: minuts(hf),
         espaiId: s.espaiId && s.espaiId !== '28' ? s.espaiId : '',
-        profId: !esEquip && n.tipus === 'equip' ? n.id : '', equipId: esEquip ? n.id : '',
+        profId: !esEquip && n.tipus === 'equip' ? profs[n.id]?.id || n.id : '', equipId: esEquip ? n.id : '',
         gestor: n.tipus === 'gestor' ? n.etiqueta.replace(/\s*\(.*\)$/, '') : '',
         des: dmy(c.find(x => /^des del/.test(x))), fins: dmy(c.find(x => /^fins/.test(x))), alumnes: [],
       });
@@ -486,7 +489,7 @@ export function obreSessio(s, tipus, M, iso = '') {
   const alumnes = [...new Set([s, ...junts].flatMap(x => x.alumnes))].map(id => M.alumnes[id]).filter(Boolean).sort((a, b) => a.nom.localeCompare(b.nom));
   const g2 = enllacGoogleSessio(s, tipus, M);
   modal(`
-    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(CATS[s.esAct ? 'act' : s.cat])}</span>`}</div>
+    <div class="ses-tags">${g?.programa ? `<span class="tag cat-tag prg" style="--pc:${colorPrograma(g.programa)}">${esc(g.programa)}</span>` : ''}${['act', 'roda'].includes(s.cat) ? '' : `<span class="tag cat-tag cat-${s.cat}">${esc(s.que || CATS[s.esAct ? 'act' : s.cat])}</span>`}</div>
     <h2 style="margin:.4em 0 .2em">${esc(titolSessio(s))}</h2>
     <p class="muted" style="margin:0 0 12px">${DIES[s.dia]}, de ${hhmm(s.ini)} a ${hhmm(s.fi)} · ${textCada(s.cada)}${s.des ? ` des del ${s.des.split('-').reverse().join('/')}` : ''}${s.fins ? ` fins al ${s.fins.split('-').reverse().join('/')}` : ' fins a final de curs'}${s.cada > 1 && s.toca ? `<br>${(l => l.length ? `Pròximes dates: ${l.join(', ')}` : 'Aquest curs ja no es fa més')(proximes(s, M).map(diaMes))}` : ''}</p>
     <div class="table-wrap"><table><tbody>
@@ -704,6 +707,7 @@ function vistaUn(main, M, tipus, id, refresca) {
     ${meus.length ? `<details class="note warn hg-solapa"><summary><strong>${meus.length === 1 ? 'Hi ha 1 solapament' : `Hi ha ${meus.length} solapaments`}</strong></summary><ul>${meus.map(c => `<li>${DIES[c.a.dia].charAt(0).toUpperCase() + DIES[c.a.dia].slice(1)} a les ${hhmm(Math.max(c.a.ini, c.b.ini))}: ${esc(titolSessio(c.a))} i ${esc(titolSessio(c.b))} (${c.tipus === 'espai' ? 'mateixa aula' : c.tipus === 'professor' ? 'mateix professor' : 'mateix alumne'})</li>`).join('')}</ul></details>` : ''}
     ${fixa ? '' : navSetmana()}
     ${sess.length ? graella(sess, tipus, M, setmana, { conflictes: meus, plantilla: fixa }) + llegendaProgrames(sess) : fora ? classesCobertes(M, id) : `<div class="card empty">No hi ha cap sessió programada.</div>`}
+    ${!fora && ['professor', 'equip'].includes(tipus) ? quadreHores(M, tipus, id, sess) : ''}
     ${tipus === 'professor' ? '<div data-fitxa-prof class="fitxa-prof-sota"></div>' : ''}
     ${tipus === 'grup' ? '<div data-assistencia></div>' : ''}
     ${grupsAssig.length ? perPrograma(grupsAssig, M) : ''}`;
@@ -731,8 +735,43 @@ function vistaUn(main, M, tipus, id, refresca) {
   });
   const ass = $('[data-assistencia]', main);
   if (ass) seccioAssistencia(ass, M, tipus, id);
+  lligaHores(main, M, `${tipus === 'equip' ? 'e' : 'p'}:${id}`, sess, refresca);
   const fp = $('[data-fitxa-prof]', main);
   if (fp) fitxaProfessor(fp, M, M.profs[id]?.id || id, sess, refresca).catch(e => console.warn('Fitxa del professor:', e));
+}
+
+/* ---------- Hores no lectives ----------
+ * Tutories, assajos, guàrdies, tallers…: tot el que no és classe, en un sol lloc per veure-ho, afegir-ne i (en pitjar-ne
+ * una) editar-la o llevar-la. Les del Gwido que s'han llevat a l'app es poden recuperar des d'aquí mateix. */
+const filaHora = (M, titol, x) => `<strong>${esc(titol)}</strong><span>${[`${x.dia} ${x.inici}–${x.final}`, M.espais[x.espaiId]?.nom || 'Sense aula', x.cada > 1 && textCada(x.cada), x.periode].filter(Boolean).map(esc).join(' · ')}</span>`;
+const llistaLlevades = l => l.length ? `<details class="hn-llevades"><summary>${l.length === 1 ? '1 llevada' : `${l.length} llevades`}</summary><ul>${l.map(x => `<li><div>${x.fila}</div><button type="button" class="link" data-torna-hora="${esc(x.clau)}">Torna-la a posar</button></li>`).join('')}</ul></details>` : '';
+function quadreHores(M, tipus, id, sess) {
+  const edita = potEditar(), avui = isoDia(new Date()), ex = tipus === 'professor' && M.profs[id]?.ex;
+  const l = sess.filter(s => s.tipus === 'nl' && !(s.fins && s.fins < avui)).sort((a, b) => a.dia - b.dia || a.ini - b.ini);
+  const persona = o => M.profs[o.id]?.id || o.id;
+  const seva = o => tipus === 'equip' ? o.id === id : !M.equips[o.id] && o.tipus === 'equip' && [persona(o), M.quiFa(persona(o))].includes(id);
+  const llevades = edita ? llevadesNL(M.d).filter(x => x.de.some(seva)).map(x => ({ clau: x.clau, fila: filaHora(M, x.titol, x) })) : [];
+  if (!l.length && !llevades.length && (!edita || ex)) return '';
+  const files = l.map(s => filaHora(M, s.titol, { dia: DIES[s.dia], inici: hhmm(s.ini), final: hhmm(s.fi), espaiId: s.espaiId, cada: s.cada,
+    periode: [s.des > avui && `des del ${dataCurta(s.des)}`, s.fins && s.fins < M.curs.fi && `fins al ${dataCurta(s.fins)}`].filter(Boolean).join(' ') }));
+  return quadreBloc('Hores no lectives', `${l.length ? `<ul class="hn-llista">${files.map((f, i) => `<li><button type="button" data-hora="${esc(l[i].id)}">${f}</button></li>`).join('')}</ul>` : ''}${llistaLlevades(llevades)}`,
+    { classe: `hores-nl${l.length || llevades.length ? '' : ' buit'}`, dreta: edita && !ex ? '<button type="button" class="btn btn-ghost btn-sm" data-nova-hora>+ Afegir</button>' : '' });
+}
+// Les de gestió no són de cap professor ni equip: si se'n lleva cap, es recupera a la portada d'Horaris
+function llevadesGestio(M) {
+  const l = potEditar() ? llevadesNL(M.d).filter(x => x.de.every(o => o.tipus === 'gestor')) : [];
+  return l.length ? quadreBloc('Hores no lectives', llistaLlevades(l.map(x => ({ clau: x.clau, fila: filaHora(M, x.titol, x) }))), { classe: 'hores-nl' }) : '';
+}
+function lligaHores(main, M, qui, sess, refresca) {
+  const torna = async () => { await refresca(); const b = $('.hores-nl [data-nova-hora]', main); b?.scrollIntoView({ block: 'center' }); b?.focus({ preventScroll: true }); };
+  $$('[data-hora]', main).forEach(b => { b.onclick = () => { const s = sess.find(x => x.id === b.dataset.hora); if (potEditar()) editaSessio(main, M, s, torna); else obreSessio(s, 'professor', M); }; });
+  const nova = $('[data-nova-hora]', main);
+  if (nova) nova.onclick = () => creaSessio(main, M, qui, torna);
+  $$('[data-torna-hora]', main).forEach(b => { b.onclick = async () => {
+    b.disabled = true;
+    try { await tornaSessio(b.dataset.tornaHora); toast('Tornada a posar'); await refresca(); $('.hores-nl', main)?.scrollIntoView({ block: 'center' }); }
+    catch (e) { console.error(e); b.disabled = false; avisa(`No s'ha pogut tornar a posar: ${e.message}`); }
+  }; });
 }
 
 // Titular de baixa: en lloc de l'horari, qui li fa ara les classes i les tutories
@@ -926,7 +965,9 @@ function vistaResum(main, M, refresca) {
       </div>
       <div data-llista>${taula(pestanya)}</div>
       <p class="muted" style="font-size:.8rem;margin:10px 0 0" data-nota-pest>${pestanya === 'espai' ? 'Percentatge d\'ocupació de cada dia sobre la franja en què hi ha classes a l\'edifici.' : ''}</p>
-    </div>`;
+    </div>
+    ${llevadesGestio(M)}`;
+  lligaHores(main, M, '', [], refresca);
   lligaComuns(main, M, refresca, () => ({ nom: 'centre', sess: [] }), 'professor');
   const filtra = () => {
     const q = normalitza($('[data-cerca-horaris]', main).value);

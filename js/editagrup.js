@@ -1,13 +1,13 @@
 /* Edita un grup, o una sessió sense grup (només equip directiu)
  * Els mateixos quadres de la pàgina, amb camps en lloc de dades i un sol «Desa». El que canvia es guarda a l'app damunt
  * el valor del Gwido (js/canvisgrup.js); cada camp diferent diu què hi ha al Gwido i permet tornar-hi. */
-import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, avisa, toast, activitatDe } from './util.js';
+import { $, $$, esc, dades, normalitza, isoDia, quadreBloc, ORDRE_PROGRAMES, confirma, avisa, toast, activitatDe, tipusHora, llistaTipusHores } from './util.js';
 import { clauNL, dadesNL, idNou, esquelet } from './canvisgrup.js';
 import { nCada, textCada, TEXT_FESTIU } from './setmanes.js';
 import { ambServidor, fitxes } from './servidor.js';
 import { noHiEs, marcaProf, nomsSubstituts } from './professorat.js';
 import { carrega as carregaAssistencia, oblidaAssistencia } from './assistencia.js';
-import { canviaGrup, esborraGrup, assigCurta, canviaSessions, hhmm, minuts, solapen, titolSessio, proximes, diaMes, DIES } from './horaris.js';
+import { canviaGrup, esborraGrup, assigCurta, canviaSessions, afegeixSessio, llevaSessions, hhmm, minuts, solapen, titolSessio, proximes, diaMes, DIES } from './horaris.js';
 
 let pendent = false; // hi ha canvis sense desar?
 export const edicioPendent = () => pendent;
@@ -358,28 +358,35 @@ export async function editaGrup(main, M, g, surt, sessio = '') {
 
 /* Una sessió sense grup: tutoria, taller, assaig, reunió… Els mateixos quadres, només amb el que té.
  * s: la sessió del model. Si la fa un substitut, el que s'edita és el que hi ha a nom del titular. */
+export const creaSessio = (main, M, qui, surt) => editaSessio(main, M, { crea: qui }, surt);
 export function editaSessio(main, M, s, surt) {
   const { op, optsAula, optsQui, nomQui, nomAula, quan, dates, camps, posaPeriode, triaCada } = opcions(M);
   // El Gwido pot tenir la mateixa a nom del titular i del substitut: es canvien totes dues i així continuen sent una
-  const base = [s.id, ...(s.fos || [])].map(id => M.base.find(x => x.id === id)).filter(x => x?.tipus === 'nl'), claus = base.map(x => x.clau);
+  const crea = s.crea;
+  const base = crea ? [] : [s.id, ...(s.fos || [])].map(id => M.base.find(x => x.id === id)).filter(x => x?.tipus === 'nl'), claus = base.map(x => x.clau);
   const dos = base.length > 1, clau = claus.at(-1), canvi = M.d.canvisNL?.[clau];
-  const es = (n, x) => 'n' + (x.clau || clauNL(n, x)) + n.id === base.at(-1).id, on = M.d.noLectives.find(n => n.sessions.some(x => es(n, x)));
-  const { sessions, ...de } = on, crua = sessions.find(x => es(on, x));
+  const propi = crea || !!canvi?.nou; // creada a l'app: no té res amb què comparar
+  const es = (n, x) => 'n' + (x.clau || clauNL(n, x)) + n.id === base.at(-1).id, on = !crea && M.d.noLectives.find(n => n.sessions.some(x => es(n, x)));
+  const { sessions, ...de } = on || {}, crua = sessions?.find(x => es(on, x));
   const qui = o => o.tipus === 'gestor' ? 'g:' + o.id : M.equips[o.id] ? 'e:' + o.id : 'p:' + (M.profs[o.id]?.id || o.id);
-  const forma = x => ({ titol: x.titol, act: x.act ?? null, dia: x.dia, inici: x.inici, final: x.final, espaiId: x.espaiId, qui: qui(x.de), des: isoDe(x.des), fins: isoDe(x.fins), cada: x.cada, toca: isoDe(x.toca) });
-  const ini = forma(dadesNL(de, crua, M.d)), gw = canvi ? forma(dadesNL(canvi.gwido.de, canvi.gwido.s, M.d)) : ini, v = { ...ini };
-  // Si és activitat puntual ho diu el títol (Configuració → Opcions), llevat que aquí es digui una altra cosa
-  const esAct = x => x.act ?? !!activitatDe(x.titol), tipus = x => esAct(x) ? 'act' : 'nl';
-  const TIPUS = { nl: 'Tutoria, assaig o reunió', act: 'Activitat puntual' };
-  main.innerHTML = `<div class="page-head"><div><span class="eyebrow"><a href="#/horaris">Horaris</a> · sessió · edició</span><h1>${esc(s.titol)}</h1>
-      <p class="muted" style="font-size:.85rem">Els canvis es queden a l'app: no van al Gwido.</p></div></div>
+  const forma = x => ({ titol: x.titol, que: x.que || '', act: x.act ?? null, dia: x.dia, inici: x.inici, final: x.final, espaiId: x.espaiId, qui: qui(x.de), des: isoDe(x.des), fins: isoDe(x.fins), cada: x.cada, toca: isoDe(x.toca) });
+  const ini = crea ? { titol: '', que: '', act: null, dia: '', inici: '', final: '', espaiId: '', qui: crea, des: iniciNova(M), fins: '', cada: 1, toca: '' } : forma(dadesNL(de, crua, M.d)), gw = canvi && !propi ? forma(dadesNL(canvi.gwido.de, canvi.gwido.s, M.d)) : ini, v = { ...ini };
+  // El tipus (Configuració → Opcions) el sol dir el títol («Tutoria - …»); si no, es guarda a part. «-»: cap de la llista
+  const ALTRES = '-', tipusDe = x => x.que || tipusHora(x.titol) || (x.act && activitatDe(x.titol)) || ALTRES, nomTipus = t => t === ALTRES ? 'Altres' : t;
+  const tIni = crea ? llistaTipusHores()[0] || ALTRES : tipusDe(ini), tGw = tipusDe(gw);
+  let t = tIni, triat = false, mostraFalten = !crea; // el tipus l'ha triat qui edita; s'ha provat de desar amb coses que falten
+  const elTitol = () => v.titol.trim() || (t === ALTRES ? '' : t);
+  // El que es desa: el tipus, només si no el diu el títol
+  const net = () => { const titol = elTitol(); return { ...v, titol, que: t === (tipusHora(titol) || ALTRES) ? '' : t, act: t === tIni ? v.act : null }; };
+  main.innerHTML = `<div class="page-head"><div><span class="eyebrow">${crea ? esc(nomQui(crea)) : '<a href="#/horaris">Horaris</a> · sessió · edició'}</span><h1>${crea ? 'Afegir hores no lectives' : esc(s.titol)}</h1>
+      <p class="muted" style="font-size:.85rem">${propi ? 'Només és a l\'app: no va al Gwido.' : 'Els canvis es queden a l\'app: no van al Gwido.'}</p></div></div>
     <form class="gr-edita" data-f novalidate>
     ${quadreBloc('Dades', `<div class="gr-camps gr-fitxa">
-      <label class="mig">Títol<input type="text" data-k="titol" value="${esc(v.titol)}" autocomplete="off" maxlength="120"><small class="gr-gw" data-gw="titol" hidden></small></label>
-      <label class="mig">Tipus<select data-k="tipus">${Object.entries(TIPUS).map(([k, n]) => op(k, n, tipus(v))).join('')}</select><small class="gr-gw" data-gw="tipus" hidden></small></label>
+      <label class="mig">Tipus<select data-k="tipus">${[...new Set([...llistaTipusHores(), t, tGw, ALTRES])].map(k => op(k, nomTipus(k), t)).join('')}</select><small class="gr-gw" data-gw="tipus" hidden></small></label>
+      <label class="mig">Títol<input type="text" data-k="titol" value="${esc(v.titol)}" placeholder="Opcional" autocomplete="off" maxlength="120"><small class="gr-gw" data-gw="titol" hidden></small></label>
       <div class="avis-sessio" data-avis-dades></div></div>`)}
     ${quadreBloc('Professor i horari', `<div class="gr-camps">
-      <label>Dia<select data-k="dia">${DIES.map(d => op(d, d, v.dia)).join('')}</select></label>
+      <label>Dia<select data-k="dia">${v.dia ? '' : op('', '—', '')}${DIES.map(d => op(d, d, v.dia)).join('')}</select></label>
       <label>Comença<input type="time" step="300" data-k="inici" value="${esc(v.inici)}"></label>
       <label>Acaba<input type="time" step="300" data-k="final" value="${esc(v.final)}"></label>
       <label class="llarg">Aula<select data-k="espaiId">${optsAula(v.espaiId)}</select></label>
@@ -387,36 +394,49 @@ export function editaSessio(main, M, s, surt) {
       <div class="avis-sessio" data-avis></div>
       <div class="gr-mes">${camps(v)}</div>
       </div>`)}
-    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>Desa</button></span></div>
+    ${crea ? '' : '<button type="button" class="link gr-esborra" data-lleva>Lleva aquesta sessió</button>'}
+    <div class="cfg-barra gr-barra"><small data-estat role="status"></small><span><button type="button" class="btn btn-ghost" data-cancela>Cancel·la</button><button type="button" class="btn" data-desa disabled>${crea ? 'Afegeix' : 'Desa'}</button></span></div>
     </form>`;
   const f = $('[data-f]', main), camp = k => $(`[data-k="${k}"]`, f), boto = $('[data-desa]', f), estat = $('[data-estat]', f);
-  const pinta = () => { for (const k of ['titol', 'dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins', 'cada', 'toca']) camp(k).value = v[k]; camp('tipus').value = tipus(v); };
+  const pinta = () => { for (const k of ['titol', 'dia', 'inici', 'final', 'espaiId', 'qui', 'des', 'fins', 'cada', 'toca']) camp(k).value = v[k]; camp('tipus').value = t; };
   const canvis = () => {
-    const c = {};
-    for (const k in v) if (v[k] !== ini[k]) c[k === 'qui' ? 'de' : k] = v[k] === gw[k] ? null
-      : k === 'titol' ? v[k].trim() : k === 'des' || k === 'fins' || k === 'toca' ? dmyDe(v[k]) : k === 'qui' ? deQui(v[k]) : v[k];
+    const c = {}, n = net();
+    for (const k in n) if (crea || n[k] !== ini[k]) c[k === 'qui' ? 'de' : k] = !propi && n[k] === gw[k] ? null
+      : k === 'des' || k === 'fins' || k === 'toca' ? dmyDe(n[k]) : k === 'qui' ? deQui(n[k]) : n[k];
     return c;
   };
   function deQui(q) {
     const id = q.slice(2);
     return q[0] === 'g' ? { tipus: 'gestor', id, etiqueta: nomQui(q) } : { tipus: 'equip', id, etiqueta: `${nomQui(q)} (${id})` };
   }
+  const sense0 = () => ['dia', 'inici', 'final'].filter(k => !v[k]).map(camp)[0];
+  /* Quines s'han de llevar (null si es cancel·la). La d'un equip és una de sola per a tots. Si el Gwido té la mateixa a nom
+   * d'uns altres professors (una reunió de dos), es demana si també es lleva a ells. */
+  async function quinesLleva() {
+    const nom = `«${s.titol}»`, torna = propi ? 's\'esborrarà i no es podrà recuperar.' : 'deixarà de sortir a l\'app. La podreu recuperar ' + (ini.qui[0] === 'g' ? 'a Horaris i aules, a baix de tot.' : 'des de «Hores no lectives».');
+    if (ini.qui[0] === 'e') return await confirma(`${nom} és de l'equip ${nomQui(ini.qui)}: es llevarà a tots els seus membres. ${torna[0].toUpperCase()}${torna.slice(1)}`, { ok: 'Lleva', perill: true }) ? claus : null;
+    const altres = propi ? [] : M.base.filter(x => x.tipus === 'nl' && x.profId && !claus.includes(x.clau) && x.titol === base.at(-1).titol && ['dia', 'ini', 'fi', 'espaiId'].every(k => x[k] === base.at(-1)[k]));
+    if (!altres.length) return await confirma(`${nom} ${torna}`, { ok: 'Lleva', perill: true }) ? claus : null;
+    const noms = llista(altres.map(x => nomQui('p:' + x.profId)));
+    const r = await confirma(`${nom} també la ${altres.length === 1 ? 'té' : 'tenen'} ${noms}. La voleu llevar a tothom?`, { ok: 'Lleva-la a tothom', altre: `Només a ${nomQui(ini.qui)}`, perill: true });
+    return r === 'altre' ? claus : r ? [...claus, ...altres.map(x => x.clau)] : null;
+  }
   const gwido = (k, dif, text) => {
     const el = $(`[data-gw="${k}"]`, f), html = dif ? `Al Gwido: ${esc(text)} <button type="button" class="link" data-torna="${k}">Torna-hi</button>` : '';
     el.hidden = !dif; if (el.innerHTML !== html) el.innerHTML = html;
   };
   const comprova = () => {
-    const e = [], a = [], h = alesHores(v), sense = !v.titol.trim();
-    $('[data-avis-dades]', f).innerHTML = nota([], sense ? ['Falta el títol.'] : []);
-    camp('titol').setAttribute('aria-invalid', sense);
-    gwido('titol', v.titol !== gw.titol, gw.titol);
-    gwido('tipus', v.act !== gw.act && esAct(v) !== esAct(gw), TIPUS[tipus(gw)].toLowerCase());
-    if (!v.inici || !v.final) e.push('Falten les hores.');
+    const e = [], a = [], h = alesHores(v), sense = !elTitol(), falta = [!v.dia && 'Falta el dia.', !(v.inici && v.final) && 'Falten les hores.'].filter(Boolean).join(' ');
+    $('[data-avis-dades]', f).innerHTML = nota([], sense && mostraFalten ? ['Falta el títol.'] : []);
+    camp('titol').setAttribute('aria-invalid', sense && mostraFalten);
+    gwido('titol', !propi && elTitol() !== gw.titol, gw.titol);
+    gwido('tipus', !propi && t !== tGw, nomTipus(tGw));
+    if (falta) { if (mostraFalten) e.push(falta); }
     else if (h.fi <= h.ini) e.push('L\'hora d\'acabar ha de ser després de la de començar.');
     if (v.des && v.fins && v.fins < v.des) e.push('La data final ha de ser després de la inicial.');
     if (!v.qui) e.push('Triau qui la fa: sense professor ni equip no sortiria a cap horari.');
     const P = v.qui[0] === 'p' && M.profs[v.qui.slice(2)];
-    if (!e.length) {
+    if (!e.length && !falta) {
       const xocs = M.sessions.filter(x => x.id !== s.id && solapen(x, h)), aula = v.espaiId && xocs.find(x => x.espaiId === v.espaiId);
       if (aula) a.push(`${nomAula(v.espaiId)}: a aquesta hora hi ha ${titolSessio(aula)}.`);
       const ara = P && M.quiFa(P.id), x = xocs.find(x => ara ? x.profId === ara : x.equipId && x.equipId === v.qui.slice(2));
@@ -424,23 +444,29 @@ export function editaSessio(main, M, s, surt) {
     }
     if (P && P.substitueix && v.qui !== ini.qui) a.push(`${P.complet || P.nom} hi quedarà també quan acabi la substitució.`);
     const extra = P?.fora ? `<small>Ara la fa ${esc(nomsSubstituts(M, P.id))}.${dos ? ' Al Gwido és a nom de tots dos: el professor no es pot canviar fins que acabi la substitució.' : ''}</small>` : '';
-    const dif = igual(v, gw);
+    const dif = propi ? [] : igual(v, gw);
     const diu = dif.length ? `<small class="gr-gw">Al Gwido: ${esc([dif.some(k => ['dia', 'inici', 'final'].includes(k)) && quan(gw), dif.includes('espaiId') && nomAula(gw.espaiId), dif.includes('qui') && nomQui(gw.qui), (dif.includes('des') || dif.includes('fins')) && (dates(gw) || 'tot el curs'), diuCada(dif, gw)].filter(Boolean).join(' · '))} <button type="button" class="link" data-torna="horari">Torna-hi</button></small>` : '';
     // Sense número del Gwido no es pot assegurar que en una còpia nova es torni a trobar
-    const avis = clau[0] === '~' ? '<small class="gr-gw">El Gwido no dona cap número a aquesta sessió. Si allà en canvien el dia, l\'hora o el títol, l\'app no la reconeixerà i us ho dirà a «Errors de dades».</small>' : '';
+    const avis = clau?.[0] === '~' ? '<small class="gr-gw">El Gwido no dona cap número a aquesta sessió. Si allà en canvien el dia, l\'hora o el títol, l\'app no la reconeixerà i us ho dirà a «Errors de dades».</small>' : '';
     $('[data-avis]', f).innerHTML = nota(a, e) + extra + diu + avis;
     posaPeriode(f, v);
-    pendent = Object.keys(canvis()).length > 0;
-    boto.disabled = !pendent || sense || e.length > 0;
-    estat.textContent = sense || e.length ? 'Hi ha dades per corregir.' : '';
+    const mal = sense || !!falta || e.length > 0;
+    pendent = crea ? !!(v.titol || v.dia || v.inici || v.espaiId) : Object.keys(canvis()).length > 0;
+    boto.disabled = !crea && (!pendent || mal);
+    estat.textContent = mal && mostraFalten ? 'Hi ha dades per corregir.' : '';
+    return !mal;
   };
   const llegeix = el => {
     const k = el.dataset.k;
-    if (k === 'tipus') { const act = el.value === 'act'; v.act = act === !!activitatDe(v.titol) ? null : act; return comprova(); }
+    if (k === 'tipus') {
+      if (v.titol.trim() === t) camp('titol').value = v.titol = el.value === ALTRES ? '' : el.value; // un títol que només deia el tipus
+      t = el.value; triat = true;
+      return comprova();
+    }
     // En canviar l'hora d'inici es manté la durada
     if (k === 'inici' && el.value && v.inici && v.final) { const dur = minuts(v.final) - minuts(v.inici); if (dur > 0) camp('final').value = v.final = hhmm(Math.min(minuts(el.value) + dur, 23 * 60 + 55)); }
     if (k === 'cada') triaCada(f, v, el.value); else v[k] = el.value;
-    if (k === 'titol') camp('tipus').value = tipus(v);
+    if (k === 'titol' && !triat) { t = tipusHora(v.titol) || tIni; camp('tipus').value = t; }
     comprova();
   };
   f.addEventListener('input', e => { if (e.target.dataset.k === 'titol') llegeix(e.target); });
@@ -452,17 +478,19 @@ export function editaSessio(main, M, s, surt) {
     if ('torna' in b.dataset) {
       e.preventDefault();
       const k = b.dataset.torna;
-      if (k === 'horari') for (const x of igual(v, gw)) v[x] = gw[x]; else if (k === 'tipus') v.act = gw.act; else v.titol = gw.titol;
+      if (k === 'horari') for (const x of igual(v, gw)) v[x] = gw[x]; else if (k === 'tipus') { t = tGw; v.act = gw.act; triat = true; } else v.titol = gw.titol;
       pinta(); comprova(); camp(k === 'horari' ? 'dia' : k).focus();
       return;
     }
-    if (!('desa' in b.dataset)) return;
-    const tots = $$('input, select, button', f), abans = tots.map(x => x.disabled), c = canvis();
+    const treu = 'lleva' in b.dataset && await quinesLleva();
+    if (!treu && !('desa' in b.dataset)) return;
+    if (!treu) { mostraFalten = true; if (!comprova() || boto.disabled) { (sense0() || $('[aria-invalid=true]', f))?.focus(); return; } }
+    const tots = $$('input, select, button', f), abans = tots.map(x => x.disabled), c = canvis(), diu = x => { estat.textContent = x; };
     tots.forEach(x => { x.disabled = true; });
     try {
-      await canviaSessions(claus, c, t => { estat.textContent = t; });
+      if (treu) await llevaSessions(treu, diu); else if (crea) await afegeixSessio(c, diu); else await canviaSessions(claus, c, diu);
       pendent = false;
-      toast('Sessió desada');
+      toast(treu ? 'Sessió llevada' : crea ? 'Sessió afegida' : 'Sessió desada');
       await surt();
     } catch (err) {
       console.error(err);
@@ -472,5 +500,5 @@ export function editaSessio(main, M, s, surt) {
   };
   comprova();
   scrollTo(0, 0);
-  camp('titol').focus({ preventScroll: true });
+  camp(crea ? 'tipus' : 'titol').focus({ preventScroll: true });
 }

@@ -197,7 +197,9 @@ export function perATothom(d) {
 /* ---------- Sessions sense grup (tutories, tallers, assajos, reunions) ----------
  * Al Gwido no són de cap grup: pengen d'un professor, d'un equip o d'un gestor (d.noLectives) i el seu contingut són les
  * cel·les d'una taula. Els canvis van a «canvisNL», per número de sessió:
- *   { gwido: { de: { tipus, id, etiqueta }, s }, camps: { titol, act, dia, inici, final, espaiId, de, des, fins, cada, toca }, quan } */
+ *   { gwido: { de: { tipus, id, etiqueta }, s }, camps: { titol, que, act, dia, inici, final, espaiId, de, des, fins, cada, toca }, quan }
+ * «que» és el tipus (Tutoria, Guàrdia…) si el títol no el diu. Una de creada a l'app du «nou» i no té «gwido». Una de llevada
+ * du «treta»: no surt enlloc, tampoc amb una còpia nova, i es pot tornar a posar («amb»: les que es van llevar juntes). */
 const CEL_ALTRES = /^des del|^fins|^cada |^en |^A determinar$/;
 // La posició del títol no és fixa: el que no és ni aula, ni dates, ni periodicitat. En una d'editada, titolA diu on és
 export function titolNL(s, espai) {
@@ -209,7 +211,7 @@ export const clauNL = (n, s) => s.sessio ? String(s.sessio) : `~${n.id}|${s.cel[
 const dataDe = (s, re) => /\d{2}\/\d{2}\/\d{4}/.exec(s.cel.find(x => re.test(x)) || '')?.[0] || '';
 export function dadesNL(de, s, d) {
   const [inici = '', final = ''] = (s.cel[1] || '').split(' - ');
-  return { titol: titolNL(s, d.espais.find(e => e.id === s.espaiId)), act: s.act, dia: s.cel[0], inici, final, espaiId: s.espaiId === '28' ? '' : s.espaiId || '', de, des: dataDe(s, /^des del/), fins: dataDe(s, /^fins/), cada: nCada(s.cel.find(x => /^cada /.test(x))), toca: s.toca || '' };
+  return { titol: titolNL(s, d.espais.find(e => e.id === s.espaiId)), act: s.act, que: s.que || '', dia: s.cel[0], inici, final, espaiId: s.espaiId === '28' ? '' : s.espaiId || '', de, des: dataDe(s, /^des del/), fins: dataDe(s, /^fins/), cada: nCada(s.cel.find(x => /^cada /.test(x))), toca: s.toca || '' };
 }
 const igualNL = (a, b) => (a && typeof a === 'object' ? a.tipus + a.id : a ?? '') === (b && typeof b === 'object' ? b.tipus + b.id : b ?? '');
 function treuNL(d, clau) {
@@ -230,8 +232,9 @@ function posaNL(d, { de, s }) {
 function editaNL(clau, { gwido, camps }, d) {
   const v = { ...dadesNL(gwido.de, gwido.s, d), ...camps }, s = gwido.s;
   const cel = [v.dia, `${v.inici} - ${v.final}`, v.titol, textCada(v.cada), ...(v.des ? [`des del dia ${v.des}`] : []), v.fins ? `fins al dia ${v.fins}` : 'fins a final de curs'];
-  return { de: v.de, s: { sessio: s.sessio, espaiId: v.espaiId, cel, titolA: 2, clau, ...(v.toca ? { toca: v.toca } : {}), ...(v.act == null ? {} : { act: v.act }) } };
+  return { de: v.de, s: { sessio: s.sessio, espaiId: v.espaiId, cel, titolA: 2, clau, ...(v.toca ? { toca: v.toca } : {}), ...(v.que ? { que: v.que } : {}), ...(v.act == null ? {} : { act: v.act }) } };
 }
+const posaNova = (d, clau, camps) => posaNL(d, editaNL(clau, { gwido: { de: camps.de, s: { sessio: clau, espaiId: '', cel: ['', '', ''] } }, camps }, d));
 // Els canvis damunt el que diu el Gwido ara; el que ja és igual s'oblida
 function aplicaNL(d, clau, c, gwido) {
   const g = dadesNL(gwido.de, gwido.s, d), camps = Object.fromEntries(Object.entries(c.camps).filter(([k, x]) => !igualNL(x, g[k])));
@@ -243,6 +246,8 @@ function aplicaNL(d, clau, c, gwido) {
 export function posaCanvisNL(d, canvis) {
   const tots = {};
   for (const [clau, c] of Object.entries(canvis || {})) {
+    if (c.nou) { posaNova(d, clau, c.camps); tots[clau] = c; continue; }
+    if (c.treta) { const g = treuNL(d, clau); tots[clau] = { ...c, ...(g ? { gwido: g } : {}), perdut: !g || undefined }; continue; }
     const gwido = treuNL(d, clau), n = gwido ? aplicaNL(d, clau, c, gwido) : c; // si no hi és, es guarda i s'avisa
     if (n) tots[clau] = n;
   }
@@ -255,6 +260,11 @@ export function canviaNoLectives(d, claus, camps) {
   for (const clau of claus) {
     const ara = treuNL(d, clau);
     if (!ara) throw new Error('Aquesta sessió ja no hi és.');
+    if (tots[clau]?.nou) {
+      const c = { ...tots[clau], camps: { ...tots[clau].camps, ...camps }, quan: new Date().toISOString() };
+      posaNova(d, clau, c.camps); tots[clau] = c;
+      continue;
+    }
     const c = tots[clau] || { camps: {} }, nous = { ...c.camps };
     for (const [k, v] of Object.entries(camps)) if (v === null) delete nous[k]; else nous[k] = v;
     const n = aplicaNL(d, clau, { camps: nous, quan: new Date().toISOString() }, c.gwido || ara);
@@ -264,12 +274,53 @@ export function canviaNoLectives(d, claus, camps) {
   return d;
 }
 
+export function afegeixNoLectiva(d, camps) {
+  const clau = idNou();
+  posaNova(d, clau, camps);
+  d.canvisNL = { ...(d.canvisNL || {}), [clau]: { nou: true, camps, quan: new Date().toISOString() } };
+  return d;
+}
+// Una de l'app s'esborra; una del Gwido s'amaga
+export function llevaNoLectives(d, claus) {
+  const tots = { ...(d.canvisNL || {}) };
+  for (const clau of claus) {
+    const ara = treuNL(d, clau), c = tots[clau];
+    if (!ara) throw new Error('Aquesta sessió ja no hi és.');
+    if (c?.nou) delete tots[clau];
+    else tots[clau] = { gwido: c?.gwido || ara, camps: c?.camps || {}, treta: true, ...(claus.length > 1 ? { amb: claus } : {}), quan: new Date().toISOString() };
+  }
+  if (buit(tots)) delete d.canvisNL; else d.canvisNL = tots;
+  return d;
+}
+export function tornaNoLectiva(d, clau) {
+  const tots = { ...(d.canvisNL || {}) };
+  for (const k of tots[clau]?.amb || [clau]) {
+    const c = tots[k];
+    if (!c?.treta || c.perdut) continue;
+    const { treta, amb, perdut, ...net } = c, n = aplicaNL(d, k, net, c.gwido);
+    if (n) tots[k] = n; else delete tots[k];
+  }
+  if (buit(tots)) delete d.canvisNL; else d.canvisNL = tots;
+  return d;
+}
+// Les llevades que es poden recuperar: { clau, de: [de qui eren], …dades }. Les que es van llevar juntes, una sola vegada
+export function llevadesNL(d) {
+  const out = [], fetes = new Set();
+  for (const [clau, c] of Object.entries(d.canvisNL || {})) {
+    if (!c.treta || c.perdut || fetes.has(clau)) continue;
+    for (const k of c.amb || []) fetes.add(k);
+    const de = [clau, ...(c.amb || [])].map(k => d.canvisNL[k]).filter(Boolean).map(x => x.camps.de || x.gwido.de);
+    out.push({ ...dadesNL(c.gwido.de, c.gwido.s, d), ...c.camps, clau, de });
+  }
+  return out;
+}
+
 /* Canvis de l'app que, després de copiar del Gwido, no troben on anar perquè allà el grup o la sessió ja no hi és
  * (o s'ha esborrat i tornat a crear amb un altre número). No es perden: es mostren a «Errors de dades». */
 export function canvisPerduts(d) {
   const out = [], quan = x => [x.dia, x.inici && `${x.inici}${x.final ? '–' + x.final : ''}`].filter(Boolean).join(' ');
   const hiSon = new Set((d.noLectives || []).flatMap(n => n.sessions.map(s => s.clau || clauNL(n, s))));
-  for (const [clau, c] of Object.entries(d.canvisNL || {})) if (!hiSon.has(clau)) {
+  for (const [clau, c] of Object.entries(d.canvisNL || {})) if (!hiSon.has(clau) && !c.nou && !c.treta) {
     const v = { ...dadesNL(c.gwido.de, c.gwido.s, d), ...c.camps };
     out.push({ clau, tipus: 'nl', nom: v.titol, quan: quan(v) });
   }
