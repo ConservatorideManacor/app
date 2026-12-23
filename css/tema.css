@@ -446,8 +446,6 @@ details.card[open] summary { margin-bottom: 8px; }
   .day .franja { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
   .day .ev { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
-/* Pantalles grans: s'aprofita tota l'amplada */
-@media (min-width: 1600px) { main { max-width: 1720px; } }
 /* Fitxa del professor: l'horari assignat primer (compacte) i les dades a sota */
 .hg-plantilla .hg-dia { padding-block: 6px; }
 .hg-plantilla .hb { font-size: .74rem; line-height: 1.2; }
@@ -557,7 +555,6 @@ details.card[open] summary { margin-bottom: 8px; }
 }
 /* Professorat: el nom i, davall, una línia; ni vores ni colors a cada fila. Columnes que es llegeixen cap avall,
  * com un índex: tres si hi caben, dues a la tauleta i una al mòbil */
-.pq { max-width: 1240px; margin-inline: auto; }
 .pq .page-head { align-items: center; min-height: 34px; }
 .pq-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 14px; }
 .pq .pestanyes-seccio { flex: 1 0 auto; margin-bottom: 0; }
@@ -753,7 +750,7 @@ details.card[open] summary { margin-bottom: 8px; }
    ========================================================================== */
 body { font-size: 15px; }
 h1 { font-size: 1.75rem; letter-spacing: -.02em; }
-main { padding: 20px 24px 48px; }
+main { padding: 20px 24px 48px; max-width: none; }
 .page-head { align-items: flex-end; margin-bottom: 20px; }
 .page-head p { font-size: .94rem; margin-top: 4px; }
 .eyebrow { font-size: .875rem; margin-bottom: 4px; }
@@ -796,6 +793,16 @@ td { padding-block: 9px; }
 .usuari-nom { max-width: 320px; font-size: .94rem; font-weight: 700; }
 .usuari-nom small { display: inline; font-size: inherit; font-weight: 600; color: var(--ink-3); }
 .usuari-menu { display: none; }
+
+/* ---------- Amplada màxima ----------
+   En un monitor gran, el menú i el contingut no creixen més de --ample i queden centrats, amb una
+   banda grisa a cada costat: les taules es llegeixen sense haver de recórrer tota la pantalla. */
+:root { --ample: 1553px; --banda: #e2e4ec; } /* 265 del menú + 1240 de contingut + 48 de marges */
+:root[data-theme="dark"] { --banda: #090a15; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --banda: #090a15; } }
+.topbar { padding-inline: max(24px, calc((100% - var(--ample)) / 2 + 24px)); }
+.layout { width: 100%; max-width: var(--ample); margin-inline: auto; background: var(--bg); }
+@media (min-width: 1554px) { body:not(.tancat) { background: var(--banda); } }
 
 /* ---------- Menú ---------- */
 .layout { grid-template-columns: 265px minmax(0, 1fr); min-height: calc(100vh - 66px); }
@@ -1128,6 +1135,7 @@ a.pt-k:hover { transform: translateY(-1px); }
 @media (min-width: 861px) and (min-height: 560px) {
   main:has(> .portada) { padding-bottom: 20px; }
   .portada { height: calc(100dvh - 66px - 20px - 20px); min-height: 480px; }
+  @media (min-height: 1000px) { .portada { height: auto; max-height: calc(100dvh - 66px - 20px - 20px); } .pt-cos { grid-template-rows: minmax(0, 1fr); } }
   .pt-cos { flex: 1; min-height: 0; align-items: stretch; }
   .pt-cos > .card { max-height: 100%; }
 }
