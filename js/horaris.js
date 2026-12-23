@@ -409,8 +409,8 @@ export function graella(sess, tipus, M, setmana, opcions = {}) {
         const { t, sub: lloc } = textos(s, tipus, M), cada = s.cada > 1 && (plantilla || senseSaber(s)) ? textCada(s.cada) : '', sub = [cada, lloc].filter(Boolean).join(' · ');
         const h = y(s.fi) - y(s.ini);
         const prg = opcions.perPrograma !== false && s.tipus === 'l' && s.grup?.programa;
-        return `<button class="hb cat-${s.cat}${prg ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
-          style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${y(s.ini)}px;height:${h - 2}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
+        return `<button class="hb cat-${s.cat}${prg || s.tipus === 'nl' ? ' prg' : ''}${opcions.marca ? opcions.marca(s, iso) : ''} ${h < 20 ? 'curt baix' : h < 32 ? 'curt' : h < 54 ? 'mig' : ''} ${(s.junts || [s]).some(x => conf.has(x.id)) ? 'conflicte' : ''}" data-s="${esc(s.id)}" data-d="${iso}"
+          style="${prg ? `--pc:${colorPrograma(prg)};--pt:${textSobre(colorPrograma(prg))};` : ''}top:${y(s.ini)}px;height:${h - (h < 20 ? 1 : 2)}px;left:calc(${k} * 100% / ${n} + 2px);width:calc(100% / ${n} - 4px)"
           title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${t}${sub ? ' · ' + sub : ''}${prg ? ' · ' + prg : ''}`)}">
           <b>${esc(t)}${cada && h < 32 ? ` <i class="hb-cada">${cada}</i>` : ''}</b>${sub ? `<span>${esc(sub)}</span>` : ''}<small>${hhmm(s.ini)}–${hhmm(s.fi)}</small></button>`;
       }).join('')}
@@ -446,7 +446,7 @@ function perPrograma(gs, M) {
     }).join('')}</div>`;
 }
 // Llegenda dels horaris (professorat, alumnes, grups, aules, assignatures): un color per programa (i les tutories i reunions a part)
-export const llegendaProgrames = sess => `<div class="hg-llegenda">${programesDe(sess).map(p => `<span><i class="prg" style="--pc:${colorPrograma(p)}"></i>${esc(p)}</span>`).join('')}${sess.some(s => s.tipus === 'nl') ? `<span><i class="cat-nl"></i>${CATS.nl}</span>` : ''}</div>`;
+export const llegendaProgrames = sess => `<div class="hg-llegenda">${programesDe(sess).map(p => `<span><i class="prg" style="--pc:${colorPrograma(p)}"></i>${esc(p)}</span>`).join('')}${sess.some(s => s.tipus === 'nl') ? `<span><i class="cat-nl prg"></i>${CATS.nl}</span>` : ''}</div>`;
 
 // ---------- Exportació (.ics) ----------
 const primerDia = (desIso, dia) => { const d = dataLocal(desIso); while ((d.getDay() + 6) % 7 !== dia) d.setDate(d.getDate() + 1); return d; };
@@ -1105,7 +1105,7 @@ function vistaLliures(main, M, refresca) {
           <a href="#/horaris/espai/${encodeURIComponent(f.e.id)}"><strong>${esc(f.e.nom)}</strong>${f.e.capacitat ? ` <small class="muted">${f.e.capacitat}p</small>` : ''}<br><small>${f.ocup.length ? 'Ocupada: ' + f.ocup.map(s => esc(textos(s, 'espai', M).t)).join(', ') : 'Lliure'}</small></a>
           <div class="ll-barra">
             ${plecs}<span class="ll-franja" style="left:${x(est.ini)}%;width:${x(fi) - x(est.ini)}%"></span>
-            ${f.l.map(s => `<button class="cat-${s.cat}${s.tipus === 'l' && s.grup?.programa ? ' prg' : ''}" data-s="${esc(s.id)}" style="${s.tipus === 'l' && s.grup?.programa ? `--pc:${colorPrograma(s.grup.programa)};` : ''}left:${x(Math.max(s.ini, T0))}%;width:${x(Math.min(s.fi, T1)) - x(Math.max(s.ini, T0))}%" title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${textos(s, 'espai', M).t}`)}"></button>`).join('')}
+            ${f.l.map(s => `<button class="cat-${s.cat}${s.tipus === 'nl' || s.grup?.programa ? ' prg' : ''}" data-s="${esc(s.id)}" style="${s.tipus === 'l' && s.grup?.programa ? `--pc:${colorPrograma(s.grup.programa)};` : ''}left:${x(Math.max(s.ini, T0))}%;width:${x(Math.min(s.fi, T1)) - x(Math.max(s.ini, T0))}%" title="${esc(`${hhmm(s.ini)}–${hhmm(s.fi)} · ${textos(s, 'espai', M).t}`)}"></button>`).join('')}
           </div></div>`).join('')}
       </div>${llegendaProgrames(files.flatMap(f => f.l))}`;
   };
