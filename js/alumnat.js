@@ -225,11 +225,10 @@ export async function vistaAlumnat(main) {
     const filtrat = filtre.q || filtre.instrument || filtre.professor || filtre.programa || filtre.estat === 'baixa';
     taula.innerHTML = !v.length ? '<div class="card empty"><h2>Cap alumne amb aquests filtres</h2><button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div>'
       : `${filtrat ? `<p class="muted al-n">${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}</p>` : ''}
-      <div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Instrument o grup</th><th>Altres classes</th><th>Família</th></tr></thead><tbody>
+      <div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Què fa</th><th>Família</th></tr></thead><tbody>
       ${t.map(x => { const f = x.familia[0], tel = f?.telefons[0] || x.mobil; return `<tr><td><a class="lk" href="${x.href}"><strong>${esc(x.nom)}</strong></a></td>
         <td>${x.programes.map(p => etiquetaPrograma(p, x.cursDe[p])).join(' ') || '<span class="muted">—</span>'}</td>
-        <td>${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · ')) || '<span class="muted">—</span>'}</td>
-        <td data-buit="${x.altres.length ? '' : 1}">${esc(x.altres.join(', ')) || '<span class="muted">—</span>'}</td>
+        <td class="al-fa">${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · ')) || (x.altres.length ? '' : '<span class="muted">—</span>')}${x.altres.length ? `<small>${esc(x.altres.join(', '))}</small>` : ''}</td>
         <td data-buit="${f || tel ? '' : 1}">${f ? esc(f.nom) : ''}${tel ? `${f ? '<br>' : ''}<a class="al-tel" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${f || tel ? '' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>
       ${v.length > t.length ? `<p class="al-mes"><button type="button" class="btn btn-ghost" data-mes>Mostra'n més</button><small class="muted">${t.length} de ${v.length}</small></p>` : ''}`;
     pintaStats(v.map(x => x.reg).filter(Boolean));

@@ -749,7 +749,7 @@ body.tancat .tabbar { display: none !important; }
 .av-progres { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 10px 0 4px; max-width: 420px; }
 .av-progres span { display: block; height: 100%; background: var(--ok); border-radius: inherit; transition: width .3s; }
 .av-compte { margin: 0; font-size: .9rem; color: var(--ink-2); }
-.av-llista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
+.av-llista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .av-classe { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .av-classe.ara { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .av-classe.pendent { border-left: 4px solid var(--warn); }

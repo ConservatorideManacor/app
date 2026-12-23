@@ -198,7 +198,7 @@ th[aria-sort="descending"]::after { content: ' ↓'; }
 table[data-no-ordena] th { cursor: default; }
 
 /* ---------- Càrrega i pantalles buides ---------- */
-.carregant { display: grid; gap: 16px; max-width: 980px; }
+.carregant { display: grid; gap: 16px; }
 .sk { display: block; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; }
 .sk-t { height: 34px; width: 320px; max-width: 70%; }
 .sk-l { height: 16px; width: 200px; }
@@ -800,13 +800,15 @@ td { padding-block: 9px; }
 :root { --ample: 1553px; --banda: #e2e4ec; } /* 265 del menú + 1240 de contingut + 48 de marges */
 :root[data-theme="dark"] { --banda: #090a15; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --banda: #090a15; } }
+/* La barra de desplaçament sempre hi és: si no, les pàgines llargues queden més estretes que les curtes */
+html { overflow-y: scroll; }
 .topbar { padding-inline: max(24px, calc((100% - var(--ample)) / 2 + 24px)); }
 .layout { width: 100%; max-width: var(--ample); margin-inline: auto; background: var(--bg); }
 @media (min-width: 1554px) { body:not(.tancat) { background: var(--banda); } }
 
 /* ---------- Menú ---------- */
 .layout { grid-template-columns: 265px minmax(0, 1fr); min-height: calc(100vh - 66px); }
-.sidebar { margin: 20px 0 20px 24px; top: 86px; height: auto; max-height: calc(100vh - 66px - 40px); padding: 12px; gap: 4px; border-radius: 16px; scrollbar-width: thin; }
+.sidebar { margin: 20px 0 20px 24px; top: 86px; height: auto; max-height: calc(100vh - 66px - 40px); padding: 12px; gap: 4px; border-radius: 16px; scrollbar-width: none; }
 .sidebar .nav-sec { font-size: .8125rem; text-transform: none; letter-spacing: 0; margin: 10px 12px 2px; }
 .sidebar a[data-nav], .nav-plega { display: flex; align-items: center; gap: 12px; min-height: 44px; flex: none; padding: 0 12px; border-radius: 10px; font-size: .94rem; font-weight: 700; color: var(--ink-2); }
 .sidebar a.active { color: var(--accent-ink); }
@@ -911,6 +913,7 @@ body.vista-admin .sidebar .nav-sec { display: none; }
 .taula-fitxes th, .taula-fitxes td { padding: 10px 16px; vertical-align: middle; }
 .taula-fitxes td { height: 68px; font-size: .94rem; overflow-wrap: break-word; }
 .taula-fitxes tbody tr:last-child td { border-bottom: 0; }
+.al-fa small { display: block; margin-top: 2px; font-size: .875rem; color: var(--ink-3); }
 .al-tel { color: var(--ink-3); text-decoration: none; white-space: nowrap; }
 .al-tel:hover { text-decoration: underline; }
 .al-mes { display: grid; justify-items: center; gap: 6px; margin: 20px 0; }
