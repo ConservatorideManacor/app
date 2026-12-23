@@ -171,7 +171,7 @@ export function importaFiles(files) {
 }
 
 const filtre = { q: '', programa: '', instrument: '', professor: '', estat: 'actiu' };
-const TANDA = 50;
+const TANDA = 100;
 let quants = TANDA, filtresOberts = false;
 
 /* Llista de l'alumnat: el dels horaris del Gwido i el que s'ha afegit a l'app, junts (js/fitxaalumne.js).
@@ -228,8 +228,8 @@ export async function vistaAlumnat(main) {
       <div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Què fa</th><th>Família</th></tr></thead><tbody>
       ${t.map(x => { const f = x.familia[0], tel = f?.telefons[0] || x.mobil; return `<tr><td><a class="lk" href="${x.href}"><strong>${esc(x.nom)}</strong></a></td>
         <td>${x.programes.map(p => etiquetaPrograma(p, x.cursDe[p])).join(' ') || '<span class="muted">—</span>'}</td>
-        <td class="al-fa">${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · ')) || (x.altres.length ? '' : '<span class="muted">—</span>')}${x.altres.length ? `<small>${esc(x.altres.join(', '))}</small>` : ''}</td>
-        <td data-buit="${f || tel ? '' : 1}">${f ? esc(f.nom) : ''}${tel ? `${f ? '<br>' : ''}<a class="al-tel" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${f || tel ? '' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>
+        <td class="al-fa">${x.instrument.nom || x.instrument.prof.nom ? `<span class="al-pri">${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · '))}</span>` : x.altres.length ? '' : '<span class="muted">—</span>'}${x.altres.length ? ` <small>${esc(x.altres.join(', '))}</small>` : ''}</td>
+        <td data-buit="${f || tel ? '' : 1}">${f?.nom ? `<span class="al-pri">${esc(f.nom)}</span> ` : ''}${tel ? `<a class="al-tel" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${f || tel ? '' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>
       ${v.length > t.length ? `<p class="al-mes"><button type="button" class="btn btn-ghost" data-mes>Mostra'n més</button><small class="muted">${t.length} de ${v.length}</small></p>` : ''}`;
     pintaStats(v.map(x => x.reg).filter(Boolean));
   };

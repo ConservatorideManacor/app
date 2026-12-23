@@ -905,7 +905,8 @@ body.vista-admin .sidebar .nav-sec { display: none; }
 .sidebar .nav-n { padding-inline: 7px; }
 
 /* ---------- Alumnat i fitxa de l'alumne ---------- */
-.al-programes { margin-bottom: 12px; }
+.al-programes { margin-bottom: 4px; }
+.al-programes + .filtres { margin-bottom: 6px; }
 .filtres { margin-bottom: 16px; }
 .filtres > summary, .mes-info > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: .94rem; color: var(--ink-2); cursor: pointer; list-style: none; }
 .filtres > summary::-webkit-details-marker, .mes-info > summary::-webkit-details-marker { display: none; }
@@ -919,10 +920,16 @@ body.vista-admin .sidebar .nav-sec { display: none; }
 .al-llista { padding: 0; overflow: hidden; }
 .taula-fitxes { width: 100%; }
 .taula-fitxes thead { background: color-mix(in srgb, #5560b0 15%, var(--surface)); }
-.taula-fitxes th, .taula-fitxes td { padding: 10px 16px; vertical-align: middle; }
-.taula-fitxes td { height: 68px; font-size: .94rem; overflow-wrap: break-word; }
+/* Files d'una sola línia perquè càpiguen molts alumnes a la pantalla; si un text no hi cap, baixa de línia */
+.taula-fitxes th, .taula-fitxes td { padding: 4px 16px; vertical-align: middle; line-height: 1.35; }
+.taula-fitxes th { padding-block: 8px; }
+.taula-fitxes td { height: 34px; font-size: .94rem; overflow-wrap: break-word; }
+.taula-fitxes td .pill { padding-block: 1px; }
+@media (max-width: 1300px) { .taula-fitxes th, .taula-fitxes td { padding-inline: 10px; } }
+@media (pointer: coarse) { .taula-fitxes td { height: 44px; } }
 .taula-fitxes tbody tr:last-child td { border-bottom: 0; }
-.al-fa small { display: block; margin-top: 2px; font-size: .875rem; color: var(--ink-3); }
+.al-fa small { font-size: .875rem; color: var(--ink-3); }
+.al-pri { margin-right: 8px; }
 .al-tel { color: var(--ink-3); text-decoration: none; white-space: nowrap; }
 .al-tel:hover { text-decoration: underline; }
 .al-mes { display: grid; justify-items: center; gap: 6px; margin: 20px 0; }
@@ -962,10 +969,11 @@ body.vista-admin .sidebar .nav-sec { display: none; }
   /* Cada alumne, una targeta: nom, ensenyament i el telèfon a mà */
   .taula-fitxes, .taula-fitxes tbody { display: block; }
   .taula-fitxes thead { display: none; }
-  .taula-fitxes tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .taula-fitxes tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
   .taula-fitxes tbody tr:last-child { border-bottom: 0; }
   .taula-fitxes td { height: auto; padding: 0; border: 0; grid-column: 1 / -1; }
   .taula-fitxes td[data-buit="1"] { display: none; }
+  .al-fa small { display: block; }
   .taula-fitxes td:nth-child(1) { grid-column: 1; font-size: 1rem; }
   .taula-fitxes td:nth-child(2) { grid-column: 2; }
 }
