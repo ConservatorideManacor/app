@@ -251,7 +251,7 @@ export async function vistaMeu(main) {
           <h2>${diaMeu === avui ? 'Avui, ' : ''}${esc(dataLlarga(diaMeu))}</h2>
           <button class="btn btn-ghost btn-sm" data-dia="1" aria-label="Dia següent">›</button>
           ${diaMeu !== avui ? '<button class="btn btn-ghost btn-sm" data-dia="0">Avui</button>' : ''}</div>
-        ${festa ? `<div class="note warn">${esc(festa)}: no hi ha classes.</div>` : ''}
+        ${festa ? `<div class="note festiu">${esc(festa)}: no hi ha classes.</div>` : ''}
         ${!festa && !blocs.length && !nl.length ? `<p class="muted">Aquest dia ${selector ? 'no té' : 'no teniu'} cap classe.</p>` : ''}
         <ul class="list classes">${blocs.map(b => {
           const g = grupsBloc(b);
@@ -367,7 +367,7 @@ export async function vistaLlista(main) {
         <a class="btn btn-ghost btn-sm" ${i >= 0 && i < dates.length - 1 && dates[i + 1] <= avui ? `href="#/llista/${encodeURIComponent(id)}/${dates[i + 1]}"` : 'aria-disabled="true"'} aria-label="Sessió següent">›</a>
         <span class="pill ${control ? 'ok' : 'pendent'}" style="margin-left:auto">${control ? `✓ Desada el ${new Date(control.desat).toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })}` : 'Pendent'}</span>
       </div>
-      ${fora ? `<div class="note warn">${esc(fora)}: aquest dia no hi ha classe.</div>` : ''}
+      ${fora ? `<div class="note festiu">${esc(fora)}: aquest dia no hi ha classe.</div>` : ''}
       ${i < 0 && !fora ? '<div class="note warn">Aquest grup no té classe aquest dia segons l\'horari.</div>' : ''}
       ${iso > avui ? '<div class="note">Aquesta sessió encara no s\'ha fet.</div>' : ''}
       ${!alumnes.length ? '<p class="muted">Aquest grup encara no té alumnes.</p>' : `
@@ -957,7 +957,7 @@ export async function iniciPersonal(main, P, evs) {
       <div class="grid g2" style="align-items:start">
         <section class="card"><div class="card-cap"><h2>Les meves classes d'avui</h2><a href="#/meu">Tot l'horari →</a></div>
           ${!jo ? '<p class="muted">El vostre compte encara no està lligat a cap professor. Demanau-ho a l\'equip directiu.</p>'
-            : festa ? `<p>Avui no hi ha classe: <strong>${esc(festa)}</strong>.</p>`
+            : festa ? `<p class="note festiu">Avui no hi ha classe: <strong>${esc(festa)}</strong>.</p>`
             : blocs.length ? `<ul class="list avui">${blocs.map(b => {
                 const c = controlDe(A, b, avui), comencat = jaHaComencat(b, avui);
                 return `<li><span class="hora-box">${hhmm(b.ini)}<small>${hhmm(b.fi)}</small></span>
@@ -1007,7 +1007,7 @@ export async function iniciPersonal(main, P, evs) {
       <a class="btn" href="#/absencies">${sense ? 'Justifica les faltes o avisa d\'una absència' : 'Avisa que no vindrà a classe'}</a>
     </section>`;
   };
-  main.innerHTML = cap + (festa ? `<div class="note" style="margin-bottom:14px">Avui no hi ha classe: <strong>${esc(festa)}</strong>.</div>` : '') + `
+  main.innerHTML = cap + (festa ? `<div class="note festiu" style="margin-bottom:14px">Avui no hi ha classe: <strong>${esc(festa)}</strong>.</div>` : '') + `
     <div class="grid g2" style="align-items:start">
       <div class="stack">${ids.length ? ids.map(blocAlumne).join('') : '<section class="card"><p class="muted">El vostre compte encara no està lligat a cap alumne. Demanau-ho a secretaria.</p></section>'}</div>
       ${activitats}
@@ -1095,7 +1095,7 @@ export async function vistaLlistes(main) {
   const estat = pendents.length ? `${docent ? 'Teniu' : `${esc(qui)} té`} ${nLlistes(pendents.length)}.` : docent ? 'Ho teniu tot al dia.' : `${esc(qui)} ho té tot al dia.`;
   const pinta = () => {
     main.innerHTML = cap + tria(estat)
-      + quadreBloc(`Avui, ${dataLlarga(avui).replace(/ de \d{4}$/, '')}`, festa ? `<p class="muted">Avui no hi ha classe: ${esc(festa)}.</p>` : deAvui.length ? `<ul class="files">${deAvui.map(o => fila(o, totes.indexOf(o))).join('')}</ul>` : `<p class="muted">Avui ${docent ? 'no teniu' : 'no té'} cap classe.</p>`, { classe: 'cal-dia', dreta: deAvui.length ? nClasses(deAvui.length) : '' })
+      + quadreBloc(`Avui, ${dataLlarga(avui).replace(/ de \d{4}$/, '')}`, festa ? `<p class="note festiu">Avui no hi ha classe: ${esc(festa)}.</p>` : deAvui.length ? `<ul class="files">${deAvui.map(o => fila(o, totes.indexOf(o))).join('')}</ul>` : `<p class="muted">Avui ${docent ? 'no teniu' : 'no té'} cap classe.</p>`, { classe: 'cal-dia', dreta: deAvui.length ? nClasses(deAvui.length) : '' })
       + dies.slice(0, mostra).map(iso => { const l = enrere.filter(o => o.iso === iso); return quadreBloc(quan(iso), `<ul class="files">${l.map(o => fila(o, totes.indexOf(o))).join('')}</ul>`, { classe: 'cal-dia', dreta: nClasses(l.length) }); }).join('')
       + (dies.length > mostra ? `<p class="al-mes"><button type="button" class="btn btn-ghost" data-mes>Veure més dies</button><small class="muted">En queden ${dies.length - mostra}</small></p>` : '')
       + (passades.length ? `<details class="filtres"><summary>Darreres llistes passades</summary><div class="card"><ul class="files">${passades.map(c => `<li><span class="fila-t"><strong>${esc(c.grups.map(g => M.grups[g]).filter(Boolean).map(curt).join(' + ') || 'Classe')}</strong><small>${quan(c.data)} · ${hhmm(c.ini)} · ${absents(c).toLowerCase()}</small></span><span class="fila-b"><a class="btn btn-ghost" href="#/llista/${encodeURIComponent(c.sessions[0])}/${c.data}">Revisa</a></span></li>`).join('')}</ul></div></details>` : '');
@@ -1175,7 +1175,7 @@ export async function vistaAvui(main) {
 
   main.innerHTML = cap(progres) + `
     ${endarrerides ? `<a class="note warn nota-enllac" href="#/llistes">${selector ? `${esc(M.profs[jo].nom)} té` : 'Teniu'} <strong>${endarrerides} ${endarrerides === 1 ? 'llista' : 'llistes'} d'altres dies sense passar</strong></a>` : ''}
-    ${festa ? `<div class="card empty"><h2>Avui no hi ha classe</h2><p>${esc(festa)}.</p></div>`
+    ${festa ? `<div class="card empty festiu"><h2>Avui no hi ha classe</h2><p>${esc(festa)}.</p></div>`
       : !blocs.length && !nls.length ? `<div class="card empty"><h2>Avui ${selector ? 'no té' : 'no teniu'} cap classe</h2><p><a href="#/meu">Mirau l'horari</a></p></div>`
       : `<ul class="av-llista">${[...blocs.map(b => ({ ini: b.ini, h: targeta(b) })),
           ...nls.map(s => ({ ini: s.ini, h: `<li class="av-nl"><span class="av-hora">${hhmm(s.ini)}<small>${hhmm(s.fi)}</small></span>

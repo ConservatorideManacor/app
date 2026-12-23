@@ -328,7 +328,7 @@ function senseClasse(sess, M, mon, motius) {
   let n = 0;
   for (let k = 1; !n && isoDia(diaDe(mon, 7 * k)) <= M.curs.fi; k++) if (sess.some(s => { const iso = isoDia(diaDe(mon, 7 * k + s.dia)); return actiu(s, iso, M) && !M.noLectius.has(iso); })) n = k;
   const d = n && diaDe(mon, 7 * n);
-  return `<div class="card hg-buida"><strong>Aquesta setmana no hi ha classe</strong><p>${motius.map(esc).join(' · ')}</p>
+  return `<div class="card hg-buida festiu"><strong>Aquesta setmana no hi ha classe</strong><p>${motius.map(esc).join(' · ')}</p>
     ${n ? `<button type="button" class="link" data-setmana="${n}">Ves a la setmana del ${d.getDate()}/${d.getMonth() + 1}, la primera amb classe</button>` : '<p>Aquest curs ja no en queda cap més.</p>'}</div>`;
 }
 export function graella(sess, tipus, M, setmana, opcions = {}) {
@@ -975,7 +975,7 @@ export function finestraSubstitucio(M, profId, iso = '') {
     const ses = festa ? [] : ajunta(M.sessions.filter(s => s.profId === profId && s.tipus === 'l' && s.dia === d && actiu(s, dia, M))).sort((a, b) => a.ini - b.ini);
     const nAl = new Set(ses.flatMap(s => s.alumnes || [])).size;
     const res = $('[data-res]', dlg);
-    res.innerHTML = festa ? `<p class="muted">${esc(festa)}: no hi ha classe.</p>`
+    res.innerHTML = festa ? `<p class="note festiu">${esc(festa)}: no hi ha classe.</p>`
       : !ses.length ? '<p class="muted">Aquest dia no té classes.</p>'
       : `<p><strong>${ses.length} classe${ses.length === 1 ? '' : 's'}</strong> · ${nAl} alumne${nAl === 1 ? '' : 's'} afectat${nAl === 1 ? '' : 's'}</p>
         <ul class="subs">${ses.map(s => { const l = lliuresA(s, dia, d); return `<li><span class="subs-h">${hhmm(s.ini)}–${hhmm(s.fi)}</span><span><strong>${fitxa('grup', s.grup?.id, titolSessio(s), { tanca: true })}</strong> <small class="muted">${M.espais[s.espaiId] ? fitxa('espai', s.espaiId, M.espais[s.espaiId].nom, { tanca: true }) + ' · ' : ''}${(n => `${n} ${n === 1 ? 'alumne' : 'alumnes'}`)((s.alumnes || []).length)}</small>
@@ -1051,7 +1051,7 @@ function vistaLliures(main, M, refresca) {
     const marques = trams.flatMap((t, i) => t.plegat ? [] : Array.from({ length: t.b - t.a + (trams[i + 1] ? 0 : 1) }, (_, k) => t.a + k));
     const lliures = files.filter(f => !f.ocup.length).length;
     $('[data-res]', main).innerHTML = `
-      ${festa ? `<div class="note warn" style="margin-bottom:12px">${esc(festa)}: no hi ha classes.</div>` : ''}
+      ${festa ? `<div class="note festiu" style="margin-bottom:12px">${esc(festa)}: no hi ha classes.</div>` : ''}
       <p class="hg-resum"><strong>${lliures}</strong> de ${files.length} espais lliures ${DIES[dia]} ${dt.getDate()}/${dt.getMonth() + 1} de ${hhmm(est.ini)} a ${hhmm(fi)}</p>
       <div class="lliures">
         <div class="ll-eix"><span></span><div>${plecs}${marques.map(h => `<i style="left:${x(h * 60)}%">${String(h).padStart(2, '0')}</i>`).join('')}</div></div>

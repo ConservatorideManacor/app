@@ -716,6 +716,10 @@ details.card[open] summary { margin-bottom: 8px; }
 .hg-buida p { margin: 4px 0 12px; color: var(--ink-3); }
 .hg-buida p:last-child { margin-bottom: 0; }
 .hg-buida + .hg-llegenda { display: none; }
+/* Dia sense classe: el mateix vermell que els festius del calendari */
+.note.festiu, .card.festiu.festiu { background: color-mix(in srgb, var(--festiu) 10%, var(--surface)); color: color-mix(in srgb, var(--festiu) 80%, var(--ink)); }
+.note.festiu { font-weight: 500; }
+.card.festiu :is(h2, p) { color: inherit; }
 /* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
 .pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
 .cerca-res .pq-marca { margin-left: auto; flex: none; }

@@ -236,7 +236,7 @@ export async function vistaPortadaAdmin(main, P) {
         <div class="card-cap"><h2>${dia ? (esAvui ? 'Aules' : `Aules ${nomDia(dia)}`) : 'Aules'}</h2>
           <span class="pt-mapa-enll"><a href="#/horaris/lliures">Aules lliures</a><a href="#/horaris">Horaris →</a></span></div>
         ${!dia ? '<p class="muted">No hi ha classes en les properes setmanes.</p>' : `
-          ${!esAvui ? `<p class="note pt-nota">Avui no hi ha classe${M.noLectius.get(avui) ? ` (${esc(M.noLectius.get(avui))})` : ''}. Mostram ${nomDia(dia)}.</p>` : ''}
+          ${!esAvui ? `<p class="note pt-nota${M.noLectius.has(avui) ? ' festiu' : ''}">Avui no hi ha classe${M.noLectius.get(avui) ? ` (${esc(M.noLectius.get(avui))})` : ''}. Mostram ${nomDia(dia)}.</p>` : ''}
           <div class="pt-hora">
             <label for="pt-t" data-pt-etiq>${etiquetaHora()}</label>
             <input id="pt-t" type="range" min="${Math.floor(primera / 15) * 15}" max="${Math.max(Math.floor(primera / 15) * 15, Math.floor((darrera - 1) / 15) * 15)}" step="15" value="${t}" data-pt-t aria-label="Hora del mapa d'aules">
