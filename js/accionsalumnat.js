@@ -1,7 +1,7 @@
-import { $, $$, esc, dades, modal, toast, copia, avisa, descarrega, escriuCSV, isoDia, normalitza } from './util.js';
+import { $, $$, esc, dades, modal, toast, copia, avisa, isoDia, normalitza, ORDRE_PROGRAMES, MESOS } from './util.js';
 import { hhmm, titolSessio } from './horaris.js';
 import { ambServidor } from './servidor.js';
-import { anys } from './fitxaalumne.js';
+import { anys, totAlumnat } from './fitxaalumne.js';
 
 /* Alumnat: cerca per més coses i feina amb molts d'alumnes a la vegada
  * ---------------------------------------------------------------
@@ -15,35 +15,98 @@ const unics = l => [...new Set(l.filter(Boolean))];
 export const categoriesDe = x => unics(String(x.reg?.categories || '').split(',').map(t => t.trim()));
 
 // ---------- Cerca ----------
-export const FILTRES_BUITS = { grup: '', seu: '', dia: '', categoria: '', falta: '', edatDe: '', edatA: '' };
+/* «Alumnes que [venen] [divendres] i que [no] [són al grup] [Banda]…»: tantes condicions com es vulgui.
+ * Cada camp: [com es llegeix, ordre de les opcions o tipus de casella, x → valors de l'alumne]. */
 const sessionsDe = x => x.grups.flatMap(g => g.sessions.filter(s => !s.fins || s.fins >= isoDia(new Date())));
-const seusDe = (x, M) => unics([...sessionsDe(x).map(s => M?.espais[s.espaiId]?.edifici), !x.grups.length && x.reg?.seu]);
 const telefonsDe = x => unics([...x.familia.flatMap(t => t.telefons), x.mobil]);
 const correusDe = x => unics([...x.familia.flatMap(t => t.correus), x.correu]);
 const FALTES = {
-  correu: ['Cap correu', x => !correusDe(x).length],
-  telefon: ['Cap telèfon', x => !telefonsDe(x).length],
-  familia: ['Família (menors)', x => !x.familia.length && !(anys(x.naixement) >= 18)],
-  naixement: ['Data de naixement', x => !x.naixement],
-  classe: ['Cap classe a l\'horari', x => !sessionsDe(x).length],
+  correu: x => !correusDe(x).length, telèfon: x => !telefonsDe(x).length,
+  'un familiar a la fitxa': x => !x.familia.length, 'data de naixement': x => !x.naixement, 'classe a l\'horari': x => !sessionsDe(x).length,
 };
-const grupsDe = x => x.grups.filter(g => g.permanent).map(g => g.mostra);
-
-export function campsCerca(llista, M, f) {
-  const ordena = l => unics(l).sort((a, b) => a.localeCompare(b, 'ca', { numeric: true }));
-  const sel = (k, nom, buit, opcions) => (opcions.length > (k === 'seu' ? 1 : 0) || f[k] ? `<label>${nom}<select data-f="${k}"><option value="">${buit}</option>${opcions.map(([v, t]) => `<option value="${esc(v)}" ${f[k] === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : '');
-  const igual = l => ordena(l).map(v => [v, v]);
-  const dies = unics(llista.flatMap(x => sessionsDe(x).map(s => String(s.dia)))).sort();
-  return sel('grup', 'Grup', 'Tots', igual(llista.flatMap(grupsDe))) + sel('dia', 'Dia que ve', 'Tots', dies.map(d => [d, DIA[d]]))
-    + sel('seu', 'Seu', 'Totes', igual(llista.flatMap(x => seusDe(x, M)))) + sel('categoria', 'Categoria', 'Totes', igual(llista.flatMap(categoriesDe)))
-    + `<div class="al-edat" role="group" aria-label="Edat"><span>Edat</span><div><input type="number" min="0" max="120" inputmode="numeric" placeholder="de" aria-label="Edat mínima" data-f="edatDe" value="${esc(f.edatDe)}"><input type="number" min="0" max="120" inputmode="numeric" placeholder="a" aria-label="Edat màxima" data-f="edatA" value="${esc(f.edatA)}"></div></div>`
-    + sel('falta', 'Li falta', 'Res en concret', Object.entries(FALTES).map(([k, [t]]) => [k, t]));
+const dies = x => unics(sessionsDe(x).map(s => DIA[s.dia].toLowerCase()));
+const enOrdre = l => (a, b) => l.indexOf(a) - l.indexOf(b);
+const alfabet = (a, b) => a.localeCompare(b, 'ca', { numeric: true });
+const DIES_MIN = DIA.map(d => d.toLowerCase());
+const num = t => { const [h, m] = String(t).split(':'); return h * 60 + +(m || 0); };
+const CAMPS = {
+  programa: ['fan (ensenyament)', enOrdre(ORDRE_PROGRAMES), x => x.programes],
+  instrument: ['toquen o fan', alfabet, x => x.instruments],
+  dia: ['venen el', enOrdre(DIES_MIN), dies],
+  prof: ['tenen classe amb', alfabet, (x, M) => unics([...x.profs, ...sessionsDe(x).map(s => M?.profs[s.profId]?.nom || M?.equips[s.equipId]?.nom)])],
+  grup: ['són al grup', alfabet, x => x.grups.filter(g => g.permanent).map(g => g.mostra)],
+  assignatura: ['fan l\'assignatura', alfabet, x => unics(x.grups.map(g => g.assig))],
+  curs: ['fan el curs', alfabet, x => unics(Object.values(x.cursDe))],
+  seu: ['fan classe a la seu', alfabet, (x, M) => unics([...sessionsDe(x).map(s => M?.espais[s.espaiId]?.edifici), !x.grups.length && x.reg?.seu])],
+  aula: ['fan classe a l\'aula', alfabet, (x, M) => unics(sessionsDe(x).map(s => M?.espais[s.espaiId]?.nom))],
+  desde: ['tenen classe a partir de les', 'time', (x, M, v) => sessionsDe(x).some(s => s.ini >= num(v))],
+  abans: ['tenen classe abans de les', 'time', (x, M, v) => sessionsDe(x).some(s => s.ini < num(v))],
+  ndies: ['venen (dies per setmana)', alfabet, x => { const n = dies(x).length; return n ? [n === 1 ? '1 dia' : `${n} dies`] : []; }],
+  edatMin: ['tenen com a mínim (anys)', 'number', (x, M, v) => { const e = anys(x.naixement); return e != null && e >= +v; }],
+  edatMax: ['tenen com a màxim (anys)', 'number', (x, M, v) => { const e = anys(x.naixement); return e != null && e <= +v; }],
+  naixement: ['varen néixer l\'any', alfabet, x => (x.naixement ? [x.naixement.slice(0, 4)] : [])],
+  mes: ['fan anys el mes de', enOrdre(MESOS), x => (x.naixement ? [MESOS[+x.naixement.slice(5, 7) - 1]] : [])],
+  categoria: ['tenen la categoria', alfabet, categoriesDe],
+  germans: ['tenen germans', () => 0, x => (x.germans ? ['al centre'] : [])],
+  falta: ['els falta', enOrdre(Object.keys(FALTES)), x => Object.keys(FALTES).filter(k => FALTES[k](x))],
+};
+const deLlista = c => typeof CAMPS[c][1] === 'function';
+// Dos alumnes que comparteixen un tutor (al Gwido) són germans
+export function marcaGermans(llista) {
+  const n = {};
+  const tutors = x => unics(x.fitxa?.dades?.tutors || []);
+  llista.filter(x => !x.baixa).forEach(x => tutors(x).forEach(t => { n[t] = (n[t] || 0) + 1; }));
+  llista.forEach(x => { x.germans = tutors(x).some(t => n[t] > 1); });
 }
-export function compleix(x, f, M) {
-  const e = f.edatDe || f.edatA ? anys(x.naixement) : null;
-  return (!f.grup || grupsDe(x).includes(f.grup)) && (!f.dia || sessionsDe(x).some(s => String(s.dia) === f.dia))
-    && (!f.seu || seusDe(x, M).includes(f.seu)) && (!f.categoria || categoriesDe(x).includes(f.categoria))
-    && (!f.falta || FALTES[f.falta][1](x)) && (!f.edatDe || (e != null && e >= +f.edatDe)) && (!f.edatA || (e != null && e <= +f.edatA));
+export const cercaBuida = () => ({ totes: true, condicions: [] });
+const valida = c => CAMPS[c.camp] && String(c.valor || '').trim() !== '';
+const una = (x, c, M) => { const f = CAMPS[c.camp], si = deLlista(c.camp) ? f[2](x, M).includes(c.valor) : f[2](x, M, c.valor); return c.no ? !si : si; };
+export function compleix(x, cerca, M) {
+  const l = cerca.condicions.filter(valida);
+  return !l.length || (cerca.totes ? l.every(c => una(x, c, M)) : l.some(c => una(x, c, M)));
+}
+export const nCondicions = cerca => cerca.condicions.filter(valida).length;
+export const textCerca = cerca => cerca.condicions.filter(valida).map(c => `${c.no ? 'no ' : ''}${CAMPS[c.camp][0].replace(/ \(.*\)$/, '')} ${c.valor}${/^edat/.test(c.camp) ? ' anys' : ''}`).join(cerca.totes ? ' i ' : ' o ');
+
+/* Pinta les condicions dins «el» i les manté; canvia() quan la llista s'ha de tornar a filtrar */
+export function pintaCerca(el, llista, M, cerca, canvia) {
+  const opcions = {};
+  const valors = c => opcions[c] ||= unics(llista.flatMap(x => CAMPS[c][2](x, M))).sort(CAMPS[c][1]);
+  const camps = Object.keys(CAMPS).filter(c => !deLlista(c) || valors(c).length || cerca.condicions.some(k => k.camp === c));
+  const valor = (c, i) => {
+    const nom = `aria-label="Valor de la condició ${i + 1}" data-valor`;
+    if (!deLlista(c.camp)) return `<input type="${CAMPS[c.camp][1]}" ${CAMPS[c.camp][1] === 'number' ? 'min="0" max="120" inputmode="numeric" placeholder="p. ex. 12"' : ''} value="${esc(c.valor)}" ${nom}>`;
+    const l = valors(c.camp);
+    return `<select ${nom}><option value="">Triau…</option>${(c.valor && !l.includes(c.valor) ? [c.valor, ...l] : l).map(v => `<option ${v === c.valor ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  };
+  const pinta = focus => {
+    if (!cerca.condicions.length) cerca.condicions.push({ camp: camps[0], no: false, valor: '' });
+    const n = cerca.condicions.length;
+    el.innerHTML = `${n > 1 ? `<label class="cq-mode">Han de complir<select data-mode><option value="totes">totes les condicions</option><option value="alguna" ${cerca.totes ? '' : 'selected'}>almenys una condició</option></select></label>` : ''}
+      ${cerca.condicions.map((c, i) => `<div class="cq-fila" data-i="${i}"><span class="cq-lligam">${i ? (cerca.totes ? 'i que' : 'o que') : 'Alumnes que'}</span>
+        <select data-no aria-label="Sí o no"><option value="">sí</option><option value="1" ${c.no ? 'selected' : ''}>no</option></select>
+        <select data-camp aria-label="Condició ${i + 1}">${camps.map(k => `<option value="${k}" ${k === c.camp ? 'selected' : ''}>${esc(CAMPS[k][0])}</option>`).join('')}</select>
+        ${valor(c, i)}<button type="button" class="cq-treu" data-treu aria-label="Treu la condició ${i + 1}" ${n === 1 && !c.valor ? 'disabled' : ''}>×</button></div>`).join('')}
+      <button type="button" class="btn btn-ghost" data-mes-condicions>+ Una altra condició</button>`;
+    if (focus) $(focus, el)?.focus();
+  };
+  el.onchange = e => {
+    const t = e.target;
+    e.stopPropagation();
+    if (t.matches('[data-mode]')) { cerca.totes = t.value === 'totes'; pinta('[data-mode]'); canvia(); return; }
+    const i = +t.closest('[data-i]').dataset.i, c = cerca.condicions[i];
+    if (t.matches('[data-no]')) c.no = !!t.value;
+    if (t.matches('[data-camp]')) { c.camp = t.value; c.valor = ''; pinta(`[data-i="${i}"] [data-valor]`); }
+    if (t.matches('[data-valor]')) { c.valor = t.value; const b = $(`[data-i="${i}"] [data-treu]`, el); b.disabled = cerca.condicions.length === 1 && !c.valor; }
+    canvia();
+  };
+  el.oninput = e => { if (e.target.matches('input[data-valor]')) { cerca.condicions[+e.target.closest('[data-i]').dataset.i].valor = e.target.value; canvia(); } };
+  el.onclick = e => {
+    if (e.target.closest('[data-mes-condicions]')) { cerca.condicions.push({ camp: camps.find(k => !cerca.condicions.some(c => c.camp === k)) || camps[0], no: false, valor: '' }); pinta(`[data-i="${cerca.condicions.length - 1}"] [data-camp]`); }
+    const t = e.target.closest('[data-treu]');
+    if (t) { cerca.condicions.splice(+t.closest('[data-i]').dataset.i, 1); pinta('[data-mes-condicions]'); canvia(); }
+  };
+  pinta();
 }
 
 // ---------- Barra ----------
@@ -66,14 +129,14 @@ const DESTINS = {
   alumne: ['Només a l\'alumnat', 'El correu de cada alumne.', x => [x.correu]],
 };
 const MAX_OBRIR = 40; // amb més adreces, molts programes de correu tallen l'enllaç
-export function finestraCorreu(llista) {
-  modal(`<h2>Escriu un correu</h2><p class="muted">Per a ${alumnesN(llista.length)}. Les adreces van en còpia oculta: ningú no veu les dels altres.</p>
+export function finestraCorreu(llista, de = '') {
+  modal(`<h2>Escriu un correu</h2><p class="muted">Per a ${de ? `${esc(de)} · ` : ''}${alumnesN(llista.length)}. Les adreces van en còpia oculta: ningú no veu les dels altres.</p>
     <fieldset class="al-opcions"><legend>A qui?</legend>${Object.entries(DESTINS).map(([k, [t, d]], i) => `<label><input type="radio" name="desti" value="${k}" ${i ? '' : 'checked'}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>
     <div data-resultat aria-live="polite"></div>
     <div class="actions" data-peu></div>`, dlg => {
     const pinta = () => {
-      const de = DESTINS[$('[name=desti]:checked', dlg).value][2];
-      const adreces = unics(llista.flatMap(de).map(c => String(c || '').trim().toLowerCase())), sense = llista.filter(x => !de(x).some(Boolean));
+      const correus = DESTINS[$('[name=desti]:checked', dlg).value][2];
+      const adreces = unics(llista.flatMap(correus).map(c => String(c || '').trim().toLowerCase())), sense = llista.filter(x => !correus(x).some(Boolean));
       $('[data-resultat]', dlg).innerHTML = `<p><strong>${adreces.length} ${adreces.length === 1 ? 'adreça' : 'adreces'}</strong></p>
         ${adreces.length > MAX_OBRIR ? '<p class="note">Són moltes adreces per obrir el correu directament: copiau-les i aferrau-les a la casella «Cco» d\'un correu nou.</p>' : ''}
         ${sense.length ? `<details class="mes-info"><summary>${alumnesN(sense.length)} sense adreça</summary><p>${sense.map(x => esc(x.nom)).join(', ')}</p></details>` : ''}`;
@@ -86,6 +149,13 @@ export function finestraCorreu(llista) {
     $$('[name=desti]', dlg).forEach(r => { r.onchange = pinta; });
     pinta();
   });
+}
+
+// Des de la pàgina d'un grup, una assignatura o un professor (només l'equip directiu pot llegir els correus de tothom)
+export async function correuDe(M, ids, nom) {
+  const hi = new Set(ids.map(String));
+  try { finestraCorreu((await totAlumnat(M)).filter(x => !x.baixa && hi.has(String(x.id))), nom); }
+  catch (e) { avisa(`No s'han pogut llegir els correus: ${e.message}`); }
 }
 
 // ---------- Imprimir ----------

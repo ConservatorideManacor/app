@@ -5,6 +5,7 @@ import { canviaUnGrup, esborraNou, posaCanvis, perATothom, teCanvis, canviaNoLec
 import { editaGrup, editaSessio } from './editagrup.js';
 import { desaGrupsApp } from './configuracio.js';
 import { seccioAssistencia, botoLlista, fullLlista } from './assistencia.js';
+import { correuDe } from './accionsalumnat.js';
 import { vistaAlumne } from './fitxaalumne.js';
 import { ambServidor, horarisServidor, perfil, fitxes, directoriProfessorat } from './servidor.js';
 import { esBaixa, publicaExprofessors, exprofessorsAmagats, llegeixProfessorat, fusionaProfessorat, aplicaSubstitucions, lesMevesSubstitucions, publicaNoms, noHiEs, segons, deNom, substitutA, elSubstitueix, marcaProf, substitutsDe, formulariProfessor, substitucionsAcabades, tancaSubstitucio, potEditarProfessorat } from './professorat.js';
@@ -694,7 +695,9 @@ function vistaUn(main, M, tipus, id, refresca) {
   // Professorat i aules: l'horari assignat de dilluns a divendres (sense dates ni festius)
   const fixa = tipus === 'professor' || tipus === 'espai';
   const fora = tipus === 'professor' && M.profs[id]?.fora;
-  main.innerHTML = `${capcalera(M, nom, sub, `${g && potEditar() ? '<button class="btn btn-sm" data-edita-grup>Edita</button>' : ''}${fora ? '' : '<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>'}${tipus === 'professor' && !fora && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Falta un dia</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`, g?.assig ? fitxa('assignatura', g.assig, g.assignatura) : '')}
+  // Correus de tots els alumnes (o de les famílies) del grup, l'assignatura, el professor o l'equip
+  const idsCorreu = !potEditar() || tipus === 'espai' ? [] : g ? membres.map(a => a.id) : [...new Set(sess.flatMap(s => s.alumnes))];
+  main.innerHTML = `${capcalera(M, nom, sub, `${g && potEditar() ? '<button class="btn btn-sm" data-edita-grup>Edita</button>' : ''}${idsCorreu.length ? '<button class="btn btn-ghost btn-sm" data-correu-tots>Correu als alumnes</button>' : ''}${fora ? '' : '<button class="btn btn-ghost btn-sm" data-ics>Exporta .ics</button><button class="btn btn-ghost btn-sm" data-imprimeix>Imprimeix</button>'}${tipus === 'professor' && !fora && sess.some(s => s.tipus === 'l') ? '<button class="btn btn-ghost btn-sm" data-substitucio data-admin title="Quines classes queden afectades si falta un dia i qui hi ha lliure">Falta un dia</button>' : ''}${tipus === 'grup' && membres.length ? '<button class="btn btn-ghost btn-sm" data-full-llista title="Full per passar llista en paper (substitucions)">Full de llista</button>' : ''}`, g?.assig ? fitxa('assignatura', g.assig, g.assignatura) : '')}
     ${resum ? `<p class="hg-resum">${resum}</p>` : ''}
     ${g ? fitxaGrup(M, g, nom) : ''}
     ${membres.length ? quadreBloc(membres.length === 1 ? 'Alumne/a' : 'Alumnes', `<div class="chips">${membres.sort((a, b) => a.nom.localeCompare(b.nom)).map(a => `<a class="chip" href="#/horaris/alumne/${encodeURIComponent(a.id)}">${esc(a.nom)}</a>`).join('')}</div>`, { programa: g.programa, dreta: g.permanent ? `<small>${membres.length}${g.places ? ` de ${g.places} ${g.places === 1 ? 'plaça' : 'places'}` : ''}</small>` : '' }) : ''}
@@ -713,6 +716,8 @@ function vistaUn(main, M, tipus, id, refresca) {
     const primera = Math.min(...[...cos.querySelectorAll('.hb.prg')].map(b => b.offsetTop));
     if (isFinite(primera)) cos.scrollTop = Math.max(0, primera - 24);
   }
+  const ct = $('[data-correu-tots]', main);
+  if (ct) ct.onclick = () => correuDe(M, idsCorreu, nom);
   const eg = $('[data-edita-grup]', main);
   if (eg) eg.onclick = () => editaGrup(main, M, g, async () => { await refresca(); $('[data-edita-grup]', main)?.focus(); });
   $$('[data-fi-substitucio]', main).forEach(b => { b.onclick = () => tancaSubstitucio(M, b.dataset.fiSubstitucio, refresca); });

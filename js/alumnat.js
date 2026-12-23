@@ -3,7 +3,7 @@ import { vistaAlumne, totAlumnat, registreDe, etiquetaPrograma, programaCurt } f
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
-import { FILTRES_BUITS, campsCerca, compleix, barra, finestraCorreu, finestraImprimeix, finestraCategories } from './accionsalumnat.js';
+import { cercaBuida, pintaCerca, compleix, nCondicions, textCerca, marcaGermans, barra, finestraCorreu, finestraImprimeix, finestraCategories } from './accionsalumnat.js';
 import { fanEspecialitat, noHiEs, marcaProf } from './professorat.js';
 
 /* Base de dades d'alumnat
@@ -171,8 +171,8 @@ export function importaFiles(files) {
   }).filter(a => a.nom || a.llinatges);
 }
 
-const BUIT = { q: '', programa: '', instrument: '', professor: '', estat: 'actiu', ...FILTRES_BUITS };
-const filtre = { ...BUIT };
+const filtre = { q: '', programa: '', estat: 'actiu', cerca: cercaBuida() };
+const netejaFiltre = () => Object.assign(filtre, { q: '', programa: '', estat: 'actiu', cerca: cercaBuida() });
 const tria = new Set(); // alumnes marcats (per l'adreça de la fitxa); es manté en canviar els filtres, per anar-ne afegint
 const TANDA = 100;
 let quants = TANDA, filtresOberts = false;
@@ -191,24 +191,22 @@ export async function vistaAlumnat(main) {
       : '<div class="card empty">Aquest navegador no permet guardar dades (mode privat?). Obriu l\'aplicació en una finestra normal.</div>';
     return;
   }
+  marcaGermans(llista);
   const actius = llista.filter(x => !x.baixa), baixes = llista.length - actius.length;
-  const distints = (l, f) => [...new Set(l.flatMap(f))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ca'));
   const progs = [...new Set(llista.flatMap(x => x.programes))].sort((a, b) => (ORDRE_PROGRAMES.indexOf(a) + 1 || 99) - (ORDRE_PROGRAMES.indexOf(b) + 1 || 99));
   if (!progs.includes(filtre.programa)) filtre.programa = '';
-  const opcio = (l, k) => l.map(v => `<option ${filtre[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('');
   main.innerHTML = `
     <div class="page-head"><div><h1>Alumnat</h1>
       <p>${actius.length} ${actius.length === 1 ? 'alumne' : 'alumnes'} aquest curs. Clicau un nom per veure'n la fitxa.</p></div>
       <div class="hg-accions"><button type="button" class="btn" data-nou>+ Afegeix un alumne</button></div></div>
     ${!llista.length ? `<div class="card empty"><h2>Encara no hi ha alumnes</h2><p>Surten sols quan es copien els horaris del Gwido (<a href="#/horaris">Horaris i aules</a>). També en podeu afegir un a un, o importar una llista a <a href="#/configuracio">Configuració</a>.</p></div>` : `
     <div class="chips al-programes" role="group" aria-label="Ensenyament">${['', ...progs].map(p => `<button type="button" class="chip" data-programa="${esc(p)}">${esc(p ? programaCurt(p) : 'Tots')}</button>`).join('')}</div>
-    <details class="filtres" ${filtresOberts ? 'open' : ''}><summary><span data-n-filtres>Més filtres</span></summary><div class="filtres-cos">
+    <details class="filtres" ${filtresOberts ? 'open' : ''}><summary><span data-n-filtres>Cerca avançada</span></summary><div class="filtres-cos cq">
+      <div class="cq-condicions" data-condicions></div>
+      <div class="cq-peu">
       <label>Nom, família o telèfon<input type="search" value="${esc(filtre.q)}" data-q></label>
-      <label>Instrument<select data-f="instrument"><option value="">Tots</option>${opcio(distints(llista, x => x.instruments), 'instrument')}</select></label>
-      <label>Professorat<select data-f="professor"><option value="">Tothom</option>${opcio(distints(llista, x => x.profs), 'professor')}</select></label>
-      ${campsCerca(llista, M, filtre)}
       ${baixes ? `<label>Estat<select data-f="estat"><option value="actiu">Aquest curs</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option></select></label>` : ''}
-      <button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div></details>
+      <button type="button" class="btn btn-ghost" data-neteja>Neteja la cerca</button></div></div></details>
     <div data-barra></div>
     <div data-taula aria-live="polite"></div>
     <details class="filtres" data-resum hidden><summary>Resum per ensenyament i curs</summary><div data-stats></div></details>`}`;
@@ -218,9 +216,7 @@ export async function vistaAlumnat(main) {
 
   const visibles = () => {
     const q = normalitza(filtre.q).trim(), qt = q.replace(/\s/g, '');
-    return llista.filter(x => (filtre.estat === 'baixa') === x.baixa && (!filtre.programa || x.programes.includes(filtre.programa))
-      && (!filtre.instrument || x.instruments.includes(filtre.instrument)) && (!filtre.professor || x.profs.includes(filtre.professor))
-      && compleix(x, filtre, M)
+    return llista.filter(x => (filtre.estat === 'baixa') === x.baixa && (!filtre.programa || x.programes.includes(filtre.programa)) && compleix(x, filtre.cerca, M)
       && (!q || normalitza([x.nom, x.correu, ...x.familia.flatMap(t => [t.nom, ...t.correus])].join(' ')).includes(q)
         || (/^\d{3,}$/.test(qt) && [x.mobil, ...x.familia.flatMap(t => t.telefons)].some(t => String(t).replace(/\s/g, '').includes(qt)))));
   };
@@ -237,8 +233,8 @@ export async function vistaAlumnat(main) {
   const pinta = () => {
     const v = visibles(), t = v.slice(0, quants);
     $$('[data-programa]', main).forEach(b => { const si = b.dataset.programa === filtre.programa; b.classList.toggle('actiu', si); b.setAttribute('aria-pressed', si); });
-    const nf = Object.keys(BUIT).filter(k => k !== 'programa' && filtre[k] !== BUIT[k]).length;
-    $('[data-n-filtres]', main).textContent = nf ? `Més filtres (${nf})` : 'Més filtres';
+    const text = [filtre.q && `«${filtre.q}»`, nCondicions(filtre.cerca) && `alumnes que ${textCerca(filtre.cerca)}`, filtre.estat === 'baixa' && 'baixes'].filter(Boolean).join(' · ');
+    $('[data-n-filtres]', main).innerHTML = `Cerca avançada${text ? `<small>${esc(text)}</small>` : ''}`;
     pintaBarra(v);
     taula.innerHTML = !v.length ? '<div class="card empty"><h2>Cap alumne amb aquests filtres</h2><button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div>'
       : `<div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Què fa</th><th>Família</th></tr></thead><tbody>
@@ -273,25 +269,25 @@ export async function vistaAlumnat(main) {
   const q = $('[data-q]', main);
   q.oninput = () => { filtre.q = q.value; deNou(); };
   $$('[data-f]', main).forEach(s => { s.onchange = () => { filtre[s.dataset.f] = s.value; deNou(); }; });
-  $$('input[data-f]', main).forEach(i => { i.oninput = i.onchange; });
-  main.onchange = e => {
+    main.onchange = e => {
     const c = e.target;
     if (c.matches('[data-tria]')) { tria[c.checked ? 'add' : 'delete'](c.dataset.tria); c.closest('tr').classList.toggle('triat', c.checked); pintaBarra(); }
     if (c.matches('[data-tria-tots]')) { visibles().forEach(x => tria[c.checked ? 'add' : 'delete'](clau(x))); pinta(); }
   };
+  pintaCerca($('[data-condicions]', main), llista, M, filtre.cerca, deNou);
   const det = $('.filtres', main);
   det.ontoggle = () => { filtresOberts = det.open; };
   main.onclick = e => {
     const p = e.target.closest('[data-programa]');
     if (p) { filtre.programa = p.dataset.programa; deNou(); return; }
     if (e.target.closest('[data-mes]')) { quants += TANDA; pinta(); return; }
-    if (e.target.closest('[data-neteja]')) { Object.assign(filtre, BUIT); quants = TANDA; recarrega(); return; }
+    if (e.target.closest('[data-neteja]')) { netejaFiltre(); quants = TANDA; recarrega(); return; }
     if (e.target.closest('[data-treu-tria]')) { tria.clear(); pinta(); return; }
     const ac = e.target.closest('[data-accio]')?.dataset.accio;
     if (ac) ACCIONS[ac](tria.size ? triats() : visibles());
   };
   const ACCIONS = {
-    correu: finestraCorreu,
+    correu: l => finestraCorreu(l),
     imprimeix: l => finestraImprimeix(l, M),
     categories: l => finestraCategories(l, async (canviats, esborrats) => { await alumnes.desaMolts(canviats); for (const id of esborrats) await alumnes.esborra(id); return onEsDesaAlumnat(); }, recarrega),
     csv: l => {
