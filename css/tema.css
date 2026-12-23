@@ -926,6 +926,7 @@ body.vista-admin .sidebar .nav-sec { display: none; }
 .taula-fitxes td { height: 34px; font-size: .94rem; overflow-wrap: break-word; }
 .taula-fitxes td .pill { padding-block: 1px; }
 @media (max-width: 1300px) { .taula-fitxes th, .taula-fitxes td { padding-inline: 10px; } }
+@media (min-width: 1301px) { .taula-fitxes td:first-child { white-space: nowrap; } }
 @media (pointer: coarse) { .taula-fitxes td { height: 44px; } }
 .taula-fitxes tbody tr:last-child td { border-bottom: 0; }
 .al-fa small { font-size: .875rem; color: var(--ink-3); }
