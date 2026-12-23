@@ -81,13 +81,15 @@ export async function totAlumnat(M) {
   const [llista, F] = await Promise.all([registre.tots(), mapaFitxes()]);
   const busca = parella(llista), usats = new Set();
   const out = Object.values(M?.alumnes || {}).map(h => { const r = busca(h); if (r) usats.add(r.id); return ajuntaUn(h, r, M, F); });
-  for (const r of llista) if (!usats.has(r.id)) out.push(ajuntaUn(null, r, M, F));
+  for (const r of llista) if (!usats.has(r.id) && !r.parcial) out.push(ajuntaUn(null, r, M, F));
   return out.filter(x => x.nom).sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
 }
 
 /* Fitxa per editar: la de l'app o, si encara no en té, una de nova amb el que ja se sap del Gwido */
 export function registreDe(x, M) {
-  if (x.reg) return x.id && !x.reg.gwidoId ? { ...x.reg, gwidoId: x.id } : x.reg;
+  if (x.reg && !x.reg.parcial) return x.id && !x.reg.gwidoId ? { ...x.reg, gwidoId: x.id } : x.reg;
+  // «parcial»: a l'app només en té les categories (js/accionsalumnat.js); la resta, del Gwido
+  const { parcial, nom: _n, llinatges: _l, ...propi } = x.reg || {};
   const cru = x.grups.flatMap(g => g.membres || []).find(m => m.id === x.id)?.nom || '';
   const [llinatges, nom] = cru.includes(',') ? cru.split(',').map(t => t.trim()) : ['', x.nom];
   const [a, b] = x.familia;
@@ -97,7 +99,7 @@ export function registreDe(x, M) {
     tutorNom: a?.nom || '', telefon: a?.telefons[0] || '', email: a?.correus[0] || '',
     tutor2Nom: b?.nom || '', tutor2Telefon: b?.telefons[0] || '', tutor2Email: b?.correus[0] || '',
     professor: x.instrument.grup && !M.grups[x.instrument.grup].permanent ? x.instrument.prof.nom : '', grups: x.grups.filter(g => g.permanent).map(g => g.mostra).join(', '),
-    creat: new Date().toISOString(), nova: true,
+    creat: new Date().toISOString(), nova: true, ...propi,
   };
 }
 

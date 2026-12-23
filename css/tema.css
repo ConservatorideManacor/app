@@ -1212,3 +1212,47 @@ a.pt-k:hover { transform: translateY(-1px); }
   [data-f] :is([data-treu-sessio], [data-nova], [data-treu-al]) { position: relative; }
   [data-f] :is([data-treu-sessio], [data-nova], [data-treu-al])::after { content: ""; position: absolute; inset: 50% -8px auto; height: 44px; transform: translateY(-50%); }
 }
+
+/* ---------- Alumnat: tria i botons per a molts d'alumnes ---------- */
+.al-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; margin-bottom: 8px; padding: 2px 16px; }
+[data-barra]:has(.amb-tria) { position: sticky; top: 66px; z-index: 3; }
+.al-barra.amb-tria { padding-block: 8px; border-radius: 16px; background: var(--surface); box-shadow: 0 6px 20px rgba(27, 31, 59, .16); }
+.al-tots { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.al-tots input, .al-tria input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.al-botons { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.al-botons .btn { min-height: 40px; gap: 8px; }
+.taula-fitxes tbody td:first-child { position: relative; padding-left: 46px; }
+.taula-fitxes th:first-child { padding-left: 46px; }
+.al-tria { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; width: 44px; padding-left: 16px; cursor: pointer; }
+.taula-fitxes tr.triat { background: var(--accent-soft); }
+.al-edat { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+.al-edat div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.al-opcions { display: grid; gap: 4px; margin: 12px 0; padding: 0; border: 0; }
+.al-opcions legend { padding: 0 0 6px; font-weight: 700; }
+.al-opcions label { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.al-opcions label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.al-opcions input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); }
+.al-opcions small { display: block; font-size: .8125rem; color: var(--ink-3); }
+.al-opcions label:has(:checked) small { color: var(--ink-2); }
+.al-titol { display: grid; gap: 6px; margin-top: 12px; font-weight: 600; }
+.al-titol[hidden] { display: none; }
+.al-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 16px; }
+.al-cats .chk { min-height: 40px; font-size: .94rem; cursor: pointer; }
+.al-cats .chk input { width: 18px; height: 18px; min-height: 0; flex: none; accent-color: var(--accent); }
+@media (max-width: 1500px) {
+  .al-barra { padding-inline: 10px; }
+  .taula-fitxes th, .taula-fitxes td { padding-inline: 10px; }
+  .taula-fitxes th:first-child, .taula-fitxes tbody td:first-child { padding-left: 38px; }
+  .al-tria { width: 38px; padding-left: 10px; }
+}
+@media (pointer: coarse) { .al-botons .btn { min-height: 44px; } }
+@media (max-width: 760px) {
+  .al-barra { padding-inline: 16px; }
+  .al-botons { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; }
+  [data-barra]:has(.amb-tria) { position: static; }
+  .taula-fitxes td, .taula-fitxes tbody td:first-child { padding: 0; }
+  .taula-fitxes tbody tr { position: relative; padding-left: 48px; }
+  .taula-fitxes tbody td:first-child { position: static; }
+  .al-tria { width: 48px; padding: 12px 0 0 16px; align-items: start; }
+}
+@media print { [data-barra], .al-tria { display: none !important; } .taula-fitxes tbody td:first-child, .taula-fitxes th:first-child { padding-left: 10px; } }

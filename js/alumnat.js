@@ -3,6 +3,7 @@ import { vistaAlumne, totAlumnat, registreDe, etiquetaPrograma, programaCurt } f
 import { drive } from './drive.js';
 import { carregaModel, errorModel } from './horaris.js';
 import { ambServidor, perfil, alumnatServidor } from './servidor.js';
+import { FILTRES_BUITS, campsCerca, compleix, barra, finestraCorreu, finestraImprimeix, finestraCategories } from './accionsalumnat.js';
 import { fanEspecialitat, noHiEs, marcaProf } from './professorat.js';
 
 /* Base de dades d'alumnat
@@ -170,7 +171,9 @@ export function importaFiles(files) {
   }).filter(a => a.nom || a.llinatges);
 }
 
-const filtre = { q: '', programa: '', instrument: '', professor: '', estat: 'actiu' };
+const BUIT = { q: '', programa: '', instrument: '', professor: '', estat: 'actiu', ...FILTRES_BUITS };
+const filtre = { ...BUIT };
+const tria = new Set(); // alumnes marcats (per l'adreça de la fitxa); es manté en canviar els filtres, per anar-ne afegint
 const TANDA = 100;
 let quants = TANDA, filtresOberts = false;
 
@@ -196,15 +199,17 @@ export async function vistaAlumnat(main) {
   main.innerHTML = `
     <div class="page-head"><div><h1>Alumnat</h1>
       <p>${actius.length} ${actius.length === 1 ? 'alumne' : 'alumnes'} aquest curs. Clicau un nom per veure'n la fitxa.</p></div>
-      <div class="hg-accions">${llista.length ? '<button type="button" class="btn btn-ghost" data-csv>Descarrega la llista</button>' : ''}<button type="button" class="btn" data-nou>+ Afegeix un alumne</button></div></div>
+      <div class="hg-accions"><button type="button" class="btn" data-nou>+ Afegeix un alumne</button></div></div>
     ${!llista.length ? `<div class="card empty"><h2>Encara no hi ha alumnes</h2><p>Surten sols quan es copien els horaris del Gwido (<a href="#/horaris">Horaris i aules</a>). També en podeu afegir un a un, o importar una llista a <a href="#/configuracio">Configuració</a>.</p></div>` : `
     <div class="chips al-programes" role="group" aria-label="Ensenyament">${['', ...progs].map(p => `<button type="button" class="chip" data-programa="${esc(p)}">${esc(p ? programaCurt(p) : 'Tots')}</button>`).join('')}</div>
-    <details class="filtres" ${filtresOberts ? 'open' : ''}><summary>Més filtres</summary><div class="filtres-cos">
+    <details class="filtres" ${filtresOberts ? 'open' : ''}><summary><span data-n-filtres>Més filtres</span></summary><div class="filtres-cos">
       <label>Nom, família o telèfon<input type="search" value="${esc(filtre.q)}" data-q></label>
       <label>Instrument<select data-f="instrument"><option value="">Tots</option>${opcio(distints(llista, x => x.instruments), 'instrument')}</select></label>
       <label>Professorat<select data-f="professor"><option value="">Tothom</option>${opcio(distints(llista, x => x.profs), 'professor')}</select></label>
+      ${campsCerca(llista, M, filtre)}
       ${baixes ? `<label>Estat<select data-f="estat"><option value="actiu">Aquest curs</option><option value="baixa" ${filtre.estat === 'baixa' ? 'selected' : ''}>Baixes</option></select></label>` : ''}
       <button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div></details>
+    <div data-barra></div>
     <div data-taula aria-live="polite"></div>
     <details class="filtres" data-resum hidden><summary>Resum per ensenyament i curs</summary><div data-stats></div></details>`}`;
   const recarrega = () => vistaAlumnat(main);
@@ -215,18 +220,29 @@ export async function vistaAlumnat(main) {
     const q = normalitza(filtre.q).trim(), qt = q.replace(/\s/g, '');
     return llista.filter(x => (filtre.estat === 'baixa') === x.baixa && (!filtre.programa || x.programes.includes(filtre.programa))
       && (!filtre.instrument || x.instruments.includes(filtre.instrument)) && (!filtre.professor || x.profs.includes(filtre.professor))
+      && compleix(x, filtre, M)
       && (!q || normalitza([x.nom, x.correu, ...x.familia.flatMap(t => [t.nom, ...t.correus])].join(' ')).includes(q)
         || (/^\d{3,}$/.test(qt) && [x.mobil, ...x.familia.flatMap(t => t.telefons)].some(t => String(t).replace(/\s/g, '').includes(qt)))));
   };
   const taula = $('[data-taula]', main);
+  const clau = x => x.href;
+  const hiSon = new Set(llista.map(clau));
+  for (const k of tria) if (!hiSon.has(k)) tria.delete(k);
+  const triats = () => llista.filter(x => tria.has(clau(x)));
+  const pintaBarra = (v = visibles()) => {
+    $('[data-barra]', main).innerHTML = v.length || tria.size ? barra({ visibles: v.length, triats: tria.size, totsTriats: v.length > 0 && v.every(x => tria.has(clau(x))) }) : '';
+    const c = $('[data-tria-tots]', main);
+    if (c) { c.indeterminate = !c.checked && v.some(x => tria.has(clau(x))); c.setAttribute('aria-label', 'Tria tota la llista'); }
+  };
   const pinta = () => {
     const v = visibles(), t = v.slice(0, quants);
     $$('[data-programa]', main).forEach(b => { const si = b.dataset.programa === filtre.programa; b.classList.toggle('actiu', si); b.setAttribute('aria-pressed', si); });
-    const filtrat = filtre.q || filtre.instrument || filtre.professor || filtre.programa || filtre.estat === 'baixa';
+    const nf = Object.keys(BUIT).filter(k => k !== 'programa' && filtre[k] !== BUIT[k]).length;
+    $('[data-n-filtres]', main).textContent = nf ? `Més filtres (${nf})` : 'Més filtres';
+    pintaBarra(v);
     taula.innerHTML = !v.length ? '<div class="card empty"><h2>Cap alumne amb aquests filtres</h2><button type="button" class="btn btn-ghost" data-neteja>Treu els filtres</button></div>'
-      : `${filtrat ? `<p class="muted al-n">${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}</p>` : ''}
-      <div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Què fa</th><th>Família</th></tr></thead><tbody>
-      ${t.map(x => { const f = x.familia[0], tel = f?.telefons[0] || x.mobil; return `<tr><td><a class="lk" href="${x.href}"><strong>${esc(x.nom)}</strong></a></td>
+      : `<div class="card al-llista"><table class="taula-fitxes"><thead><tr><th>Nom</th><th>Ensenyament</th><th>Què fa</th><th>Família</th></tr></thead><tbody>
+      ${t.map(x => { const f = x.familia[0], tel = f?.telefons[0] || x.mobil; return `<tr${tria.has(clau(x)) ? ' class="triat"' : ''}><td><label class="al-tria"><input type="checkbox" data-tria="${esc(clau(x))}" ${tria.has(clau(x)) ? 'checked' : ''} aria-label="Tria ${esc(x.nom)}"></label><a class="lk" href="${x.href}"><strong>${esc(x.nom)}</strong></a></td>
         <td>${x.programes.map(p => etiquetaPrograma(p, x.cursDe[p])).join(' ') || '<span class="muted">—</span>'}</td>
         <td class="al-fa">${x.instrument.nom || x.instrument.prof.nom ? `<span class="al-pri">${esc([x.instrument.nom, x.instrument.prof.nom].filter(Boolean).join(' · '))}</span>` : x.altres.length ? '' : '<span class="muted">—</span>'}${x.altres.length ? ` <small>${esc(x.altres.join(', '))}</small>` : ''}</td>
         <td data-buit="${f || tel ? '' : 1}">${f?.nom ? `<span class="al-pri">${esc(f.nom)}</span> ` : ''}${tel ? `<a class="al-tel" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}">${esc(tel)}</a>` : ''}${f || tel ? '' : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>
@@ -257,18 +273,32 @@ export async function vistaAlumnat(main) {
   const q = $('[data-q]', main);
   q.oninput = () => { filtre.q = q.value; deNou(); };
   $$('[data-f]', main).forEach(s => { s.onchange = () => { filtre[s.dataset.f] = s.value; deNou(); }; });
+  $$('input[data-f]', main).forEach(i => { i.oninput = i.onchange; });
+  main.onchange = e => {
+    const c = e.target;
+    if (c.matches('[data-tria]')) { tria[c.checked ? 'add' : 'delete'](c.dataset.tria); c.closest('tr').classList.toggle('triat', c.checked); pintaBarra(); }
+    if (c.matches('[data-tria-tots]')) { visibles().forEach(x => tria[c.checked ? 'add' : 'delete'](clau(x))); pinta(); }
+  };
   const det = $('.filtres', main);
   det.ontoggle = () => { filtresOberts = det.open; };
   main.onclick = e => {
     const p = e.target.closest('[data-programa]');
     if (p) { filtre.programa = p.dataset.programa; deNou(); return; }
     if (e.target.closest('[data-mes]')) { quants += TANDA; pinta(); return; }
-    if (e.target.closest('[data-neteja]')) { Object.assign(filtre, { q: '', programa: '', instrument: '', professor: '', estat: 'actiu' }); quants = TANDA; recarrega(); }
+    if (e.target.closest('[data-neteja]')) { Object.assign(filtre, BUIT); quants = TANDA; recarrega(); return; }
+    if (e.target.closest('[data-treu-tria]')) { tria.clear(); pinta(); return; }
+    const ac = e.target.closest('[data-accio]')?.dataset.accio;
+    if (ac) ACCIONS[ac](tria.size ? triats() : visibles());
   };
-  $('[data-csv]', main).onclick = () => {
-    const v = visibles().map(x => ({ ...registreDe(x, M), ensenyament: x.programes.join(', '), especialitat: x.instruments.join(', ') }));
-    descarrega(`alumnat-${isoDia(new Date())}.csv`, escriuCSV([CAMPS.map(c => c[1]), ...v.map(a => CAMPS.map(([k]) => (k === 'familia' ? a.ensenyament : a[k] ?? '')))]), 'text/csv');
-    toast(`Llista descarregada: ${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}.`);
+  const ACCIONS = {
+    correu: finestraCorreu,
+    imprimeix: l => finestraImprimeix(l, M),
+    categories: l => finestraCategories(l, async (canviats, esborrats) => { await alumnes.desaMolts(canviats); for (const id of esborrats) await alumnes.esborra(id); return onEsDesaAlumnat(); }, recarrega),
+    csv: l => {
+      const v = l.map(x => ({ ...registreDe(x, M), ensenyament: x.programes.join(', '), especialitat: x.instruments.join(', ') }));
+      descarrega(`alumnat-${isoDia(new Date())}.csv`, escriuCSV([CAMPS.map(c => c[1]), ...v.map(a => CAMPS.map(([k]) => (k === 'familia' ? a.ensenyament : a[k] ?? '')))]), 'text/csv');
+      toast(`Llista descarregada: ${v.length} ${v.length === 1 ? 'alumne' : 'alumnes'}.`);
+    },
   };
   pinta();
 }
