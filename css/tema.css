@@ -804,7 +804,12 @@ td { padding-block: 9px; }
 html { overflow-y: scroll; }
 .topbar { padding-inline: max(24px, calc((100% - var(--ample)) / 2 + 24px)); }
 .layout { width: 100%; max-width: var(--ample); margin-inline: auto; background: var(--bg); }
-@media (min-width: 1554px) { body:not(.tancat) { background: var(--banda); } }
+@media (min-width: 1554px) {
+  body:not(.tancat) { background: var(--banda); }
+  /* Les bandes arriben fins a dalt: la barra només és blanca damunt el menú i el contingut */
+  .topbar { background: linear-gradient(var(--surface), var(--surface)) center / var(--ample) 100% no-repeat border-box var(--banda);
+    border-image: linear-gradient(90deg, transparent calc(50% - var(--ample) / 2), var(--line) 0 calc(50% + var(--ample) / 2), transparent 0) 1; }
+}
 
 /* ---------- Menú ---------- */
 .layout { grid-template-columns: 265px minmax(0, 1fr); min-height: calc(100vh - 66px); }
