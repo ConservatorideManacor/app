@@ -26,7 +26,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:gwido-754@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230904T100000
 DTEND;TZID=Europe/Madrid:20230904T120000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació - Harmonia
@@ -34,7 +34,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-755@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230904T100000
 DTEND;TZID=Europe/Madrid:20230904T110000
 SUMMARY:Convocatòria extraordinària Llenguatge EE i EP i/o ampliació
@@ -42,7 +42,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-756@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230904T110000
 DTEND;TZID=Europe/Madrid:20230904T120000
 SUMMARY:Convocatòria extraordinària i/o ampliació Coral
@@ -50,7 +50,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-758@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230904T120000
 DTEND;TZID=Europe/Madrid:20230904T133000
 SUMMARY:Convocatòria extraordinària i/o ampliació - Piano
@@ -58,7 +58,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-759@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230904T120000
 DTEND;TZID=Europe/Madrid:20230904T133000
 SUMMARY:Convocatòria extraordinària i/o ampliació - Saxòfon
@@ -66,7 +66,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-757@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230905T100000
 DTEND;TZID=Europe/Madrid:20230905T110000
 SUMMARY:Convocatòria extraordinària Piano complementari
@@ -74,7 +74,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-760@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230905T110000
 DTEND;TZID=Europe/Madrid:20230905T120000
 SUMMARY:Convocatòria extraordinària i/o ampliació - Oboè i música de c
@@ -83,7 +83,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-761@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230907T090000
 DTEND;TZID=Europe/Madrid:20230908T133000
 SUMMARY:Matrícula als ensenyaments elementals i professionals de música.
@@ -91,7 +91,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-762@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230911T090000
 DTEND;TZID=Europe/Madrid:20230912T133000
 SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
@@ -100,7 +100,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-763@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20230913T090000
 DTEND;TZID=Europe/Madrid:20230914T133000
 SUMMARY:Matrícula de l'alumnat de nova admissió
@@ -108,7 +108,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-785@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240520
 DTEND;VALUE=DATE:20240525
 SUMMARY:Confirmació de plaça 2024-2025
@@ -116,7 +116,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-786@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240603
 DTEND;VALUE=DATE:20240608
 SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
@@ -125,7 +125,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-793@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240617
 DTEND;VALUE=DATE:20240622
 SUMMARY:Proves d'accés als ensenyaments elementals i professionals i certi
@@ -134,7 +134,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-794@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240624
 DTEND;VALUE=DATE:20240625
 SUMMARY:Publicació provisional de les llistes d'aspirants admesos i exclos
@@ -143,7 +143,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-795@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240625
 DTEND;VALUE=DATE:20240626
 SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
@@ -153,7 +153,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-796@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240627
 DTEND;VALUE=DATE:20240628
 SUMMARY:Publicacio definitiva de l'adjudicació de vacants als ensenyaments
@@ -162,7 +162,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1069@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20240903T093000
 DTEND;TZID=Europe/Madrid:20240903T113000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació - Llenguatge i harm
@@ -171,7 +171,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1099@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20240903T113000
 DTEND;TZID=Europe/Madrid:20240903T130000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació - Piano\, guitarra\
@@ -180,7 +180,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1066@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20240905
 DTEND;VALUE=DATE:20240907
 SUMMARY:Matrícula als ensenyaments elementals i professionals de música
@@ -188,7 +188,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1067@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20240909T090000
 DTEND;TZID=Europe/Madrid:20240911T133000
 SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
@@ -197,7 +197,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1068@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20240912T090000
 DTEND;TZID=Europe/Madrid:20240913T133000
 SUMMARY:Matrícula de l'alumnat de nova admissió
@@ -205,7 +205,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1090@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20250519
 DTEND;VALUE=DATE:20250524
 SUMMARY:Confirmació de plaça 2025-2026
@@ -213,7 +213,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1093@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20250602
 DTEND;VALUE=DATE:20250607
 SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
@@ -222,7 +222,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1097@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20250623
 DTEND;VALUE=DATE:20250627
 SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
@@ -231,7 +231,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1096@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20250627
 DTEND;VALUE=DATE:20250628
 SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
@@ -241,7 +241,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1098@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20250630
 DTEND;VALUE=DATE:20250701
 SUMMARY:Publicacio definitiva de l'adjudicació de vacants als ensenyaments
@@ -250,7 +250,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2043@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250902T093000
 DTEND;TZID=Europe/Madrid:20250902T113000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - Lle
@@ -259,7 +259,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2044@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250902T113000
 DTEND;TZID=Europe/Madrid:20250902T123000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - Fla
@@ -269,7 +269,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2045@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250902T123000
 DTEND;TZID=Europe/Madrid:20250902T133000
 SUMMARY:Convocatòria extraordinària EP i/o ampliació de matrícula - His
@@ -279,7 +279,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1980@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250904T090000
 DTEND;TZID=Europe/Madrid:20250905T133000
 SUMMARY:Matrícula als ensenyaments elementals i professionals de música
@@ -287,7 +287,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1981@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250908T090000
 DTEND;TZID=Europe/Madrid:20250910T133000
 SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació i lliu
@@ -296,7 +296,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1982@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20250911T090000
 DTEND;TZID=Europe/Madrid:20250912T133000
 SUMMARY:Matrícula de l'alumnat de nova admissió
@@ -304,7 +304,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2005@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20260525
 DTEND;VALUE=DATE:20260530
 SUMMARY:Confirmació de plaça 2026-2027
@@ -312,7 +312,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2003@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20260601
 DTEND;VALUE=DATE:20260606
 SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
@@ -321,7 +321,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1998@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20260622
 DTEND;VALUE=DATE:20260624
 SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
@@ -330,7 +330,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-1999@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20260624
 DTEND;VALUE=DATE:20260625
 SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
@@ -340,7 +340,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2000@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20260626
 DTEND;VALUE=DATE:20260627
 SUMMARY:Publicació definitiva de l'adjudicació de vacants als ensenyament
@@ -349,7 +349,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2832@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20260902T100000
 DTEND;TZID=Europe/Madrid:20260902T130000
 SUMMARY:Convocatòria extraordinària EP - Llenguatge i instrument
@@ -357,7 +357,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2834@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20260903T090000
 DTEND;TZID=Europe/Madrid:20260904T133000
 SUMMARY:Matrícula als ensenyaments elementals i professionals de música
@@ -365,7 +365,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2835@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20260907T090000
 DTEND;TZID=Europe/Madrid:20260909T133000
 SUMMARY:Matrícula als ensenyaments de sensibilització\, iniciació\, mús
@@ -374,7 +374,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2836@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20260910T090000
 DTEND;TZID=Europe/Madrid:20260911T133000
 SUMMARY:Matrícula de l'alumnat de nova admissió
@@ -382,7 +382,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2869@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20270524
 DTEND;VALUE=DATE:20270529
 SUMMARY:Confirmació de plaça 2027-2028
@@ -390,7 +390,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2870@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270605
 SUMMARY:Preinscripció del nou alumnat\, inscripció a les proves d'accés 
@@ -399,7 +399,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2863@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20270621
 DTEND;VALUE=DATE:20270623
 SUMMARY:Proves d'accés als ensenyaments elementals i professionals i Certi
@@ -408,7 +408,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2865@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20270623
 DTEND;VALUE=DATE:20270624
 SUMMARY:Publicació provisional de la llista d'aspirants d'admesos i exclos
@@ -417,7 +417,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2866@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;TZID=Europe/Madrid:20270624T100000
 DTEND;TZID=Europe/Madrid:20270624T120000
 SUMMARY:Presentació de reclamacions a la publicació provisional de la lli
@@ -427,7 +427,7 @@ CATEGORIES:Admissions i matrícula
 END:VEVENT
 BEGIN:VEVENT
 UID:gwido-2867@conservatorimanacor
-DTSTAMP:20261223T061125Z
+DTSTAMP:20261224T055851Z
 DTSTART;VALUE=DATE:20270625
 DTEND;VALUE=DATE:20270626
 SUMMARY:Publicació definitiva de l'adjudicació de vacants als ensenyament

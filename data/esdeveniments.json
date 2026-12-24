@@ -1,6 +1,6 @@
 {
  "font": "https://conservatoridemanacor.gwido.cat/calendari/public/calendars?calendars%5B%5D=2",
- "actualitzat": "2026-12-23T07:11",
+ "actualitzat": "2026-12-24T05:58",
  "categories": [
   {
    "clau": "admissions",
@@ -3898,6 +3898,18 @@
    "descripcio": "",
    "categoria": "avaluacions",
    "categoriaNom": "Avaluacions",
+   "curs": "2026-2027"
+  },
+  {
+   "id": 3191,
+   "titol": "Acampada de dansa - Dilo Farm",
+   "inici": "2027-03-12",
+   "fi": "2027-03-15",
+   "totElDia": true,
+   "lloc": "",
+   "descripcio": "",
+   "categoria": "dansa",
+   "categoriaNom": "Dansa",
    "curs": "2026-2027"
   },
   {
