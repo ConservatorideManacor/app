@@ -1,0 +1,8 @@
+{
+  "font": "Opcions de centre per defecte. Es poden canviar a Configuració → Opcions.",
+  "diesLectius": ["dl", "dt", "dc", "dj", "dv"],
+  "horari": { "inici": "15:00", "fi": "21:00", "durada": 60, "pas": 15 },
+  "editenHoraris": "admin",
+  "caducitatContrasenya": 0,
+  "llargadaContrasenya": 8
+}

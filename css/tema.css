@@ -1,0 +1,1308 @@
+/* ==========================================================================
+   Tema visual «Vibrant i colorit» (2026-12)
+   Es carrega després d'app.css i només en canvia l'aspecte: fons gris-blavós
+   clar, targetes blanques molt arrodonides, xifres en rajoles de colors i
+   lletra Plus Jakarta Sans. El color principal (--accent) el pot canviar cada
+   centre a Configuració → Centre → Identitat.
+   ========================================================================== */
+:root {
+  --bg: #f1f3fa;
+  --surface: #ffffff;
+  --surface-2: #f6f7fc;
+  --ink: #1b1f3b;
+  --ink-2: #474c6b;
+  --ink-3: #595e7c;
+  --line: #e7e9f3;
+  --accent: var(--accent-centre, #c23a1b);
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, #ffffff);
+  --accent-text: color-mix(in srgb, var(--accent) 88%, #000);
+  --fosc: #1b1f3b;
+  --ok: #0f7a52;
+  --warn: #9a5b00;
+  --festiu: #dc2626;
+  --radius: 16px;
+  --shadow: none;
+  /* Rajoles de colors */
+  --t1: #ffe1d8; --t1i: #8a2a12;
+  --t2: #d6f3ec; --t2i: #0f5c4a;
+  --t3: #fff0c2; --t3i: #6b4b00;
+  --t4: #e6e0ff; --t4i: #3d2b8f;
+  /* Franja de títol: lluminositat i intensitat (el to, a cada quadre) */
+  --franja: 93% .045; --franja-text: 36% .1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101223; --surface: #191c33; --surface-2: #20243e; --ink: #f2f3fa; --ink-2: #c5c8dc; --ink-3: #a6aac6;
+    --line: #2a2e4a; --accent: color-mix(in srgb, var(--accent-centre, #c23a1b) 70%, #ffffff); --accent-ink: #1b1f3b;
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, #191c33); --accent-text: var(--accent); --fosc: #f2f3fa;
+    --ok: #4ade80; --warn: #fbbf24; --festiu: #f87171;
+    --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff; --franja: 32% .06; --franja-text: 88% .07;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101223; --surface: #191c33; --surface-2: #20243e; --ink: #f2f3fa; --ink-2: #c5c8dc; --ink-3: #a6aac6;
+  --line: #2a2e4a; --accent: color-mix(in srgb, var(--accent-centre, #c23a1b) 70%, #ffffff); --accent-ink: #1b1f3b;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, #191c33); --accent-text: var(--accent); --fosc: #f2f3fa;
+  --ok: #4ade80; --warn: #fbbf24; --festiu: #f87171;
+  --t1: #3a2122; --t1i: #ffb7a3; --t2: #153532; --t2i: #8be0c8; --t3: #3a3218; --t3i: #ffd86b; --t4: #29244a; --t4i: #c3b6ff; --franja: 32% .06; --franja-text: 88% .07;
+}
+
+/* ---------- Lletra i jerarquia ---------- */
+body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+h1 { font-size: clamp(1.35rem, 2vw, 1.6rem); font-weight: 800; letter-spacing: -.03em; }
+h2 { font-size: 1rem; font-weight: 800; letter-spacing: -.015em; }
+h3 { font-size: .95rem; font-weight: 700; }
+.eyebrow { font-size: .82rem; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+.page-head { margin-bottom: 16px; gap: 12px; }
+.page-head p { color: var(--ink-3); margin-top: 2px; font-size: .9rem; }
+a { text-decoration-color: color-mix(in srgb, var(--ink-3) 40%, transparent); }
+.card-cap a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+
+/* ---------- Estructura: més aire ---------- */
+main { padding: 20px clamp(14px, 2.4vw, 32px) 40px; max-width: 1480px; }
+.grid, .stack { gap: 14px; }
+
+/* ---------- Barra superior ---------- */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); backdrop-filter: none; }
+.brand strong { font-weight: 600; font-size: .98rem; letter-spacing: -.01em; }
+.icon-btn { border-radius: 9px; border-color: var(--line); background: var(--surface); }
+.cerca-btn { background: var(--surface-2); border-color: transparent; }
+
+/* ---------- Menú lateral: panell blanc flotant ---------- */
+.layout { gap: 0; }
+.sidebar { background: var(--surface); border: 0; border-radius: 18px; margin: 12px 0 12px 12px; height: calc(100vh - 62px - 24px); top: 73px; padding: 10px 8px; }
+.sidebar .nav-sec { color: var(--ink-3); font-size: .8125rem; font-weight: 700; letter-spacing: .08em; margin: 12px 10px 3px; }
+.sidebar a { color: var(--ink-2); border-radius: 10px; padding: 6px 10px; font-weight: 600; font-size: .88rem; }
+.sidebar a svg { color: var(--ink-3); }
+.sidebar a:hover { background: var(--surface-2); color: var(--ink); }
+.sidebar a.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.sidebar a.active svg { color: var(--accent-ink); }
+.nav-n { background: var(--t1); color: var(--t1i); font-weight: 800; }
+.sidebar a.active .nav-n { background: rgba(255, 255, 255, .25); color: #fff; }
+.sidebar-foot { border-top: 1px solid var(--line); padding: 10px 10px 2px; }
+
+/* ---------- Targetes: vora fina, sense ombra ---------- */
+.card { border: 0; box-shadow: none; border-radius: var(--radius); padding: 16px 18px; background: var(--surface); }
+.card h2 { margin-bottom: .6em; }
+.avui-card { background: var(--surface) !important; }
+a.card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.kpi b { font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+.kpi span { color: var(--ink-3); }
+details.card summary::after { color: var(--ink-3); }
+
+/* ---------- Botons ---------- */
+.btn { border-radius: 10px; padding: 7px 14px; font-weight: 700; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:hover { filter: none; background: color-mix(in srgb, var(--accent) 88%, #000); }
+.btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); font-weight: 600; }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn-sm { padding: 4px 10px; border-radius: 8px; }
+
+/* ---------- Formularis ---------- */
+input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], input[type=password], select, textarea {
+  border-radius: 10px; border-color: var(--line); background: var(--surface); padding: 7px 11px; }
+input:focus, select:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--accent) 22%, transparent); outline-offset: 0; border-color: var(--accent); }
+:focus-visible { outline-color: var(--accent); }
+.form { gap: 10px 14px; }
+.form label { color: var(--ink-2); font-size: .8125rem; gap: 4px; }
+
+/* ---------- Pastilles, etiquetes i avisos ---------- */
+.chip { border-color: var(--line); padding: 3px 11px; font-weight: 600; background: var(--surface); }
+.chip[aria-pressed="true"] { background: var(--fosc); border-color: transparent; color: var(--bg); }
+.tag { background: var(--surface-2); color: var(--ink-2); }
+.tag.accent { background: var(--accent-soft); color: var(--accent-text); }
+.note { border-radius: 10px; background: var(--surface-2); }
+.note.warn { border-left: 0; background: color-mix(in srgb, var(--warn) 9%, var(--surface)); color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
+
+/* ---------- Taules: sense fons a la capçalera, files amb aire ---------- */
+.table-wrap { border: 0; border-radius: var(--radius); }
+th { background: var(--surface); color: var(--ink-3); font-size: .8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; border-bottom: 1px solid var(--line); padding: 7px 10px; }
+td { padding: 6px 10px; border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent); }
+tbody tr:hover { background: var(--surface-2); }
+
+/* ---------- Llistes d'activitats ---------- */
+.list li { padding: 7px 0; border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent); }
+.date-box { background: var(--accent-soft); color: var(--accent-text); border-radius: 12px; font-weight: 700; }
+.date-box small { color: inherit; }
+.bar i, .barra.actual i { background: var(--accent); }
+
+/* ---------- Calendari més endreçat ---------- */
+@media (max-width: 1100px) {
+}
+.month { border: 0; background: var(--line); border-radius: var(--radius); }
+.month .dow { background: var(--surface); font-weight: 500; padding: 8px 6px; }
+.day { min-height: var(--dia, max(64px, calc((100vh - 300px) / 6))); padding: 4px; gap: 2px; }
+.day.fora { background: var(--surface-2); }
+.day.avui .dn { background: var(--accent); color: var(--accent-ink); }
+.ev { font-size: .76rem; padding: 3px 6px; border-radius: 5px; border-left-width: 2px; }
+.franja { font-size: .7rem; }
+.tg { border: 0; border-radius: var(--radius); }
+.tg-head { background: var(--surface); }
+.tg-dh.avui b { background: var(--accent); color: var(--accent-ink); }
+.tg-ev { border-left-width: 2px; border-radius: 5px; }
+
+/* ---------- Barra superior i nom del centre ---------- */
+@media (min-width: 861px) {
+  .brand { flex: none; }
+  .cerca-btn { margin-left: clamp(8px, 2vw, 32px); }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .brand small { display: none; }
+}
+
+/* ---------- Tauler de l'Inici: rajoles de colors ---------- */
+.kpis-tauler { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi-t { border: 0; }
+.kpis-tauler > :nth-child(4n+1) { background: var(--t1); color: var(--t1i); }
+.kpis-tauler > :nth-child(4n+2) { background: var(--t2); color: var(--t2i); }
+.kpis-tauler > :nth-child(4n+3) { background: var(--t3); color: var(--t3i); }
+.kpis-tauler > :nth-child(4n+4) { background: var(--t4); color: var(--t4i); }
+.kpis-tauler .kpi-l, .kpis-tauler small { color: inherit; opacity: .9; }
+.kpis-tauler .dot { display: none; }
+.kpi-t { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; }
+.kpi-t b { grid-row: 1 / 3; grid-column: 1; margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.kpi-t .kpi-l { grid-column: 2; font-size: .82rem; font-weight: 700; }
+.kpi-t small { grid-column: 2; font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-t:hover { filter: brightness(.97); }
+/* Properes activitats: una línia per activitat (hora · punt de color · títol · lloc) */
+.dia-cap { margin: 10px 0 2px; font-size: .8125rem; }
+.ev-fila { grid-template-columns: 52px 7px minmax(0, 1fr); gap: 10px; border-top: 0; background: none; border-radius: 8px; margin: 0; padding: 4px 6px; }
+.ev-fila:hover { background: var(--surface-2); }
+.ev-h { font-size: .84rem; }
+.ev-h.tot { font-size: .7rem; white-space: nowrap; }
+.ev-barra { align-self: center; width: 7px; height: 7px; min-height: 0; border-radius: 50%; }
+.ev-t { flex-direction: row; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+.ev-t strong { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; }
+.ev-t small { font-size: .78rem; flex: 0 1 auto; }
+.accions { gap: 6px; }
+.accio { min-height: 36px; font-size: .86rem; }
+.accions .btn, .accions a { border-radius: 10px; }
+
+/* ---------- Finestres pròpies (confirma / avisa) ---------- */
+dialog.avis { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 22px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(27, 31, 59, .25); }
+dialog.avis::backdrop { background: rgba(27, 31, 59, .45); }
+.avis-cos { padding: 20px 22px 6px; font-size: .94rem; }
+.avis-cos h2 { margin: 0 0 10px; }
+.avis-cos p { margin: 0 0 8px; color: var(--ink-2); }
+.avis-botons { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 20px; flex-wrap: wrap; }
+.btn-perill { background: #c42b1c; border-color: #c42b1c; color: #fff; }
+.btn-perill:hover { background: #a3220f; }
+dialog:not(.avis) { border: 0; border-radius: 22px; }
+
+/* ---------- Taules: capçalera fixa i ordenable ---------- */
+.table-wrap { overflow-x: auto; }
+th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; white-space: nowrap; }
+th:hover { color: var(--ink); }
+th[aria-sort]::after { content: ' ↑'; color: var(--accent); }
+th[aria-sort="descending"]::after { content: ' ↓'; }
+table[data-no-ordena] th { cursor: default; }
+
+/* ---------- Càrrega i pantalles buides ---------- */
+.carregant { display: grid; gap: 16px; }
+.sk { display: block; border-radius: 14px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: sk 1.2s ease-in-out infinite; }
+.sk-t { height: 34px; width: 320px; max-width: 70%; }
+.sk-l { height: 16px; width: 200px; }
+.sk-graella { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.sk-c { height: 110px; border-radius: 20px; }
+.sk-b { height: 260px; border-radius: 20px; }
+@keyframes sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+.empty { padding: 28px 20px; text-align: center; color: var(--ink-3); }
+.empty h2 { color: var(--ink); font-size: 1.15rem; margin-bottom: 8px; }
+.empty p { max-width: 52ch; margin-inline: auto; }
+.empty .btn { margin-top: 10px; }
+.card.empty { background: var(--surface); }
+
+/* ---------- Mòbil ---------- */
+@media (max-width: 860px) {
+  .sidebar { background: var(--surface); margin: 0; border-radius: 0 22px 22px 0; height: calc(100vh - 59px - 64px); top: 59px; }
+  .tabbar { background: color-mix(in srgb, var(--bg) 96%, transparent); }
+  main { padding-top: 24px; }
+}
+@media print { .table-wrap { max-height: none; overflow: visible; } th { position: static; } }
+.avis-camp { display: grid; gap: 8px; color: var(--ink-2); font-weight: 600; }
+.avis-camp input { width: 100%; }
+/* Configuració → Resum: rajoles de colors com al tauler */
+.cfg-resum > .cfg-rajola { border: 0; }
+.cfg-resum .muted, .cfg-resum .cfg-rajola-que { color: var(--ink-3); }
+.cfg-resum .cfg-rajola-xifres span { background: var(--surface-2); }
+
+/* ---------- Densitat: que cada pantalla càpiga sense desplaçar-se ---------- */
+.brand-logo { height: 38px; }
+.topbar { padding: 10px 14px; }
+.icon-btn, .cerca-btn { height: 36px; }
+.icon-btn { width: 36px; }
+.eyebrow { font-size: .8125rem; margin-bottom: 0; }
+.card-cap h2 { margin-bottom: .4em; }
+.toolbar { margin-bottom: 10px; gap: 6px; }
+.note { padding: 8px 12px; font-size: .85rem; }
+.seg button { padding: 5px 11px; }
+details.xifres { margin-top: 16px; }
+details.card[open] summary { margin-bottom: 8px; }
+.modal-body { padding: 18px; }
+.modal-body .actions { margin-top: 12px; }
+.pestanyes-seccio { margin-bottom: 10px; }
+.pestanyes-seccio a { padding: 6px 12px; }
+.revisa-files a { padding: 6px 2px; }
+.any { gap: 10px; }
+.any-mes { padding: 8px; }
+.sr-dia { padding: 8px 10px; }
+.hg-dia { padding: 6px; }
+.av-obre { min-height: 0; padding: 10px 14px; }
+.llista-alumnes li { padding: 5px 6px; }
+.marques span { height: 30px; }
+.just span { height: 30px; }
+.revisio-item { padding: 10px 14px; }
+.revisio-apartat { margin-bottom: 14px; }
+.cfg-barra { padding: 8px 12px; margin-top: 12px; }
+@media (pointer: coarse) { .marques span, .just span { height: 40px; } }
+@media (max-width: 760px) { .marques span { height: 42px; } .just span { height: 40px; } }
+
+/* ---------- Finestra d'un esdeveniment (veure i editar, estil Gwido) ---------- */
+/* Compacta: s'ha de veure sencera sense scroll en una pantalla de portàtil */
+#modal:has(.fitxa-ev) { width: min(780px, calc(100vw - 24px)); }
+#modal:has(.fitxa-ev) .modal-body { padding: 0; }
+.fitxa-ev { --c: var(--accent); display: block; }
+.fitxa-cap { display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 18px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 70%); border-left: 6px solid var(--c); border-radius: 22px 22px 0 0; }
+.fitxa-cap > :first-child { flex: 1; min-width: 0; }
+.fitxa-cap h2 { margin: 0; font-size: 1.08rem; }
+.fitxa-avis { display: block; color: var(--ink-3); font-size: .8125rem; margin-top: 1px; }
+.fitxa-cal { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, var(--ink)); margin-bottom: 2px; }
+.fitxa-ev .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+.fitxa-botons { display: flex; align-items: center; gap: 6px; flex: none; }
+.fitxa-botons .btn { padding: 6px 12px; }
+.fitxa-x { border: 0; background: var(--surface-2); color: var(--ink-2); width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; flex: none; }
+.fitxa-x:hover { background: color-mix(in srgb, var(--festiu) 14%, var(--surface)); color: var(--festiu); }
+.fitxa-files { display: grid; gap: 8px; padding: 12px 18px; }
+.fitxa-fila { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: start; }
+.fitxa-et { text-align: right; color: var(--ink-3); font-weight: 600; font-size: .84rem; padding-top: 7px; }
+.fitxa-et .req { color: var(--festiu); font-weight: 700; }
+.fitxa-et [title] { cursor: help; }
+.fitxa-val { min-width: 0; }
+.fitxa-ev input[type=text], .fitxa-ev input[type=date], .fitxa-ev input[type=time], .fitxa-ev select, .fitxa-ev textarea { padding: 5px 10px; }
+.fitxa-val > input[type=text], .fitxa-val > textarea, .fitxa-sel select { width: 100%; box-sizing: border-box; }
+.fitxa-val > textarea { resize: vertical; min-height: 54px; }
+.fitxa-val > input[name=titol] { font-weight: 700; font-size: .98rem; }
+.fitxa-sel { display: flex; align-items: center; gap: 8px; max-width: 360px; }
+.fitxa-quan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* Amplada natural del camp (mai fixa): així el navegador no talla l'hora ni la data */
+.fitxa-quan input[type=date], .fitxa-quan input[type=time] { width: auto; min-width: 0; flex: none; box-sizing: content-box; }
+.fitxa-quan input[hidden] { display: none; }
+.fitxa-moment { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fitxa-a { color: var(--ink-3); font-weight: 600; }
+.fitxa-de { display: none; }
+.fitxa-check { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--ink-2); margin-left: 6px; cursor: pointer; white-space: nowrap; }
+.fitxa-check input { width: 16px; height: 16px; margin: 0; }
+.fitxa-files:not(:has(input)) .fitxa-et { padding-top: 0; }
+.fitxa-files:not(:has(input)) .fitxa-val { font-size: .94rem; }
+/* Qui ho veu: etiquetes i cercador a la mateixa línia, botons ràpids petits */
+.fitxa-val .sel-et { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 3px 6px; border-radius: 10px; }
+.fitxa-val .sel-et-xips { display: contents; }
+.fitxa-val .sel-et-xips > small { display: none; }
+.fitxa-val .sel-et input { flex: 1; min-width: min(200px, 100%); width: auto; padding: 4px 2px; text-overflow: ellipsis; }
+.fitxa-val .chips { margin-top: 5px !important; gap: 4px; }
+.fitxa-val .chips .chip { padding: 2px 9px; font-size: .8125rem; min-height: 0; }
+.fitxa-peu { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px 12px; border-top: 1px solid var(--line); }
+.fitxa-peu:empty { display: none; }
+@media (max-width: 560px) {
+  .fitxa-fila { grid-template-columns: 1fr; gap: 4px; }
+  .fitxa-et { text-align: left; padding-top: 0; }
+  .fitxa-cap { flex-wrap: wrap; }
+  .fitxa-botons { width: 100%; }
+  .fitxa-botons .fitxa-x { margin-left: auto; }
+  /* «de [dia][hora]» / «a [dia][hora]», alineats un davall l'altre */
+  .fitxa-de { display: inline; }
+  .fitxa-moment .fitxa-a { width: 1.3em; flex: none; }
+  .fitxa-check { margin-left: 0; }
+}
+
+/* Calendari: la barra d'eines en una sola línia sempre que es pugui (el cercador s'encongeix) */
+/* La barra de dalt fa ~61 px: així les pàgines curtes no fan 2 px de scroll */
+.layout { min-height: calc(100vh - 62px); }
+/* Vista Any: els 10 mesos del curs en dues files a pantalla ampla (sense scroll) */
+.any { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+@media (min-width: 1100px) { .any { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.any-mes { padding: 8px; }
+/* Mòbil: títol del període i fletxes en una sola línia */
+@media (max-width: 560px) {
+  .cal-head { flex-wrap: nowrap; gap: 6px; }
+  .cal-head h2 { min-width: 0; flex: 1; font-size: .92rem; margin-right: 0; }
+}
+/* Amb la barra inferior del mòbil, el final de la pàgina no ha de quedar tapat */
+@media (max-width: 860px) { main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+/* Graella horària: línies d'hora i hores buides plegades */
+.tg-col { background-image: none; }
+.tg-linia { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.tg-plec { position: absolute; left: 0; right: 0; pointer-events: none; border-block: 1px dashed color-mix(in srgb, var(--ink-3) 35%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 9%, transparent) 0 5px, transparent 5px 10px); }
+.tg-hores span.plec + span { transform: none; }
+.tg-hores span.plec { transform: none; font-size: .62rem; line-height: 22px; color: var(--ink-3); white-space: nowrap; }
+/* Calendari en una columna (pantalles mitjanes i mòbil): la llista de calendaris passa a ser
+   una tira compacta damunt la graella, perquè la graella hi càpiga sense scroll */
+@media (max-width: 1100px) {
+}
+
+/* ---------- Setmana en llista (com el Gwido) ---------- */
+.cal-mode { margin-left: auto; }
+.seg-sm button { padding: 4px 10px; font-size: .8125rem; }
+.sl { display: grid; grid-template-columns: var(--sl-cols, repeat(7, 1fr)); gap: 6px; align-items: start; }
+.sl-dia { background: var(--surface); border-radius: 14px; }
+.sl-cap { border-radius: 14px 14px 0 0; }
+.sl-dia.festiu { background: color-mix(in srgb, var(--festiu) 7%, var(--surface)); }
+.sl-cap { display: flex; align-items: baseline; justify-content: center; gap: 5px; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 5px 4px; font: inherit; cursor: pointer; color: var(--ink-2); }
+.sl-cap small { text-transform: uppercase; font-size: .7rem; font-weight: 600; }
+.sl-cap b { font-size: 1rem; color: var(--ink); }
+.sl-cap:hover { background: var(--surface-2); }
+.sl-dia.avui .sl-cap b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.sl-dia.festiu .sl-cap, .sl-dia.festiu .sl-cap b { color: var(--festiu); }
+.sl-dia.avui.festiu .sl-cap b { color: var(--accent-ink); }
+.sl-cos { display: flex; flex-direction: column; gap: 3px; padding: 5px; }
+.sl-franja { font-size: .74rem; font-weight: 600; color: var(--ink-2); background: var(--surface-2); border-radius: 7px; padding: 4px 7px; line-height: 1.3; }
+.sl-franja.festiu { color: color-mix(in srgb, var(--festiu) 85%, var(--ink)); background: color-mix(in srgb, var(--festiu) 13%, var(--surface)); }
+.sl-ev { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid var(--c); border-radius: 7px; padding: 4px 7px; font: inherit; font-size: .78rem; line-height: 1.3; color: var(--ink); cursor: pointer;
+  background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
+.sl-ev:hover { background: color-mix(in srgb, var(--c) 32%, var(--surface)); }
+.sl-ev b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.sl-ev i { color: var(--ink-2); }
+.sl-res { color: var(--ink-3); text-align: center; font-size: .8rem; padding: 4px 0; }
+/* Pantalles estretes: un dia davall l'altre, sense els dies buits */
+@media (max-width: 700px) {
+  .sl { grid-template-columns: 1fr; }
+  .sl-dia.buit:not(.avui) { display: none; }
+  .sl-cap { justify-content: flex-start; padding: 7px 10px; }
+  .sl-ev { font-size: .86rem; }
+}
+/* Botons de peu de la llista de calendaris: mai més amples que el quadre */
+@media (max-width: 560px) {
+  .cal-head:has(.cal-mode) { flex-wrap: wrap; }
+  .cal-head:has(.cal-mode) h2 { flex: 1 1 100%; }
+}
+/* Tot el dia (franges i activitats sense hora) separat de les activitats amb hora */
+.sl-totdia { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; margin-bottom: 5px; border-bottom: 1px dashed var(--line); }
+.sl-totdia:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+/* Aules lliures: hores sense cap classe plegades */
+.ll-plec { position: absolute; top: 0; bottom: 0; pointer-events: none; border-inline: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
+.ll-eix .ll-plec { border: 0; opacity: .7; }
+.lliures { gap: 3px; }
+.ll-fila { padding: 4px 8px; }
+.ll-barra { height: 22px; }
+/* L'eix d'hores alineat amb les barres (les files tenen 8 px de marge i 1 px de vora) */
+.ll-eix { padding-inline: 9px; }
+
+/* ---------- Ordinador: el mínim scroll possible i res tallat ---------- */
+/* El contorn de focus del contingut principal (es posa per programa en canviar de pàgina) no s'ha de veure */
+#main:focus, #main:focus-visible { outline: none; }
+.revisio-item > summary > span { flex: 1; }
+@media (min-width: 861px) {
+  .mosaic table { font-size: .86rem; }
+  .mosaic th, .mosaic td { padding-inline: 6px; }
+  .mosaic .tag { padding-inline: 6px; }
+  .mosaic th { letter-spacing: 0; }
+}
+@media (min-width: 861px) {
+  main { padding-bottom: 32px; }
+  .page-head { margin-bottom: 14px; }
+  .page-head p { margin-bottom: 0; }
+  .grid, .stack { gap: 16px; }
+  .card { padding: 16px 20px; }
+  .kpi { padding: 12px 16px; }
+  .kpi b { font-size: 1.5rem; }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 12px; }
+  /* Targetes de mides diferents: en columnes, sense forats */
+  .mosaic { display: block; columns: 3 300px; column-gap: 16px; }
+  .mosaic.m2 { columns: 2 340px; }
+  .mosaic > .stack { display: contents; }
+  /* inline-block: cada targeta és indivisible (no es parteix entre dues columnes) */
+  .mosaic > *, .mosaic > .stack > * { display: inline-block; width: 100%; vertical-align: top; break-inside: avoid; margin: 0 0 16px; }
+  /* Avui (passar llista): les classes en dues o tres columnes */
+  .av-llista { max-width: none; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+  .av-classe { display: flex; align-items: center; }
+  .av-obre { flex: 1; min-width: 0; }
+  .av-tothom { flex: none; width: auto; margin: 0 12px 0 0; padding: 8px 12px; white-space: nowrap; }
+  .sr-dia li small { white-space: nowrap; }
+  /* El meu horari: cada classe en una línia i, si hi cap, en dues columnes */
+  .meu-avui .classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); column-gap: 28px; }
+  .meu-avui .classes li { padding-block: 7px; border-bottom: 1px solid var(--line); }
+  .meu-avui .classes li > span:nth-child(2) br { display: none; }
+  .meu-avui .classes li > span:nth-child(2) > small { margin-left: 6px; }
+  .meu-avui .classes li > span:nth-child(2) > .pill { margin-left: 6px; vertical-align: 1px; }
+  /* Assistència (dia a dia): cada classe en una línia; les d'avui en dues columnes */
+  .ass-llista .ass-nom br { display: none; }
+  .ass-llista .ass-nom > small { margin-left: 6px; }
+  .ass-llista li { padding-block: 7px; }
+  .ass-avui .ass-llista { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); column-gap: 28px; }
+  .ass-avui .ass-llista li:last-child { border-bottom: 1px solid var(--line); }
+  /* Configuració: totes les rajoles en dues files */
+  .cfg-resum { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .cfg-resum + .card, .cfg-resum ~ .card + .card { margin-top: 16px; }
+  /* Documents: el mapa de carpetes en dues columnes */
+  .drive-graella { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+  .drive-graella [data-rols] { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 18px; align-items: end; }
+  /* Informes d'assistència: les dates juntes */
+  .hg-filtres { justify-content: flex-start; gap: 12px 20px; margin-bottom: 0; }
+  /* Calendari (mes): títols de fins a dues línies en lloc de tallats */
+  .day .franja { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  .day .ev { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* Fitxa del professor: l'horari assignat primer (compacte) i les dades a sota */
+.hg-plantilla .hg-dia { padding-block: 6px; }
+.hg-plantilla .hb { font-size: .74rem; line-height: 1.2; }
+.hg-plec { position: absolute; left: 0; right: 0; pointer-events: none; border-block: 1px dashed color-mix(in srgb, var(--ink-3) 40%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink-3) 12%, transparent) 0 4px, transparent 4px 8px); }
+/* Fitxa del professor: dades en files a l'esquerra i xifres de la jornada a la dreta */
+.fp-cos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 32px; align-items: start; }
+.fp-dades { margin: 0; display: grid; gap: 0; }
+.fp-fila { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.fp-fila:last-child { border-bottom: 0; }
+.fp-fila dt { color: var(--ink-3); font-size: .8125rem; padding-top: 1px; }
+.fp-fila dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fp-fila dd a[href^="mailto:"] { overflow-wrap: normal; white-space: nowrap; }
+.fp-dades-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: 32px; }
+.fp-dades-2 .fp-fila:last-child { border-bottom: 1px solid var(--line); }
+.fp-xifres { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.fp-xifra { min-width: 118px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 1px; }
+.fp-xifra b { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fp-xifra span { font-size: .8125rem; color: var(--ink-2); }
+.fp-xifra small { font-size: .8125rem; color: var(--ink-3); }
+.fp-nota { margin: 10px 0 0; font-size: .8125rem; color: var(--ink-3); }
+@media (max-width: 760px) {
+  .fp-cos { grid-template-columns: minmax(0, 1fr); }
+  .fp-xifres { justify-content: flex-start; }
+  .fp-fila { grid-template-columns: 92px minmax(0, 1fr); }
+  .fp-fila dd a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; }
+}
+/* Mòbil: els cinc dies de l'horari del professor caben a la barra sense scroll */
+@media (max-width: 760px) {
+  .hg-plantilla .hg-cap { padding-left: 0; }
+  .hg-plantilla .hg-dia { padding: 9px 2px; font-size: .8rem; text-align: center; }
+}
+/* Horaris fixos (professorat i aules) a l'ordinador: els llargs fan scroll dins el quadre i els dies sempre es veuen */
+@media (min-width: 761px) {
+  .hg-plantilla .hg-cos { max-height: max(360px, calc(100vh - 300px)); overflow-y: auto; scrollbar-gutter: stable; }
+  .hg-plantilla .hg-cap { overflow: hidden; scrollbar-gutter: stable; }
+  .hg-plantilla .hb { font-size: .7rem; }
+}
+
+/* Professorat: afegir i editar professors (js/professorat.js) */
+.pf h3 { margin: 6px 0 -4px; }
+.pf .pf-nota { margin: 0; font-size: .8125rem; color: var(--ink-3); line-height: 1.4; }
+.pf .pf-costat { align-self: center; }
+.pf input[readonly] { background: var(--surface-2); color: var(--ink-2); }
+.pf-triades { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pf-esp { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: .84rem; font-weight: 600; }
+.pf-esp button { border: 0; background: none; color: inherit; font: inherit; font-size: .8125rem; min-width: 24px; min-height: 24px; border-radius: 50%; cursor: pointer; }
+.pf-esp button:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.pf .pf-subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px 14px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }
+.pf .pf-subs [hidden] { display: none; }
+.pf .pf-subs label.chk { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.pf .pf-subs label.chk input { width: 18px; height: 18px; min-height: 0; flex: none; margin-top: 1px; }
+.pf .pf-subs label.chk span { display: grid; gap: 1px; }
+.pf .pf-subs label.chk b { color: var(--ink); font-size: .9rem; }
+.pf .pf-subs label.chk small { font-weight: 400; color: var(--ink-3); }
+.pf-dup:not([hidden]) { display: grid; gap: 8px; }
+.pf-dup > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.pf .pf-tracte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 380px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pf .pf-tracte legend { padding: 0; margin-bottom: 4px; font-size: .8125rem; font-weight: 500; color: var(--ink-2); }
+.pf .pf-tracte label { display: block; position: relative; cursor: pointer; }
+.pf .pf-tracte input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pf .pf-tracte span { display: grid; place-items: center; min-height: 40px; padding: 0 4px; white-space: nowrap; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .8125rem; font-weight: 500; color: var(--ink-2); }
+.pf .pf-tracte input:checked + span { border-color: var(--ink-3); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ink-3); }
+.pf .pf-tracte input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pf .pf-subs .pf-tracte { grid-column: 1 / -1; }
+.pf .pf-error { margin: 0; color: var(--festiu); font-weight: 600; font-size: .86rem; }
+@media (max-width: 560px) {
+}
+
+/* Xifres del curs: modal més ample, seccions apilades, dates en una línia */
+#modal:has(.xc) { width: min(780px, calc(100vw - 32px)); }
+.xc .pt-xifres { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.xc .pt-xifra { padding: 10px 12px; }
+.xc .pt-xifra span { font-size: .8125rem; line-height: 1.3; }
+.xc-sec { margin-top: 18px; }
+.xc-sec h3 { margin: 0 0 8px; }
+.xc-tl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content minmax(60px, 1fr) max-content; gap: 8px 14px; align-items: center; font-size: .88rem; }
+.xc-tl li { display: contents; }
+.xc-dates, .xc-estat { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: .82rem; }
+.xc-estat { text-align: right; }
+.xc-tl li.ara .xc-nom, .xc-tl li.ara .xc-estat { font-weight: 700; color: var(--ink); }
+.xc-tl li.fet { color: var(--ink-3); }
+.xc-tl li.fet .bar i { opacity: .45; }
+.xc-barres { height: 150px; gap: 10px; }
+.xc-barres .barra i { max-width: 52px; }
+@media (max-width: 640px) {
+  .xc .pt-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xc-tl { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .xc-tl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; }
+  .xc-tl li .bar { grid-column: 1 / -1; grid-row: 2; }
+  .xc-tl li .xc-dates { grid-row: 1; grid-column: 2; }
+  .xc-tl li .xc-estat { grid-column: 1 / -1; grid-row: 3; text-align: left; font-size: .8125rem; }
+  .xc-barres { gap: 5px; height: 140px; }
+  .xc-barres .barra span { font-size: .64rem; letter-spacing: -.02em; }
+  .xc-barres .barra strong { font-size: .76rem; }
+}
+/* Substitució en curs a la fitxa del professor, amb el botó per acabar-la */
+.hg-subs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
+.cfg-triada td { background: var(--accent-soft); }
+/* Configuració → Equips al mòbil: el nom sencer i, davall, el tipus i els membres */
+@media (max-width: 560px) {
+  .cfg-equips thead { display: none; }
+  .cfg-equips tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 3.5em auto; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .cfg-equips td { border: 0; }
+  .cfg-equips td:first-child { grid-column: 1 / -1; }
+  .cfg-equips td input[type=text], .cfg-equips td input[type=number] { min-width: 0; }
+}
+/* Professorat: el nom i, davall, una línia; ni vores ni colors a cada fila. Columnes que es llegeixen cap avall,
+ * com un índex: tres si hi caben, dues a la tauleta i una al mòbil */
+.pq .page-head { align-items: center; min-height: 34px; }
+.pq-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 14px; }
+.pq .pestanyes-seccio { flex: 1 0 auto; margin-bottom: 0; }
+.pq-cerca { flex: 0 1 260px; }
+.pq-llista { padding: 12px; columns: 3 270px; column-gap: 8px; }
+.pq-llista.pq-pocs { columns: 1; }
+.pq-dep, .pq-llista li { break-inside: avoid; }
+.pq-dep { padding: 8px 0 14px; }
+.pq-llista h2 { margin: 0 12px 4px; font-size: .84rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.pq-llista ul { list-style: none; margin: 0; padding: 0; }
+.pq-llista li:not([hidden]) { display: grid; align-content: start; min-height: 44px; padding: 5px 12px; border-radius: 10px; }
+/* Tota la fila es pot clicar, no només el nom */
+.pq-llista li:has(.pq-nom .lk) { position: relative; }
+.pq-nom .lk::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.pq-llista li:has(.pq-nom .lk):hover { background: var(--surface-2); }
+.pq-llista small { color: var(--ink-3); font-size: .84rem; font-weight: 400; }
+.pq-nom { display: flex; align-items: baseline; gap: 10px; font-size: .95rem; font-weight: 600; color: var(--ink); }
+.pq-llista .lk { color: inherit; font-weight: inherit; text-decoration-color: transparent; text-align: start; }
+.pq-llista .lk:hover, .pq-llista .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
+.pq-llista .pq-marca, .cerca-res .pq-marca, .fila-ex .pq-marca { padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-size: .8125rem; white-space: nowrap; }
+/* Substitució activa: l'única etiqueta amb color */
+.pq-llista .pq-subs, .cerca-res .pq-subs, .hg-subs .pq-subs { padding: 1px 9px; border-radius: 999px; background: var(--t2); color: var(--t2i); font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.pq-llista .pq-subs { display: inline-block; margin-right: 4px; padding-block: 0; }
+.pq-llista .pq-num { margin-left: auto; white-space: nowrap; }
+.pq-buit { margin: 0; padding: 22px 12px; text-align: center; color: var(--ink-3); }
+/* Portàtils baixos: tota la llista sense scroll */
+@media (max-height: 860px) { .pq-llista { padding-block: 8px; } .pq-llista li:not([hidden]) { padding-block: 3px; } }
+@media (min-width: 561px) { .pq-pocs li { max-width: 340px; } }
+@media (max-width: 560px) { .pq-llista { padding: 8px 4px; } .pq-cerca { flex: 1 0 100%; } }
+/* Professors: tantes columnes com hi càpiguen (fins a 4) i més aire entre un i l'altre que entre el nom i què fa */
+.pq-profs { padding: 16px 14px; columns: 4 220px; column-gap: 26px; }
+.pq-profs li:not([hidden]) { gap: 1px; padding-block: 11px; }
+.pq-profs .pq-nom { flex-wrap: wrap; gap: 2px 10px; line-height: 1.3; }
+.pq-profs li > small { font-size: .8125rem; line-height: 1.35; }
+@media (max-height: 860px) { .pq-profs { padding-block: 10px; } .pq-profs li:not([hidden]) { padding-block: 8px; } }
+@media (max-width: 560px) { .pq-profs { padding: 8px 4px; } .pq-profs li:not([hidden]) { padding-block: 11px; } }
+/* Especialitats i Equips: un quadre per secció, en columnes equilibrades (cap quadre partit).
+   El títol va dins una franja del color de la secció (--to); els noms de dins, sobre blanc. */
+.quadres { columns: 3 280px; column-gap: 20px; }
+/* inline-block: a Safari, si no, el marge d'un quadre passa a dalt de la columna següent */
+.quadres .quadre { display: inline-block; vertical-align: top; width: 100%; break-inside: avoid; margin: 0 0 20px; padding: 0 0 20px; overflow: hidden; }
+.quadre-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 22px; background: var(--surface-2); color: var(--ink);
+  background: oklch(var(--franja) var(--to)); color: oklch(var(--franja-text) var(--to)); }
+.quadre-cap h2 { margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.3; color: inherit; }
+.quadre small { flex: none; font-size: .8125rem; color: var(--ink-3); }
+.quadre-cap small { color: inherit; }
+.quadre ul { list-style: none; margin: 18px 22px 0; padding: 0; display: grid; gap: 16px; }
+.quadre-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.quadre h3 { margin: 0; font-size: .93rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.quadre p { margin: 2px 0 0; font-size: .82rem; line-height: 1.45; color: var(--ink-3); }
+.quadre > p { margin: 16px 22px 0; }
+.quadre p span, .quadre h3 span { white-space: nowrap; }
+.quadre .lk { color: inherit; font-weight: inherit; text-align: start; text-decoration-color: transparent; }
+.quadre .lk:hover, .quadre .lk:focus-visible { color: var(--accent-text); text-decoration-color: currentColor; }
+/* Amb tres quadres o menys, un per columna */
+@media (min-width: 1001px) { .quadres.pocs { columns: auto; display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 0 20px; } }
+@media (max-width: 1000px) { .quadres { columns: 2 280px; } }
+@media (max-width: 560px) { .quadres .quadre { margin-bottom: 14px; } .quadre-cap { padding-inline: 16px; } .quadre ul, .quadre > p { margin-inline: 16px; } }
+/* Grups: els mateixos quadres, un per programa i amb el color que té a l'horari. Les columnes les reparteix app.js per alçada */
+.quadres-grups { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+.quadres-grups .quadre { margin: 0 0 20px; padding: 0 0 20px; overflow: hidden; }
+.quadre-cap.de-programa { background: color-mix(in srgb, var(--pc) 32%, var(--surface)); color: color-mix(in srgb, var(--pc) 22%, var(--ink)); }
+.quadres-grups .quadre-cap:not(.de-programa), .quadre-bloc > .quadre-cap:not(.de-programa) { background: color-mix(in srgb, #5560b0 15%, var(--surface)); }
+.quadres-grups .quadre-fila + p { padding-right: 62px; }
+.quadres-grups.amples .quadre { grid-column: 1 / -1; }
+.quadres-grups.amples ul { display: block; columns: var(--n); column-gap: 44px; margin-bottom: -16px; }
+.quadres-grups.amples li { break-inside: avoid; padding-bottom: 16px; }
+.gr-places { position: relative; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* fora del flux: que la barra no separi el nom del professor */
+.gr-places .bar { position: absolute; top: calc(100% + 5px); right: 0; width: 52px; min-width: 0; height: 4px; }
+@media (max-width: 640px) { .quadres-grups .quadre { margin-bottom: 14px; } }
+.per-programa { --n: 3; margin-top: 20px; }
+@media (max-width: 1000px) { .per-programa { --n: 2; } }
+@media (max-width: 640px) { .per-programa { --n: 1; } .per-programa .quadre-cap { flex-wrap: wrap; gap: 0 12px; } }
+/* Fitxes d'Horaris (grup, alumne, professor): un quadre amb franja per a cada bloc */
+.card.quadre-bloc { margin: 0 0 20px; padding: 0; overflow: hidden; }
+[data-assistencia] > .quadre-bloc, .fitxa-prof-sota > .quadre-bloc.fitxa-prof, .hg-llegenda ~ .quadre-bloc { margin-top: 20px !important; }
+.quadre-bloc > .quadre-cap { align-items: center; min-height: 48px; padding-block: 8px; flex-wrap: wrap; gap: 4px 12px; }
+.quadre-bloc > .quadre-cap small { font-size: .82rem; }
+.quadre-bloc > .quadre-cap a:not(.btn) { color: inherit; font-weight: 600; }
+.quadre-cos { padding: 18px 22px 20px; }
+.quadre-cos > :last-child { margin-bottom: 0; }
+.quadre-cos h3 { margin: 20px 0 8px; font-size: .95rem; }
+.ass-resum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+@media (max-width: 560px) { .quadre-cos { padding-inline: 16px; } }
+/* Quadre d'un grup: el que importa, gros; l'edició només quan es demana, al mateix lloc */
+.gr-dades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
+.gr-dades ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.gr-dades strong { display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.gr-dades li strong::first-letter, .gr-dades li span::first-letter { text-transform: uppercase; }
+.gr-dades strong .lk { color: inherit; font-weight: inherit; text-align: start; }
+.gr-dades span { display: block; margin-top: 3px; font-size: .92rem; color: var(--ink-2); }
+.gr-peu { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 16px; margin: 14px 0 0; }
+.gr-peu small { flex: 1 1 240px; color: var(--ink-3); }
+.gr-peu .link { font-size: .88rem; }
+.gr-camps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.7fr) minmax(0, 1.9fr); gap: 10px 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.gr-camps + .gr-camps { margin-top: 20px; }
+.gr-camps legend { padding: 0; margin-bottom: 8px; font-size: .9rem; font-weight: 700; }
+.gr-camps .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gr-camps legend small { font-weight: 400; color: var(--ink-3); }
+.gr-camps label { display: grid; gap: 5px; min-width: 0; font-size: .8125rem; font-weight: 500; color: var(--ink-2); }
+.gr-camps select, .gr-camps input { width: 100%; min-width: 0; height: 42px; min-height: 42px; margin: 0; font-size: .9rem; }
+.gr-camps .avis-sessio { grid-column: 1 / -1; }
+.gr-camps .avis-sessio:empty { display: none; }
+/* Edita: els mateixos quadres, amb camps */
+.gr-camps + .gr-camps, .gr-treta + .gr-camps { padding-top: 20px; border-top: 1px solid var(--line); }
+.gr-edita .gr-camps legend { float: left; grid-column: 1 / -1; margin-bottom: 0; } /* flotant, la línia de dalt no el travessa */
+.gr-fitxa { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.gr-fitxa > label { grid-column: span 3; }
+.gr-fitxa > .mig { grid-column: span 6; }
+.gr-camps label, .gr-dates label { align-content: start; }
+.gr-fitxa .gr-check { grid-column: 1 / -1; }
+.gr-check label { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink); }
+.gr-check input { width: 18px; height: 18px; min-height: 0; }
+.gr-gw { display: block; font-size: .8125rem; font-weight: 400; color: var(--ink-3); }
+.gr-gw[hidden] { display: none; }
+.gr-gw .link { font-size: inherit; white-space: nowrap; }
+.gr-error { color: var(--bad, #b42318); font-weight: 600; }
+.gr-edita .avis-sessio { display: grid; gap: 4px; font-size: .84rem; }
+.gr-edita .avis-sessio:empty { display: none; }
+.gr-edita .avis-sessio small { font-size: .84rem; }
+.gr-mes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 16px; font-size: .84rem; color: var(--ink-3); }
+.gr-mes summary { cursor: pointer; }
+.gr-mes .link { font-size: inherit; }
+.gr-dates { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; }
+.gr-dates input, .gr-dates select { width: 170px; }
+.gr-dates [hidden] { display: none; }
+.gr-prox { display: block; margin-top: 8px; font-size: .8125rem; color: var(--ink-2); }
+.gr-prox:empty { display: none; }
+.hb-cada { font-style: normal; font-weight: 400; opacity: .85; }
+.gr-treta { padding: 10px 0; font-size: .9rem; color: var(--ink-3); }
+.gr-camps + .gr-treta { margin-top: 12px; border-top: 1px solid var(--line); }
+.gr-treta .link { font-size: .84rem; margin-left: 6px; }
+.gr-afegeix { margin-top: 18px; font-size: .9rem; }
+.gr-alumnes { display: flex; flex-wrap: wrap; gap: 6px; }
+.gr-al { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; font-weight: 600; }
+.gr-al.nou { border-color: var(--accent); }
+.gr-al.fora { color: var(--ink-3); font-weight: 400; border-style: dashed; }
+.gr-al button { border: 0; background: none; color: var(--ink-3); font: inherit; font-size: .8125rem; min-width: 28px; min-height: 28px; border-radius: 50%; cursor: pointer; }
+.gr-al button:hover { background: var(--surface-2); color: var(--ink); }
+.gr-cerca { max-width: 420px; margin-top: 16px; }
+.gr-cerca label { display: grid; gap: 5px; font-size: .8125rem; font-weight: 500; color: var(--ink-2); }
+.gr-cerca input { height: 42px; width: 100%; font-size: .9rem; }
+.gr-trobats { display: grid; }
+.gr-trobats:not(:empty) { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.gr-trobats button { padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; text-align: left; cursor: pointer; }
+.gr-trobats button:hover, .gr-trobats button:focus-visible { background: var(--surface-2); }
+.gr-trobats small { padding: 8px 12px; }
+.gr-cerca + .avis-sessio { margin-top: 14px; }
+.gr-esborra { justify-self: start; min-height: 44px; padding: 0 4px; font-size: .9rem; color: var(--bad, #b42318); }
+.gr-barra .btn:disabled { opacity: .45; cursor: default; }
+@media (max-width: 860px) { .gr-barra { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* damunt la barra de baix */
+/* Amb el menú al costat i poc lloc, les hores i el dia quedarien tallats: en dues files */
+@media (max-width: 1200px) { .gr-camps:not(.gr-fitxa) { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps:not(.gr-fitxa) > label { grid-column: span 2; } .gr-camps:not(.gr-fitxa) > .llarg { grid-column: span 3; } }
+@media (max-width: 900px) { .gr-camps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gr-camps label { grid-column: span 2; } .gr-camps .llarg { grid-column: span 3; } .gr-fitxa > label { grid-column: span 3; } .gr-fitxa > .mig { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .gr-dades { grid-template-columns: minmax(0, 1fr); } .gr-camps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps label { grid-column: span 1; } .gr-camps label:first-of-type, .gr-camps .llarg { grid-column: 1 / -1; } .gr-camps:not(.gr-fitxa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gr-camps:not(.gr-fitxa) > label { grid-column: span 1; } .gr-camps:not(.gr-fitxa) > label:first-of-type, .gr-camps:not(.gr-fitxa) > .llarg { grid-column: 1 / -1; } }
+/* Setmana sense classes */
+.hg-buida { padding: 28px 22px; text-align: center; }
+.hg-buida p { margin: 4px 0 12px; color: var(--ink-3); }
+.hg-buida p:last-child { margin-bottom: 0; }
+.hg-buida + .hg-llegenda { display: none; }
+/* Dia sense classe: el mateix vermell que els festius del calendari */
+.note.festiu, .card.festiu.festiu { background: color-mix(in srgb, var(--festiu) 10%, var(--surface)); color: color-mix(in srgb, var(--festiu) 80%, var(--ink)); }
+.note.festiu { font-weight: 500; }
+.card.festiu :is(h2, p) { color: inherit; }
+/* Exprofessors: només en cercar-los, al final i apagats (però llegibles) */
+.pq-ex .pq-nom, .fila-ex td, .fila-ex strong, .fila-ex a, .cerca-ex strong { color: var(--ink-3); font-weight: 500; }
+.cerca-res .pq-marca { margin-left: auto; flex: none; }
+.pf .pf-baixa { grid-column: 1 / -1; }
+.pf .pf-baixa p { margin: 0 0 2px; }
+
+/* Accessos: equip directiu (nom, càrrec i correu; en un mòbil, una línia davall l'altra) */
+.equip-dir { margin-bottom: 16px; }
+.equip-dir h2 { margin: 0 0 4px; font-size: 1rem; }
+.equip-dir ul { list-style: none; margin: 0; padding: 0; }
+.equip-dir li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 2px 16px; align-items: start; padding: 9px 0; }
+.equip-dir li + li { border-top: 1px solid var(--line); }
+.equip-dir li > span { min-width: 0; overflow-wrap: anywhere; }
+.ed-nom { font-weight: 600; }
+.ed-nom .lk { color: inherit; font-weight: inherit; text-align: start; }
+.ed-correu { font-size: .88rem; color: var(--ink-2); }
+.ed-correu > .lk { color: inherit; }
+.ed-correu small { display: block; color: var(--ink-3); }
+.form label.chk-root { display: flex; align-items: flex-start; gap: 10px; }
+.form label.chk-root[hidden] { display: none; }
+.form label.chk-root input { width: 16px; height: 16px; min-height: 0; flex: none; margin: 2px 0 0; }
+.form label.chk-root small { display: block; font-weight: 400; }
+@media (max-width: 700px) { .equip-dir li { grid-template-columns: minmax(0, 1fr); padding: 11px 0; } }
+
+/* Horari fix: l'etiqueta de la darrera hora no ha de provocar scroll; si l'excés és petit, sense scroll intern */
+.hg-plantilla .hg-cos { padding-bottom: 10px; }
+.hg-plantilla .hg-cos.sense-scroll { max-height: none; }
+
+/* ==========================================================================
+   Pantalles clares (2026-12): menú curt, un sol cercador, un quadre amb franja per
+   a cada cosa, botons de 44 px i text de 13 px com a mínim.
+   ========================================================================== */
+body { font-size: 15px; }
+h1 { font-size: 1.75rem; letter-spacing: -.02em; }
+main { padding: 20px 24px 48px; max-width: none; }
+.page-head { align-items: flex-end; margin-bottom: 20px; }
+.page-head p { font-size: .94rem; margin-top: 4px; }
+.eyebrow { font-size: .875rem; margin-bottom: 4px; }
+/* Botons: tots de la mateixa alçada; els petits, dins taules i llistes */
+.btn { min-height: 44px; padding: 0 16px; font-size: .94rem; justify-content: center; }
+.btn-ghost { border-color: color-mix(in srgb, var(--ink-3) 30%, var(--surface)); font-weight: 700; }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: .875rem; }
+.btn-danger { background: var(--surface); color: var(--festiu); border-color: color-mix(in srgb, var(--festiu) 45%, var(--surface)); }
+.btn-danger:hover { background: color-mix(in srgb, var(--festiu) 9%, var(--surface)); color: var(--festiu); }
+.icon-btn, .cerca-btn { height: 44px; }
+.icon-btn { width: 44px; }
+.icon-btn.icon-sm { width: 36px; height: 36px; }
+input[type=search], input[type=text], input[type=email], input[type=tel], input[type=date], input[type=url], input[type=number], input[type=time], input[type=password], select { min-height: 44px; border-color: color-mix(in srgb, var(--ink-3) 30%, var(--surface)); }
+td input[type=text], td input[type=number], td select, .fitxa-ev input:not([type=checkbox]), .fitxa-ev select { min-height: 38px; }
+.chip { min-height: 44px; padding: 0 16px; font-size: .9rem; font-weight: 700; border-color: color-mix(in srgb, var(--ink-3) 30%, var(--surface)); }
+.chips { gap: 8px; }
+.al-plega .chip, .quadre-cos .chip, dialog .chip { min-height: 36px; padding: 0 12px; font-size: .875rem; }
+.chip.actiu { background: var(--fosc); border-color: transparent; color: var(--bg); }
+.tag { padding: 3px 10px; font-weight: 600; }
+.tag.warn { background: var(--t3); color: var(--t3i); }
+/* Etiqueta amb el color d'un programa o d'un calendari */
+.tag.pinta { background: color-mix(in srgb, var(--pc) 26%, var(--surface)); color: color-mix(in srgb, var(--pc) 22%, var(--ink)); font-weight: 700; white-space: nowrap; }
+.seg { border-color: color-mix(in srgb, var(--ink-3) 30%, var(--surface)); border-radius: 10px; background: var(--surface); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button, .seg a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .94rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.seg button + button { border-left: 0; }
+.seg button[aria-pressed="true"], .seg a[aria-current="page"] { background: var(--fosc); color: var(--bg); }
+.seg-sm button { min-height: 36px; padding: 0 12px; font-size: .875rem; }
+.seg a .nav-n { margin-left: 8px; }
+.link { color: var(--ink); font-weight: 600; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); text-underline-offset: 3px; }
+a.lk { text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); text-underline-offset: 3px; }
+th { font-size: .875rem; font-weight: 700; color: var(--ink); }
+td { padding-block: 9px; }
+
+/* ---------- Barra de dalt ---------- */
+.topbar { padding: 10px 24px; gap: 20px; height: 66px; }
+.brand { width: 253px; flex: none; }
+.brand strong { font-weight: 700; font-size: 1rem; }
+.cerca-btn { flex: 0 1 620px; margin-left: 0; padding: 0 16px; gap: 12px; border: 1px solid color-mix(in srgb, var(--ink-3) 30%, var(--surface)); background: var(--bg); color: var(--ink-3); font-size: 1rem; }
+.topbar .usuari { gap: 12px; }
+.usuari-nom { max-width: 320px; font-size: .94rem; font-weight: 700; }
+.usuari-nom small { display: inline; font-size: inherit; font-weight: 600; color: var(--ink-3); }
+.usuari-menu { display: none; }
+
+/* ---------- Amplada màxima ----------
+   En un monitor gran, el menú i el contingut no creixen més de --ample i queden centrats, amb una
+   banda grisa a cada costat: les taules es llegeixen sense haver de recórrer tota la pantalla. */
+:root { --ample: 1553px; --banda: #e2e4ec; } /* 265 del menú + 1240 de contingut + 48 de marges */
+:root[data-theme="dark"] { --banda: #090a15; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --banda: #090a15; } }
+/* La barra de desplaçament sempre hi és: si no, les pàgines llargues queden més estretes que les curtes */
+html { overflow-y: scroll; }
+.topbar { padding-inline: max(24px, calc((100% - var(--ample)) / 2 + 24px)); }
+.layout { width: 100%; max-width: var(--ample); margin-inline: auto; background: var(--bg); }
+@media (min-width: 1554px) {
+  body:not(.tancat) { background: var(--banda); }
+  /* Les bandes arriben fins a dalt: la barra només és blanca damunt el menú i el contingut */
+  .topbar { background: linear-gradient(var(--surface), var(--surface)) center / var(--ample) 100% no-repeat border-box var(--banda);
+    border-image: linear-gradient(90deg, transparent calc(50% - var(--ample) / 2), var(--line) 0 calc(50% + var(--ample) / 2), transparent 0) 1; }
+}
+
+/* ---------- Menú ---------- */
+.layout { grid-template-columns: 265px minmax(0, 1fr); min-height: calc(100vh - 66px); }
+.sidebar { margin: 20px 0 20px 24px; top: 86px; height: auto; max-height: calc(100vh - 66px - 40px); padding: 12px; gap: 4px; border-radius: 16px; scrollbar-width: none; }
+.sidebar .nav-sec { font-size: .8125rem; text-transform: none; letter-spacing: 0; margin: 10px 12px 2px; }
+.sidebar a[data-nav], .nav-plega { display: flex; align-items: center; gap: 12px; min-height: 44px; flex: none; padding: 0 12px; border-radius: 10px; font-size: .94rem; font-weight: 700; color: var(--ink-2); }
+.sidebar a.active { color: var(--accent-ink); }
+.sidebar a svg, .nav-plega svg { width: 20px; height: 20px; flex: none; color: inherit; }
+.nav-admin { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.nav-plega { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
+.nav-plega span { flex: 1; }
+.nav-plega:hover { background: var(--surface-2); color: var(--ink); }
+.nav-fletxa { transition: transform .15s; }
+.nav-plega[aria-expanded="true"] .nav-fletxa { transform: rotate(180deg); }
+.nav-dins { display: grid; gap: 2px; padding-top: 2px; }
+.nav-dins[hidden], .nav-fora { display: none; }
+.sidebar .nav-dins a { min-height: 40px; }
+.nav-n { font-size: .8125rem; padding: 2px 9px; }
+.sidebar-foot { display: grid; gap: 2px; margin-top: 4px; padding: 8px 12px 2px; }
+.sidebar .nav-petit { display: block; width: auto; min-height: 0; padding: 5px 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: .8125rem; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.sidebar .nav-petit:hover { color: var(--ink); background: none; text-decoration: underline; }
+
+/* ---------- Quadres amb franja ---------- */
+.card { border-radius: 16px; }
+.quadre-cap { padding-inline: 20px; }
+.quadre-cap h2, .quadre-bloc > .quadre-cap h2 { font-size: 1.125rem; }
+.quadre-bloc > .quadre-cap small { font-size: .875rem; font-weight: 600; }
+.quadre-bloc > .quadre-cap > a { font-size: .875rem; }
+.quadre-cos { padding: 8px 20px 12px; }
+.fitxa-grup .quadre-cos, .fitxa-prof .quadre-cos, .gr-edita .quadre-cos { padding-block: 16px; }
+.quadre-cos > .chips:first-child, .quadre-cos > .muted:only-child { margin-block: 10px; }
+/* Files d'un quadre: el que és important, gros; davall, el detall; a la dreta, el que s'hi pot fer */
+.files { list-style: none; margin: 0; padding: 0; }
+.files > li { display: flex; align-items: center; gap: 8px 16px; min-height: 64px; padding: 10px 0; }
+.files > li + li, .files + .files > li:first-child { border-top: 1px solid var(--line); }
+.files > li[hidden] { display: none; }
+.fila-h { flex: none; width: 112px; font-size: .94rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fila-t { flex: 1; min-width: 0; }
+.fila-t strong { font-size: 1rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.fila-t strong .lk { font-weight: inherit; }
+.fila-t small { display: block; margin-top: 2px; font-size: .9rem; color: var(--ink-3); }
+.fila-t button.lk { text-align: left; }
+.fila-b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; }
+@media (max-width: 700px) {
+  .files > li { flex-wrap: wrap; }
+  .fila-h { width: 100%; }
+  .fila-h + .fila-t { flex-basis: 100%; }
+  .fila-b { width: 100%; justify-content: flex-start; }
+}
+
+/* Columna de quadres (fitxa de l'alumne) */
+.pt-col { display: grid; gap: 20px; min-width: 0; }
+.pt-col > [data-assistencia] > .quadre-bloc { margin-top: 0 !important; }
+
+/* ---------- Tauleta i mòbil ---------- */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 252px minmax(0, 1fr); }
+  .sidebar { margin-left: 16px; padding: 8px; }
+  .brand { width: 236px; }
+  .topbar { padding-inline: 16px; gap: 16px; }
+  main { padding-inline: 16px; }
+  .usuari-nom small { display: none; }
+}
+@media (min-width: 861px) and (max-width: 1100px) { .brand strong { font-size: .9rem; } }
+@media (max-width: 860px) {
+  .topbar { height: 62px; padding: 8px 16px; gap: 12px; }
+  .menu-btn, .brand strong, .topbar .topbar-actions { display: none; }
+  .brand { width: auto; }
+  .cerca-btn { flex: 1; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+  .sidebar { margin: 0; top: 62px; width: min(320px, 88vw); height: calc(100dvh - 62px - 62px - env(safe-area-inset-bottom)); max-height: none; padding: 12px; border-radius: 0 16px 16px 0; box-shadow: 0 12px 40px rgba(27, 31, 59, .25); }
+  body:not(.menu-obert) .sidebar { visibility: hidden; }
+  .usuari-menu { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 8px; }
+  .usuari-menu[hidden] { display: none; }
+  .tabbar a, .tabbar button { font-size: .8125rem; font-weight: 700; }
+  .tabbar { background: var(--surface); backdrop-filter: none; }
+  h1 { font-size: 1.6rem; }
+  .btn-sm { min-height: 44px; }
+  .page-head { margin-bottom: 16px; }
+}
+@media (max-width: 560px) {
+  .quadre-cap, .quadre-cos { padding-inline: 16px; }
+}
+@media print { .sidebar, .topbar, .tabbar { display: none !important; } }
+body.vista-admin .sidebar .nav-sec { display: none; }
+.sidebar-foot small, .sidebar-foot small span { font-size: .8125rem; color: var(--ink-3); }
+.sidebar a[data-nav] { padding-inline: 11px 8px; }
+.sidebar .nav-n { padding-inline: 7px; }
+
+/* ---------- Alumnat i fitxa de l'alumne ---------- */
+.al-programes { margin-bottom: 4px; }
+.al-programes + .filtres { margin-bottom: 6px; }
+.filtres { margin-bottom: 16px; }
+.filtres > summary, .mes-info > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: .94rem; color: var(--ink-2); cursor: pointer; list-style: none; }
+.filtres > summary::-webkit-details-marker, .mes-info > summary::-webkit-details-marker { display: none; }
+.filtres > summary::after, .mes-info > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.filtres[open] > summary::after, .mes-info[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.filtres > summary:hover, .mes-info > summary:hover { color: var(--ink); text-decoration: underline; }
+.filtres-cos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; align-items: end; padding: 16px 20px; border-radius: 16px; background: var(--surface); }
+.filtres-cos label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+.filtres-cos :is(input, select) { width: 100%; }
+.al-n { margin: 0 0 8px; }
+.al-llista { padding: 0; overflow: hidden; }
+.taula-fitxes { width: 100%; }
+.taula-fitxes thead { background: color-mix(in srgb, #5560b0 15%, var(--surface)); }
+/* Files d'una sola línia perquè càpiguen molts alumnes a la pantalla; si un text no hi cap, baixa de línia */
+.taula-fitxes th, .taula-fitxes td { padding: 4px 16px; vertical-align: middle; line-height: 1.35; }
+.taula-fitxes th { padding-block: 8px; }
+.taula-fitxes td { height: 34px; font-size: .94rem; overflow-wrap: break-word; }
+.taula-fitxes td .pill { padding-block: 1px; }
+@media (max-width: 1300px) { .taula-fitxes th, .taula-fitxes td { padding-inline: 10px; } }
+@media (min-width: 1301px) { .taula-fitxes td:first-child { white-space: nowrap; } }
+@media (pointer: coarse) { .taula-fitxes td { height: 44px; } }
+.taula-fitxes tbody tr:last-child td { border-bottom: 0; }
+.al-fa small { font-size: .875rem; color: var(--ink-3); }
+.al-pri { margin-right: 8px; }
+.al-tel { color: var(--ink-3); text-decoration: none; white-space: nowrap; }
+.al-tel:hover { text-decoration: underline; }
+.al-mes { display: grid; justify-items: center; gap: 6px; margin: 20px 0; }
+.torna { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; margin-bottom: 8px; padding-left: 4px; font-size: .94rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.torna::before { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.torna:hover { text-decoration: underline; }
+.fa-cos { display: grid; grid-template-columns: minmax(0, 1.33fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.fa-cos .quadre-bloc { margin: 0; }
+.fa-setmana .fila-h { width: 134px; font-weight: 400; color: var(--ink-3); }
+.fa-setmana .fila-h b { display: block; font-size: 1rem; color: var(--ink); }
+.fa-setmana .lk { color: inherit; }
+.fa-setmana strong .lk { color: var(--ink); }
+.fa-tutor { padding: 12px 0; }
+.fa-tutor + .fa-tutor { border-top: 1px solid var(--line); }
+.fa-tutor p { margin: 0 0 8px; }
+.fa-botons { display: flex; flex-wrap: wrap; gap: 8px; }
+.fa-botons .btn { gap: 10px; }
+.fa-dades { margin: 0; }
+.fa-dades > div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 12px 0; }
+.fa-dades > div + div { border-top: 1px solid var(--line); }
+.fa-dades dt { color: var(--ink-3); }
+.fa-dades dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ass-xifres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 0 12px; border-bottom: 1px solid var(--line); }
+.ass-xifres b { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.ass-xifres span { color: var(--ink-3); }
+.ass-darrera { margin: 12px 0 8px; }
+.fa-graella { padding-bottom: 8px; }
+.nomes-mobil { display: none; }
+@media (max-width: 1000px) { .fa-cos { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .nomes-mobil { display: inline-flex; } .no-mobil { display: none; }
+  .fa-edita { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink-3) 30%, var(--surface)); } }
+@media (max-width: 760px) {
+  .page-head .hg-accions { width: 100%; }
+  .page-head .hg-accions .btn { flex: 1 1 auto; }
+  .al-programes { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .al-programes > * { flex: none; }
+  /* Cada alumne, una targeta: nom, ensenyament i el telèfon a mà */
+  .taula-fitxes, .taula-fitxes tbody { display: block; }
+  .taula-fitxes thead { display: none; }
+  .taula-fitxes tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .taula-fitxes tbody tr:last-child { border-bottom: 0; }
+  .taula-fitxes td { height: auto; padding: 0; border: 0; grid-column: 1 / -1; }
+  .taula-fitxes td[data-buit="1"] { display: none; }
+  .al-fa small { display: block; }
+  .taula-fitxes td:nth-child(1) { grid-column: 1; font-size: 1rem; }
+  .taula-fitxes td:nth-child(2) { grid-column: 2; }
+}
+@media print {
+  .torna, .hg-accions, .fa-cos > :last-child, [data-assistencia], .mes-info, .note { display: none !important; }
+  .fa-cos { display: block; }
+}
+@media (max-width: 860px) { .cerca-btn .nomes-mobil { display: inline; } }
+.fa-cos [data-assistencia] { margin: 0; }
+.taula-fitxes thead th { background: color-mix(in srgb, #5560b0 15%, var(--surface)); }
+.al-mes small, .num small { font-size: .8125rem; }
+@media (max-width: 760px) { .taula-fitxes td:nth-child(n) { grid-column: 1 / -1; } }
+
+/* ---------- Calendari ---------- */
+.cal-barra { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.cal-filtres { padding: 0; margin-bottom: 20px; }
+.cal-filtres > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; cursor: pointer; list-style: none; }
+.cal-filtres > summary::-webkit-details-marker { display: none; }
+.cal-filtres > summary span { flex: 1; min-width: 0; color: var(--ink-3); }
+details.card.cal-filtres > summary::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details.card.cal-filtres[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.cal-filtres-cos { padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+.cal-filtres-cos > p { margin: 12px 0 0; }
+.filtres-camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; }
+.filtres-camps label { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 600; color: var(--ink-2); }
+.filtres-camps :is(input, select) { width: 100%; }
+.cal-side-tots { display: flex; align-items: center; gap: 14px; margin: 16px 0 4px; }
+.cal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 24px; margin: 0 0 16px; padding: 0; list-style: none; }
+.cal-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; padding: 0; }
+.cal-list input[type=checkbox] { accent-color: var(--c); width: 20px; height: 20px; margin: 0; flex: none; }
+.cal-list label { cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .94rem; }
+.cal-dia { margin: 0 0 20px; }
+.cal-fila { cursor: pointer; }
+.cal-fila .lk { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.cal-fila:hover .lk { text-decoration: underline; }
+.cal-head h2::first-letter { text-transform: uppercase; }
+@media (max-width: 700px) {
+  .cal-barra .seg { width: 100%; }
+  .cal-barra .seg button { flex: 1; justify-content: center; padding: 0 6px; }
+  .cal-barra > .btn { width: 100%; }
+  .cal-fila, .cal-dia .files > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  .cal-dia .fila-h { grid-column: 1 / -1; }
+  .cal-dia .fila-b { width: auto; }
+  .cal-dia .fila-t { flex-basis: auto; }
+}
+.any-mes h3::first-letter { text-transform: uppercase; }
+
+/* ---------- Assistència ---------- */
+.as-pestanyes { display: flex; width: fit-content; margin-bottom: 20px; }
+.as-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 20px; color: var(--ink-2); }
+.as-tria label { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.as-tria select { min-width: 260px; font-weight: 600; }
+.as-fet { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: color-mix(in srgb, var(--ok) 60%, var(--ink)); }
+.files .fila-b { align-items: center; }
+@media (max-width: 560px) {
+  .as-pestanyes { width: 100%; }
+  .as-pestanyes a { flex: 1; justify-content: center; padding: 0 8px; font-size: .875rem; }
+  .as-tria label, .as-tria select { width: 100%; min-width: 0; }
+  .as-tria label b { flex: none; }
+}
+.as-dates { margin-bottom: 16px; }
+
+/* ---------- La resta de pantalles ---------- */
+.chip.actiu small { color: inherit; opacity: .8; }
+.pestanyes-seccio { gap: 0; width: fit-content; max-width: 100%; margin-bottom: 20px; border: 1px solid color-mix(in srgb, var(--ink-3) 30%, var(--surface)); border-radius: 10px; background: var(--surface); }
+.pestanyes-seccio a { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 16px; border: 0; color: var(--ink); font-size: .94rem; font-weight: 700; }
+.pestanyes-seccio a[aria-current="page"] { background: var(--fosc); color: var(--bg); }
+.pq .pestanyes-seccio { flex: 0 0 auto; }
+.pq-barra { margin-bottom: 20px; }
+/* Al professorat, els avisos de les famílies són una pestanya d'Assistència */
+body.vista-docent .sidebar a[data-nav="absencies"] { display: none; }
+[data-revisa] .quadre-bloc, [data-gestio-alumnat] .quadre-bloc { margin: 20px 0 0; }
+[data-gestio-alumnat] .quadre-cos { padding-block: 14px 18px; }
+[data-gestio-alumnat] + .card { margin-top: 20px; }
+@media (max-width: 1100px) { .pestanyes-seccio { flex-wrap: wrap; } .pestanyes-seccio a { padding: 0 13px; } }
+@media (max-width: 560px) { .seg { flex-wrap: wrap; } .seg button, .seg a { padding: 0 13px; } }
+.page-head .btn-sm, .hg-accions .btn-sm, .cfg-accions-cap .btn-sm { min-height: 44px; padding: 0 16px; font-size: .94rem; }
+@media (max-width: 760px) {
+  .ara-centre > summary { flex-wrap: wrap; white-space: normal; }
+  .ara-centre > summary * { white-space: normal; }
+  .table-wrap td:first-child { min-width: 128px; }
+  .table-wrap td:last-child:not(:only-child) { white-space: nowrap; }
+}
+.hg-solapa { margin-bottom: 12px; }
+.hg-solapa summary { cursor: pointer; min-height: 24px; }
+.hg-solapa ul { margin: 8px 0 0; padding-left: 20px; }
+input:not([type]) { min-height: 44px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--ink-3) 30%, var(--surface)); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.ara-centre summary > span:first-child { margin-right: 0; }
+@media (max-width: 760px) { .ara-centre > summary { flex-wrap: nowrap; } .ara-centre summary > span:not(:first-child) { flex: 1 1 0; min-width: 0; } }
+@media (max-width: 760px) { .cfg .btn, .cfg-botons .btn { white-space: normal; max-width: 100%; } .cfg-botons { flex-wrap: wrap; } }
+@media (max-width: 760px) { .card > .btn { white-space: normal; max-width: 100%; padding: 8px 10px; } }
+
+/* ---------- Inici de l'equip directiu: tot el dia en una pantalla (js/portada.js) ---------- */
+.portada { display: flex; flex-direction: column; gap: 12px; }
+.pt-cap { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.pt-hola { flex: 1 1 260px; min-width: 0; }
+.pt-hola h1 { margin: 0; }
+.pt-cap-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.pt-cap-acc .btn { gap: 7px; }
+
+/* Rajoles de xifres del dia */
+.pt-ks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pt-k { display: flex; flex-direction: column; min-width: 0; padding: 11px 14px 12px; border-radius: 16px; color: inherit; text-decoration: none; transition: transform .12s; }
+a.pt-k:hover { transform: translateY(-1px); }
+.pt-k-l { font-size: .8125rem; font-weight: 700; opacity: .9; }
+.pt-k b { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pt-k b .pt-k-de { display: inline; font-size: 1rem; font-weight: 700; opacity: .75; }
+.pt-k > small { font-size: .8125rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-k small a { color: inherit; font-weight: 600; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.pt-k.k1 { background: var(--t1); color: var(--t1i); }
+.pt-k.k2 { background: var(--t2); color: var(--t2i); }
+.pt-k.k3 { background: var(--t4); color: var(--t4i); }
+.pt-k.k4 { background: var(--t3); color: var(--t3i); }
+.pt-k.k5 { background: #dbeefe; color: #154a7a; }
+[data-theme="dark"] .pt-k.k5 { background: #172c44; color: #9cccf7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pt-k.k5 { background: #172c44; color: #9cccf7; } }
+
+/* Mapa d'aules i llistes del dia */
+.pt-cos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+.pt-cos > .card { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 14px 16px; }
+.pt-cos .card-cap { margin-bottom: 8px; }
+.pt-mapa-enll { display: flex; gap: 14px; font-size: .88rem; }
+.pt-nota { margin: 0 0 8px; padding: 7px 12px; font-size: .84rem; }
+.pt-hora { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.pt-hora label { min-width: 92px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-hora input[type=range] { flex: 1; min-width: 80px; accent-color: var(--accent); min-height: 0; }
+.pt-hora-rang { font-size: .8125rem; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pt-hora .btn { padding: 3px 10px; min-height: 0; }
+.pt-mapa-cos { min-height: 0; overflow: auto; margin: 0 -4px; padding: 2px 4px 4px; }
+.pt-edifici { margin: 10px 0 6px; font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
+.pt-edifici:first-child { margin-top: 0; }
+.pt-aules { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.pt-aula { display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; min-height: 70px; padding: 8px 10px; border: 0; border-radius: 12px; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: opacity .15s, transform .12s; }
+.pt-aula:hover { transform: translateY(-1px); }
+.pt-aula.ocupada { background: var(--pc, #6b7090); color: var(--pt, #fff); }
+.pt-aula.nl { background: var(--gris-nl); color: #fff; }
+.pt-aula.lliure { background: transparent; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--line); }
+.pt-aula.lliure strong { color: var(--ok); }
+.pt-aula-n { color: inherit; font-size: .8125rem; font-weight: 800; letter-spacing: .02em; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-aula-n i { font-style: normal; font-weight: 700; padding: 0 5px; border-radius: 6px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.pt-aula strong { font-size: .84rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.pt-aula small { margin-top: auto; color: inherit; font-size: .8125rem; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-aula.destaca { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pt-aula.apaga { opacity: .25; }
+
+.pt-pest { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.pt-pest button { flex: 1; min-width: 0; padding: 7px 6px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.pt-pest button small { font-weight: 700; font-size: .8125rem; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink-3) 14%, transparent); }
+.pt-pest button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 24, 60, .12); }
+.pt-filtre { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; padding: 0 12px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink-3); }
+.pt-filtre[hidden] { display: none; }
+.pt-filtre input { flex: 1; min-width: 0; min-height: 0 !important; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .88rem; outline: none; box-shadow: none; }
+.pt-dia-cos { min-height: 0; overflow: auto; margin: 0 -6px; padding: 0 6px; }
+.pt-dia-cos .dia-cap:first-child { margin-top: 8px; }
+.pt-buit { margin: 12px 0; font-size: .88rem; }
+.pt-llista { list-style: none; margin: 0; padding: 0; }
+.pt-fila { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 30px; gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); }
+.pt-fila:last-child { border-bottom: 0; }
+.pt-fila[hidden] { display: none; }
+.pt-fila-t { min-width: 0; }
+.pt-fila-t strong, .pt-fila-t small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-fila-t strong { font-size: .88rem; font-weight: 700; }
+.pt-fila-t small { font-size: .8125rem; color: var(--ink-3); }
+.pt-hores { font-size: .8125rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-hores small { display: block; font-weight: 500; color: var(--ink-3); }
+.pt-estat { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.pt-estat.dins { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.pt-estat.ve { background: transparent; box-shadow: inset 0 0 0 2px var(--ink-3); }
+.pt-falta { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink-3); cursor: pointer; }
+.pt-falta svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pt-falta:hover, .pt-falta:focus-visible { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.pt-classe { grid-template-columns: 44px 6px minmax(0, 1fr); cursor: pointer; border-radius: 0; }
+.pt-classe:hover { background: var(--surface-2); }
+.pt-classe.ara { background: color-mix(in srgb, var(--ok) 9%, transparent); }
+.pt-prg { align-self: stretch; width: 6px; border-radius: 3px; background: var(--pc); }
+.pt-avis { color: var(--warn); font-weight: 700; }
+
+/* Portàtil i tauleta apaïsada: tot dins la pantalla */
+@media (min-width: 861px) and (min-height: 560px) {
+  main:has(> .portada) { padding-bottom: 20px; }
+  .portada { height: calc(100dvh - 66px - 20px - 20px); min-height: 480px; }
+  @media (min-height: 1000px) { .portada { height: auto; max-height: calc(100dvh - 66px - 20px - 20px); } .pt-cos { grid-template-rows: minmax(0, 1fr); } }
+  .pt-cos { flex: 1; min-height: 0; align-items: stretch; }
+  .pt-cos > .card { max-height: 100%; }
+}
+@media (max-width: 1100px) and (min-width: 861px) {
+  .pt-ks { gap: 8px; }
+  .pt-k { padding: 9px 11px 10px; }
+  .pt-k b { font-size: 1.5rem; }
+  .pt-cos { grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); }
+  .pt-aules { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+/* Mòbil i tauleta vertical: una columna, la pàgina fa scroll */
+@media (max-width: 860px) {
+  .pt-ks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-ks > .k5 { grid-column: 1 / -1; }
+  .pt-cos { grid-template-columns: minmax(0, 1fr); }
+  .pt-dia-cos { max-height: 70vh; }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  .pt-ks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pt-ks > :nth-child(-n+3) { grid-column: span 2; }
+  .pt-ks > .k4, .pt-ks > .k5 { grid-column: span 3; }
+}
+@media (max-width: 560px) {
+  .pt-aules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-hora { flex-wrap: wrap; gap: 4px 10px; }
+  .pt-hora input[type=range] { order: 3; flex: 1 1 100%; }
+  .pt-hora-rang { margin-left: auto; }
+}
+
+.pt-filtre:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pt-filtre input:focus, .pt-filtre input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+.pt-filtre input { text-overflow: ellipsis; }
+@media (max-width: 1180px) and (min-width: 861px) {
+  .pt-cap-acc .btn span { display: none; }
+  .pt-cap-acc .btn { padding: 8px 10px; }
+}
+@media (max-width: 1100px) {
+  .pt-pest button { font-size: .82rem; padding: 7px 4px; }
+  .pt-pest button small { display: none; }
+}
+@media (max-width: 1100px) { .pt-k > small { white-space: normal; line-height: 1.3; } }
+
+.pt-aula-n { white-space: normal; overflow-wrap: anywhere; }
+/* Cap text tallat: el professor de cada aula, les aules i les coses per revisar passen a una segona línia */
+.pt-aula small, .pt-fila-t small, .pt-k > small { white-space: normal; overflow: visible; line-height: 1.3; }
+.pt-aula strong { -webkit-line-clamp: 4; }
+.pt-fila-t strong { white-space: normal; overflow: visible; }
+.pt-pest, .pt-filtre, .pt-hora { flex: none; }
+.pt-hola .eyebrow::first-letter { text-transform: uppercase; }
+
+/* Edició d'un grup: amb el dit, els enllaços petits s'encerten igual que un botó */
+@media (pointer: coarse) {
+  [data-f] :is([data-treu-sessio], [data-nova], [data-treu-al]) { position: relative; }
+  [data-f] :is([data-treu-sessio], [data-nova], [data-treu-al])::after { content: ""; position: absolute; inset: 50% -8px auto; height: 44px; transform: translateY(-50%); }
+}
+
+/* ---------- Alumnat: tria i botons per a molts d'alumnes ---------- */
+.al-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; margin-bottom: 8px; padding: 2px 16px; }
+[data-barra]:has(.amb-tria) { position: sticky; top: 66px; z-index: 3; }
+.al-barra.amb-tria { padding-block: 8px; border-radius: 16px; background: var(--surface); box-shadow: 0 6px 20px rgba(27, 31, 59, .16); }
+.al-tots { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.al-tots input, .al-tria input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.al-botons { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.al-botons .btn { min-height: 40px; gap: 8px; }
+.taula-fitxes tbody td:first-child { position: relative; padding-left: 46px; }
+.taula-fitxes th:first-child { padding-left: 46px; }
+.al-tria { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; width: 44px; padding-left: 16px; cursor: pointer; }
+.taula-fitxes tr.triat { background: var(--accent-soft); }
+.filtres-cos.cq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.filtres > summary span small { margin-left: 10px; font-size: .875rem; font-weight: 500; color: var(--ink-3); }
+.cq-condicions { display: grid; gap: 10px; justify-items: start; }
+.filtres-cos .cq-mode { display: flex; align-items: center; gap: 10px; }
+.cq-mode select { width: auto; }
+.cq-fila { display: grid; grid-template-columns: 104px 76px minmax(0, 260px) minmax(0, 320px) 44px; gap: 8px; align-items: center; width: 100%; }
+.cq-lligam { font-weight: 700; text-align: right; }
+.cq-treu { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink-3); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.cq-treu:hover { background: var(--surface-2); color: var(--ink); }
+.cq-treu:disabled { visibility: hidden; }
+.cq-condicions > .btn { margin-left: 112px; }
+.cq-peu { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; padding-top: 16px; border-top: 1px solid var(--line); }
+.cq-peu label { flex: 0 1 280px; }
+.al-opcions { display: grid; gap: 4px; margin: 12px 0; padding: 0; border: 0; }
+.al-opcions legend { padding: 0 0 6px; font-weight: 700; }
+.al-opcions label { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.al-opcions label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.al-opcions input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); }
+.al-opcions small { display: block; font-size: .8125rem; color: var(--ink-3); }
+.al-opcions label:has(:checked) small { color: var(--ink-2); }
+.al-titol { display: grid; gap: 6px; margin-top: 12px; font-weight: 600; }
+.al-titol[hidden] { display: none; }
+.al-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 0 16px; }
+.al-cats .chk { min-height: 40px; font-size: .94rem; cursor: pointer; }
+.al-cats .chk input { width: 18px; height: 18px; min-height: 0; flex: none; accent-color: var(--accent); }
+@media (max-width: 1500px) {
+  .al-barra { padding-inline: 10px; }
+  .taula-fitxes th, .taula-fitxes td { padding-inline: 10px; }
+  .taula-fitxes th:first-child, .taula-fitxes tbody td:first-child { padding-left: 38px; }
+  .al-tria { width: 38px; padding-left: 10px; }
+}
+@media (pointer: coarse) { .al-botons .btn { min-height: 44px; } }
+@media (max-width: 760px) {
+  .al-barra { padding-inline: 16px; }
+  .al-botons { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; }
+  [data-barra]:has(.amb-tria) { position: static; }
+  .taula-fitxes td, .taula-fitxes tbody td:first-child { padding: 0; }
+  .taula-fitxes tbody tr { position: relative; padding-left: 48px; }
+  .taula-fitxes tbody td:first-child { position: static; }
+  .al-tria { width: 48px; padding: 12px 0 0 16px; align-items: start; }
+}
+@media print { [data-barra], .al-tria { display: none !important; } .taula-fitxes tbody td:first-child, .taula-fitxes th:first-child { padding-left: 10px; } }
+@media (max-width: 760px) {
+  .cq-fila { grid-template-columns: 76px minmax(0, 1fr) 44px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .cq-lligam { grid-column: 1 / 3; text-align: left; }
+  .cq-treu { grid-column: 3; grid-row: 1; }
+  .cq-fila [data-camp] { grid-column: 2 / -1; }
+  .cq-fila [data-valor] { grid-column: 1 / -1; }
+  .filtres-cos .cq-mode { flex-wrap: wrap; }
+  .cq-condicions > .btn, .cq-peu > * { flex: 1 1 100%; width: 100%; margin-left: 0; }
+  .filtres > summary { align-items: center; }
+  .filtres > summary span small { display: block; margin-left: 0; }
+}
+
+/* Hores no lectives del professor: cada línia és un botó sencer que l'obre */
+.hores-nl { margin-top: 20px; }
+.hores-nl .quadre-cap { align-items: center; }
+.hores-nl .quadre-cap .btn { min-height: 44px; }
+.hores-nl.buit .quadre-cos { display: none; }
+.hores-nl:not(.buit) .quadre-cos { padding-block: 8px; }
+.hores-nl ul { list-style: none; margin: 0; padding: 0; }
+.hores-nl li + li { border-top: 1px solid var(--line); }
+.hn-llista button { display: block; width: calc(100% + 24px); min-height: 44px; margin: 0 -12px; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.hn-llista button:hover { background: var(--surface-2); }
+.hores-nl li strong { display: block; font-size: .95rem; font-weight: 600; }
+.hores-nl li span { display: block; font-size: .875rem; color: var(--ink-2); }
+.hores-nl li span::first-letter { text-transform: uppercase; }
+.hn-llevades { border-top: 1px solid var(--line); font-size: .875rem; color: var(--ink-3); }
+.hn-llevades:first-child { border-top: 0; }
+.hn-llevades summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.hn-llevades summary::before { content: "▸"; margin-right: 6px; }
+.hn-llevades[open] summary::before { content: "▾"; }
+.hn-llevades li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 8px 0; }
+.hn-llevades .link { min-height: 44px; font-size: .875rem; }
+
+/* Hores no lectives a l'horari: el mateix bloc que les classes, d'un sol gris */
+:root { --gris-nl: #6a7083; } /* blanc a sobre: 4,9:1. El de PEI és més fosc */
+.cat-nl.prg { --pc: var(--gris-nl); --pt: #fff; }
+.hb.cat-nl :is(span, small), .pt-aula.nl :is(small, .pt-aula-n) { opacity: 1; }
+/* Un quart d'hora: el contorn dels solapaments, fi, perquè no toqui les lletres */
+.hb.baix.conflicte { outline-width: 1px; outline-offset: -1px; }

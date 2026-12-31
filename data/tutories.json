@@ -1,0 +1,4 @@
+{
+  "font": "Professor tutor de cada alumne (clau = id de l'alumne al Gwido, valor = id del professor). Es canvia a Configuració → Tutories.",
+  "tutors": {}
+}
