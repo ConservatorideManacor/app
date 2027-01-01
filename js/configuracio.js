@@ -13,7 +13,7 @@ import { carregaModel, GWIDO } from './horaris.js';
  * On es desa: a la taula «configuracio» del servidor si existeix; si no, només en aquest navegador.
  */
 
-export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats', tutories: 'Tutories' };
+export const BLOCS = { centre: 'Centre', opcions: 'Opcions', ensenyaments: 'Ensenyaments', grups: 'Grups', especialitats: 'Especialitats', tutories: 'Tutories', avaluacio: 'Avaluació' };
 // Pestanyes de la pàgina: cadascuna edita un bloc (Assignatures és una altra manera de veure Ensenyaments)
 const PESTANYES = {
   resum: { nom: 'Resum', bloc: null },
@@ -77,6 +77,8 @@ async function desa(nom, d) {
   if (nom === 'centre') aplicaColorCentre(d.color);
   if (nom === 'opcions') dades('opcions').catch(() => {}); // colors dels programes a punt per a l'horari
 }
+// Avaluació → Períodes, Models i Escales desen els seus blocs des d'allà (js/avaluaciomodels.js)
+export const desaBloc = (nom, d) => desa(nom, d);
 async function restaura(nom) {
   const s = await estat();
   if (s.mode === 'servidor') await configServidor.esborra(nom);
@@ -304,7 +306,7 @@ async function accioEnsenyaments(b, d) {
     if (!await confirma(`Es prepararà el curs ${nou}: dates un any endavant i còpia dels períodes d'avaluació de ${vell}. No es desa fins que premeu «Desa».`)) return false;
     d.curs = { ...d.curs, nom: nou, inici: unAnyMes(d.curs.inici), fi: unAnyMes(d.curs.fi) };
     if (!(d.periodesAvaluacio || []).some(p => p.curs === nou))
-      d.periodesAvaluacio = [...(d.periodesAvaluacio || []), ...(d.periodesAvaluacio || []).filter(p => p.curs === vell).map(p => ({ ...p, curs: nou, inici: unAnyMes(p.inici), fi: unAnyMes(p.fi) }))];
+      d.periodesAvaluacio = [...(d.periodesAvaluacio || []), ...(d.periodesAvaluacio || []).filter(p => p.curs === vell).map(({ id, ...p }) => ({ ...p, curs: nou, inici: unAnyMes(p.inici), fi: unAnyMes(p.fi) }))];
     toast(`Curs ${nou} preparat. Revisau les dates i desau.`);
     return true;
   }
@@ -383,8 +385,7 @@ const EDITORS = {
       <span class="muted">Canvia el curs i les dates un any endavant i copia els períodes d'avaluació. Després revisau-ho i desau.</span></p>`)}
     ${targeta('Entitats', taula(d, 'entitats', [{ k: 'nom', e: 'Nom' }, { k: 'abast', e: 'Què inclou', t: 'area' }], { afegeix: 'Afegeix una entitat', nou: { nom: '', abast: '' } }),
       'Si el centre té més d\'una part (per exemple escola municipal i conservatori).')}
-    ${targeta('Períodes d\'avaluació', taula(d, 'periodesAvaluacio', [{ k: 'curs', e: 'Curs', ph: '2026-2027' }, { k: 'nom', e: 'Nom' }, { k: 'inici', e: 'Comença', t: 'date' }, { k: 'fi', e: 'Acaba', t: 'date' }],
-      { afegeix: 'Afegeix un període', nou: { curs: d.curs?.nom || '', nom: '', inici: '', fi: '' } }))}
+    ${targeta('Avaluació', '<p>Els períodes, els models i les escales són a la secció Avaluació.</p><p class="cfg-botons"><a class="btn btn-sm btn-ghost" href="#/avaluacio/periodes">Períodes</a> <a class="btn btn-sm btn-ghost" href="#/avaluacio/models">Models</a> <a class="btn btn-sm btn-ghost" href="#/avaluacio/escales">Escales</a></p>')}
     ${targeta('Seus i aules', (d.edificis || []).map((e, i) => `<details class="cfg-sub" data-k="ed${i}" ${i === 0 ? 'open' : ''}><summary>${esc(e.nom || 'Seu nova')} <small class="muted">${(e.espais || []).length} espais</small></summary>
         <div class="form">${camp(d, `edificis.${i}.nom`, 'Nom de la seu', 'text')}${camp(d, `edificis.${i}.lloc`, 'Lloc', 'text')}</div>
         ${taula(d, `edificis.${i}.espais`, [{ k: 'nom', e: 'Espai' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-espai' }, { k: 'capacitat', e: 'Capacitat', t: 'num', min: 0, pas: 1, w: '6em' }, { k: 'superficie', e: 'm²', t: 'num', min: 0, w: '6em' }],
@@ -393,8 +394,6 @@ const EDITORS = {
       + `<p style="margin:12px 0 0"><button type="button" class="btn btn-sm btn-ghost" data-afegeix="edificis" data-nou="${esc(JSON.stringify({ nom: 'Seu nova', lloc: '', espais: [] }))}">+ Afegeix una seu</button></p>`,
       'Les aules es fan servir als horaris. No canvieu el nom d\'una aula que ja té classes sense revisar després els horaris.')}
     ${targeta('Categories d\'alumnat', `<div class="form">${camp(d, 'categoriesAlumnat', 'Una per línia', 'linies', { full: true, files: 8 })}</div>`, 'Per a descomptes, seguiment i grups especials.')}
-    ${targeta('Escales d\'avaluació', taula(d, 'escalesAvaluacio', [{ k: 'nom', e: 'Escala' }, { k: 'graons', e: 'Graons (de més a menys)', ph: 'p. ex. Assolit / En progrés / No assolit' }],
-      { afegeix: 'Afegeix una escala', nou: { nom: '', graons: '' }, ordena: true }), 'Les qualificacions que es poden posar a cada tipus d\'avaluació.')}
     ${targeta('Equips del professorat', `<datalist id="cfg-tipus-equip">${[...new Set(['docent', 'de coordinació', 'd\'avaluació', ...(d.equips || []).map(e => e.tipus).filter(Boolean)])].map(t => `<option value="${esc(t)}">`).join('')}</datalist>`
       + '<div class="cfg-equips">' + taula(d, 'equips', [{ k: 'nom', e: 'Equip' }, { k: 'tipus', e: 'Tipus', llista: 'cfg-tipus-equip' }, { k: 'membres', e: 'Membres', t: 'num', ro: true, w: '5em' }],
         { afegeix: 'Afegeix un equip', nou: { nom: '', tipus: 'docent', membres: 0 }, cerca: true }) + '</div>', 'Claustre, coordinacions i equips d\'avaluació. Aquí se\'n canvia el nom i el tipus; <a href="' + GWIDO + '/gestio/equips" target="_blank" rel="noopener">els membres, al Gwido ↗</a>.')}

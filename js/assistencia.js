@@ -98,7 +98,9 @@ const magatzem = ambServidor ? assistenciaServidor : local;
 let cache = null;
 export async function carrega() {
   if (cache) return cache;
-  const { controls, previstes: totes } = await magatzem.carrega();
+  const { controls: files, previstes: guardades } = await magatzem.carrega();
+  // L'avaluació (js/notes.js) es guarda a les mateixes taules: notes, informes, actes i quan s'han consultat
+  const controls = files.filter(c => !c.tipus), totes = guardades.filter(p => p.tipus !== 'consulta');
   // Les justificacions de faltes passades (js/absencies.js) van a la mateixa taula que les absències avisades
   const previstes = totes.filter(p => p.tipus !== 'justificacio'), justificacions = totes.filter(p => p.tipus === 'justificacio');
   const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)
@@ -728,6 +730,7 @@ function finestraCopiaSeguretat(refresca) {
     const lp = $('[data-locals]', dlg);
     if (lp) {
       const L = await local.carrega().catch(() => ({ controls: [], previstes: [] }));
+      L.controls = L.controls.filter(c => !c.tipus);
       if (L.controls.length || L.previstes.length) {
         lp.hidden = false;
         lp.innerHTML = `Aquest navegador té ${L.controls.length} llist${L.controls.length === 1 ? 'a' : 'es'} i ${L.previstes.length} absènci${L.previstes.length === 1 ? 'a avisada' : 'es avisades'} d'abans del servidor. <button class="btn btn-sm" data-puja>Puja-les al servidor</button>`;

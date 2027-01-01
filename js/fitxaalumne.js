@@ -4,6 +4,7 @@ import { hhmm, assigCurta, graella, llegendaProgrames, navSetmana, setmanaActual
 import { textCada } from './setmanes.js';
 import { tutorsVisibles } from './professorat.js';
 import { seccioAssistencia, finestraPrevista } from './assistencia.js';
+import { seccioAvaluacio } from './avaluacio.js';
 import { alumnes as registre, matricules, etiquetaCurs, FAMILIES, editaAlumne } from './alumnat.js';
 
 /* Alumnat: una sola llista i una sola fitxa
@@ -182,7 +183,7 @@ export async function vistaAlumne(main, M, { id = '', reg = '' }, refresca) {
     <div class="fa-cos">
       <div class="pt-col">
         ${h ? `<div class="fa-classes">${quadreBloc('Classes de la setmana', `${cl.html}${sess.length ? `<details class="mes-info" data-graella ${graellaOberta ? 'open' : ''}><summary>Veure la setmana en graella</summary>
-            <div class="fa-graella">${navSetmana()}${graella(sess, 'alumne', M, setmanaActual(M), { conflictes: confs })}${llegendaProgrames(sess)}<button type="button" class="link" data-ics>Afegeix-lo a un altre calendari (.ics)</button></div></details>` : ''}`, { programa, dreta: `<small>${cl.n} ${cl.n === 1 ? 'classe' : 'classes'}</small>` })}</div><div data-assistencia></div>` : ''}
+            <div class="fa-graella">${navSetmana()}${graella(sess, 'alumne', M, setmanaActual(M), { conflictes: confs })}${llegendaProgrames(sess)}<button type="button" class="link" data-ics>Afegeix-lo a un altre calendari (.ics)</button></div></details>` : ''}`, { programa, dreta: `<small>${cl.n} ${cl.n === 1 ? 'classe' : 'classes'}</small>` })}</div><div data-avaluacio></div><div data-assistencia></div>` : ''}
         ${h ? '' : quadreBloc('Classes de la setmana', '<p class="muted">Encara no és a cap grup dels horaris.</p>', { programa })}
       </div>
       <div class="pt-col">${admin || c ? cartaFamilia(x.familia, programa) : ''}${quadreBloc('Dades i matrícula', `<dl class="fa-dades">${dadesHtml || '<p class="muted">Sense dades.</p>'}</dl>`, { programa })}</div>
@@ -196,5 +197,7 @@ export async function vistaAlumne(main, M, { id = '', reg = '' }, refresca) {
   if (av) av.onclick = () => finestraPrevista(h, pintaAss);
   const ed = $('[data-edita]', main);
   if (ed) ed.onclick = () => editaAlumne(registreDe(x, M), esborrat => { if (esborrat && !h) location.hash = '#/alumnat'; else refresca(); });
+  const av2 = $('[data-avaluacio]', main);
+  if (av2) seccioAvaluacio(av2, id, programa);
   await pintaAss();
 }

@@ -15,6 +15,8 @@ import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaRes
 import { iniciaCerca } from './cerca.js';
 import { vistaPortadaAdmin } from './portada.js';
 import { vistaConfiguracio, oblidaConfiguracio, canvisPendents, descartaCanvis } from './configuracio.js';
+import { vistaAvaluacio, avisAvaluacio } from './avaluacio.js';
+import { vistaNotes, avisNotes, oblidaInformes } from './informes.js';
 import { vistaAbsencies, justificacionsPendents } from './absencies.js';
 import { carrega as carregaAssistencia } from './assistencia.js';
 import { formulariProfessor, fanEspecialitat, exprofessorsAmagats, noHiEs, substitutA, elSubstitueix, marcaProf, nomsSubstituts, cobreix } from './professorat.js';
@@ -43,6 +45,9 @@ async function vistaInici() {
   if (P?.rol === 'professor' || P?.rol === 'alumne') {
     const cal = await carregaEsdeveniments();
     await iniciPersonal(main, P, properes(cal, 6));
+    // Les notes publicades (famílies) o el període d'avaluació obert (professorat), a dalt de tot
+    const avis = await (P.rol === 'alumne' ? avisNotes() : avisAvaluacio()).catch(() => '');
+    if (avis) $('.page-head', main)?.insertAdjacentHTML('afterend', avis);
     main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
     return;
   }
@@ -405,7 +410,7 @@ async function vistaProfessorat() {
 }
 
 async function vistaCentre() {
-  const c = await dades('centre');
+  const [c, av] = await Promise.all([dades('centre'), dades('avaluacio')]);
   main.innerHTML = `
     <div class="page-head"><div><h1>Seus i espais</h1>
       <p>Entitats, seus, espais i avaluació. L'ocupació de les aules és a <a href="#/horaris">Horaris i aules</a>.</p></div>
@@ -415,8 +420,8 @@ async function vistaCentre() {
       ${c.edificis.map(ed => `<section class="card"><h2>${esc(ed.nom)} <small class="muted">· ${ed.espais.length} espais</small></h2>
         <div class="chips">${ed.espais.map(s => `<span class="tag ${s.tipus !== 'Aula' ? 'accent' : ''}" title="${esc(s.tipus)}${s.capacitat ? ' · capacitat ' + s.capacitat : ''}${s.superficie ? ' · ' + s.superficie + ' m²' : ''}">${esc(s.nom.replace('Capdepera ', ''))}${s.capacitat ? ` · ${s.capacitat}p` : ''}</span>`).join('')}</div></section>`).join('')}
       <section class="card"><h2>Avaluació</h2>
-        <div class="table-wrap"><table><tbody>${c.escalesAvaluacio.map(e => `<tr><td><strong>${esc(e.nom)}</strong></td><td><small>${esc(e.graons)}</small></td></tr>`).join('')}</tbody></table></div>
-        <p class="muted" style="font-size:.85rem;margin-top:8px">64 models d'avaluació (un per assignatura i parell de cursos: «EP Harmonia 1r i 2n», «EER Instrument individual 3r i 4t»…).</p></section>
+        <ul class="files">${av.escales.filter(e => av.models.some(m => m.escala === e.id || m.apartats.some(a => a.escala === e.id))).map(e => `<li><span class="fila-t"><strong>${esc(e.nom)}</strong><small>${e.graons.slice(0, 8).map(g => esc(g.a || String(g.v))).join(' · ')}${e.graons.length > 8 ? '…' : ''}</small></span></li>`).join('')}</ul>
+        <p class="muted" style="font-size:.85rem;margin-top:8px">${av.models.length} models d'avaluació. Es veuen a <a href="#/avaluacio">Avaluació</a>.</p></section>
       <section class="card"><h2>Categories d'alumnat</h2><div class="chips">${c.categoriesAlumnat.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
         <p class="muted" style="font-size:.85rem;margin-top:8px">Serveixen per a descomptes (família nombrosa, monoparental, empadronament), seguiment (pendents, alerta escolar) i grups especials (PEI, 6è EP).</p></section>
     </div>`;
@@ -439,6 +444,9 @@ const PRIVADES = {
 RUTES.absencies = vistaAbsencies; TITOLS.absencies = 'Absències'; PRIVADES.absencies = TOTS;
 // Pagaments: quotes, dades bancàries i remeses SEPA (només l'equip directiu)
 RUTES.pagaments = vistaPagaments; TITOLS.pagaments = 'Pagaments'; PRIVADES.pagaments = ADMIN;
+// Avaluació: el professorat i l'equip directiu avaluen; l'alumnat i les famílies només veuen els informes publicats (#/notes)
+RUTES.avaluacio = vistaAvaluacio; TITOLS.avaluacio = 'Avaluació'; PRIVADES.avaluacio = DOCENTS;
+RUTES.notes = vistaNotes; TITOLS.notes = 'Avaluació'; PRIVADES.notes = ['alumne'];
 const MENU = { ...PRIVADES, horaris: ADMIN, directori: ADMIN };
 
 // Títols de secció del menú sense cap enllaç visible
@@ -467,7 +475,7 @@ async function pintaComptadorJustificacions(P) {
 // Menú de l'equip directiu: a la vista, només el de cada dia; la resta, plegada dins «Administració».
 // Passar llista, els avisos de les famílies i els informes són pestanyes d'«Assistència» (js/assistencia.js).
 const SIDEBAR = $('.sidebar'), ORDRE_MENU = [...SIDEBAR.children];
-const MENU_DIARI = ['inici', 'calendari', 'horaris', 'alumnat', 'professorat', 'grups', 'llistes', 'revisio'];
+const MENU_DIARI = ['inici', 'calendari', 'horaris', 'alumnat', 'professorat', 'grups', 'llistes', 'avaluacio', 'revisio'];
 const MENU_ADMINISTRACIO = ['tutors', 'directori', 'pagaments', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
 const enllacMenu = k => ORDRE_MENU.find(a => a.dataset?.nav === k);
 const plegable = document.createElement('div');
@@ -535,7 +543,7 @@ async function pintaSessio() {
       ? `<a class="usuari-nom" href="#/contrasenya" title="${esc(P.usuari)} · Canvia la contrasenya">${esc(P.nom)}${P.rol ? ` <small>· ${esc(ROLS[P.rol])}</small>` : ''}</a><button class="btn btn-ghost" data-surt>Surt</button>`
       : '';
     const b = $('[data-surt]', u);
-    if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
+    if (b) b.onclick = async () => { await surt(); oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaInformes(); oblidaConfiguracio(); if (location.hash.replace(/^#\/?/, '')) location.hash = '#/'; else encamina(); };
   }
   return P;
 }
@@ -555,7 +563,7 @@ async function encamina() {
     if (ambServidor) {
       const P = await pintaSessio();
       const entra = () => {
-        oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaConfiguracio(); pintaSessio();
+        oblidaModel(); oblidaResumErrors(); oblidaAssistencia(); oblidaInformes(); oblidaConfiguracio(); pintaSessio();
         if (ruta === 'entra') location.hash = '#/'; else encamina();
       };
       if (!P) return vistaEntra(main, entra);

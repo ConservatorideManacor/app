@@ -391,7 +391,8 @@ export const assistenciaServidor = {
     const c = await sb();
     const controls = p.rol === 'alumne'
       ? await totes(() => c.rpc('la_meva_assistencia'))
-      : (await totes(() => c.from('controls').select('dades').order('clau'))).map(f => f.dades);
+      // Les files de l'avaluació (js/notes.js) són a la mateixa taula, però no són llistes
+      : (await totes(() => c.from('controls').select('dades').not('clau', 'like', 'av|%').not('clau', 'like', 'inf|%').not('clau', 'like', 'acta|%').order('clau'))).map(f => f.dades);
     const previstes = (await totes(() => c.from('previstes').select('id, dades').order('id'))).map(f => ({ ...f.dades, id: f.id }));
     return { controls, previstes };
   },
@@ -407,6 +408,35 @@ export const assistenciaServidor = {
     comprova(await (id ? c.from('previstes').update(fila).eq('id', id) : c.from('previstes').insert(fila)));
   },
   async esborraPrevista(id) { const c = await sb(); comprova(await c.from('previstes').delete().eq('id', id)); },
+};
+
+/* ---------- Avaluació (js/notes.js) ----------
+ * Notes, informes i actes, a la taula «controls» amb claus que comencen per av|, inf| i acta|. */
+export const avaluacioServidor = {
+  // Només el resum de cada fila (el contingut sencer pesa molt)
+  async resums(prefix) {
+    const c = await sb();
+    return totes(() => c.from('controls').select('clau, grups, nivells:dades->nivells, resum:dades->resum, cap:dades->cap').like('clau', prefix + '%').order('clau'));
+  },
+  async llegeix(prefix) {
+    const c = await sb();
+    return (await totes(() => c.from('controls').select('dades').like('clau', prefix + '%').order('clau'))).map(f => f.dades);
+  },
+  async un(clau) { const c = await sb(); return comprova(await c.from('controls').select('dades').eq('clau', clau).maybeSingle())?.dades || null; },
+  async desa(files) {
+    const c = await sb();
+    await perTrossos(files, 40, async t => { comprova(await c.from('controls').upsert(t.map(x => ({ clau: x.clau, data: x.data, sessions: [], grups: x.grups, prof_id: null, dades: x, desat: x.desat })))); });
+  },
+  async esborra(claus) { const c = await sb(); await perTrossos(claus, 100, async t => { comprova(await c.from('controls').delete().in('clau', t)); }); },
+  // Els informes visibles de qui ha entrat (alumne o família)
+  async meus() { const c = await sb(); return (await totes(() => c.rpc('la_meva_assistencia'))).filter(d => d.tipus === 'informe'); },
+  /* Quan una família obre un informe queda apuntat a «previstes», l'única taula on pot escriure.
+   * El dia és del 2000: no pot sortir mai com un avís d'absència. */
+  async consulta(alumneId, informe) {
+    const c = await sb(), dades = { tipus: 'consulta', alumneId, informe, des: '2000-01-01', fins: '2000-01-01', quan: new Date().toISOString() };
+    comprova(await c.from('previstes').insert({ alumne_id: alumneId, des: dades.des, fins: dades.fins, dades }));
+  },
+  async consultes() { const c = await sb(); return (await totes(() => c.from('previstes').select('id, dades').eq('des', '2000-01-01').order('id'))).map(f => f.dades).filter(d => d.tipus === 'consulta'); },
 };
 
 /* ---------- Configuració del centre ----------
