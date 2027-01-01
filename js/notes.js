@@ -34,8 +34,20 @@ export async function carregaConfig() {
 }
 export const assignaturaDe = (C, nom) => C.assig.get(normalitza(String(nom || '').trim().replace(/\s+/g, ' '))) || null;
 export const nivellsDe = a => (a?.n ? Object.keys(a.n).sort((x, y) => x - y) : []);
+// Modalitats: un alumne de «música a mida» o amb l'assignatura pendent que va amb el grup de tothom té un altre model.
+// Es guarda on va el curs, com «v:Banda elemental música a mida» o «v:Llenguatge musical elemental reglat - PENDENT|2».
+// «-» vol dir la normal, quan l'assignatura no va per cursos.
+export const destria = (nom, nivell = '') => { const m = /^v:([^|]*)\|?(.*)$/.exec(nivell || ''); return m ? { nom: m[1], nivell: m[2] } : { nom, nivell: nivell === '-' ? '' : nivell || '' }; };
+const MODALITAT = / (música a mida|- pendent)$/i, arrel = n => normalitza(n.replace(MODALITAT, '').replace(/ (elemental reglat|elemental|professional)$/i, ''));
+export function modalitatsDe(C, a) {
+  if (!a || MODALITAT.test(a.nom)) return [];
+  const n = normalitza(a.nom);
+  return C.assignatures.filter(x => MODALITAT.test(x.nom) && (x.m || x.n)).filter(x => { const b = x.nom.replace(MODALITAT, ''); return normalitza(b) === n || (/mida$/i.test(x.nom) && normalitza(b) === arrel(a.nom)); })
+    .flatMap(x => { const et = /mida$/i.test(x.nom) ? 'Música a mida' : 'Pendent'; return x.n ? Object.keys(x.n).filter(k => x.n[k]).map(k => ({ v: `v:${x.nom}|${k}`, et, nivell: k })) : [{ v: `v:${x.nom}`, et, nivell: '' }]; });
+}
 export const modelDe = (C, assignatura, nivell = '') => {
-  const a = typeof assignatura === 'string' ? assignaturaDe(C, assignatura) : assignatura;
+  const d = destria('', nivell); nivell = d.nivell;
+  const a = d.nom ? assignaturaDe(C, d.nom) : typeof assignatura === 'string' ? assignaturaDe(C, assignatura) : assignatura;
   return a ? C.model.get(a.n ? a.n[nivell] : a.m) || null : null;
 };
 export const esAssistencia = nom => /^(assist[eè]ncia|faltes d)/i.test(nom || '');
@@ -125,8 +137,8 @@ let cua = Promise.resolve();
 export function desaNotes(p, grup, canvis) {
   const feina = cua.then(async () => {
     const clau = clauAv(p.id, grup), f = (await magatzem.un(clau)) || { ...base(clau, 'avaluacio', p, [grup]), grup, notes: {}, nivells: {}, resum: {} };
-    for (const [alumne, { N, resum }] of Object.entries(canvis)) {
-      if (N) { f.notes[alumne] = N; f.resum[alumne] = resum; if (N.nivell) f.nivells[alumne] = N.nivell; } else { delete f.notes[alumne]; delete f.resum[alumne]; }
+    for (const [alumne, { N, resum, nivell }] of Object.entries(canvis)) {
+      if (N) { f.notes[alumne] = N; f.resum[alumne] = resum; if (N.nivell) f.nivells[alumne] = N.nivell; } else { delete f.notes[alumne]; delete f.resum[alumne]; if (nivell) f.nivells[alumne] = nivell; }
     }
     f.desat = new Date().toISOString();
     await magatzem.desa([f]);

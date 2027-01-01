@@ -1,6 +1,6 @@
 import { $, esc, dades, modal, toast, avisa, textSobre, dataCurta, dataLlarga, isoDia, normalitza, quadreBloc, LOGO_PER_DEFECTE } from './util.js';
 import { ambServidor } from './servidor.js';
-import { avalua, modelDe, assignaturaDe, magatzem, contingutInforme, aliesGrao, esAssistencia, textNota, filaInforme, carregaConfig, clauAv, periodesDe } from './notes.js';
+import { avalua, modelDe, assignaturaDe, destria, modalitatsDe, magatzem, contingutInforme, aliesGrao, esAssistencia, textNota, filaInforme, carregaConfig, clauAv, periodesDe } from './notes.js';
 
 /* Informes d'avaluació
  * ---------------------------------------------------------------
@@ -24,6 +24,7 @@ export const pct = pes => (pes > 0 ? `${(pes * 100).toLocaleString('ca', { maxim
 
 // El que es veu d'una avaluació dins l'informe
 export function assignaturaInforme(C, model, N, { nom, nivell = '', profs = [], faltes = null }) {
+  ({ nom, nivell } = destria(nom, nivell));
   const r = avalua(C, model, N, faltes);
   return {
     nom, nivell, profs, nota: r.nota, dec: r.dec, text: r.text,
@@ -219,11 +220,17 @@ export async function llegeixCopia(D, M, { info = {} } = {}) {
           com: s.com.filter(c => c[2] && c[1]).map(([ti, tx]) => [ti || 'OBSERVACIONS', tx]),
         });
         r.assignatures++;
-        const grup = (h?.grups || []).map(x => M.grups[x]).find(x => x && clau(x.assignatura) === clau(nom));
+        const grups = (h?.grups || []).map(x => M.grups[x]).filter(Boolean);
+        let grup = grups.find(x => clau(x.assignatura) === clau(nom));
+        if (!grup) { // Va amb el grup de tothom, però amb el model de «música a mida» o de pendent
+          const v = `v:${nom}${nivell ? '|' + nivell : ''}`;
+          grup = grups.find(x => !seves.some(y => clau(y.nom.replace(/\s*\(\d[^)]*\)$/, '')) === clau(x.assignatura)) && modalitatsDe(C, assignaturaDe(C, x.assignatura)).some(y => y.v === v));
+          if (grup) N.nivell = v;
+        }
         if (grup && model && (Object.keys(N.blocs).length || N.com.some(Boolean))) {
           if (!av.has(grup.id)) av.set(grup.id, { clau: clauAv(p.id, grup.id), tipus: 'avaluacio', periode: p.id, data: p.fi, sessions: [], grups: [grup.id], grup: grup.id, notes: {}, nivells: {}, resum: {}, font: 'gwido', desat: new Date().toISOString() });
           const f = av.get(grup.id), x = avalua(C, model, N);
-          f.notes[id] = { ...N, model: model.id }; if (nivell) f.nivells[id] = nivell;
+          f.notes[id] = { ...N, model: model.id }; if (N.nivell) f.nivells[id] = N.nivell;
           f.resum[id] = resumDe(x); r.notes++;
         }
       }

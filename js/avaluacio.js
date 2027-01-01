@@ -3,7 +3,7 @@ import { ambServidor, perfil, fitxes } from './servidor.js';
 import { carregaModel, assigCurta } from './horaris.js';
 import { carrega as carregaAssistencia, sessionsDe } from './assistencia.js';
 import { opcionsProfessorat, tutorsVisibles } from './professorat.js';
-import { carregaConfig, periodesDe, periodeActual, obert, obertComentaris, fiComentaris, assignaturaDe, nivellsDe, modelDe, avalua, magatzem, clauAv, clauInf, deClau, desaNotes, filaInforme, filaActa, contingutInforme, canviaVisible, textNota, aliesGrao, esAssistencia } from './notes.js';
+import { carregaConfig, periodesDe, periodeActual, obert, obertComentaris, fiComentaris, assignaturaDe, nivellsDe, modalitatsDe, destria, modelDe, avalua, magatzem, clauAv, clauInf, deClau, desaNotes, filaInforme, filaActa, contingutInforme, canviaVisible, textNota, aliesGrao, esAssistencia } from './notes.js';
 import { htmlInforme, imprimeix, imprimeixInformes, assignaturaInforme, informePantalla, nomAssignatura, etiqueta, pct, color, finalsDe, resumDe, llegeixCopia, codiMarcadorAvaluacio } from './informes.js';
 import { vistaPeriodes, vistaModels, vistaEscales } from './avaluaciomodels.js';
 
@@ -51,7 +51,7 @@ function faltesDe(X, p, g, alumne) {
 }
 // Nivell (curs de l'assignatura): el que ja s'ha posat, el del grup o, si no se sap, buit
 const nivellGuardat = (files, g, alumne) => files.filter(f => f.grups?.includes(g) && f.nivells?.[alumne]).sort((a, b) => a.clau.localeCompare(b.clau)).pop()?.nivells[alumne] || '';
-const nivellDe = (X, files, g, alumne, N) => (nivellsDe(assigDe(X, g)).length ? N?.nivell || nivellGuardat(files, g.id, alumne) || (/^\d$/.test(g.nivell) ? g.nivell : '') : '');
+const nivellDe = (X, files, g, alumne, N) => N?.nivell || nivellGuardat(files, g.id, alumne) || (nivellsDe(assigDe(X, g)).length && /^\d$/.test(g.nivell) ? g.nivell : '');
 const potEditar = (X, p) => X.admin || obert(p);
 const potComentar = (X, p) => X.admin || obertComentaris(p);
 
@@ -154,12 +154,19 @@ async function vistaGrup(el, X, pid, gid, alumne) {
   if (!p || !g || !sAvalua(X, g)) { el.innerHTML = '<div class="card empty"><h2>No trobam aquest grup</h2><p>Potser ja no és als horaris o la seva assignatura no té cap model d\'avaluació.</p><a class="btn" href="#/avaluacio">Torna a Avaluar</a></div>'; return; }
   X.p = p;
   const [fila, resums] = await Promise.all([magatzem.un(clauAv(pid, gid)), magatzem.resums('av|')]);
-  const notes = structuredClone(fila?.notes || {}), ms = membres(X, g), a = assigDe(X, g), nivells = nivellsDe(a);
+  const notes = structuredClone(fila?.notes || {}), ms = membres(X, g), a = assigDe(X, g), nivells = nivellsDe(a), modes = modalitatsDe(X.C, a), ordN = n => nomAssignatura({ nom: '', nivell: n }).replace(/[ ()]/g, '');
   const edita = potEditar(X, p), comenta = potComentar(X, p);
   let ara = ms.find(m => m.id === alumne) || ms.find(m => !fila?.resum?.[m.id]?.c) || ms[0];
   const Nde = id => (notes[id] ||= { blocs: {}, com: [] });
   const calcula = id => { const N = notes[id] || {}, niv = nivellDe(X, resums, g, id, N), model = modelDe(X.C, a, niv); return { niv, model, r: model ? avalua(X.C, model, N, faltesDe(X, p, gid, id)) : null }; };
 
+  // En canviar de curs o de modalitat canvia el model: les notes passen als blocs que es diuen igual
+  const tradueix = (N, vell, nou) => {
+    if (!vell || !nou || vell === nou) return;
+    const nets = Object.fromEntries(nou.apartats.flatMap(x => x.blocs.map(y => [y.id, N.blocs[y.id] || N.blocs[vell.apartats.find(q => normalitza(q.nom) === normalitza(x.nom))?.blocs.find(q => normalitza(q.nom) === normalitza(y.nom))?.id]])).filter(q => q[1]));
+    N.com = nou.comentaris.map((c, i) => { const j = vell.comentaris.findIndex(q => normalitza(q.t) === normalitza(c.t)); return (N.com || [])[j >= 0 ? j : i] || ''; });
+    N.blocs = nets;
+  };
   // --- Desar tot sol: un moment després de cada canvi ---
   const bruts = new Set(); let rellotge = null;
   const posaEstat = (t, cls = '') => { const s = $('[data-estat]', el); if (s) { s.textContent = t; s.className = 'av-estat ' + cls; } };
@@ -169,7 +176,7 @@ async function vistaGrup(el, X, pid, gid, alumne) {
     const ids = [...bruts]; bruts.clear();
     posaEstat('Desant…');
     try {
-      await desaNotes(p, gid, Object.fromEntries(ids.map(id => { const { niv, model, r } = calcula(id); const N = { ...structuredClone(notes[id]), ...(niv ? { nivell: niv } : {}), model: model?.id, desat: new Date().toISOString() }; return [id, r?.comencat ? { N, resum: resumDe(r) } : { N: null }]; })));
+      await desaNotes(p, gid, Object.fromEntries(ids.map(id => { const { niv, model, r } = calcula(id); const N = { ...structuredClone(notes[id]), ...(niv ? { nivell: niv } : {}), model: model?.id, desat: new Date().toISOString() }; return [id, r?.comencat ? { N, resum: resumDe(r) } : { N: null, nivell: niv }]; })));
       if (!bruts.size) posaEstat('Desat ✓', 'ok');
     } catch (e) { ids.forEach(i => bruts.add(i)); posaEstat('No s\'ha pogut desar. Es tornarà a provar.', 'malament'); rellotge = setTimeout(() => desaAra().catch(() => {}), 6000); throw e; }
   };
@@ -194,7 +201,7 @@ async function vistaGrup(el, X, pid, gid, alumne) {
   const formulari = () => {
     const { niv, model, r } = calcula(ara.id), i = ms.indexOf(ara), N = notes[ara.id] || {};
     const cap = `<section class="card av-qui-es"><div class="av-qui-t"><h2>${fitxa('alumne', ara.id, ara.nom)}</h2><p>${esc(g.assignatura)}${g.permanent ? ` · ${esc(nomG(g))}` : ''} · ${esc(profsDe(X.M, g).join(', '))}</p></div>
-        ${nivells.length ? `<label class="av-camp">Curs<select data-nivell ${edita ? '' : 'disabled'}><option value="">— triau —</option>${nivells.map(n => `<option ${n === niv ? 'selected' : ''} value="${n}">${nomAssignatura({ nom: '', nivell: n }).replace(/[ ()]/g, '')}</option>`).join('')}</select></label>` : ''}
+        ${nivells.length || modes.length ? `<label class="av-camp">${nivells.length ? 'Curs' : 'Modalitat'}<select data-nivell ${edita ? '' : 'disabled'}>${nivells.length ? '<option value="">— triau —</option>' : `<option value="-">La del grup</option>`}${nivells.map(n => `<option ${n === niv ? 'selected' : ''} value="${n}">${ordN(n)}</option>`).join('')}${modes.map(m => `<option ${m.v === niv ? 'selected' : ''} value="${esc(m.v)}">${m.et}${m.nivell ? ' de ' + ordN(m.nivell) : ''}</option>`).join('')}</select></label>` : ''}
         <div class="av-final" data-final>${finalHtml(r)}</div></section>`;
     if (!model) return `${cap}<p class="note warn">Triau de quin curs de l'assignatura és ${esc(ara.nom.split(' ')[0])}: el model d'avaluació en depèn. Es recorda per als altres trimestres.</p>`;
     return `${cap}${r.apartats.map(x => quadreBloc(esc(minuscules(x.nom)), `<ul class="av-form">${x.blocs.map(blocHtml).join('')}</ul>`, { classe: 'av-ap', dreta: `<small>${[pct(x.pes), x.inf ? '' : 'no surt a l\'informe'].filter(Boolean).join(' · ')}</small>` })).join('')}
@@ -241,7 +248,7 @@ async function vistaGrup(el, X, pid, gid, alumne) {
     const t = e.target;
     if (t.dataset.alMobil != null) return va(t.value);
     if (t.dataset.tria && edita) { const N = Nde(ara.id), id = +t.dataset.tria; if (t.value === '') delete N.blocs[id]; else N.blocs[id] = [{ ...(N.blocs[id]?.[0] || { d: isoDia(new Date()) }), v: +t.value }]; canvi(); refres(id); }
-    if (t.dataset.nivell != null) { Nde(ara.id).nivell = t.value; bruts.add(ara.id); resums.push({ clau: 'zz', grups: [gid], nivells: { [ara.id]: t.value } }); pinta(); canvi(); }
+    if (t.dataset.nivell != null) { const abans = calcula(ara.id).model; Nde(ara.id).nivell = t.value; tradueix(Nde(ara.id), abans, modelDe(X.C, a, t.value)); bruts.add(ara.id); resums.push({ clau: 'zz', grups: [gid], nivells: { [ara.id]: t.value } }); pinta(); canvi(); }
   };
   el.oninput = e => { const k = e.target.dataset.com; if (k == null) return; const N = Nde(ara.id); N.com = Array.from({ length: Math.max(N.com?.length || 0, +k + 1) }, (_, i) => N.com?.[i] || ''); N.com[k] = e.target.value; canvi(); refres(); };
 
@@ -435,9 +442,11 @@ export async function importaAvaluacions(D, progres = () => {}) {
   const { files, resum } = await llegeixCopia(D, M, { info });
   // No es trepitja res que s'hagi posat a l'app: ni un grup amb notes, ni un informe fet aquí
   const ja = new Set((await magatzem.resums('av|')).concat((await magatzem.resums('inf|')).filter(f => f.cap?.font !== 'gwido')).map(f => f.clau));
-  const nous = files.filter(f => !ja.has(f.clau));
+  // Un alumne pot sortir en dos grups d'informes del Gwido: val el del seu tutor
+  const un = new Map(); for (const f of files) if (!un.has(f.clau) || (!un.get(f.clau).cap?.tutor && f.cap?.tutor)) un.set(f.clau, f);
+  const nous = [...un.values()].filter(f => !ja.has(f.clau));
   for (let i = 0; i < nous.length; i += 40) { progres(`${Math.min(i + 40, nous.length)} de ${nous.length}`); await magatzem.desa(nous.slice(i, i + 40)); }
-  return { ...resum, desats: nous.length, saltats: files.length - nous.length };
+  return { ...resum, informes: [...un.keys()].filter(k => k.startsWith('inf|')).length, desats: nous.length, saltats: un.size - nous.length };
 }
 function finestraGwido(X, torna) {
   const { d, tanca } = dialeg(`<div class="avis-cos"><h2>Copia les avaluacions del Gwido</h2>
@@ -468,7 +477,7 @@ function construeixActa(X, p, programa, files) {
     cols.set(col, (cols.get(col) || 0) + 1);
     if (!perA.has(m.id)) perA.set(m.id, { id: m.id, nom: m.nom, notes: {} });
     const t = r?.c ? (r.nota == null ? 'Avaluat' : textNota(r.nota, r.dec)) : r?.ini ? 'incomplet' : '';
-    const v = instr ? `${curta}${nivell ? ' ' + nivell : ''}${t ? ': ' + t : ''}` : t || '—';
+    const v = instr ? `${curta}${destria('', nivell).nivell ? ' ' + destria('', nivell).nivell : ''}${t ? ': ' + t : ''}` : t || '—';
     (perA.get(m.id).notes[col] ||= []).push(v);
   }
   const files2 = [...perA.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'ca'));
