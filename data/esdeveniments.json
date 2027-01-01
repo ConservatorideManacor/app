@@ -1,6 +1,6 @@
 {
  "font": "https://conservatoridemanacor.gwido.cat/calendari/public/calendars?calendars%5B%5D=2",
- "actualitzat": "2026-12-24T05:58",
+ "actualitzat": "2027-01-01T06:08",
  "categories": [
   {
    "clau": "admissions",
@@ -36,750 +36,6 @@
   }
  ],
  "esdeveniments": [
-  {
-   "id": 754,
-   "titol": "Convocatòria extraordinària EP i/o ampliació - Harmonia",
-   "inici": "2023-09-04T10:00:00",
-   "fi": "2023-09-04T12:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 755,
-   "titol": "Convocatòria extraordinària Llenguatge EE i EP i/o ampliació",
-   "inici": "2023-09-04T10:00:00",
-   "fi": "2023-09-04T11:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 756,
-   "titol": "Convocatòria extraordinària i/o ampliació Coral",
-   "inici": "2023-09-04T11:00:00",
-   "fi": "2023-09-04T12:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 758,
-   "titol": "Convocatòria extraordinària i/o ampliació - Piano",
-   "inici": "2023-09-04T12:00:00",
-   "fi": "2023-09-04T13:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 759,
-   "titol": "Convocatòria extraordinària i/o ampliació - Saxòfon",
-   "inici": "2023-09-04T12:00:00",
-   "fi": "2023-09-04T13:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 757,
-   "titol": "Convocatòria extraordinària Piano complementari",
-   "inici": "2023-09-05T10:00:00",
-   "fi": "2023-09-05T11:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 760,
-   "titol": "Convocatòria extraordinària i/o ampliació - Oboè i música de cambra",
-   "inici": "2023-09-05T11:00:00",
-   "fi": "2023-09-05T12:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 761,
-   "titol": "Matrícula als ensenyaments elementals i professionals de música.",
-   "inici": "2023-09-07T09:00:00",
-   "fi": "2023-09-08T13:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 762,
-   "titol": "Matrícula als ensenyaments de sensibilització, iniciació i lliures. de música i dansa.",
-   "inici": "2023-09-11T09:00:00",
-   "fi": "2023-09-12T13:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 763,
-   "titol": "Matrícula de l'alumnat de nova admissió",
-   "inici": "2023-09-13T09:00:00",
-   "fi": "2023-09-14T13:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 764,
-   "titol": "Reunions d'horaris individuals",
-   "inici": "2023-09-20T15:00:00",
-   "fi": "2023-09-20T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "reunions",
-   "categoriaNom": "Reunions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 765,
-   "titol": "Reunions d'horaris individuals",
-   "inici": "2023-09-21T15:00:00",
-   "fi": "2023-09-21T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "reunions",
-   "categoriaNom": "Reunions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 770,
-   "titol": "Inici de classes",
-   "inici": "2023-09-25",
-   "fi": "2023-09-26",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "academic",
-   "categoriaNom": "Curs acadèmic",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 831,
-   "titol": "Concert - Visions de l'Amen Messiaen",
-   "inici": "2023-10-08T19:00:00",
-   "fi": "2023-10-08T19:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 808,
-   "titol": "Intercanvi Orquestra de corda",
-   "inici": "2023-10-12",
-   "fi": "2023-10-16",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 832,
-   "titol": "Concert - Monteverdi, del mite a la història",
-   "inici": "2023-10-15T20:00:00",
-   "fi": "2023-10-15T20:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 824,
-   "titol": "Concert Quartet Colombram",
-   "inici": "2023-10-22T19:00:00",
-   "fi": "2023-10-22T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 830,
-   "titol": "Concert - Olivier Charlier i l'OCM - Concerts de Bach vol. II",
-   "inici": "2023-10-28T20:15:00",
-   "fi": "2023-10-28T21:15:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 822,
-   "titol": "Masterclass Olivier Charlier",
-   "inici": "2023-10-30",
-   "fi": "2023-11-06",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 809,
-   "titol": "Masterclass Manuela Soto",
-   "inici": "2023-11-03",
-   "fi": "2023-11-06",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 846,
-   "titol": "Solistes de la Banda",
-   "inici": "2023-11-21T20:30:00",
-   "fi": "2023-11-21T21:30:00",
-   "totElDia": false,
-   "lloc": "Auditori, Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 847,
-   "titol": "Ensembles de la Banda",
-   "inici": "2023-11-23T20:30:00",
-   "fi": "2023-11-23T21:30:00",
-   "totElDia": false,
-   "lloc": "Auditori, Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 845,
-   "titol": "Concert de Santa Cecília - Banda elemental i jove",
-   "inici": "2023-11-26T20:00:00",
-   "fi": "2023-11-26T21:30:00",
-   "totElDia": false,
-   "lloc": "Església de Crist Rei",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 773,
-   "titol": "Setmana d'avaluacions",
-   "inici": "2023-11-27",
-   "fi": "2023-12-02",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "avaluacions",
-   "categoriaNom": "Avaluacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 838,
-   "titol": "Taller de dansa en família",
-   "inici": "2023-12-02T10:30:00",
-   "fi": "2023-12-02T12:00:00",
-   "totElDia": false,
-   "lloc": "Dansa, Manacor",
-   "descripcio": "Benvolgudes famílies,\n\nEns plau convidar-vos a un taller de dansa en família. Tendrà lloc el proper dissabte dia 2 de desembre de 2023 de 10:30 a 12:00 amb na Lola Lloberas al mateix Conservatori.\n\nDirigit a famílies amb infants d’entre 3 i 5 anys: moviment, llibertat, creativitat i diversió per compartir amb els teus fills, nebots, nets, etc.\n\nINSCRIPCIÓ ALS TALLERS\nPer a participar als taller s’ha de completar la inscripció abans d’aquest dijous, 30 de novembre omplint el següent formulari:\nhttps://forms.gle/yCbGGFWt1kGUUUDZ8\n \nAlumnat actualment matriculat a l'Escola Municipal de Música i Dansa: gratuït\nAltres: 3€ per alumne",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 790,
-   "titol": "Concert de corals",
-   "inici": "2023-12-15T19:00:00",
-   "fi": "2023-12-15T19:30:00",
-   "totElDia": false,
-   "lloc": "Auditori, Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 841,
-   "titol": "Actuació de nadal - dansa",
-   "inici": "2023-12-19T18:30:00",
-   "fi": "2023-12-19T19:30:00",
-   "totElDia": false,
-   "lloc": "Plaça Ramón Llull",
-   "descripcio": "",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 891,
-   "titol": "Dansa en família",
-   "inici": "2024-01-27T10:30:00",
-   "fi": "2024-01-27T12:00:00",
-   "totElDia": false,
-   "lloc": "Dansa, Manacor",
-   "descripcio": "",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 931,
-   "titol": "Concert - Kaleidos Trio",
-   "inici": "2024-02-04T19:00:00",
-   "fi": "2024-02-04T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 932,
-   "titol": "Concert - Xisco Aguiló & Pere Fiol",
-   "inici": "2024-02-18T19:00:00",
-   "fi": "2024-02-18T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 781,
-   "titol": "Setmana d'avaluacions",
-   "inici": "2024-03-07",
-   "fi": "2024-03-09",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "avaluacions",
-   "categoriaNom": "Avaluacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 930,
-   "titol": "Concert - Lapcan Quartet",
-   "inici": "2024-03-10T19:00:00",
-   "fi": "2024-03-10T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 782,
-   "titol": "Setmana d'avaluacions",
-   "inici": "2024-03-11",
-   "fi": "2024-03-14",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "avaluacions",
-   "categoriaNom": "Avaluacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 929,
-   "titol": "Concert - Quartets clarinets i cordes Porto Cristo",
-   "inici": "2024-03-16T19:00:00",
-   "fi": "2024-03-16T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 956,
-   "titol": "Concert de conjunts",
-   "inici": "2024-03-22T18:00:00",
-   "fi": "2024-03-22T19:00:00",
-   "totElDia": false,
-   "lloc": "Església de Fartàritx",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 960,
-   "titol": "Concert de diumenge de Rams",
-   "inici": "2024-03-23T19:00:00",
-   "fi": "2024-03-23T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 885,
-   "titol": "CAMPUS ROCK MANACOR",
-   "inici": "2024-04-05",
-   "fi": "2024-04-08",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 997,
-   "titol": "Audició comentada sobre La Passió segons Sant Mateu de J. S. Bach amb Pere Estelrich",
-   "inici": "2024-04-06T19:00:00",
-   "fi": "2024-04-06T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 996,
-   "titol": "Concert - La Passió segons Sant Msteu de J. S. Bach",
-   "inici": "2024-04-07T20:00:00",
-   "fi": "2024-04-07T21:30:00",
-   "totElDia": false,
-   "lloc": "Església de Crist Rei",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 933,
-   "titol": "Concert - Concert de la Coral del Conservatori a Porto Cristo",
-   "inici": "2024-04-13T20:00:00",
-   "fi": "2024-04-13T21:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1001,
-   "titol": "Concert de la Banda Jove a Lluc",
-   "inici": "2024-04-14T12:00:00",
-   "fi": "2024-04-14T13:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 935,
-   "titol": "Concert - Trio de corda a Fartàritx",
-   "inici": "2024-04-21T20:00:00",
-   "fi": "2024-04-21T21:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 944,
-   "titol": "Concert de la Banda Jove a la Fira del Llibre",
-   "inici": "2024-04-23T19:00:00",
-   "fi": "2024-04-23T19:00:00",
-   "totElDia": false,
-   "lloc": "Claustre de Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 938,
-   "titol": "Projecció de curtmetratges en motiu del dia de la dansa - 39 escalons",
-   "inici": "2024-04-27",
-   "fi": "2024-04-28",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "Lórand János, director del festival de cinema i dansa de Barcelona, Choreoscope, ens proposa una projecció de curtmetratges per al dissabte 27 d'abril en motiu del dia de la dansa.",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 936,
-   "titol": "Concert - Lied Trio",
-   "inici": "2024-04-28T19:00:00",
-   "fi": "2024-04-28T20:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 797,
-   "titol": "Dia internacional de la dansa",
-   "inici": "2024-04-29T18:00:00",
-   "fi": "2024-04-29T19:00:00",
-   "totElDia": false,
-   "lloc": "Teatre de Manacor",
-   "descripcio": "",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1014,
-   "titol": "Recitals 6è EP",
-   "inici": "2024-05-18T09:00:00",
-   "fi": "2024-05-18T15:00:00",
-   "totElDia": false,
-   "lloc": "Auditori, Manacor",
-   "descripcio": "",
-   "categoria": "avaluacions",
-   "categoriaNom": "Avaluacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 785,
-   "titol": "Confirmació de plaça 2024-2025",
-   "inici": "2024-05-20",
-   "fi": "2024-05-25",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1015,
-   "titol": "Masterclass de percussió de Juanjo Guillem",
-   "inici": "2024-05-25T10:00:00",
-   "fi": "2024-05-25T12:00:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "Reconocido por la crítica como “…un artista capaz de lo imposible, además de crear espectáculo.” , el percusionista español Juanjo Guillem aborda las mas diferentes propuestas artísticas gracias a sus innumerables recursos artísticos y técnicos adquiridos a través de sus expansivas interpretaciones en importantes salas de concierto de todo el mundo.   Juanjo Guillem ha interpretado numerosos conciertos para percusión y orquesta de compositores como Takemitsu, Cerha, Gubaidulina, Norgard, Tan Dun, Miyoshi, MacMillan, Jesús Torres, Louis Franz Aguirre, Olivia Carrión-Arteta, etc…junto a grandes agrupaciones como Orq. Nacional de España, Orq. Sinfónica de Barcelona, Orq. Sinfónica de Madrid, Orq. de Cámara de San Petesburgo, Orq. de Cámara de Cascais (Portugal), Orq. de la Comunidad de Madrid, Orq. de las Palmas de Gran Canaria entre otras y con directores como Josep Pons, José Ramón Encinar, Pablo González, Phillippe Bender, Jean Paul Penin o Mikhail Agrest. Cabe destacar su grabación para Karios de “Vanishing point”, concierto para 2 percusionistas y orquesta de Cesar Camarero con la Orquesta Nacional de España con Peter Hears.\n   Apasionado desde muy joven por la nueva creación, Guillem destaca por su compromiso con el arte de su tiempo interpretando obras de los compositores mas representativos de la música actual como: Boulez, Ligeti, Berio, Carter, Aperghis, Stockhausen, Hosokawa, Xenakis, Manoury, Crumb, Reich, Sciarrino, Adams, etc…, manteniendo contacto constante con compositores actuales, muchos de los cuales le dedican sus obras.\n   En su interés por ampliar el repertorio de su instrumento ha encargado y estrenado mas de 50 piezas a compositores como José Luis Turina, Jesús Torres, J.M. Sánchez Verdú, Louis Franz Aguirre, Mauricio Sotelo, Ramón Humet, Thierry Pecou, Gabriel Erkoreka y un largo etc… lo que hace que sea uno de los músicos que mas han ayudado a dar a conocer la música escrita para percusión.\n  Desarrolla proyectos propios como solista o con músicos como Markus Stockhausen, cuarteto Arditti o el pianista Eldar Nebolsin actuando en importantes salas de conciertos de Europa, Asia y América como el Festival de Salzburgo, Fest internacional de Liubliana, Auditorio Nacional de Madrid, Themus Fest. Gotemburgo, Music d,Aujordhui-Perpinyan, China Conservatory, Senyang Concert Hall, Manhattan School of music, RNCM Manchester, Fest. De Monterrey, Museo Reina Sofía, Festival de música contemporánea de Alicante o Festival BBVA interpretando programas que incluyen las grandes obras maestras escritas para percusión como Zyklus o Kontakte de K.H. Stockhausen, Circles de L. Berio, Drumming de S. Reich. Psappha y Pleiades de Xenakis entre otras así como novedosas creaciones de compositores actuales que combinan diferentes artes escénicas. Crea también para Neopercusion espectáculos pedagógicos para divulgar y acercar la música a los mas jóvenes.\n   Entre sus grabaciones destacan sus dos discos como solista “Y todo esto me ha ocurrido por culpa de la música” y “Deus ex maquina” y las realizadas para diferentes sellos como Karios, Verso, Naxos, Non profit music, Kusion, que incluyen algunas de las obras mas representativas escritas para percusión.\n   Involucrado en las múltiples facetas de la música, Juanjo Guillem creó la Asociación española de percusionistas de la que fue su primer presidente y organizó en 1997 la 3ª Convención Nacional de percusión en Madrid. Ha sido durante 5 años coordinador artístico de las series de conciertos “Residencias” organizadas por el Centro para la difusión de la música contemporánea en el museo Reina Sofía de Madrid y actualmente es director artístico de los ciclos de conciertos Ritmo Vital y Konekt@rte Sonoro que se desarrollan en Madrid y cuyas programación incluyen manifestaciones artísticas de diversas artes y tendencias.\n  Como compositor ha escrito gran cantidad de piezas, la mayoría para percusión y ha recibido encargos de diversas instituciones como Centro de la Difusión de la Música Contemporánea, Institut Valencia de la Música y Festival de Música Religiosa de Cuenca algunas de las cuales son interpretadas asiduamente por diferentes grupos internacionales.\n  Su actividad pedagógica ha estado centrada durante mucho años en el Centro de Estudios Neopercusión y ha sido profesor en los conservatorios superiores de Palma de Mallorca, Madrid y Zaragoza y ha impartido clases magistrales en innumerables escuelas de prestigio como la Manhattan School of Music de Nueva York, Royal Norther College de Manchester y Royal College y Royal Academie de Londres, conservatorios de Ámsterdam, Ginebra, Basilea, Estrasburgo, Pekín, Seúl.\n   Juanjo Guillem se formó musicalmente en España ( Conservatorios de Madrid, Valencia y Barcelona), Francia (CNR de Strasbourg) e Inglaterra (RNCM Manchester).\n  Como músico de orquesta, a la edad de 18 años, fue Timbalero y principal percusionista de Orquesta del Gran Teatre del Liceu de Barcelona. Dos años mas tarde Principal percusionista de la Orquesta Sinfónica de Madrid.\n   En la actualidad y desde 1999 es Timbalero y principal percusionista de la Orquesta Nacional de España y profesor-coordinador del departamento de percusión del Centro Superior Katerina Gurska y de la Universidad Alfonso X “ El sabio” además de profesor invitado del Conservatorio Superior de las Islas Baleares.\n \n   Juanjo Guillem toca con instrumentos de percusión Malletech, Promusin, PBP Mallets y JEFF Mallets.",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1003,
-   "titol": "Manacor balla",
-   "inici": "2024-05-26T17:00:00",
-   "fi": "2024-05-26T18:00:00",
-   "totElDia": false,
-   "lloc": "Plaça Font i Roig",
-   "descripcio": "",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1017,
-   "titol": "Acte de graduació de la UA per a majors - actuació de la coral d'adults",
-   "inici": "2024-05-30T19:00:00",
-   "fi": "2024-05-30T20:00:00",
-   "totElDia": false,
-   "lloc": "Pati de Can Frau",
-   "descripcio": "",
-   "categoria": "academic",
-   "categoriaNom": "Curs acadèmic",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 937,
-   "titol": "Concert - Cor i Ensemble Ars Antiqua",
-   "inici": "2024-06-01T20:30:00",
-   "fi": "2024-06-01T21:30:00",
-   "totElDia": false,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 800,
-   "titol": "Setmana d'avaluacions",
-   "inici": "2024-06-03",
-   "fi": "2024-06-08",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "avaluacions",
-   "categoriaNom": "Avaluacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 786,
-   "titol": "Preinscripció del nou alumnat, inscripció a les proves d'accés i certificat d'ensenyaments elementals",
-   "inici": "2024-06-03",
-   "fi": "2024-06-08",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 788,
-   "titol": "Concert de conjunts",
-   "inici": "2024-06-14T17:30:00",
-   "fi": "2024-06-14T18:15:00",
-   "totElDia": false,
-   "lloc": "Auditori de Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 888,
-   "titol": "Concert de conjunts",
-   "inici": "2024-06-14T19:15:00",
-   "fi": "2024-06-14T20:00:00",
-   "totElDia": false,
-   "lloc": "Auditori de Manacor",
-   "descripcio": "",
-   "categoria": "concerts",
-   "categoriaNom": "Concerts i actuacions",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 793,
-   "titol": "Proves d'accés als ensenyaments elementals i professionals i certificat d'elemental",
-   "inici": "2024-06-17",
-   "fi": "2024-06-22",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1061,
-   "titol": "DA - Actuació al Teatre",
-   "inici": "2024-06-20T19:00:00",
-   "fi": "2024-06-20T20:00:00",
-   "totElDia": false,
-   "lloc": "Teatre de Manacor",
-   "descripcio": "",
-   "categoria": "dansa",
-   "categoriaNom": "Dansa",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 794,
-   "titol": "Publicació provisional de les llistes d'aspirants admesos i exclosos a les diferents proves d'accés.",
-   "inici": "2024-06-24",
-   "fi": "2024-06-25",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 1002,
-   "titol": "Masterclass i recital de percussió de Magdalena Pérez",
-   "inici": "2024-06-24",
-   "fi": "2024-06-25",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "formacio",
-   "categoriaNom": "Classes magistrals i cursos",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 795,
-   "titol": "Presentació de reclamacions a la publicació provisional de la llista d'aspirants admesos i exclosos a les diferents proves d'accés i de certificat elemental de música.",
-   "inici": "2024-06-25",
-   "fi": "2024-06-26",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
-  {
-   "id": 796,
-   "titol": "Publicacio definitiva de l'adjudicació de vacants als ensenyaments elementals i professionals de música.",
-   "inici": "2024-06-27",
-   "fi": "2024-06-28",
-   "totElDia": true,
-   "lloc": "",
-   "descripcio": "",
-   "categoria": "admissions",
-   "categoriaNom": "Admissions i matrícula",
-   "curs": "2023-2024"
-  },
   {
    "id": 1069,
    "titol": "Convocatòria extraordinària EP i/o ampliació - Llenguatge i harmonia",
@@ -4096,41 +3352,6 @@
  "franges": [
   {
    "titol": "Festiu",
-   "inici": "2023-10-12",
-   "fi": "2023-10-12"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2023-11-01",
-   "fi": "2023-11-01"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2023-12-06",
-   "fi": "2023-12-06"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2023-12-08",
-   "fi": "2023-12-08"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2024-01-17",
-   "fi": "2024-01-17"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2024-03-01",
-   "fi": "2024-03-01"
-  },
-  {
-   "titol": "Festiu",
-   "inici": "2024-05-01",
-   "fi": "2024-05-01"
-  },
-  {
-   "titol": "Festiu",
    "inici": "2024-10-12",
    "fi": "2024-10-12"
   },
@@ -4200,171 +3421,6 @@
    "fi": "2027-05-01"
   },
   {
-   "titol": "Setmana d'audicions",
-   "inici": "2023-12-15",
-   "fi": "2023-12-16"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2023-12-18",
-   "fi": "2023-12-20"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2024-03-21",
-   "fi": "2024-03-23"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2024-03-25",
-   "fi": "2024-03-27"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2024-06-17",
-   "fi": "2024-06-21"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2024-12-16",
-   "fi": "2024-12-20"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2025-03-24",
-   "fi": "2025-03-28"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2025-06-16",
-   "fi": "2025-06-20"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2025-12-15",
-   "fi": "2025-12-19"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2026-03-23",
-   "fi": "2026-03-27"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2026-06-08",
-   "fi": "2026-06-12"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2026-06-15",
-   "fi": "2026-06-19"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2026-12-16",
-   "fi": "2026-12-19"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2026-12-21",
-   "fi": "2026-12-22"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2027-03-18",
-   "fi": "2027-03-19"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2027-03-22",
-   "fi": "2027-03-24"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2027-06-07",
-   "fi": "2027-06-11"
-  },
-  {
-   "titol": "Setmana d'audicions",
-   "inici": "2027-06-14",
-   "fi": "2027-06-18"
-  },
-  {
-   "titol": "Vacances Nadal",
-   "inici": "2023-12-21",
-   "fi": "2023-12-23"
-  },
-  {
-   "titol": "Vacances Nadal",
-   "inici": "2023-12-25",
-   "fi": "2023-12-30"
-  },
-  {
-   "titol": "Vacances Nadal",
-   "inici": "2024-01-01",
-   "fi": "2024-01-06"
-  },
-  {
-   "titol": "Festa escolar unificada",
-   "inici": "2024-02-29",
-   "fi": "2024-02-29"
-  },
-  {
-   "titol": "Festa escolar unificada",
-   "inici": "2025-02-28",
-   "fi": "2025-02-28"
-  },
-  {
-   "titol": "Festa escolar unificada",
-   "inici": "2026-02-27",
-   "fi": "2026-02-27"
-  },
-  {
-   "titol": "Festa escolar unificada",
-   "inici": "2027-02-26",
-   "fi": "2027-02-26"
-  },
-  {
-   "titol": "Vacances Pasqua",
-   "inici": "2024-03-28",
-   "fi": "2024-03-30"
-  },
-  {
-   "titol": "Vacances Pasqua",
-   "inici": "2024-04-01",
-   "fi": "2024-04-06"
-  },
-  {
-   "titol": "Vacances estiu",
-   "inici": "2024-06-22",
-   "fi": "2024-06-22"
-  },
-  {
-   "titol": "Vacances estiu",
-   "inici": "2024-06-24",
-   "fi": "2024-06-29"
-  },
-  {
-   "titol": "Dia de lliure disposició",
-   "inici": "2023-10-13",
-   "fi": "2023-10-13"
-  },
-  {
-   "titol": "Dia de lliure disposició",
-   "inici": "2023-12-07",
-   "fi": "2023-12-07"
-  },
-  {
-   "titol": "Dia de lliure disposició",
-   "inici": "2024-03-04",
-   "fi": "2024-03-04"
-  },
-  {
-   "titol": "Dia parcialment no lectiu",
-   "inici": "2024-01-16",
-   "fi": "2024-01-16"
-  },
-  {
    "titol": "Període no lectiu - inici de curs",
    "inici": "2024-09-02",
    "fi": "2024-09-07"
@@ -4430,6 +3486,21 @@
    "fi": "2025-01-07"
   },
   {
+   "titol": "Festa escolar unificada",
+   "inici": "2025-02-28",
+   "fi": "2025-02-28"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2026-02-27",
+   "fi": "2026-02-27"
+  },
+  {
+   "titol": "Festa escolar unificada",
+   "inici": "2027-02-26",
+   "fi": "2027-02-26"
+  },
+  {
    "titol": "Període no lectiu - pasqua",
    "inici": "2025-04-17",
    "fi": "2025-04-19"
@@ -4473,6 +3544,71 @@
    "titol": "Període no lectiu - estiu",
    "inici": "2027-06-28",
    "fi": "2027-06-30"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2024-12-16",
+   "fi": "2024-12-20"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-03-24",
+   "fi": "2025-03-28"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-06-16",
+   "fi": "2025-06-20"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2025-12-15",
+   "fi": "2025-12-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-03-23",
+   "fi": "2026-03-27"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-06-08",
+   "fi": "2026-06-12"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-06-15",
+   "fi": "2026-06-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-12-16",
+   "fi": "2026-12-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2026-12-21",
+   "fi": "2026-12-22"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-03-18",
+   "fi": "2027-03-19"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-03-22",
+   "fi": "2027-03-24"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-06-07",
+   "fi": "2027-06-11"
+  },
+  {
+   "titol": "Setmana d'audicions",
+   "inici": "2027-06-14",
+   "fi": "2027-06-18"
   },
   {
    "titol": "Dia no lectiu",
