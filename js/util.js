@@ -25,7 +25,7 @@ export async function dades(nom) {
       // El que s'ha editat a la pàgina d'un grup mana damunt Configuració → Grups
       if (nom === 'grups') { const a = await dades('grups-app').catch(() => ({})); for (const k in GRUPS_APP) delete GRUPS_APP[k]; Object.assign(GRUPS_APP, a); }
       const desat = fontConfig ? await fontConfig(nom).catch(e => { console.warn('Configuració:', e); return null; }) : null;
-      return desat ?? (nom === 'grups-app' ? {} : dadesOriginals(nom));
+      return desat ?? (nom === 'grups-app' || nom === 'preinscripcio' ? {} : dadesOriginals(nom));
     })();
     if (nom === 'centre') cache[nom].then(c => { aplicaColorCentre(c?.color); recordaCentre(c); }).catch(() => {});
     // Els noms dels itineraris es poden canviar a Configuració → Ensenyaments

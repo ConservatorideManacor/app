@@ -11,6 +11,7 @@ import { ambServidor, perfil, surt, directoriProfessorat } from './servidor.js';
 import { vistaEntra, vistaSenseAcces, vistaUsuaris, vistaContrasenya, ROLS } from './usuaris.js';
 import { vistaDirectori, vistaTutors } from './directori.js';
 import { vistaPagaments } from './pagaments.js';
+import { vistaPreinscripcio, avisContinuitat } from './preinscripcio.js';
 import { vistaRevisio, comptaErrors, posaComptadorErrors, resumErrors, oblidaResumErrors } from './revisio.js';
 import { iniciaCerca } from './cerca.js';
 import { vistaPortadaAdmin } from './portada.js';
@@ -48,6 +49,7 @@ async function vistaInici() {
     // Les notes publicades (famílies) o el període d'avaluació obert (professorat), a dalt de tot
     const avis = await (P.rol === 'alumne' ? avisNotes() : avisAvaluacio()).catch(() => '');
     if (avis) $('.page-head', main)?.insertAdjacentHTML('afterend', avis);
+    if (P.rol === 'alumne') avisContinuitat(main, P).catch(e => console.warn('Preinscripció:', e));
     main.onclick = e => { const li = e.target.closest('[data-ev]'); if (li) obreEsdeveniment(cal.tots.find(x => String(x.id) === li.dataset.ev), cal, vistaInici); };
     return;
   }
@@ -444,6 +446,8 @@ const PRIVADES = {
 RUTES.absencies = vistaAbsencies; TITOLS.absencies = 'Absències'; PRIVADES.absencies = TOTS;
 // Pagaments: quotes, dades bancàries i remeses SEPA (només l'equip directiu)
 RUTES.pagaments = vistaPagaments; TITOLS.pagaments = 'Pagaments'; PRIVADES.pagaments = ADMIN;
+// Preinscripció: qui continua el curs que ve (la pregunta surt a l'Inici de les famílies)
+RUTES.preinscripcio = vistaPreinscripcio; TITOLS.preinscripcio = 'Preinscripció'; PRIVADES.preinscripcio = ADMIN;
 // Avaluació: el professorat i l'equip directiu avaluen; l'alumnat i les famílies només veuen els informes publicats (#/notes)
 RUTES.avaluacio = vistaAvaluacio; TITOLS.avaluacio = 'Avaluació'; PRIVADES.avaluacio = DOCENTS;
 RUTES.notes = vistaNotes; TITOLS.notes = 'Avaluació'; PRIVADES.notes = ['alumne'];
@@ -476,7 +480,7 @@ async function pintaComptadorJustificacions(P) {
 // Passar llista, els avisos de les famílies i els informes són pestanyes d'«Assistència» (js/assistencia.js).
 const SIDEBAR = $('.sidebar'), ORDRE_MENU = [...SIDEBAR.children];
 const MENU_DIARI = ['inici', 'calendari', 'horaris', 'alumnat', 'professorat', 'grups', 'llistes', 'avaluacio', 'revisio'];
-const MENU_ADMINISTRACIO = ['tutors', 'directori', 'pagaments', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
+const MENU_ADMINISTRACIO = ['preinscripcio', 'tutors', 'directori', 'pagaments', 'ensenyaments', 'centre', 'drive', 'usuaris', 'meu', 'configuracio'];
 const enllacMenu = k => ORDRE_MENU.find(a => a.dataset?.nav === k);
 const plegable = document.createElement('div');
 plegable.className = 'nav-admin';

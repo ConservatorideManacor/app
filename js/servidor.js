@@ -439,6 +439,17 @@ export const avaluacioServidor = {
   async consultes() { const c = await sb(); return (await totes(() => c.from('previstes').select('id, dades').eq('des', '2000-01-01').order('id'))).map(f => f.dades).filter(d => d.tipus === 'consulta'); },
 };
 
+/* ---------- Preinscripció (js/preinscripcio.js) ----------
+ * Qui continua el curs que ve. Va a «previstes» perquè les famílies ja hi poden escriure, i només pels seus alumnes.
+ * El dia és del 2000: no pot sortir mai com un avís d'absència. Per ordre: la darrera resposta és la que val. */
+export const continuitatServidor = {
+  async tots() { const c = await sb(); return (await totes(() => c.from('previstes').select('id, dades').eq('des', '2000-01-02').order('id'))).map(f => f.dades).filter(d => d.tipus === 'continuitat'); },
+  async desa(x) {
+    const c = await sb(), dades = { ...x, tipus: 'continuitat', des: '2000-01-02', fins: '2000-01-02' };
+    comprova(await c.from('previstes').insert({ alumne_id: x.alumneId, des: dades.des, fins: dades.fins, dades }));
+  },
+};
+
 /* ---------- Configuració del centre ----------
  * Taula «configuracio»: una fila per a cada bloc (centre, opcions, ensenyaments, grups, especialitats)
  * amb el JSON sencer. Tothom qui ha entrat la llegeix; només l'equip directiu la canvia.

@@ -63,7 +63,7 @@ export async function desaGrupsApp(d) {
   estatP = null; oblidaDades(GRUPS_APP); oblidaDades('grups');
 }
 posaFontConfig(async nom => {
-  if (!(nom in BLOCS) && nom !== GRUPS_APP) return null;
+  if (!(nom in BLOCS) && nom !== GRUPS_APP && nom !== 'preinscripcio') return null; // preinscripcio: les dates (js/preinscripcio.js)
   const s = await estat();
   return s.mode === 'servidor' ? s.files[nom]?.dades ?? null : store.get(LOCAL(nom), null);
 });
