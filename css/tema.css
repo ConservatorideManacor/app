@@ -1584,3 +1584,21 @@ dialog.avis.av-dlg { width: min(620px, calc(100vw - 32px)); }
   .pre-eines > label:not(.chk) { flex: 1 1 100%; }
   .pre-eines .al-botons { margin: 0; }
 }
+.pre-cap-nova { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 16px; }
+.pre-cap-nova p { margin: 0; flex: 1 1 320px; color: var(--ink-2); }
+.pre-acaben { margin: 8px 0 0; padding: 6px 20px; }
+.pre-sub { display: block; font-size: .8125rem; color: var(--ink-3); }
+.pre-taula td .link { text-align: left; }
+.pre-opcio { padding: 2px 0; }
+.pre-opcio b { display: inline-block; min-width: 18px; color: var(--ink-3); }
+.pre-opcions { display: grid; gap: 8px; margin: 4px 0; padding: 0; border: 0; min-width: 0; }
+.pre-opcions legend { padding: 0 0 8px; font-weight: 600; }
+.pre-tria { display: grid; grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.pre-tria select { width: 100%; }
+.pre-ajuda { align-self: end; margin: 0; font-size: .875rem; }
+[data-pre] .quadre-bloc { margin-bottom: 16px; }
+.pre-places td { vertical-align: middle; }
+.pre-places td:first-child { min-width: 150px; }
+.pre-places input { width: 76px; min-height: 40px; text-align: right; }
+.pre-places .quadre-cos > :is(select, .btn) { margin: 12px 0; width: auto; }
+@media (max-width: 560px) { .pre-places td:first-child { min-width: 84px; } .pre-places :is(th, td) { padding-inline: 6px; } .pre-places input { width: 60px; } .pre-tria { grid-template-columns: 18px minmax(0, 1fr); } .pre-tria > span { grid-column: 2; } .pre-acaben li { flex-wrap: wrap; } }

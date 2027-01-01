@@ -101,7 +101,7 @@ export async function carrega() {
   const { controls: files, previstes: guardades } = await magatzem.carrega();
   // L'avaluació (js/notes.js) es guarda a les mateixes taules: notes, informes, actes i quan s'han consultat.
   // Les respostes de la preinscripció (js/preinscripcio.js) també són a «previstes»
-  const controls = files.filter(c => !c.tipus), totes = guardades.filter(p => p.tipus !== 'consulta' && p.tipus !== 'continuitat');
+  const controls = files.filter(c => !c.tipus), totes = guardades.filter(p => !['consulta', 'continuitat', 'sollicitud'].includes(p.tipus));
   // Les justificacions de faltes passades (js/absencies.js) van a la mateixa taula que les absències avisades
   const previstes = totes.filter(p => p.tipus !== 'justificacio'), justificacions = totes.filter(p => p.tipus === 'justificacio');
   const perSessio = new Map(); // «idSessió|data» → control (també per a cada grup d'una classe conjunta)

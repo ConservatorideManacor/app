@@ -450,6 +450,17 @@ export const continuitatServidor = {
   },
 };
 
+/* Sol·licituds de gent nova (js/preinscripcionova.js). alumne_id és «sol:<id>», que no és cap alumne: els permisos de
+ * «previstes» fan que només les pugui llegir i escriure l'equip directiu. La darrera fila de cada una és la que val. */
+export const sollicitudsServidor = {
+  async tots() { const c = await sb(); return (await totes(() => c.from('previstes').select('id, dades').eq('des', '2000-01-03').order('id'))).map(f => f.dades.sol).filter(Boolean); },
+  async desa(x) {
+    const c = await sb(), dades = { tipus: 'sollicitud', alumneId: 'sol:' + x.id, des: '2000-01-03', fins: '2000-01-03', sol: x };
+    comprova(await c.from('previstes').insert({ alumne_id: dades.alumneId, des: dades.des, fins: dades.fins, dades }));
+  },
+  async esborra(id) { const c = await sb(); comprova(await c.from('previstes').delete().eq('alumne_id', 'sol:' + id)); },
+};
+
 /* ---------- Configuració del centre ----------
  * Taula «configuracio»: una fila per a cada bloc (centre, opcions, ensenyaments, grups, especialitats)
  * amb el JSON sencer. Tothom qui ha entrat la llegeix; només l'equip directiu la canvia.

@@ -4,6 +4,7 @@ import { ambServidor, perfil, acces, continuitatServidor } from './servidor.js';
 import { totAlumnat, etiquetaPrograma, programaCurt } from './fitxaalumne.js';
 import { finestraCorreu } from './accionsalumnat.js';
 import { desaBloc } from './configuracio.js';
+import { vistaNova, vistaPlaces } from './preinscripcionova.js';
 
 /* Preinscripció: qui continua el curs que ve
  * ---------------------------------------------------------------
@@ -26,7 +27,7 @@ const local = {
 };
 const magatzem = ambServidor ? continuitatServidor : local;
 const cursSeguent = c => String(c || '').replace(/\d{4}/g, a => +a + 1);
-const clau = x => x.id || 'app:' + x.reg?.id;
+export const clau = x => x.id || 'app:' + x.reg?.id;
 const dia = iso => { const d = dataLocal(iso); return `${d.getDate()} ${de(MESOS[d.getMonth()])}`; };
 const curta = iso => { const d = new Date(iso); return `${d.getDate()}/${d.getMonth() + 1}`; };
 const avui = () => isoDia(new Date());
@@ -108,7 +109,7 @@ export async function avisContinuitat(main, P) {
 /* Orientatiu: surt de la matrícula feta a l'app o, si no en té, del número dels grups (Llenguatge musical 2A, Harmonia 1…).
  * Si no se sap segur, no es posa res. */
 const ord = n => n + ({ 1: 'r', 2: 'n', 3: 'r', 4: 't' }[n] || 'è');
-function cursActual(x, p) {
+export function cursActual(x, p) {
   const deMat = parseInt(x.cursDe[p], 10);
   if (deMat) return deMat;
   const noms = x.grups.filter(g => g.permanent && g.programa === p).map(g => g.mostra || '');
@@ -123,7 +124,7 @@ function cursActual(x, p) {
   return n(/^Llenguatge musical (\d)/i);
 }
 // Qui fa més d'un ensenyament: el del primer que en tingui (un alumne de PEI surt també a Professionals)
-const tocaria = x => x.programes.reduce((t, p) => t || seguent(x, p), '');
+export const tocaria = x => x.programes.reduce((t, p) => t || seguent(x, p), '');
 function seguent(x, p) {
   const c = cursActual(x, p);
   if (!c) return '';
@@ -136,13 +137,24 @@ function seguent(x, p) {
 const TANDA = 100;
 let filtre = { estat: '', programa: '', q: '', acces: false }, quants = TANDA;
 
+const PESTANYES = { '': 'Qui continua', nova: 'Gent nova', places: 'Places' };
 export async function vistaPreinscripcio(main) {
+  main.onclick = null;
+  const pestanya = location.hash.split('/')[2] || '';
+  const tabs = `<nav class="pestanyes-seccio" aria-label="Preinscripció">${Object.entries(PESTANYES).map(([k, t]) => `<a href="#/preinscripcio${k ? '/' + k : ''}" ${k === pestanya ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   const [C, centre, M, P] = await Promise.all([configuracio(), dades('centre'), carregaModel().catch(() => null), perfil().catch(() => null)]);
   const curs = C.curs || cursSeguent(centre.curs.nom);
   let llista, files;
   try { [llista, files] = await Promise.all([totAlumnat(M), magatzem.tots()]); }
   catch (e) { main.innerHTML = `<div class="page-head"><div><h1>Preinscripció</h1></div></div><div class="card empty"><h2>No s'han pogut llegir les dades</h2><p>${esc(e.message || String(e))}</p></div>`; return; }
   llista = llista.filter(x => !x.baixa);
+  if (pestanya === 'nova' || pestanya === 'places') {
+    main.innerHTML = `<div class="page-head"><div><h1>Preinscripció</h1><p>Curs ${esc(curs)}. De moment això només ho veu l'equip directiu.</p></div></div>${tabs}<div data-pre></div>`;
+    const X = { C, curs, llista, P, R: darreres(files, curs), places: { ...C.places } };
+    try { await (pestanya === 'nova' ? vistaNova : vistaPlaces)($('[data-pre]', main), X); }
+    catch (e) { console.error(e); $('[data-pre]', main).innerHTML = `<div class="card empty"><h2>No s'han pogut llegir les dades</h2><p>${esc(e.message || String(e))}</p></div>`; }
+    return;
+  }
   const usuaris = ambServidor ? await acces.tots().catch(() => null) : null;
   const ambAcces = usuaris && new Set(usuaris.filter(u => u.rol === 'alumne').flatMap(u => u.alumne_ids || []));
   const senseAcces = x => !!ambAcces && !ambAcces.has(x.id);
@@ -160,7 +172,7 @@ export async function vistaPreinscripcio(main) {
     : ['', 'Les famílies encara no veuen la pregunta: falta posar-hi les dates.'];
   main.innerHTML = `<div class="page-head"><div><h1>Preinscripció</h1><p>Curs ${esc(curs)}: qui continua i qui no. <span data-fets></span></p></div>
       <div class="hg-accions"><button type="button" class="btn btn-ghost" data-mostra>${NOMES_ADMINS ? 'Com la veurien' : 'Com la veuen'}</button>${NOMES_ADMINS ? '' : `<button type="button" class="btn" data-dates>${C.des ? 'Canvia les dates' : 'Posa les dates'}</button>`}</div></div>
-    <p class="note${estatPregunta[0] ? ' ' + estatPregunta[0] : ''}">${esc(estatPregunta[1])}</p>
+    ${tabs}<p class="note${estatPregunta[0] ? ' ' + estatPregunta[0] : ''}">${esc(estatPregunta[1])}</p>
     ${nSense && !NOMES_ADMINS ? `<p class="note">${nSense === llista.length ? 'Encara no hi ha cap alumne ni família amb accés a l\'app: ningú no podrà contestar.' : nSense === 1 ? '1 alumne no té accés a l\'app i no podrà contestar.' : `${nSense} alumnes no tenen accés a l'app i no podran contestar.`} Donau-los-en a <a href="#/usuaris">Accessos</a> o posau aquí la resposta.</p>` : ''}
     <div class="chips pre-estats" role="group" aria-label="Resposta"></div>
     <div class="pre-eines"><label>Cerca<input type="search" data-q value="${esc(filtre.q)}" placeholder="Nom de l'alumne"></label>
@@ -251,8 +263,8 @@ async function finestraDates(C, curs, fet) {
       try { await desaBloc('preinscripcio', x); } catch (e) { avisa(`No s'ha pogut desar: ${e.message}`); return; }
       dlg.close(); toast('Desat'); fet();
     };
-    f.onsubmit = e => { e.preventDefault(); desa({ curs, des: f.des.value, fins: f.fins.value }); };
+    f.onsubmit = e => { e.preventDefault(); desa({ ...C, curs, des: f.des.value, fins: f.fins.value }); };
     const l = $('[data-lleva]', dlg);
-    if (l) l.onclick = () => desa({ curs });
+    if (l) l.onclick = () => { const { des, fins, ...resta } = C; desa({ ...resta, curs }); };
   });
 }
